@@ -6,7 +6,7 @@ Little Laundry, çamaşır bakımını küçük dokunsal bulmacalara dönüştü
 
 Mevcut prototip şu akışı baştan sona oynatır:
 
-1. Kurumuş kahve lekesinde ürün, bekletme, temizleyici ve tampon hareketini doğru sırayla uygulama
+1. Sekiz farklı leke için iki ürün ve iki kumaş hareketini doğru sırayla uygulama
 2. Kıyafeti yıkamaya hazırlamak için ters çevirme
 3. Beş parçayı Beyazlar, Renkliler ve Koyular sepetlerine ayırma
 4. Sepetleri açıktan koyuya seçip yükün içeriğine uygun Normal veya Hassas programda yıkama
@@ -19,6 +19,7 @@ Yanlış karışımlar doz harcar; yanlış sepet ve yıkama sırası kalp düş
 Meta ilerleme de kullanılabilir durumdadır:
 
 - Çözülen lekelerin formüllerini saklayan Leke Atlası
+- Teslimden sonra kahve, şarap, çim, yağ, mürekkep, çamur, ter sarısı ve pas arasında ilerleyen sipariş rotasyonu
 - On ürünün paket fiyatı, doz miktarı ve iki paketlik raf sınırıyla Temizlik Dolabı
 - Altın, ürün stokları ve keşfedilmiş lekeler için yerel JSON kayıt sistemi
 

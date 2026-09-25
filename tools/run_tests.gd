@@ -16,8 +16,9 @@ func _init() -> void:
 	_test_drag_drop_contract()
 	_test_dry_fold_and_swipes()
 	_test_meta_progress_and_save_data()
+	_test_all_stain_formulas()
 	if failures == 0:
-		print("PASS: 7 Little Laundry gameplay, meta and layout checks")
+		print("PASS: 8 Little Laundry gameplay, meta and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -63,6 +64,7 @@ func _test_sort_and_wash_flow() -> void:
 			_expect(game.fold_current(direction), "Correct fold direction should be accepted")
 	_expect(game.phase == GameState.PHASE_DELIVERY, "Folding all garments should reach delivery")
 	_expect(game.coins == 72, "Delivery should add 60 coins")
+	_expect(game.completed_orders == 1, "Delivery should advance the order rotation")
 
 func _test_wrong_actions() -> void:
 	var game := GameState.new()
@@ -72,7 +74,7 @@ func _test_wrong_actions() -> void:
 	game.toggle_product("glycerin")
 	game.apply_formula()
 	_expect(not game.perform_stain_action("rub"), "Rubbing dried coffee should fail")
-	_expect(game.stain_step == GameState.STAIN_SOFTEN, "Wrong movement must not advance stain care")
+	_expect(game.stain_step == GameState.STAIN_ACTION_ONE, "Wrong movement must not advance stain care")
 	_complete_stain(game)
 	game.continue_from_formula()
 	game.flip_garment()
@@ -133,22 +135,35 @@ func _test_meta_progress_and_save_data() -> void:
 	game.stock.oxygen_bleach = 0
 	_expect(not game.buy_product("oxygen_bleach"), "Unaffordable package should be rejected")
 	game.coins = 80
+	game.completed_orders = 5
 	var snapshot := SaveData.to_dictionary(game)
 	var restored := GameState.new()
 	SaveData.apply_dictionary(restored, snapshot)
 	_expect(restored.coins == 80 and restored.stock.salt == 12, "Saved economy should round-trip")
 	_expect(restored.discovered_stains.has("coffee"), "Atlas discoveries should round-trip")
+	_expect(restored.completed_orders == 5, "Order rotation should round-trip")
 	restored.reset()
 	_expect(restored.coins == 80 and restored.stock.salt == 12, "New basket should preserve meta progress")
 
+func _test_all_stain_formulas() -> void:
+	for index in range(GameState.STAIN_ATLAS.size()):
+		var game := GameState.new()
+		game.completed_orders = index
+		var stain: Dictionary = game.current_stain()
+		_complete_stain(game)
+		_expect(game.stain_step == GameState.STAIN_COMPLETE, "%s formula should complete" % stain.name)
+		_expect(game.stain_progress == 100, "%s should reach full progress" % stain.name)
+		_expect(game.discovered_stains.has(stain.id), "%s should unlock its atlas entry" % stain.name)
+
 func _complete_stain(game) -> void:
+	var stain: Dictionary = game.current_stain()
 	if game.stain_step == GameState.STAIN_PRODUCT_ONE:
-		game.toggle_product("glycerin")
+		game.toggle_product(stain.product_one)
 		game.apply_formula()
-	if game.stain_step == GameState.STAIN_SOFTEN:
-		game.perform_stain_action("soften")
+	if game.stain_step == GameState.STAIN_ACTION_ONE:
+		game.perform_stain_action(stain.action_one)
 	if game.stain_step == GameState.STAIN_PRODUCT_TWO:
-		game.toggle_product("liquid_soap")
+		game.toggle_product(stain.product_two)
 		game.apply_formula()
-	while game.stain_step == GameState.STAIN_DAB:
-		game.perform_stain_action("dab")
+	while game.stain_step == GameState.STAIN_ACTION_TWO:
+		game.perform_stain_action(stain.action_two)

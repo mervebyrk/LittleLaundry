@@ -239,9 +239,11 @@ func _render_closet() -> void:
 		stack.add_child(buy)
 
 func _render_formula() -> void:
+	var stain: Dictionary = game.current_stain()
 	step_label.text = "1 / 7  •  LEKE ÇIKAR"
-	_title("Kurumuş kahveyi çıkar", "Ürünü ve kumaş hareketini doğru sırayla uygula.")
-	_garment_card("BEYAZ GÖMLEK", Color("#e9e4da"), "KAHVE", Color("#8b593d"), COFFEE_SHIRT_TEXTURE)
+	_title("%s lekesini çıkar" % stain.name, "Ürünü ve kumaş hareketini doğru sırayla uygula.")
+	var garment_texture: Texture2D = COFFEE_SHIRT_TEXTURE if stain.id == "coffee" else null
+	_garment_card(stain.garment.to_upper(), stain.garment_color, stain.name.to_upper(), Color("#8b593d"), garment_texture)
 
 	var progress := ProgressBar.new()
 	progress.value = game.stain_progress
@@ -260,26 +262,10 @@ func _render_formula() -> void:
 
 	if game.stain_step == GameState.STAIN_PRODUCT_ONE or game.stain_step == GameState.STAIN_PRODUCT_TWO:
 		_render_product_picker()
-	elif game.stain_step == GameState.STAIN_SOFTEN:
-		var soften := _button("10 DK YUMUŞAT", GREEN)
-		soften.pressed.connect(game.perform_stain_action.bind("soften"))
-		content.add_child(soften)
-		var rub_early := _button("OV", RED)
-		rub_early.pressed.connect(game.perform_stain_action.bind("rub"))
-		content.add_child(rub_early)
-	elif game.stain_step == GameState.STAIN_DAB:
-		var dab_count := Label.new()
-		dab_count.text = "Tampon hareketi  %d / 3" % game.stain_dab_count
-		dab_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		dab_count.add_theme_color_override("font_color", MUTED)
-		content.add_child(dab_count)
-		var dab := _button("BASTIR VE KALDIR", GREEN)
-		dab.custom_minimum_size.y = 68
-		dab.pressed.connect(game.perform_stain_action.bind("dab"))
-		content.add_child(dab)
-		var rub := _button("OVMA", RED)
-		rub.pressed.connect(game.perform_stain_action.bind("rub"))
-		content.add_child(rub)
+	elif game.stain_step == GameState.STAIN_ACTION_ONE:
+		_render_stain_action_picker(stain.action_one, 1)
+	elif game.stain_step == GameState.STAIN_ACTION_TWO:
+		_render_stain_action_picker(stain.action_two, stain.action_repeats)
 	elif game.stain_step == GameState.STAIN_COMPLETE:
 		var next := _button("TERS ÇEVİRMEYE GEÇ  →", WOOD)
 		next.pressed.connect(game.continue_from_formula)
@@ -303,22 +289,44 @@ func _render_product_picker() -> void:
 	content.add_child(apply)
 
 func _stain_stage_text() -> String:
+	var stain: Dictionary = game.current_stain()
 	match game.stain_step:
 		GameState.STAIN_PRODUCT_ONE:
-			return "1. Kurumuş lekeyi yumuşatacak ürünü seç"
-		GameState.STAIN_SOFTEN:
-			return "2. Ürünün kumaşa işlemesini bekle"
+			return "1. %s için ilk bakım ürününü seç" % stain.name
+		GameState.STAIN_ACTION_ONE:
+			return "2. İlk ürünün hareketini uygula"
 		GameState.STAIN_PRODUCT_TWO:
-			return "3. Soğuk suyla köpürecek temizleyiciyi seç"
-		GameState.STAIN_DAB:
-			return "4. Ovma; temiz bezi bastırıp kaldır"
+			return "3. İkinci bakım ürününü seç"
+		GameState.STAIN_ACTION_TWO:
+			return "4. Lekeyi çıkaracak son hareketi uygula"
 		_:
 			return "Leke temizlendi"
 
+func _render_stain_action_picker(expected: String, repeats: int) -> void:
+	if repeats > 1:
+		var count := Label.new()
+		count.text = "Hareket  %d / %d" % [game.stain_action_count, repeats]
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		count.add_theme_color_override("font_color", MUTED)
+		content.add_child(count)
+	var options: Array[String] = [expected]
+	for candidate in ["dab", "rub", "soak", "brush", "paste", "rinse", "sprinkle", "hot_water", "soften", "squeeze", "sun"]:
+		if candidate != expected and options.size() < 3:
+			options.append(candidate)
+	var offset := absi(hash(expected)) % options.size()
+	for _rotation in range(offset):
+		options.push_back(options.pop_front())
+	for action_id in options:
+		var action := _button(GameState.STAIN_ACTIONS[action_id], Color("#ead2b0"))
+		action.pressed.connect(game.perform_stain_action.bind(action_id))
+		content.add_child(action)
+
 func _render_prepare() -> void:
+	var stain: Dictionary = game.current_stain()
 	step_label.text = "2 / 7  •  HAZIRLA"
 	_title("Ters çevir", "Renkleri ve baskıları yıkama sırasında koru.")
-	_garment_card("BEYAZ GÖMLEK", Color("#e7e2d8"), "ÖN YÜZ", Color("#9f8e79"), COFFEE_SHIRT_TEXTURE)
+	var garment_texture: Texture2D = COFFEE_SHIRT_TEXTURE if stain.id == "coffee" else null
+	_garment_card(stain.garment.to_upper(), stain.garment_color, "ÖN YÜZ", Color("#9f8e79"), garment_texture)
 	var note := Label.new()
 	note.text = "↻  Kumaşı iç yüzü dışa gelecek şekilde çevir"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -475,7 +483,7 @@ func _render_delivery() -> void:
 	receipt.add_theme_stylebox_override("panel", _panel_style(PAPER, 10, Color("#c9bca7")))
 	content.add_child(receipt)
 	var receipt_text := Label.new()
-	receipt_text.text = "TESLİM FİŞİ\n\nLekesi çıkan gömlek     20 altın\nTemiz gelen 4 parça     40 altın\n────────────────────\nTOPLAM                   60 altın"
+	receipt_text.text = "TESLİM FİŞİ\n\nLekesi çıkan parça      20 altın\nTemiz gelen 4 parça     40 altın\n────────────────────\nTOPLAM                   60 altın"
 	receipt_text.add_theme_font_size_override("font_size", 16)
 	receipt_text.add_theme_color_override("font_color", INK)
 	receipt.add_child(receipt_text)

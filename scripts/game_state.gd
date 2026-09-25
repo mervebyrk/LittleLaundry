@@ -14,21 +14,34 @@ const PHASE_DELIVERY := "delivery"
 
 const WASH_ORDER: Array[String] = ["white", "colored", "dark"]
 const WASH_PROGRAMS := {"white": "normal", "colored": "delicate", "dark": "delicate"}
+const STAIN_ACTIONS := {
+	"soften": "10 DK YUMUŞAT",
+	"sprinkle": "SERP VE BEKLET",
+	"dab": "TAMPONLA",
+	"rub": "HAFİFÇE OV",
+	"soak": "SOĞUK SUDA BEKLET",
+	"brush": "KURUYUNCA FIRÇALA",
+	"paste": "MACUN YAP",
+	"rinse": "SOĞUK SUYLA DURULA",
+	"squeeze": "LİMON SIK",
+	"sun": "GÜNEŞTE BEKLET",
+	"hot_water": "SICAK SU UYGULA",
+}
 const STAIN_ATLAS: Array[Dictionary] = [
-	{"id": "coffee", "name": "Kahve", "formula": "Gliserin → Sıvı sabun → Tamponla"},
-	{"id": "wine", "name": "Kırmızı şarap", "formula": "Tuz → Oksijenli ağartıcı"},
-	{"id": "grass", "name": "Çim", "formula": "Tıbbi alkol → Safra sabunu"},
-	{"id": "oil", "name": "Yağ", "formula": "Talk pudrası → Sıvı sabun"},
-	{"id": "ink", "name": "Mürekkep", "formula": "Tıbbi alkol → Sıvı sabun"},
-	{"id": "mud", "name": "Çamur", "formula": "Safra sabunu → Karbonat"},
-	{"id": "sweat", "name": "Ter sarısı", "formula": "Karbonat → Sirke"},
-	{"id": "rust", "name": "Pas", "formula": "Limon → Tuz"},
+	{"id": "coffee", "name": "Kahve", "garment": "Beyaz gömlek", "garment_color": Color("#eee9df"), "product_one": "glycerin", "action_one": "soften", "product_two": "liquid_soap", "action_two": "dab", "action_repeats": 3, "formula": "Gliserin → Yumuşat → Sıvı sabun → Tamponla", "warning": "Ovmak ve sıcak su lekeyi sabitler."},
+	{"id": "wine", "name": "Kırmızı şarap", "garment": "Beyaz bluz", "garment_color": Color("#f1e8dc"), "product_one": "salt", "action_one": "sprinkle", "product_two": "oxygen_bleach", "action_two": "soak", "action_repeats": 1, "formula": "Tuz → Serp → Oksijenli ağartıcı → Beklet", "warning": "Ovmak leke halkasını büyütür."},
+	{"id": "grass", "name": "Çim", "garment": "Kot", "garment_color": Color("#587a9b"), "product_one": "alcohol", "action_one": "dab", "product_two": "gall_soap", "action_two": "rub", "action_repeats": 2, "formula": "Tıbbi alkol → Tamponla → Safra sabunu → Hafifçe ov", "warning": "İpek ve yünde alkol renk açar."},
+	{"id": "oil", "name": "Yağ", "garment": "Tişört", "garment_color": Color("#d66b58"), "product_one": "talc", "action_one": "sprinkle", "product_two": "liquid_soap", "action_two": "rub", "action_repeats": 2, "formula": "Talk pudrası → Serp → Sıvı sabun → Hafifçe ov", "warning": "Önce su kullanmak yağı yayar."},
+	{"id": "ink", "name": "Mürekkep", "garment": "Gömlek", "garment_color": Color("#d9e3e8"), "product_one": "alcohol", "action_one": "dab", "product_two": "liquid_soap", "action_two": "rinse", "action_repeats": 1, "formula": "Tıbbi alkol → Tamponla → Sıvı sabun → Durula", "warning": "Dıştan içe çalış; ortadan başlama."},
+	{"id": "mud", "name": "Çamur", "garment": "Kot", "garment_color": Color("#587a9b"), "product_one": "gall_soap", "action_one": "brush", "product_two": "baking_soda", "action_two": "paste", "action_repeats": 2, "formula": "Safra sabunu → Fırçala → Karbonat → Macun yap", "warning": "Çamuru ıslakken ovma."},
+	{"id": "sweat", "name": "Ter sarısı", "garment": "Beyaz gömlek", "garment_color": Color("#eee9df"), "product_one": "baking_soda", "action_one": "paste", "product_two": "vinegar", "action_two": "rinse", "action_repeats": 1, "formula": "Karbonat → Macun yap → Sirke → Durula", "warning": "Sıcak ütü sarılığı kalıcı yapar."},
+	{"id": "rust", "name": "Pas", "garment": "Beyaz pamuk", "garment_color": Color("#eee9df"), "product_one": "lemon", "action_one": "squeeze", "product_two": "salt", "action_two": "sun", "action_repeats": 1, "formula": "Limon → Sık → Tuz → Güneşte beklet", "warning": "Limon yalnızca beyaz pamukta güvenli."},
 ]
 
 const STAIN_PRODUCT_ONE := 0
-const STAIN_SOFTEN := 1
+const STAIN_ACTION_ONE := 1
 const STAIN_PRODUCT_TWO := 2
-const STAIN_DAB := 3
+const STAIN_ACTION_TWO := 3
 const STAIN_COMPLETE := 4
 
 const PRODUCTS := {
@@ -57,7 +70,7 @@ var hearts := 3
 var coins := 12
 var stain_progress := 0
 var stain_step := STAIN_PRODUCT_ONE
-var stain_dab_count := 0
+var stain_action_count := 0
 var selected_product := ""
 var stock := {
 	"lemon": 2,
@@ -72,6 +85,7 @@ var stock := {
 	"oxygen_bleach": 5,
 }
 var discovered_stains: Array[String] = []
+var completed_orders := 0
 var garment_index := 0
 var sorted := {"white": [], "colored": [], "dark": []}
 var wash_index := 0
@@ -79,7 +93,7 @@ var selected_wash_group := ""
 var dry_index := 0
 var fold_index := 0
 var fold_step := 0
-var feedback := "Kurumuş kahveyi önce doğru ürünle yumuşat."
+var feedback := "Lekeyi incele ve ilk bakım ürününü seç."
 
 func toggle_product(product_id: String) -> void:
 	if phase != PHASE_FORMULA or not PRODUCTS.has(product_id):
@@ -103,7 +117,8 @@ func apply_formula() -> bool:
 		return false
 
 	stock[selected_product] -= 1
-	var expected := "glycerin" if stain_step == STAIN_PRODUCT_ONE else "liquid_soap"
+	var stain := current_stain()
+	var expected: String = stain.product_one if stain_step == STAIN_PRODUCT_ONE else stain.product_two
 	if selected_product != expected:
 		feedback = PRODUCTS[selected_product].name + " bu adımda işe yaramadı; bir doz harcandı."
 		selected_product = ""
@@ -111,13 +126,13 @@ func apply_formula() -> bool:
 		return false
 
 	if stain_step == STAIN_PRODUCT_ONE:
-		stain_step = STAIN_SOFTEN
+		stain_step = STAIN_ACTION_ONE
 		stain_progress = 25
-		feedback = "Gliserin uygulandı. Kurumuş lekeyi yumuşat."
+		feedback = "%s uygulandı. Şimdi doğru hareketi yap." % PRODUCTS[expected].name
 	else:
-		stain_step = STAIN_DAB
+		stain_step = STAIN_ACTION_TWO
 		stain_progress = 70
-		feedback = "Sabun köpürdü. Ovma; bastırıp kaldır."
+		feedback = "%s uygulandı. Son bakım hareketini yap." % PRODUCTS[expected].name
 	selected_product = ""
 	changed.emit()
 	return true
@@ -125,33 +140,35 @@ func apply_formula() -> bool:
 func perform_stain_action(action_id: String) -> bool:
 	if phase != PHASE_FORMULA:
 		return false
-	if stain_step == STAIN_SOFTEN:
-		if action_id != "soften":
+	var stain := current_stain()
+	if stain_step == STAIN_ACTION_ONE:
+		if action_id != stain.action_one:
 			stain_progress = maxi(0, stain_progress - 10)
-			feedback = "Kurumuş lekeyi ovmak yayar. Önce yumuşat."
+			feedback = stain.warning
 			changed.emit()
 			return false
 		stain_step = STAIN_PRODUCT_TWO
 		stain_progress = 45
-		feedback = "Leke yumuşadı. Şimdi temizleyici ürünü seç."
+		feedback = "İlk işlem tamam. Şimdi ikinci ürünü seç."
 		changed.emit()
 		return true
-	if stain_step == STAIN_DAB:
-		if action_id != "dab":
+	if stain_step == STAIN_ACTION_TWO:
+		if action_id != stain.action_two:
 			stain_progress = maxi(50, stain_progress - 10)
-			feedback = "Ovma lekeyi büyütür. Bezi bastırıp kaldır."
+			feedback = stain.warning
 			changed.emit()
 			return false
-		stain_dab_count += 1
-		stain_progress = mini(100, 70 + stain_dab_count * 10)
-		if stain_dab_count >= 3:
+		stain_action_count += 1
+		var repeats: int = stain.action_repeats
+		stain_progress = mini(100, 70 + roundi(30.0 * stain_action_count / repeats))
+		if stain_action_count >= repeats:
 			stain_step = STAIN_COMPLETE
-			feedback = "Kahve lekesi tamamen çıktı!"
-			if not discovered_stains.has("coffee"):
-				discovered_stains.append("coffee")
+			feedback = "%s lekesi tamamen çıktı!" % stain.name
+			if not discovered_stains.has(stain.id):
+				discovered_stains.append(stain.id)
 				save_requested.emit()
 		else:
-			feedback = "Güzel! Aynı hareketi %d kez daha yap." % (3 - stain_dab_count)
+			feedback = "Güzel! Aynı hareketi %d kez daha yap." % (repeats - stain_action_count)
 		changed.emit()
 		return true
 	return false
@@ -160,7 +177,7 @@ func continue_from_formula() -> bool:
 	if phase != PHASE_FORMULA or stain_step != STAIN_COMPLETE:
 		return false
 	phase = PHASE_PREPARE
-	feedback = "Lekeli gömleği yıkamadan önce ters çevir."
+	feedback = "%s parçasını yıkamadan önce ters çevir." % current_stain().garment
 	changed.emit()
 	return true
 
@@ -267,6 +284,7 @@ func fold_current(direction: String) -> bool:
 	if fold_index == GARMENTS.size():
 		phase = PHASE_DELIVERY
 		coins += calculate_payment()
+		completed_orders += 1
 		feedback = "Sipariş teslim edildi. Eline sağlık!"
 		save_requested.emit()
 	else:
@@ -289,6 +307,9 @@ func calculate_payment() -> int:
 	for garment in GARMENTS:
 		payment += 20 if garment.name == "Beyaz gömlek" else 10
 	return payment
+
+func current_stain() -> Dictionary:
+	return STAIN_ATLAS[completed_orders % STAIN_ATLAS.size()]
 
 func buy_product(product_id: String) -> bool:
 	if not PRODUCTS.has(product_id):
@@ -321,7 +342,7 @@ func reset() -> void:
 	hearts = 3
 	stain_progress = 0
 	stain_step = STAIN_PRODUCT_ONE
-	stain_dab_count = 0
+	stain_action_count = 0
 	selected_product = ""
 	garment_index = 0
 	sorted = {"white": [], "colored": [], "dark": []}
@@ -330,7 +351,7 @@ func reset() -> void:
 	dry_index = 0
 	fold_index = 0
 	fold_step = 0
-	feedback = "Kurumuş kahveyi önce doğru ürünle yumuşat."
+	feedback = "%s lekesini incele ve ilk bakım ürününü seç." % current_stain().name
 	changed.emit()
 
 func _group_name(group: String) -> String:
