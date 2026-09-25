@@ -27,21 +27,27 @@ func _expect(condition: bool, message: String) -> void:
 func _test_formula_and_stock() -> void:
 	var game := GameState.new()
 	game.toggle_product("glycerin")
+	_expect(game.apply_formula(), "Glycerin should start the dried coffee formula")
+	_expect(game.perform_stain_action("soften"), "Dried coffee should be softened")
 	game.toggle_product("liquid_soap")
-	_expect(game.apply_formula(), "Correct coffee formula should work")
+	_expect(game.apply_formula(), "Liquid soap should clean softened coffee")
+	for _tap in range(3):
+		_expect(game.perform_stain_action("dab"), "Dabbing should lift the stain")
 	_expect(game.stain_progress == 100, "Correct formula should fully remove stain")
+	_expect(game.stain_step == GameState.STAIN_COMPLETE, "Correct care sequence should complete the stain")
 	_expect(game.stock.glycerin == 3 and game.stock.liquid_soap == 5, "Formula should consume one dose per step")
 
 func _test_sort_and_wash_flow() -> void:
 	var game := GameState.new()
-	game.stain_progress = 100
+	_complete_stain(game)
 	_expect(game.continue_from_formula(), "Completed formula should advance")
 	_expect(game.flip_garment(), "Prepare action should advance")
 	for garment in GameState.GARMENTS:
 		_expect(game.sort_current(garment.group), "Correct basket should accept garment")
 	_expect(game.phase == GameState.PHASE_WASH, "Sorting all garments should reach washing")
 	for group in GameState.WASH_ORDER:
-		_expect(game.wash_group(group), "Correct wash order should be accepted")
+		_expect(game.select_wash_group(group), "Correct wash order should be accepted")
+		_expect(game.run_wash_program(GameState.WASH_PROGRAMS[group]), "Matching wash program should run")
 	_expect(game.phase == GameState.PHASE_DRY, "All loads should reach drying")
 	for _garment in GameState.GARMENTS:
 		_expect(game.dry_current(), "Each garment should be accepted for drying")
@@ -54,14 +60,24 @@ func _test_sort_and_wash_flow() -> void:
 func _test_wrong_actions() -> void:
 	var game := GameState.new()
 	game.toggle_product("vinegar")
-	game.toggle_product("baking_soda")
-	_expect(not game.apply_formula(), "Neutralizing mixture must fail")
-	_expect(game.stock.vinegar == 4 and game.stock.baking_soda == 4, "Failed mixture should still consume doses")
-	game.stain_progress = 100
+	_expect(not game.apply_formula(), "Wrong first product must fail")
+	_expect(game.stock.vinegar == 4 and game.stain_progress == 0, "Wrong product should consume one dose without progress")
+	game.toggle_product("glycerin")
+	game.apply_formula()
+	_expect(not game.perform_stain_action("rub"), "Rubbing dried coffee should fail")
+	_expect(game.stain_step == GameState.STAIN_SOFTEN, "Wrong movement must not advance stain care")
+	_complete_stain(game)
 	game.continue_from_formula()
 	game.flip_garment()
 	_expect(not game.sort_current("dark"), "Wrong basket must reject garment")
 	_expect(game.hearts == 2 and game.garment_index == 0, "Wrong basket should cost a heart without advancing")
+	for garment in GameState.GARMENTS:
+		game.sort_current(garment.group)
+	_expect(not game.select_wash_group("dark"), "Dark load should not wash before lighter loads")
+	_expect(game.hearts == 1, "Wrong wash order should cost a heart")
+	game.select_wash_group("white")
+	_expect(not game.run_wash_program("delicate"), "Wrong program should be rejected")
+	_expect(game.hearts == 0 and game.wash_index == 0, "Wrong program should cost a heart without washing")
 
 func _test_responsive_layouts() -> void:
 	var viewports := [Vector2(320, 568), Vector2(390, 844), Vector2(768, 1024), Vector2(1366, 768)]
@@ -80,3 +96,15 @@ func _test_drag_drop_contract() -> void:
 	_expect(basket._can_drop_data(Vector2.ZERO, {"kind": "garment", "index": 0}), "Basket should accept garment drag payload")
 	_expect(not basket._can_drop_data(Vector2.ZERO, {"kind": "product"}), "Basket should reject unrelated drag payload")
 	basket.free()
+
+func _complete_stain(game) -> void:
+	if game.stain_step == GameState.STAIN_PRODUCT_ONE:
+		game.toggle_product("glycerin")
+		game.apply_formula()
+	if game.stain_step == GameState.STAIN_SOFTEN:
+		game.perform_stain_action("soften")
+	if game.stain_step == GameState.STAIN_PRODUCT_TWO:
+		game.toggle_product("liquid_soap")
+		game.apply_formula()
+	while game.stain_step == GameState.STAIN_DAB:
+		game.perform_stain_action("dab")

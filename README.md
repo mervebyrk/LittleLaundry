@@ -6,10 +6,10 @@ Little Laundry, çamaşır bakımını küçük dokunsal bulmacalara dönüştü
 
 Mevcut prototip şu akışı baştan sona oynatır:
 
-1. Kurumuş kahve lekesi için doğru iki aşamalı formülü seçme
+1. Kurumuş kahve lekesinde ürün, bekletme, temizleyici ve tampon hareketini doğru sırayla uygulama
 2. Kıyafeti yıkamaya hazırlamak için ters çevirme
 3. Beş parçayı Beyazlar, Renkliler ve Koyular sepetlerine ayırma
-4. Sepetleri açıktan koyuya doğru sırayla yıkama
+4. Sepetleri açıktan koyuya seçip yükün içeriğine uygun Normal veya Hassas programda yıkama
 5. Temiz parçaları kurutma
 6. Kuruyan parçaları katlama
 7. Parça bazlı teslim fişi ve ödeme

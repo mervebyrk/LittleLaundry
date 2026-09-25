@@ -11,8 +11,14 @@ const PHASE_DRY := "dry"
 const PHASE_FOLD := "fold"
 const PHASE_DELIVERY := "delivery"
 
-const FORMULA: Array[String] = ["glycerin", "liquid_soap"]
 const WASH_ORDER: Array[String] = ["white", "colored", "dark"]
+const WASH_PROGRAMS := {"white": "normal", "colored": "delicate", "dark": "delicate"}
+
+const STAIN_PRODUCT_ONE := 0
+const STAIN_SOFTEN := 1
+const STAIN_PRODUCT_TWO := 2
+const STAIN_DAB := 3
+const STAIN_COMPLETE := 4
 
 const PRODUCTS := {
 	"glycerin": {"name": "Gliserin", "color": Color("#9dbed8")},
@@ -35,7 +41,9 @@ var phase := PHASE_FORMULA
 var hearts := 3
 var coins := 12
 var stain_progress := 0
-var selected_products: Array[String] = []
+var stain_step := STAIN_PRODUCT_ONE
+var stain_dab_count := 0
+var selected_product := ""
 var stock := {
 	"glycerin": 4,
 	"liquid_soap": 6,
@@ -47,52 +55,85 @@ var stock := {
 var garment_index := 0
 var sorted := {"white": [], "colored": [], "dark": []}
 var wash_index := 0
+var selected_wash_group := ""
 var dry_index := 0
 var fold_index := 0
-var feedback := "Kurumuş kahve için iki ürünü doğru sırayla seç."
+var feedback := "Kurumuş kahveyi önce doğru ürünle yumuşat."
 
 func toggle_product(product_id: String) -> void:
 	if phase != PHASE_FORMULA or not PRODUCTS.has(product_id):
 		return
-	if selected_products.has(product_id):
-		selected_products.erase(product_id)
-	elif selected_products.size() < 2:
-		selected_products.append(product_id)
-	feedback = "Seçim: " + _selected_product_names()
+	if stain_step != STAIN_PRODUCT_ONE and stain_step != STAIN_PRODUCT_TWO:
+		return
+	selected_product = "" if selected_product == product_id else product_id
+	feedback = "Seçim: " + (PRODUCTS[selected_product].name if not selected_product.is_empty() else "—")
 	changed.emit()
 
 func apply_formula() -> bool:
-	if phase != PHASE_FORMULA or selected_products.size() != 2:
-		feedback = "Uygulamak için iki ürünü sırayla seç."
+	if phase != PHASE_FORMULA or (stain_step != STAIN_PRODUCT_ONE and stain_step != STAIN_PRODUCT_TWO):
+		return false
+	if selected_product.is_empty():
+		feedback = "Önce raftan bir ürün seç."
+		changed.emit()
+		return false
+	if stock[selected_product] <= 0:
+		feedback = PRODUCTS[selected_product].name + " bitmiş."
 		changed.emit()
 		return false
 
-	for product_id in selected_products:
-		if stock[product_id] <= 0:
-			feedback = PRODUCTS[product_id].name + " bitmiş."
+	stock[selected_product] -= 1
+	var expected := "glycerin" if stain_step == STAIN_PRODUCT_ONE else "liquid_soap"
+	if selected_product != expected:
+		feedback = PRODUCTS[selected_product].name + " bu adımda işe yaramadı; bir doz harcandı."
+		selected_product = ""
+		changed.emit()
+		return false
+
+	if stain_step == STAIN_PRODUCT_ONE:
+		stain_step = STAIN_SOFTEN
+		stain_progress = 25
+		feedback = "Gliserin uygulandı. Kurumuş lekeyi yumuşat."
+	else:
+		stain_step = STAIN_DAB
+		stain_progress = 70
+		feedback = "Sabun köpürdü. Ovma; bastırıp kaldır."
+	selected_product = ""
+	changed.emit()
+	return true
+
+func perform_stain_action(action_id: String) -> bool:
+	if phase != PHASE_FORMULA:
+		return false
+	if stain_step == STAIN_SOFTEN:
+		if action_id != "soften":
+			stain_progress = maxi(0, stain_progress - 10)
+			feedback = "Kurumuş lekeyi ovmak yayar. Önce yumuşat."
 			changed.emit()
 			return false
-
-	for product_id in selected_products:
-		stock[product_id] -= 1
-
-	if selected_products == FORMULA:
-		stain_progress = 100
-		feedback = "Kahve lekesi tamamen çıktı!"
-		selected_products.clear()
+		stain_step = STAIN_PRODUCT_TWO
+		stain_progress = 45
+		feedback = "Leke yumuşadı. Şimdi temizleyici ürünü seç."
 		changed.emit()
 		return true
-
-	if selected_products.has("vinegar") and selected_products.has("baking_soda"):
-		feedback = "Karışım köpürdü ama etkisizleşti. İki doz harcandı."
-	else:
-		feedback = "Bu sıra kahve lekesinde işe yaramadı."
-	selected_products.clear()
-	changed.emit()
+	if stain_step == STAIN_DAB:
+		if action_id != "dab":
+			stain_progress = maxi(50, stain_progress - 10)
+			feedback = "Ovma lekeyi büyütür. Bezi bastırıp kaldır."
+			changed.emit()
+			return false
+		stain_dab_count += 1
+		stain_progress = mini(100, 70 + stain_dab_count * 10)
+		if stain_dab_count >= 3:
+			stain_step = STAIN_COMPLETE
+			feedback = "Kahve lekesi tamamen çıktı!"
+		else:
+			feedback = "Güzel! Aynı hareketi %d kez daha yap." % (3 - stain_dab_count)
+		changed.emit()
+		return true
 	return false
 
 func continue_from_formula() -> bool:
-	if phase != PHASE_FORMULA or stain_progress < 100:
+	if phase != PHASE_FORMULA or stain_step != STAIN_COMPLETE:
 		return false
 	phase = PHASE_PREPARE
 	feedback = "Lekeli gömleği yıkamadan önce ters çevir."
@@ -127,7 +168,7 @@ func sort_current(group: String) -> bool:
 	changed.emit()
 	return true
 
-func wash_group(group: String) -> bool:
+func select_wash_group(group: String) -> bool:
 	if phase != PHASE_WASH or wash_index >= WASH_ORDER.size():
 		return false
 	var expected := WASH_ORDER[wash_index]
@@ -136,8 +177,22 @@ func wash_group(group: String) -> bool:
 		feedback = "Renk akmasını önlemek için açıktan koyuya ilerle."
 		changed.emit()
 		return false
+	selected_wash_group = group
+	feedback = "%s yükü seçildi. Kumaşa uygun programı seç." % _group_name(group)
+	changed.emit()
+	return true
 
+func run_wash_program(program: String) -> bool:
+	if phase != PHASE_WASH or selected_wash_group.is_empty():
+		return false
+	var expected: String = WASH_PROGRAMS[selected_wash_group]
+	if program != expected:
+		hearts = maxi(0, hearts - 1)
+		feedback = "Bu yük %s program istiyor." % ("Hassas" if expected == "delicate" else "Normal")
+		changed.emit()
+		return false
 	wash_index += 1
+	selected_wash_group = ""
 	if wash_index == WASH_ORDER.size():
 		phase = PHASE_DRY
 		feedback = "Temiz parçaları tek tek kurumaya as."
@@ -145,6 +200,9 @@ func wash_group(group: String) -> bool:
 		feedback = "Sıradaki yükü seç."
 	changed.emit()
 	return true
+
+func wash_group(group: String) -> bool:
+	return select_wash_group(group)
 
 func dry_current() -> bool:
 	if phase != PHASE_DRY or dry_index >= GARMENTS.size():
@@ -197,20 +255,18 @@ func reset() -> void:
 	hearts = 3
 	coins = 12
 	stain_progress = 0
-	selected_products.clear()
+	stain_step = STAIN_PRODUCT_ONE
+	stain_dab_count = 0
+	selected_product = ""
 	stock = {"glycerin": 4, "liquid_soap": 6, "salt": 6, "vinegar": 5, "baking_soda": 5, "alcohol": 4}
 	garment_index = 0
 	sorted = {"white": [], "colored": [], "dark": []}
 	wash_index = 0
+	selected_wash_group = ""
 	dry_index = 0
 	fold_index = 0
-	feedback = "Kurumuş kahve için iki ürünü doğru sırayla seç."
+	feedback = "Kurumuş kahveyi önce doğru ürünle yumuşat."
 	changed.emit()
 
-func _selected_product_names() -> String:
-	if selected_products.is_empty():
-		return "—"
-	var names: Array[String] = []
-	for product_id in selected_products:
-		names.append(PRODUCTS[product_id].name)
-	return " → ".join(names)
+func _group_name(group: String) -> String:
+	return {"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}.get(group, group)

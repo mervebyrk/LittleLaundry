@@ -143,8 +143,8 @@ func _render() -> void:
 			_render_delivery()
 
 func _render_formula() -> void:
-	step_label.text = "1 / 7  •  LEKE FORMÜLÜ"
-	_title("Kurumuş kahveyi çıkar", "Önce yumuşat, sonra soğuk suyla köpürt.")
+	step_label.text = "1 / 7  •  LEKE ÇIKAR"
+	_title("Kurumuş kahveyi çıkar", "Ürünü ve kumaş hareketini doğru sırayla uygula.")
 	_garment_card("BEYAZ GÖMLEK", Color("#e9e4da"), "KAHVE", Color("#8b593d"), COFFEE_SHIRT_TEXTURE)
 
 	var progress := ProgressBar.new()
@@ -154,7 +154,42 @@ func _render_formula() -> void:
 	progress.add_theme_stylebox_override("background", _panel_style(Color("#e2d6c3"), 8))
 	progress.add_theme_stylebox_override("fill", _panel_style(GOLD, 8))
 	content.add_child(progress)
+	var stage := Label.new()
+	stage.text = _stain_stage_text()
+	stage.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stage.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stage.add_theme_font_size_override("font_size", 16)
+	stage.add_theme_color_override("font_color", INK)
+	content.add_child(stage)
 
+	if game.stain_step == GameState.STAIN_PRODUCT_ONE or game.stain_step == GameState.STAIN_PRODUCT_TWO:
+		_render_product_picker()
+	elif game.stain_step == GameState.STAIN_SOFTEN:
+		var soften := _button("10 DK YUMUŞAT", GREEN)
+		soften.pressed.connect(game.perform_stain_action.bind("soften"))
+		content.add_child(soften)
+		var rub_early := _button("OV", RED)
+		rub_early.pressed.connect(game.perform_stain_action.bind("rub"))
+		content.add_child(rub_early)
+	elif game.stain_step == GameState.STAIN_DAB:
+		var dab_count := Label.new()
+		dab_count.text = "Tampon hareketi  %d / 3" % game.stain_dab_count
+		dab_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		dab_count.add_theme_color_override("font_color", MUTED)
+		content.add_child(dab_count)
+		var dab := _button("BASTIR VE KALDIR", GREEN)
+		dab.custom_minimum_size.y = 68
+		dab.pressed.connect(game.perform_stain_action.bind("dab"))
+		content.add_child(dab)
+		var rub := _button("OVMA", RED)
+		rub.pressed.connect(game.perform_stain_action.bind("rub"))
+		content.add_child(rub)
+	elif game.stain_step == GameState.STAIN_COMPLETE:
+		var next := _button("TERS ÇEVİRMEYE GEÇ  →", WOOD)
+		next.pressed.connect(game.continue_from_formula)
+		content.add_child(next)
+
+func _render_product_picker() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
@@ -162,19 +197,27 @@ func _render_formula() -> void:
 	content.add_child(grid)
 	for product_id in GameState.PRODUCTS:
 		var product: Dictionary = GameState.PRODUCTS[product_id]
-		var selected: bool = game.selected_products.has(product_id)
+		var selected: bool = game.selected_product == product_id
 		var button := _button("%s  ·  %d doz" % [product.name, game.stock[product_id]], product.color if not selected else GOLD)
 		button.pressed.connect(game.toggle_product.bind(product_id))
 		grid.add_child(button)
-
-	var apply := _button("UYGULA", GREEN)
-	apply.disabled = game.selected_products.size() != 2
+	var apply := _button("ÜRÜNÜ UYGULA", GREEN)
+	apply.disabled = game.selected_product.is_empty()
 	apply.pressed.connect(game.apply_formula)
 	content.add_child(apply)
-	if game.stain_progress == 100:
-		var next := _button("TERS ÇEVİRMEYE GEÇ  →", WOOD)
-		next.pressed.connect(game.continue_from_formula)
-		content.add_child(next)
+
+func _stain_stage_text() -> String:
+	match game.stain_step:
+		GameState.STAIN_PRODUCT_ONE:
+			return "1. Kurumuş lekeyi yumuşatacak ürünü seç"
+		GameState.STAIN_SOFTEN:
+			return "2. Ürünün kumaşa işlemesini bekle"
+		GameState.STAIN_PRODUCT_TWO:
+			return "3. Soğuk suyla köpürecek temizleyiciyi seç"
+		GameState.STAIN_DAB:
+			return "4. Ovma; temiz bezi bastırıp kaldır"
+		_:
+			return "Leke temizlendi"
 
 func _render_prepare() -> void:
 	step_label.text = "2 / 7  •  HAZIRLA"
@@ -231,7 +274,7 @@ func _render_sort() -> void:
 
 func _render_wash() -> void:
 	step_label.text = "4 / 7  •  SIRAYLA YIKA"
-	_title("Yük sırasını seç", "Makine her seferinde tek bir sepet yıkar.")
+	_title("Yükü ve programı seç", "Açıktan koyuya ilerle; hassas parçaları koru.")
 	var washer := TextureRect.new()
 	washer.texture = WASHER_TEXTURE
 	washer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -254,10 +297,28 @@ func _render_wash() -> void:
 		var group: String = GameState.WASH_ORDER[index]
 		var label: String = "✓ " + names[group] if index < game.wash_index else names[group]
 		var button := _button(label, colors[group])
-		button.disabled = index < game.wash_index
+		button.disabled = index < game.wash_index or not game.selected_wash_group.is_empty()
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(game.wash_group.bind(group))
+		button.pressed.connect(game.select_wash_group.bind(group))
 		row.add_child(button)
+	if not game.selected_wash_group.is_empty():
+		var program_title := Label.new()
+		program_title.text = "Program seç"
+		program_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		program_title.add_theme_font_size_override("font_size", 18)
+		program_title.add_theme_color_override("font_color", INK)
+		content.add_child(program_title)
+		var programs := HBoxContainer.new()
+		programs.add_theme_constant_override("separation", 8)
+		content.add_child(programs)
+		var normal := _button("NORMAL", Color("#9dbed8"))
+		normal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		normal.pressed.connect(game.run_wash_program.bind("normal"))
+		programs.add_child(normal)
+		var delicate := _button("HASSAS", Color("#d9a3a0"))
+		delicate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		delicate.pressed.connect(game.run_wash_program.bind("delicate"))
+		programs.add_child(delicate)
 
 func _render_dry() -> void:
 	step_label.text = "5 / 7  •  KURUT"
