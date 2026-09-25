@@ -3,6 +3,7 @@ extends Control
 const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
 const SaveData = preload("res://scripts/save_data.gd")
+const FeedbackFX = preload("res://scripts/feedback_fx.gd")
 const DragSource = preload("res://scripts/draggable_garment.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
 const FoldSwipePad = preload("res://scripts/swipe_pad.gd")
@@ -30,12 +31,16 @@ var shell_margin: MarginContainer
 var root_layout: VBoxContainer
 var nav_buttons := {}
 var active_view := "game"
+var feedback_fx
 
 func _ready() -> void:
 	game = GameState.new()
 	SaveData.load_from_disk(game)
 	game.changed.connect(_render)
 	game.save_requested.connect(_save_progress)
+	game.feedback_event.connect(_on_feedback_event)
+	feedback_fx = FeedbackFX.new()
+	add_child(feedback_fx)
 	_build_shell()
 	_apply_responsive_layout()
 	get_viewport().size_changed.connect(_apply_responsive_layout)
@@ -183,6 +188,9 @@ func _set_active_view(view_id: String) -> void:
 
 func _save_progress() -> void:
 	SaveData.save_to_disk(game)
+
+func _on_feedback_event(success: bool, intensity: String) -> void:
+	feedback_fx.play(success, intensity, feedback_label, self)
 
 func _render_atlas() -> void:
 	step_label.text = "LEKE ATLASI"

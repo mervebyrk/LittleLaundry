@@ -32,6 +32,8 @@ Meta ilerleme de kullanılabilir durumdadır:
 - Tam ekranı oran bozmadan dolduran, kırpılabilir arka plan katmanı
 - Ayırma ekranında sürükle-bırak ve dokunma ile çalışan hibrit giriş
 - Katlamada sürükleme hareketi ve erişilebilir dokunma alternatifi
+- Doğru/yanlış hamleler için prosedürel ses, panel animasyonu ve mobil haptik
+- Teslim tamamlandığında kod tabanlı konfeti efekti
 
 İlk üretilen oyun görselleri `assets/generated/` klasöründedir. Görsel yön ve üretim notları `docs/visual-direction.md` dosyasında tutulur.
 
@@ -53,6 +55,6 @@ Godot 4.6 ile `project.godot` dosyasını açın veya:
 
 - Diğer kıyafet ve ürün assetlerini üretmek
 - Kurutma ve katlama animasyonlarını geliştirmek
-- Ses, parçacık ve dokunsal geri bildirim eklemek
+- Ses ayarları ve sessize alma seçeneği eklemek
 - Çamaşır Odası geliştirmeleri
 - Mobil export profilleri

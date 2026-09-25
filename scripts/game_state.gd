@@ -3,6 +3,7 @@ extends RefCounted
 
 signal changed
 signal save_requested
+signal feedback_event(success: bool, intensity: String)
 
 const PHASE_FORMULA := "formula"
 const PHASE_PREPARE := "prepare"
@@ -114,6 +115,7 @@ func apply_formula() -> bool:
 	if stock[selected_product] <= 0:
 		feedback = PRODUCTS[selected_product].name + " bitmiş."
 		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 
 	stock[selected_product] -= 1
@@ -123,6 +125,7 @@ func apply_formula() -> bool:
 		feedback = PRODUCTS[selected_product].name + " bu adımda işe yaramadı; bir doz harcandı."
 		selected_product = ""
 		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 
 	if stain_step == STAIN_PRODUCT_ONE:
@@ -135,6 +138,7 @@ func apply_formula() -> bool:
 		feedback = "%s uygulandı. Son bakım hareketini yap." % PRODUCTS[expected].name
 	selected_product = ""
 	changed.emit()
+	feedback_event.emit(true, "light")
 	return true
 
 func perform_stain_action(action_id: String) -> bool:
@@ -146,17 +150,20 @@ func perform_stain_action(action_id: String) -> bool:
 			stain_progress = maxi(0, stain_progress - 10)
 			feedback = stain.warning
 			changed.emit()
+			feedback_event.emit(false, "error")
 			return false
 		stain_step = STAIN_PRODUCT_TWO
 		stain_progress = 45
 		feedback = "İlk işlem tamam. Şimdi ikinci ürünü seç."
 		changed.emit()
+		feedback_event.emit(true, "light")
 		return true
 	if stain_step == STAIN_ACTION_TWO:
 		if action_id != stain.action_two:
 			stain_progress = maxi(50, stain_progress - 10)
 			feedback = stain.warning
 			changed.emit()
+			feedback_event.emit(false, "error")
 			return false
 		stain_action_count += 1
 		var repeats: int = stain.action_repeats
@@ -170,6 +177,7 @@ func perform_stain_action(action_id: String) -> bool:
 		else:
 			feedback = "Güzel! Aynı hareketi %d kez daha yap." % (repeats - stain_action_count)
 		changed.emit()
+		feedback_event.emit(true, "complete" if stain_step == STAIN_COMPLETE else "light")
 		return true
 	return false
 
@@ -197,6 +205,7 @@ func sort_current(group: String) -> bool:
 		hearts = maxi(0, hearts - 1)
 		feedback = garment.name + " bu sepete ait değil."
 		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 
 	sorted[group].append(garment.name)
@@ -207,6 +216,7 @@ func sort_current(group: String) -> bool:
 	else:
 		feedback = GARMENTS[garment_index].name + " hangi sepete ait?"
 	changed.emit()
+	feedback_event.emit(true, "light")
 	return true
 
 func select_wash_group(group: String) -> bool:
@@ -217,10 +227,12 @@ func select_wash_group(group: String) -> bool:
 		hearts = maxi(0, hearts - 1)
 		feedback = "Renk akmasını önlemek için açıktan koyuya ilerle."
 		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 	selected_wash_group = group
 	feedback = "%s yükü seçildi. Kumaşa uygun programı seç." % _group_name(group)
 	changed.emit()
+	feedback_event.emit(true, "light")
 	return true
 
 func run_wash_program(program: String) -> bool:
@@ -231,6 +243,7 @@ func run_wash_program(program: String) -> bool:
 		hearts = maxi(0, hearts - 1)
 		feedback = "Bu yük %s program istiyor." % ("Hassas" if expected == "delicate" else "Normal")
 		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 	wash_index += 1
 	selected_wash_group = ""
@@ -240,6 +253,7 @@ func run_wash_program(program: String) -> bool:
 	else:
 		feedback = "Sıradaki yükü seç."
 	changed.emit()
+	feedback_event.emit(true, "complete")
 	return true
 
 func wash_group(group: String) -> bool:
@@ -253,6 +267,7 @@ func dry_current(method: String) -> bool:
 		hearts = maxi(0, hearts - 1)
 		feedback = "%s için doğru kurutma: %s." % [garment.name, "Düz ser" if garment.dry_method == "flat" else "İpe as"]
 		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 	dry_index += 1
 	if dry_index == GARMENTS.size():
@@ -261,6 +276,7 @@ func dry_current(method: String) -> bool:
 	else:
 		feedback = GARMENTS[dry_index].name + " kurumaya hazır."
 	changed.emit()
+	feedback_event.emit(true, "light")
 	return true
 
 func fold_current(direction: String) -> bool:
@@ -273,11 +289,13 @@ func fold_current(direction: String) -> bool:
 		hearts = maxi(0, hearts - 1)
 		feedback = "Kat izi yanlış yönde. Sıradaki hareket: %s." % _direction_name(expected)
 		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 	fold_step += 1
 	if fold_step < sequence.size():
 		feedback = "%s: %d / %d kat tamamlandı." % [garment.name, fold_step, sequence.size()]
 		changed.emit()
+		feedback_event.emit(true, "light")
 		return true
 	fold_index += 1
 	fold_step = 0
@@ -290,6 +308,7 @@ func fold_current(direction: String) -> bool:
 	else:
 		feedback = GARMENTS[fold_index].name + " sırada."
 	changed.emit()
+	feedback_event.emit(true, "celebrate" if phase == PHASE_DELIVERY else "complete")
 	return true
 
 func current_drying_garment() -> Dictionary:
@@ -320,16 +339,19 @@ func buy_product(product_id: String) -> bool:
 	if stock[product_id] + package_doses > max_doses:
 		feedback = "%s rafı zaten dolu." % product.name
 		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 	if coins < product.price:
 		feedback = "%s için yeterli altının yok." % product.name
 		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 	coins -= product.price
 	stock[product_id] += package_doses
 	feedback = "%s alındı: +%d doz." % [product.name, package_doses]
 	changed.emit()
 	save_requested.emit()
+	feedback_event.emit(true, "complete")
 	return true
 
 func current_garment() -> Dictionary:

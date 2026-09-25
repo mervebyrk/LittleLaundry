@@ -5,6 +5,7 @@ const Responsive = preload("res://scripts/responsive_layout.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
 const SwipePad = preload("res://scripts/swipe_pad.gd")
 const SaveData = preload("res://scripts/save_data.gd")
+const FeedbackFX = preload("res://scripts/feedback_fx.gd")
 
 var failures := 0
 
@@ -17,8 +18,9 @@ func _init() -> void:
 	_test_dry_fold_and_swipes()
 	_test_meta_progress_and_save_data()
 	_test_all_stain_formulas()
+	_test_feedback_assets()
 	if failures == 0:
-		print("PASS: 8 Little Laundry gameplay, meta and layout checks")
+		print("PASS: 9 Little Laundry gameplay, feedback and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -154,6 +156,20 @@ func _test_all_stain_formulas() -> void:
 		_expect(game.stain_step == GameState.STAIN_COMPLETE, "%s formula should complete" % stain.name)
 		_expect(game.stain_progress == 100, "%s should reach full progress" % stain.name)
 		_expect(game.discovered_stains.has(stain.id), "%s should unlock its atlas entry" % stain.name)
+
+func _test_feedback_assets() -> void:
+	var success_tone := FeedbackFX.build_tone(660.0, 0.1, 0.2)
+	var error_tone := FeedbackFX.build_tone(190.0, 0.16, 0.2)
+	_expect(success_tone.data.size() > 0, "Success tone should contain PCM data")
+	_expect(error_tone.data.size() > success_tone.data.size(), "Longer error tone should contain more PCM data")
+	var game := GameState.new()
+	var results: Array[bool] = []
+	game.feedback_event.connect(func(success: bool, _intensity: String) -> void: results.append(success))
+	game.toggle_product("vinegar")
+	game.apply_formula()
+	game.toggle_product("glycerin")
+	game.apply_formula()
+	_expect(results == [false, true], "Game actions should emit error and success feedback events")
 
 func _complete_stain(game) -> void:
 	var stain: Dictionary = game.current_stain()
