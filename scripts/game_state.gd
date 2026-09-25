@@ -30,11 +30,11 @@ const PRODUCTS := {
 }
 
 const GARMENTS: Array[Dictionary] = [
-	{"name": "Beyaz gömlek", "group": "white", "delicate": false, "color": Color("#eee9df")},
-	{"name": "İpek bluz", "group": "colored", "delicate": true, "color": Color("#d98f8b")},
-	{"name": "Tişört", "group": "colored", "delicate": false, "color": Color("#d66b58")},
-	{"name": "Yün kazak", "group": "dark", "delicate": true, "color": Color("#60705a")},
-	{"name": "Kot", "group": "dark", "delicate": false, "color": Color("#587a9b")},
+	{"name": "Beyaz gömlek", "group": "white", "delicate": false, "dry_method": "hang", "fold": ["left", "right", "up"], "color": Color("#eee9df")},
+	{"name": "İpek bluz", "group": "colored", "delicate": true, "dry_method": "hang", "fold": ["left", "right", "up"], "color": Color("#d98f8b")},
+	{"name": "Tişört", "group": "colored", "delicate": false, "dry_method": "hang", "fold": ["left", "right", "up"], "color": Color("#d66b58")},
+	{"name": "Yün kazak", "group": "dark", "delicate": true, "dry_method": "flat", "fold": ["left", "right", "up"], "color": Color("#60705a")},
+	{"name": "Kot", "group": "dark", "delicate": false, "dry_method": "hang", "fold": ["right", "up", "up"], "color": Color("#587a9b")},
 ]
 
 var phase := PHASE_FORMULA
@@ -58,6 +58,7 @@ var wash_index := 0
 var selected_wash_group := ""
 var dry_index := 0
 var fold_index := 0
+var fold_step := 0
 var feedback := "Kurumuş kahveyi önce doğru ürünle yumuşat."
 
 func toggle_product(product_id: String) -> void:
@@ -204,8 +205,14 @@ func run_wash_program(program: String) -> bool:
 func wash_group(group: String) -> bool:
 	return select_wash_group(group)
 
-func dry_current() -> bool:
+func dry_current(method: String) -> bool:
 	if phase != PHASE_DRY or dry_index >= GARMENTS.size():
+		return false
+	var garment: Dictionary = GARMENTS[dry_index]
+	if method != garment.dry_method:
+		hearts = maxi(0, hearts - 1)
+		feedback = "%s için doğru kurutma: %s." % [garment.name, "Düz ser" if garment.dry_method == "flat" else "İpe as"]
+		changed.emit()
 		return false
 	dry_index += 1
 	if dry_index == GARMENTS.size():
@@ -216,10 +223,24 @@ func dry_current() -> bool:
 	changed.emit()
 	return true
 
-func fold_current() -> bool:
+func fold_current(direction: String) -> bool:
 	if phase != PHASE_FOLD or fold_index >= GARMENTS.size():
 		return false
+	var garment: Dictionary = GARMENTS[fold_index]
+	var sequence: Array = garment.fold
+	var expected: String = sequence[fold_step]
+	if direction != expected:
+		hearts = maxi(0, hearts - 1)
+		feedback = "Kat izi yanlış yönde. Sıradaki hareket: %s." % _direction_name(expected)
+		changed.emit()
+		return false
+	fold_step += 1
+	if fold_step < sequence.size():
+		feedback = "%s: %d / %d kat tamamlandı." % [garment.name, fold_step, sequence.size()]
+		changed.emit()
+		return true
 	fold_index += 1
+	fold_step = 0
 	if fold_index == GARMENTS.size():
 		phase = PHASE_DELIVERY
 		coins += calculate_payment()
@@ -265,8 +286,12 @@ func reset() -> void:
 	selected_wash_group = ""
 	dry_index = 0
 	fold_index = 0
+	fold_step = 0
 	feedback = "Kurumuş kahveyi önce doğru ürünle yumuşat."
 	changed.emit()
 
 func _group_name(group: String) -> String:
 	return {"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}.get(group, group)
+
+func _direction_name(direction: String) -> String:
+	return {"left": "sola", "right": "sağa", "up": "yukarı", "down": "aşağı"}.get(direction, direction)

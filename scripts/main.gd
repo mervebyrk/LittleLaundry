@@ -4,6 +4,7 @@ const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
 const DragSource = preload("res://scripts/draggable_garment.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
+const FoldSwipePad = preload("res://scripts/swipe_pad.gd")
 const BACKGROUND_TEXTURE = preload("res://assets/generated/laundry_room_background.png")
 const COFFEE_SHIRT_TEXTURE = preload("res://assets/generated/white_shirt_coffee.png")
 const BASKETS_TEXTURE = preload("res://assets/generated/laundry_baskets.png")
@@ -322,7 +323,7 @@ func _render_wash() -> void:
 
 func _render_dry() -> void:
 	step_label.text = "5 / 7  •  KURUT"
-	_title("Temizleri kurut", "Parçaları havadar biçimde tek tek ipe as.")
+	_title("Doğru yöntemle kurut", "Kumaşın formunu koruyacak yöntemi seç.")
 	var garment: Dictionary = game.current_drying_garment()
 	_garment_card(garment.name.to_upper(), garment.color, "HASSAS" if garment.delicate else "TEMİZ", GOLD if garment.delicate else GREEN)
 	var progress := Label.new()
@@ -330,23 +331,47 @@ func _render_dry() -> void:
 	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	progress.add_theme_color_override("font_color", MUTED)
 	content.add_child(progress)
-	var hang := _button("KURUTMAYA AS", GREEN)
-	hang.pressed.connect(game.dry_current)
-	content.add_child(hang)
+	var methods := HBoxContainer.new()
+	methods.add_theme_constant_override("separation", 8)
+	content.add_child(methods)
+	var hang := _button("İPE AS", GREEN)
+	hang.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hang.pressed.connect(game.dry_current.bind("hang"))
+	methods.add_child(hang)
+	var flat := _button("DÜZ SER", Color("#9dbed8"))
+	flat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flat.pressed.connect(game.dry_current.bind("flat"))
+	methods.add_child(flat)
 
 func _render_fold() -> void:
 	step_label.text = "6 / 7  •  KATLA"
-	_title("Özenle katla", "Kurutulan parçaları teslim sepetine hazırla.")
+	_title("Kat izlerini takip et", "Parmağını doğru yönlere sırayla sürükle.")
 	var garment: Dictionary = game.current_folding_garment()
 	_garment_card(garment.name.to_upper(), garment.color, "KURU", GREEN)
 	var progress := Label.new()
-	progress.text = "%d / %d parça katlandı" % [game.fold_index, GameState.GARMENTS.size()]
+	progress.text = "%d / %d parça  •  %d / 3 kat" % [game.fold_index, GameState.GARMENTS.size(), game.fold_step]
 	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	progress.add_theme_color_override("font_color", MUTED)
 	content.add_child(progress)
-	var fold := _button("KATLA VE SEPETE KOY", WOOD)
-	fold.pressed.connect(game.fold_current)
-	content.add_child(fold)
+	var swipe_pad = FoldSwipePad.new()
+	swipe_pad.custom_minimum_size = Vector2(0, 130)
+	swipe_pad.add_theme_stylebox_override("panel", _panel_style(Color("#f6dfba"), 18, Color("#c18a5b"), 2))
+	swipe_pad.swiped.connect(game.fold_current)
+	content.add_child(swipe_pad)
+	var accessibility := Label.new()
+	accessibility.text = "Dokunma alternatifi"
+	accessibility.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	accessibility.add_theme_color_override("font_color", MUTED)
+	content.add_child(accessibility)
+	var directions := HBoxContainer.new()
+	directions.add_theme_constant_override("separation", 8)
+	content.add_child(directions)
+	for direction in ["left", "up", "right"]:
+		var labels := {"left": "← SOL", "up": "↑ YUKARI", "right": "SAĞ →"}
+		var button := _button(labels[direction], WOOD)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(game.fold_current.bind(direction))
+		directions.add_child(button)
 
 func _render_delivery() -> void:
 	step_label.text = "7 / 7  •  TESLİM VE ÖDEME"
