@@ -1,0 +1,297 @@
+extends Control
+
+const GameState = preload("res://scripts/game_state.gd")
+
+const CREAM := Color("#f7ecd8")
+const PAPER := Color("#fffaf0")
+const INK := Color("#4c4a43")
+const MUTED := Color("#817c70")
+const GREEN := Color("#667a57")
+const GOLD := Color("#e5a936")
+const WOOD := Color("#b9784d")
+const RED := Color("#c85f52")
+
+var game
+var content: VBoxContainer
+var feedback_label: Label
+var coins_label: Label
+var hearts_label: Label
+var step_label: Label
+
+func _ready() -> void:
+	game = GameState.new()
+	game.changed.connect(_render)
+	_build_shell()
+	_render()
+
+func _build_shell() -> void:
+	var background := ColorRect.new()
+	background.color = CREAM
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 18)
+	add_child(margin)
+
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 12)
+	margin.add_child(root)
+
+	var header := PanelContainer.new()
+	header.add_theme_stylebox_override("panel", _panel_style(Color("#fff7e8"), 18, Color("#d8b98c")))
+	root.add_child(header)
+	var header_row := HBoxContainer.new()
+	header_row.add_theme_constant_override("separation", 8)
+	header.add_child(header_row)
+	var brand := Label.new()
+	brand.text = "Little Laundry"
+	brand.add_theme_font_size_override("font_size", 22)
+	brand.add_theme_color_override("font_color", GREEN)
+	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_row.add_child(brand)
+	coins_label = Label.new()
+	header_row.add_child(coins_label)
+	hearts_label = Label.new()
+	header_row.add_child(hearts_label)
+
+	step_label = Label.new()
+	step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	step_label.add_theme_font_size_override("font_size", 13)
+	step_label.add_theme_color_override("font_color", MUTED)
+	root.add_child(step_label)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+	content = VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 12)
+	scroll.add_child(content)
+
+	feedback_label = Label.new()
+	feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	feedback_label.custom_minimum_size = Vector2(0, 52)
+	feedback_label.add_theme_font_size_override("font_size", 14)
+	feedback_label.add_theme_color_override("font_color", INK)
+	feedback_label.add_theme_stylebox_override("normal", _panel_style(Color("#fff6dc"), 12, Color("#e1c991")))
+	root.add_child(feedback_label)
+
+func _render() -> void:
+	for child in content.get_children():
+		child.queue_free()
+	coins_label.text = "★ %d" % game.coins
+	hearts_label.text = "♥ %d" % game.hearts
+	feedback_label.text = game.feedback
+	match game.phase:
+		GameState.PHASE_FORMULA:
+			_render_formula()
+		GameState.PHASE_PREPARE:
+			_render_prepare()
+		GameState.PHASE_SORT:
+			_render_sort()
+		GameState.PHASE_WASH:
+			_render_wash()
+		GameState.PHASE_DELIVERY:
+			_render_delivery()
+
+func _render_formula() -> void:
+	step_label.text = "1 / 5  •  LEKE FORMÜLÜ"
+	_title("Kurumuş kahveyi çıkar", "Önce yumuşat, sonra soğuk suyla köpürt.")
+	_garment_card("BEYAZ GÖMLEK", Color("#e9e4da"), "KAHVE", Color("#8b593d"))
+
+	var progress := ProgressBar.new()
+	progress.value = game.stain_progress
+	progress.show_percentage = false
+	progress.custom_minimum_size = Vector2(0, 16)
+	progress.add_theme_stylebox_override("background", _panel_style(Color("#e2d6c3"), 8))
+	progress.add_theme_stylebox_override("fill", _panel_style(GOLD, 8))
+	content.add_child(progress)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	content.add_child(grid)
+	for product_id in GameState.PRODUCTS:
+		var product: Dictionary = GameState.PRODUCTS[product_id]
+		var selected: bool = game.selected_products.has(product_id)
+		var button := _button("%s  ·  %d doz" % [product.name, game.stock[product_id]], product.color if not selected else GOLD)
+		button.pressed.connect(game.toggle_product.bind(product_id))
+		grid.add_child(button)
+
+	var apply := _button("UYGULA", GREEN)
+	apply.disabled = game.selected_products.size() != 2
+	apply.pressed.connect(game.apply_formula)
+	content.add_child(apply)
+	if game.stain_progress == 100:
+		var next := _button("TERS ÇEVİRMEYE GEÇ  →", WOOD)
+		next.pressed.connect(game.continue_from_formula)
+		content.add_child(next)
+
+func _render_prepare() -> void:
+	step_label.text = "2 / 5  •  HAZIRLA"
+	_title("Ters çevir", "Renkleri ve baskıları yıkama sırasında koru.")
+	_garment_card("BEYAZ GÖMLEK", Color("#e7e2d8"), "ÖN YÜZ", Color("#9f8e79"))
+	var note := Label.new()
+	note.text = "↻  Kumaşı iç yüzü dışa gelecek şekilde çevir"
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 16)
+	note.add_theme_color_override("font_color", INK)
+	content.add_child(note)
+	var flip := _button("TERS ÇEVİR", GREEN)
+	flip.pressed.connect(game.flip_garment)
+	content.add_child(flip)
+
+func _render_sort() -> void:
+	step_label.text = "3 / 5  •  RENKLERİNE AYIR"
+	_title("Doğru sepete koy", "İpek ve yün kendi renk grubuna, file torbayla gider.")
+	var garment: Dictionary = game.current_garment()
+	_garment_card(garment.name.to_upper(), garment.color, "HASSAS" if garment.delicate else "GÜNLÜK", GOLD if garment.delicate else GREEN)
+	var count := Label.new()
+	count.text = "%d / %d parça" % [game.garment_index + 1, GameState.GARMENTS.size()]
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	count.add_theme_color_override("font_color", MUTED)
+	content.add_child(count)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 7)
+	content.add_child(row)
+	for group in ["white", "colored", "dark"]:
+		var titles := {"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}
+		var colors := {"white": Color("#ede8dc"), "colored": Color("#d98d8a"), "dark": Color("#69625e")}
+		var button := _button(titles[group], colors[group])
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(game.sort_current.bind(group))
+		row.add_child(button)
+
+func _render_wash() -> void:
+	step_label.text = "4 / 5  •  SIRAYLA YIKA"
+	_title("Yük sırasını seç", "Makine her seferinde tek bir sepet yıkar.")
+	var washer := PanelContainer.new()
+	washer.custom_minimum_size = Vector2(0, 250)
+	washer.add_theme_stylebox_override("panel", _panel_style(Color("#eee9df"), 26, Color("#b6aa99"), 3))
+	content.add_child(washer)
+	var washer_text := Label.new()
+	washer_text.text = "ÇAMAŞIR MAKİNESİ\n\n◯\n\n%d / 3 yük tamamlandı" % game.wash_index
+	washer_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	washer_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	washer_text.add_theme_font_size_override("font_size", 20)
+	washer_text.add_theme_color_override("font_color", INK)
+	washer.add_child(washer_text)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 7)
+	content.add_child(row)
+	var names := {"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}
+	var colors := {"white": Color("#ede8dc"), "colored": Color("#d98d8a"), "dark": Color("#69625e")}
+	for index in range(GameState.WASH_ORDER.size()):
+		var group: String = GameState.WASH_ORDER[index]
+		var label: String = "✓ " + names[group] if index < game.wash_index else names[group]
+		var button := _button(label, colors[group])
+		button.disabled = index < game.wash_index
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(game.wash_group.bind(group))
+		row.add_child(button)
+
+func _render_delivery() -> void:
+	step_label.text = "5 / 5  •  TESLİM VE ÖDEME"
+	_title("Sepet hazır!", "Temiz kıyafetler, mutlu hikâyeler.")
+	var receipt := PanelContainer.new()
+	receipt.add_theme_stylebox_override("panel", _panel_style(PAPER, 10, Color("#c9bca7")))
+	content.add_child(receipt)
+	var receipt_text := Label.new()
+	receipt_text.text = "TESLİM FİŞİ\n\nLekesi çıkan gömlek     20 altın\nTemiz gelen 4 parça     40 altın\n────────────────────\nTOPLAM                   60 altın"
+	receipt_text.add_theme_font_size_override("font_size", 16)
+	receipt_text.add_theme_color_override("font_color", INK)
+	receipt.add_child(receipt_text)
+	var earned := Label.new()
+	earned.text = "+60 ★"
+	earned.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	earned.add_theme_font_size_override("font_size", 36)
+	earned.add_theme_color_override("font_color", GOLD)
+	content.add_child(earned)
+	var replay := _button("YENİ SEPET", GREEN)
+	replay.pressed.connect(game.reset)
+	content.add_child(replay)
+
+func _title(title_text: String, subtitle: String) -> void:
+	var title := Label.new()
+	title.text = title_text
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 27)
+	title.add_theme_color_override("font_color", INK)
+	content.add_child(title)
+	var sub := Label.new()
+	sub.text = subtitle
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.add_theme_font_size_override("font_size", 14)
+	sub.add_theme_color_override("font_color", MUTED)
+	content.add_child(sub)
+
+func _garment_card(title_text: String, garment_color: Color, badge: String, badge_color: Color) -> void:
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(0, 210)
+	card.add_theme_stylebox_override("panel", _panel_style(Color("#ead2b0"), 20, Color("#c18a5b"), 2))
+	content.add_child(card)
+	var center := CenterContainer.new()
+	card.add_child(center)
+	var stack := VBoxContainer.new()
+	stack.custom_minimum_size = Vector2(230, 0)
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	center.add_child(stack)
+	var garment := PanelContainer.new()
+	garment.custom_minimum_size = Vector2(180, 105)
+	garment.add_theme_stylebox_override("panel", _panel_style(garment_color, 28, garment_color.darkened(0.2), 2))
+	stack.add_child(garment)
+	var label := Label.new()
+	label.text = title_text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_color_override("font_color", INK)
+	garment.add_child(label)
+	var badge_label := Label.new()
+	badge_label.text = badge
+	badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge_label.add_theme_font_size_override("font_size", 13)
+	badge_label.add_theme_color_override("font_color", badge_color)
+	stack.add_child(badge_label)
+
+func _button(label: String, color: Color) -> Button:
+	var button := Button.new()
+	button.text = label
+	button.custom_minimum_size = Vector2(0, 50)
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", INK)
+	button.add_theme_color_override("font_hover_color", INK)
+	button.add_theme_color_override("font_pressed_color", INK)
+	button.add_theme_stylebox_override("normal", _panel_style(color, 12, color.darkened(0.2)))
+	button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.08), 12, color.darkened(0.25), 2))
+	button.add_theme_stylebox_override("pressed", _panel_style(color.darkened(0.08), 12, color.darkened(0.25), 2))
+	button.add_theme_stylebox_override("disabled", _panel_style(Color("#d7d0c4"), 12, Color("#b9b0a3")))
+	return button
+
+func _panel_style(color: Color, radius: int, border_color := Color.TRANSPARENT, border_width := 0) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.corner_radius_top_left = radius
+	style.corner_radius_top_right = radius
+	style.corner_radius_bottom_left = radius
+	style.corner_radius_bottom_right = radius
+	style.border_color = border_color
+	style.border_width_left = border_width
+	style.border_width_top = border_width
+	style.border_width_right = border_width
+	style.border_width_bottom = border_width
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	return style
