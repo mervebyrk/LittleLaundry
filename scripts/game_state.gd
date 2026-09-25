@@ -7,6 +7,8 @@ const PHASE_FORMULA := "formula"
 const PHASE_PREPARE := "prepare"
 const PHASE_SORT := "sort"
 const PHASE_WASH := "wash"
+const PHASE_DRY := "dry"
+const PHASE_FOLD := "fold"
 const PHASE_DELIVERY := "delivery"
 
 const FORMULA: Array[String] = ["glycerin", "liquid_soap"]
@@ -45,6 +47,8 @@ var stock := {
 var garment_index := 0
 var sorted := {"white": [], "colored": [], "dark": []}
 var wash_index := 0
+var dry_index := 0
+var fold_index := 0
 var feedback := "Kurumuş kahve için iki ürünü doğru sırayla seç."
 
 func toggle_product(product_id: String) -> void:
@@ -135,13 +139,47 @@ func wash_group(group: String) -> bool:
 
 	wash_index += 1
 	if wash_index == WASH_ORDER.size():
-		phase = PHASE_DELIVERY
-		coins += calculate_payment()
-		feedback = "Sipariş teslim edildi. Eline sağlık!"
+		phase = PHASE_DRY
+		feedback = "Temiz parçaları tek tek kurumaya as."
 	else:
 		feedback = "Sıradaki yükü seç."
 	changed.emit()
 	return true
+
+func dry_current() -> bool:
+	if phase != PHASE_DRY or dry_index >= GARMENTS.size():
+		return false
+	dry_index += 1
+	if dry_index == GARMENTS.size():
+		phase = PHASE_FOLD
+		feedback = "Kuruyan parçaları düzgünce katla."
+	else:
+		feedback = GARMENTS[dry_index].name + " kurumaya hazır."
+	changed.emit()
+	return true
+
+func fold_current() -> bool:
+	if phase != PHASE_FOLD or fold_index >= GARMENTS.size():
+		return false
+	fold_index += 1
+	if fold_index == GARMENTS.size():
+		phase = PHASE_DELIVERY
+		coins += calculate_payment()
+		feedback = "Sipariş teslim edildi. Eline sağlık!"
+	else:
+		feedback = GARMENTS[fold_index].name + " sırada."
+	changed.emit()
+	return true
+
+func current_drying_garment() -> Dictionary:
+	if dry_index >= GARMENTS.size():
+		return {}
+	return GARMENTS[dry_index]
+
+func current_folding_garment() -> Dictionary:
+	if fold_index >= GARMENTS.size():
+		return {}
+	return GARMENTS[fold_index]
 
 func calculate_payment() -> int:
 	var payment := 0
@@ -164,6 +202,8 @@ func reset() -> void:
 	garment_index = 0
 	sorted = {"white": [], "colored": [], "dark": []}
 	wash_index = 0
+	dry_index = 0
+	fold_index = 0
 	feedback = "Kurumuş kahve için iki ürünü doğru sırayla seç."
 	changed.emit()
 
@@ -174,4 +214,3 @@ func _selected_product_names() -> String:
 	for product_id in selected_products:
 		names.append(PRODUCTS[product_id].name)
 	return " → ".join(names)
-

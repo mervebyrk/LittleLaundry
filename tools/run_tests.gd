@@ -2,6 +2,7 @@ extends SceneTree
 
 const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
+const BasketTarget = preload("res://scripts/drop_basket.gd")
 
 var failures := 0
 
@@ -10,8 +11,9 @@ func _init() -> void:
 	_test_sort_and_wash_flow()
 	_test_wrong_actions()
 	_test_responsive_layouts()
+	_test_drag_drop_contract()
 	if failures == 0:
-		print("PASS: 4 Little Laundry gameplay and layout checks")
+		print("PASS: 5 Little Laundry gameplay, input and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -40,7 +42,13 @@ func _test_sort_and_wash_flow() -> void:
 	_expect(game.phase == GameState.PHASE_WASH, "Sorting all garments should reach washing")
 	for group in GameState.WASH_ORDER:
 		_expect(game.wash_group(group), "Correct wash order should be accepted")
-	_expect(game.phase == GameState.PHASE_DELIVERY, "All loads should reach delivery")
+	_expect(game.phase == GameState.PHASE_DRY, "All loads should reach drying")
+	for _garment in GameState.GARMENTS:
+		_expect(game.dry_current(), "Each garment should be accepted for drying")
+	_expect(game.phase == GameState.PHASE_FOLD, "Drying all garments should reach folding")
+	for _garment in GameState.GARMENTS:
+		_expect(game.fold_current(), "Each garment should be accepted for folding")
+	_expect(game.phase == GameState.PHASE_DELIVERY, "Folding all garments should reach delivery")
 	_expect(game.coins == 72, "Delivery should add 60 coins")
 
 func _test_wrong_actions() -> void:
@@ -65,3 +73,10 @@ func _test_responsive_layouts() -> void:
 		_expect(layout.content_width + layout.gutter * 2.0 <= viewport.x + 0.01, "Layout must fit viewport width")
 	_expect(Responsive.metrics(Vector2(1366, 768)).wide, "Landscape viewport should be detected")
 	_expect(Responsive.metrics(Vector2(320, 568)).compact_height, "Short phone should use compact spacing")
+
+func _test_drag_drop_contract() -> void:
+	var basket := BasketTarget.new()
+	basket.group_id = "white"
+	_expect(basket._can_drop_data(Vector2.ZERO, {"kind": "garment", "index": 0}), "Basket should accept garment drag payload")
+	_expect(not basket._can_drop_data(Vector2.ZERO, {"kind": "product"}), "Basket should reject unrelated drag payload")
+	basket.free()

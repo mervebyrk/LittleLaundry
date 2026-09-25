@@ -2,8 +2,12 @@ extends Control
 
 const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
+const DragSource = preload("res://scripts/draggable_garment.gd")
+const BasketTarget = preload("res://scripts/drop_basket.gd")
 const BACKGROUND_TEXTURE = preload("res://assets/generated/laundry_room_background.png")
 const COFFEE_SHIRT_TEXTURE = preload("res://assets/generated/white_shirt_coffee.png")
+const BASKETS_TEXTURE = preload("res://assets/generated/laundry_baskets.png")
+const WASHER_TEXTURE = preload("res://assets/generated/washing_machine.png")
 
 const CREAM := Color("#f7ecd8")
 const PAPER := Color("#fffaf0")
@@ -131,11 +135,15 @@ func _render() -> void:
 			_render_sort()
 		GameState.PHASE_WASH:
 			_render_wash()
+		GameState.PHASE_DRY:
+			_render_dry()
+		GameState.PHASE_FOLD:
+			_render_fold()
 		GameState.PHASE_DELIVERY:
 			_render_delivery()
 
 func _render_formula() -> void:
-	step_label.text = "1 / 5  •  LEKE FORMÜLÜ"
+	step_label.text = "1 / 7  •  LEKE FORMÜLÜ"
 	_title("Kurumuş kahveyi çıkar", "Önce yumuşat, sonra soğuk suyla köpürt.")
 	_garment_card("BEYAZ GÖMLEK", Color("#e9e4da"), "KAHVE", Color("#8b593d"), COFFEE_SHIRT_TEXTURE)
 
@@ -169,7 +177,7 @@ func _render_formula() -> void:
 		content.add_child(next)
 
 func _render_prepare() -> void:
-	step_label.text = "2 / 5  •  HAZIRLA"
+	step_label.text = "2 / 7  •  HAZIRLA"
 	_title("Ters çevir", "Renkleri ve baskıları yıkama sırasında koru.")
 	_garment_card("BEYAZ GÖMLEK", Color("#e7e2d8"), "ÖN YÜZ", Color("#9f8e79"), COFFEE_SHIRT_TEXTURE)
 	var note := Label.new()
@@ -184,7 +192,7 @@ func _render_prepare() -> void:
 	content.add_child(flip)
 
 func _render_sort() -> void:
-	step_label.text = "3 / 5  •  RENKLERİNE AYIR"
+	step_label.text = "3 / 7  •  RENKLERİNE AYIR"
 	_title("Doğru sepete koy", "İpek ve yün kendi renk grubuna, file torbayla gider.")
 	var garment: Dictionary = game.current_garment()
 	_garment_card(garment.name.to_upper(), garment.color, "HASSAS" if garment.delicate else "GÜNLÜK", GOLD if garment.delicate else GREEN)
@@ -193,31 +201,50 @@ func _render_sort() -> void:
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	count.add_theme_color_override("font_color", MUTED)
 	content.add_child(count)
+	var drag_source: Button = DragSource.new()
+	drag_source.text = "↕  PARÇAYI TUT VE SEPETE SÜRÜKLE"
+	drag_source.payload = {"kind": "garment", "index": game.garment_index}
+	drag_source.custom_minimum_size = Vector2(0, 46)
+	_style_button(drag_source, Color("#f2d69c"))
+	content.add_child(drag_source)
+	var basket_art := TextureRect.new()
+	basket_art.texture = BASKETS_TEXTURE
+	basket_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	basket_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	basket_art.custom_minimum_size = Vector2(0, 125)
+	basket_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(basket_art)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 7)
 	content.add_child(row)
 	for group in ["white", "colored", "dark"]:
 		var titles := {"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}
 		var colors := {"white": Color("#ede8dc"), "colored": Color("#d98d8a"), "dark": Color("#69625e")}
-		var button := _button(titles[group], colors[group])
+		var button = BasketTarget.new()
+		button.text = titles[group]
+		button.group_id = group
+		button.garment_dropped.connect(game.sort_current)
+		_style_button(button, colors[group])
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(game.sort_current.bind(group))
 		row.add_child(button)
 
 func _render_wash() -> void:
-	step_label.text = "4 / 5  •  SIRAYLA YIKA"
+	step_label.text = "4 / 7  •  SIRAYLA YIKA"
 	_title("Yük sırasını seç", "Makine her seferinde tek bir sepet yıkar.")
-	var washer := PanelContainer.new()
-	washer.custom_minimum_size = Vector2(0, 250)
-	washer.add_theme_stylebox_override("panel", _panel_style(Color("#eee9df"), 26, Color("#b6aa99"), 3))
+	var washer := TextureRect.new()
+	washer.texture = WASHER_TEXTURE
+	washer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	washer.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	washer.custom_minimum_size = Vector2(0, 235)
+	washer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(washer)
 	var washer_text := Label.new()
-	washer_text.text = "ÇAMAŞIR MAKİNESİ\n\n◯\n\n%d / 3 yük tamamlandı" % game.wash_index
+	washer_text.text = "%d / 3 yük tamamlandı" % game.wash_index
 	washer_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	washer_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	washer_text.add_theme_font_size_override("font_size", 20)
+	washer_text.add_theme_font_size_override("font_size", 16)
 	washer_text.add_theme_color_override("font_color", INK)
-	washer.add_child(washer_text)
+	content.add_child(washer_text)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 7)
 	content.add_child(row)
@@ -232,8 +259,36 @@ func _render_wash() -> void:
 		button.pressed.connect(game.wash_group.bind(group))
 		row.add_child(button)
 
+func _render_dry() -> void:
+	step_label.text = "5 / 7  •  KURUT"
+	_title("Temizleri kurut", "Parçaları havadar biçimde tek tek ipe as.")
+	var garment: Dictionary = game.current_drying_garment()
+	_garment_card(garment.name.to_upper(), garment.color, "HASSAS" if garment.delicate else "TEMİZ", GOLD if garment.delicate else GREEN)
+	var progress := Label.new()
+	progress.text = "%d / %d parça asıldı" % [game.dry_index, GameState.GARMENTS.size()]
+	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	progress.add_theme_color_override("font_color", MUTED)
+	content.add_child(progress)
+	var hang := _button("KURUTMAYA AS", GREEN)
+	hang.pressed.connect(game.dry_current)
+	content.add_child(hang)
+
+func _render_fold() -> void:
+	step_label.text = "6 / 7  •  KATLA"
+	_title("Özenle katla", "Kurutulan parçaları teslim sepetine hazırla.")
+	var garment: Dictionary = game.current_folding_garment()
+	_garment_card(garment.name.to_upper(), garment.color, "KURU", GREEN)
+	var progress := Label.new()
+	progress.text = "%d / %d parça katlandı" % [game.fold_index, GameState.GARMENTS.size()]
+	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	progress.add_theme_color_override("font_color", MUTED)
+	content.add_child(progress)
+	var fold := _button("KATLA VE SEPETE KOY", WOOD)
+	fold.pressed.connect(game.fold_current)
+	content.add_child(fold)
+
 func _render_delivery() -> void:
-	step_label.text = "5 / 5  •  TESLİM VE ÖDEME"
+	step_label.text = "7 / 7  •  TESLİM VE ÖDEME"
 	_title("Sepet hazır!", "Temiz kıyafetler, mutlu hikâyeler.")
 	var receipt := PanelContainer.new()
 	receipt.add_theme_stylebox_override("panel", _panel_style(PAPER, 10, Color("#c9bca7")))
@@ -310,6 +365,10 @@ func _garment_card(title_text: String, garment_color: Color, badge: String, badg
 func _button(label: String, color: Color) -> Button:
 	var button := Button.new()
 	button.text = label
+	_style_button(button, color)
+	return button
+
+func _style_button(button: Button, color: Color) -> void:
 	button.custom_minimum_size = Vector2(0, 50)
 	button.add_theme_font_size_override("font_size", 14)
 	button.add_theme_color_override("font_color", INK)
@@ -319,7 +378,6 @@ func _button(label: String, color: Color) -> Button:
 	button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.08), 12, color.darkened(0.25), 2))
 	button.add_theme_stylebox_override("pressed", _panel_style(color.darkened(0.08), 12, color.darkened(0.25), 2))
 	button.add_theme_stylebox_override("disabled", _panel_style(Color("#d7d0c4"), 12, Color("#b9b0a3")))
-	return button
 
 func _panel_style(color: Color, radius: int, border_color := Color.TRANSPARENT, border_width := 0) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

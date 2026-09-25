@@ -10,7 +10,9 @@ Mevcut prototip şu akışı baştan sona oynatır:
 2. Kıyafeti yıkamaya hazırlamak için ters çevirme
 3. Beş parçayı Beyazlar, Renkliler ve Koyular sepetlerine ayırma
 4. Sepetleri açıktan koyuya doğru sırayla yıkama
-5. Parça bazlı teslim fişi ve ödeme
+5. Temiz parçaları kurutma
+6. Kuruyan parçaları katlama
+7. Parça bazlı teslim fişi ve ödeme
 
 Yanlış karışımlar doz harcar; yanlış sepet ve yıkama sırası kalp düşürür. Oyun kuralları `little_laundry_oyun_akisi.docx` belgesindeki güncel tasarımdan alınmıştır.
 
@@ -21,6 +23,7 @@ Yanlış karışımlar doz harcar; yanlış sepet ve yıkama sırası kalp düş
 - Kısa ekranlarda kaydırılabilir içerik ve sıkıştırılmış boşluklar
 - Mobil güvenli alan (çentik ve ana ekran göstergesi) payları
 - Tam ekranı oran bozmadan dolduran, kırpılabilir arka plan katmanı
+- Ayırma ekranında sürükle-bırak ve dokunma ile çalışan hibrit giriş
 
 İlk üretilen oyun görselleri `assets/generated/` klasöründedir. Görsel yön ve üretim notları `docs/visual-direction.md` dosyasında tutulur.
 
@@ -40,8 +43,8 @@ Godot 4.6 ile `project.godot` dosyasını açın veya:
 
 ## Sonraki adımlar
 
-- Diğer kıyafet, sepet, makine ve ürün assetlerini üretmek
-- Sürükle-bırak ve dokunsal geri bildirim eklemek
-- Kurutma ve katlama mini oyunlarını eklemek
+- Diğer kıyafet ve ürün assetlerini üretmek
+- Kurutma ve katlamayı daha fiziksel mini oyunlara dönüştürmek
+- Ses, parçacık ve dokunsal geri bildirim eklemek
 - Leke Atlası, Çamaşır Odası ve Temizlik Dolabı metası
 - Kayıt sistemi ve mobil export profilleri
