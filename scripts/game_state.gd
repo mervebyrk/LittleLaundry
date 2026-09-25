@@ -2,6 +2,7 @@ class_name LaundryGameState
 extends RefCounted
 
 signal changed
+signal save_requested
 
 const PHASE_FORMULA := "formula"
 const PHASE_PREPARE := "prepare"
@@ -13,6 +14,16 @@ const PHASE_DELIVERY := "delivery"
 
 const WASH_ORDER: Array[String] = ["white", "colored", "dark"]
 const WASH_PROGRAMS := {"white": "normal", "colored": "delicate", "dark": "delicate"}
+const STAIN_ATLAS: Array[Dictionary] = [
+	{"id": "coffee", "name": "Kahve", "formula": "Gliserin → Sıvı sabun → Tamponla"},
+	{"id": "wine", "name": "Kırmızı şarap", "formula": "Tuz → Oksijenli ağartıcı"},
+	{"id": "grass", "name": "Çim", "formula": "Tıbbi alkol → Safra sabunu"},
+	{"id": "oil", "name": "Yağ", "formula": "Talk pudrası → Sıvı sabun"},
+	{"id": "ink", "name": "Mürekkep", "formula": "Tıbbi alkol → Sıvı sabun"},
+	{"id": "mud", "name": "Çamur", "formula": "Safra sabunu → Karbonat"},
+	{"id": "sweat", "name": "Ter sarısı", "formula": "Karbonat → Sirke"},
+	{"id": "rust", "name": "Pas", "formula": "Limon → Tuz"},
+]
 
 const STAIN_PRODUCT_ONE := 0
 const STAIN_SOFTEN := 1
@@ -21,12 +32,16 @@ const STAIN_DAB := 3
 const STAIN_COMPLETE := 4
 
 const PRODUCTS := {
-	"glycerin": {"name": "Gliserin", "color": Color("#9dbed8")},
-	"liquid_soap": {"name": "Sıvı sabun", "color": Color("#8fc9b5")},
-	"salt": {"name": "Tuz", "color": Color("#e8dfd2")},
-	"vinegar": {"name": "Sirke", "color": Color("#e8b477")},
-	"baking_soda": {"name": "Karbonat", "color": Color("#c9d9e7")},
-	"alcohol": {"name": "Tıbbi alkol", "color": Color("#99c4d8")},
+	"lemon": {"name": "Limon", "price": 8, "doses": 2, "color": Color("#e8c85c")},
+	"salt": {"name": "Tuz", "price": 10, "doses": 6, "color": Color("#e8dfd2")},
+	"vinegar": {"name": "Sirke", "price": 15, "doses": 5, "color": Color("#e8b477")},
+	"baking_soda": {"name": "Karbonat", "price": 15, "doses": 5, "color": Color("#c9d9e7")},
+	"talc": {"name": "Talk pudrası", "price": 18, "doses": 5, "color": Color("#e7d7cf")},
+	"liquid_soap": {"name": "Sıvı sabun", "price": 20, "doses": 6, "color": Color("#8fc9b5")},
+	"alcohol": {"name": "Tıbbi alkol", "price": 25, "doses": 4, "color": Color("#99c4d8")},
+	"gall_soap": {"name": "Safra sabunu", "price": 28, "doses": 6, "color": Color("#d4b578")},
+	"glycerin": {"name": "Gliserin", "price": 30, "doses": 4, "color": Color("#9dbed8")},
+	"oxygen_bleach": {"name": "Oksijenli ağartıcı", "price": 35, "doses": 5, "color": Color("#a9cde1")},
 }
 
 const GARMENTS: Array[Dictionary] = [
@@ -45,13 +60,18 @@ var stain_step := STAIN_PRODUCT_ONE
 var stain_dab_count := 0
 var selected_product := ""
 var stock := {
-	"glycerin": 4,
-	"liquid_soap": 6,
+	"lemon": 2,
 	"salt": 6,
 	"vinegar": 5,
 	"baking_soda": 5,
+	"talc": 5,
+	"liquid_soap": 6,
 	"alcohol": 4,
+	"gall_soap": 6,
+	"glycerin": 4,
+	"oxygen_bleach": 5,
 }
+var discovered_stains: Array[String] = []
 var garment_index := 0
 var sorted := {"white": [], "colored": [], "dark": []}
 var wash_index := 0
@@ -127,6 +147,9 @@ func perform_stain_action(action_id: String) -> bool:
 		if stain_dab_count >= 3:
 			stain_step = STAIN_COMPLETE
 			feedback = "Kahve lekesi tamamen çıktı!"
+			if not discovered_stains.has("coffee"):
+				discovered_stains.append("coffee")
+				save_requested.emit()
 		else:
 			feedback = "Güzel! Aynı hareketi %d kez daha yap." % (3 - stain_dab_count)
 		changed.emit()
@@ -245,6 +268,7 @@ func fold_current(direction: String) -> bool:
 		phase = PHASE_DELIVERY
 		coins += calculate_payment()
 		feedback = "Sipariş teslim edildi. Eline sağlık!"
+		save_requested.emit()
 	else:
 		feedback = GARMENTS[fold_index].name + " sırada."
 	changed.emit()
@@ -266,6 +290,27 @@ func calculate_payment() -> int:
 		payment += 20 if garment.name == "Beyaz gömlek" else 10
 	return payment
 
+func buy_product(product_id: String) -> bool:
+	if not PRODUCTS.has(product_id):
+		return false
+	var product: Dictionary = PRODUCTS[product_id]
+	var package_doses: int = product.doses
+	var max_doses := package_doses * 2
+	if stock[product_id] + package_doses > max_doses:
+		feedback = "%s rafı zaten dolu." % product.name
+		changed.emit()
+		return false
+	if coins < product.price:
+		feedback = "%s için yeterli altının yok." % product.name
+		changed.emit()
+		return false
+	coins -= product.price
+	stock[product_id] += package_doses
+	feedback = "%s alındı: +%d doz." % [product.name, package_doses]
+	changed.emit()
+	save_requested.emit()
+	return true
+
 func current_garment() -> Dictionary:
 	if garment_index >= GARMENTS.size():
 		return {}
@@ -274,12 +319,10 @@ func current_garment() -> Dictionary:
 func reset() -> void:
 	phase = PHASE_FORMULA
 	hearts = 3
-	coins = 12
 	stain_progress = 0
 	stain_step = STAIN_PRODUCT_ONE
 	stain_dab_count = 0
 	selected_product = ""
-	stock = {"glycerin": 4, "liquid_soap": 6, "salt": 6, "vinegar": 5, "baking_soda": 5, "alcohol": 4}
 	garment_index = 0
 	sorted = {"white": [], "colored": [], "dark": []}
 	wash_index = 0

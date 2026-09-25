@@ -2,6 +2,7 @@ extends Control
 
 const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
+const SaveData = preload("res://scripts/save_data.gd")
 const DragSource = preload("res://scripts/draggable_garment.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
 const FoldSwipePad = preload("res://scripts/swipe_pad.gd")
@@ -27,10 +28,14 @@ var hearts_label: Label
 var step_label: Label
 var shell_margin: MarginContainer
 var root_layout: VBoxContainer
+var nav_buttons := {}
+var active_view := "game"
 
 func _ready() -> void:
 	game = GameState.new()
+	SaveData.load_from_disk(game)
 	game.changed.connect(_render)
+	game.save_requested.connect(_save_progress)
 	_build_shell()
 	_apply_responsive_layout()
 	get_viewport().size_changed.connect(_apply_responsive_layout)
@@ -83,6 +88,19 @@ func _build_shell() -> void:
 	hearts_label = Label.new()
 	header_row.add_child(hearts_label)
 
+	var nav := HBoxContainer.new()
+	nav.add_theme_constant_override("separation", 6)
+	root_layout.add_child(nav)
+	for view_id in ["game", "atlas", "closet"]:
+		var names := {"game": "OYUN", "atlas": "LEKE ATLASI", "closet": "DOLAP"}
+		var nav_button := Button.new()
+		nav_button.text = names[view_id]
+		nav_button.custom_minimum_size = Vector2(0, 38)
+		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nav_button.pressed.connect(_set_active_view.bind(view_id))
+		nav.add_child(nav_button)
+		nav_buttons[view_id] = nav_button
+
 	step_label = Label.new()
 	step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	step_label.add_theme_font_size_override("font_size", 13)
@@ -127,6 +145,15 @@ func _render() -> void:
 	coins_label.text = "★ %d" % game.coins
 	hearts_label.text = "♥ %d" % game.hearts
 	feedback_label.text = game.feedback
+	for view_id in nav_buttons:
+		_style_button(nav_buttons[view_id], GOLD if view_id == active_view else Color("#ead2b0"))
+		nav_buttons[view_id].custom_minimum_size.y = 38
+	if active_view == "atlas":
+		_render_atlas()
+		return
+	if active_view == "closet":
+		_render_closet()
+		return
 	match game.phase:
 		GameState.PHASE_FORMULA:
 			_render_formula()
@@ -142,6 +169,74 @@ func _render() -> void:
 			_render_fold()
 		GameState.PHASE_DELIVERY:
 			_render_delivery()
+
+func _set_active_view(view_id: String) -> void:
+	active_view = view_id
+	match view_id:
+		"atlas":
+			game.feedback = "Keşfedilen formüller sonraki siparişlerde burada kalır."
+		"closet":
+			game.feedback = "Her üründen rafta en fazla iki paket bulunur."
+		_:
+			game.feedback = "Siparişe kaldığın yerden devam et."
+	_render()
+
+func _save_progress() -> void:
+	SaveData.save_to_disk(game)
+
+func _render_atlas() -> void:
+	step_label.text = "LEKE ATLASI"
+	_title("Bakım formülleri", "%d / %d leke keşfedildi" % [game.discovered_stains.size(), GameState.STAIN_ATLAS.size()])
+	for stain in GameState.STAIN_ATLAS:
+		var unlocked: bool = game.discovered_stains.has(stain.id)
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _panel_style(Color("#fff8e9") if unlocked else Color("#ded8cc"), 12, Color("#c9bca7")))
+		content.add_child(card)
+		var row := VBoxContainer.new()
+		card.add_child(row)
+		var name := Label.new()
+		name.text = stain.name if unlocked else "?  Kilitli leke"
+		name.add_theme_font_size_override("font_size", 16)
+		name.add_theme_color_override("font_color", INK if unlocked else MUTED)
+		row.add_child(name)
+		var formula := Label.new()
+		formula.text = stain.formula if unlocked else "Deneyerek keşfet"
+		formula.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		formula.add_theme_color_override("font_color", GREEN if unlocked else MUTED)
+		row.add_child(formula)
+
+func _render_closet() -> void:
+	step_label.text = "TEMİZLİK DOLABI"
+	_title("Ürün stokları", "Paket al; formül adımları birer doz harcar.")
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	content.add_child(grid)
+	for product_id in GameState.PRODUCTS:
+		var product: Dictionary = GameState.PRODUCTS[product_id]
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _panel_style(product.color.lightened(0.25), 12, product.color.darkened(0.15)))
+		grid.add_child(card)
+		var stack := VBoxContainer.new()
+		card.add_child(stack)
+		var name := Label.new()
+		name.text = product.name
+		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name.add_theme_color_override("font_color", INK)
+		stack.add_child(name)
+		var max_doses: int = product.doses * 2
+		var stock_label := Label.new()
+		stock_label.text = "%d / %d doz" % [game.stock[product_id], max_doses]
+		stock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stock_label.add_theme_color_override("font_color", MUTED)
+		stack.add_child(stock_label)
+		var buy := _button("%d ★  +%d doz" % [product.price, product.doses], GREEN)
+		buy.custom_minimum_size.y = 42
+		buy.disabled = game.coins < product.price or game.stock[product_id] + product.doses > max_doses
+		buy.pressed.connect(game.buy_product.bind(product_id))
+		stack.add_child(buy)
 
 func _render_formula() -> void:
 	step_label.text = "1 / 7  •  LEKE ÇIKAR"

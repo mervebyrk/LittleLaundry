@@ -4,6 +4,7 @@ const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
 const SwipePad = preload("res://scripts/swipe_pad.gd")
+const SaveData = preload("res://scripts/save_data.gd")
 
 var failures := 0
 
@@ -14,8 +15,9 @@ func _init() -> void:
 	_test_responsive_layouts()
 	_test_drag_drop_contract()
 	_test_dry_fold_and_swipes()
+	_test_meta_progress_and_save_data()
 	if failures == 0:
-		print("PASS: 6 Little Laundry gameplay, input and layout checks")
+		print("PASS: 7 Little Laundry gameplay, meta and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -115,6 +117,29 @@ func _test_dry_fold_and_swipes() -> void:
 	_expect(SwipePad.direction_for_delta(Vector2(-60, 5)) == "left", "Horizontal swipe should resolve left")
 	_expect(SwipePad.direction_for_delta(Vector2(3, -60)) == "up", "Vertical swipe should resolve up")
 	_expect(SwipePad.direction_for_delta(Vector2(10, 5)).is_empty(), "Short movement should not count as a swipe")
+
+func _test_meta_progress_and_save_data() -> void:
+	var game := GameState.new()
+	_complete_stain(game)
+	_expect(game.discovered_stains.has("coffee"), "Completing coffee care should unlock its atlas entry")
+	game.coins = 100
+	game.stock.salt = 0
+	_expect(game.buy_product("salt"), "Affordable package should be purchased")
+	_expect(game.coins == 90 and game.stock.salt == 6, "Purchase should exchange coins for package doses")
+	_expect(game.buy_product("salt"), "Second package should fit the standard shelf")
+	_expect(not game.buy_product("salt"), "Third package should exceed the standard shelf")
+	_expect(game.coins == 80 and game.stock.salt == 12, "Full shelf rejection must not spend coins")
+	game.coins = 0
+	game.stock.oxygen_bleach = 0
+	_expect(not game.buy_product("oxygen_bleach"), "Unaffordable package should be rejected")
+	game.coins = 80
+	var snapshot := SaveData.to_dictionary(game)
+	var restored := GameState.new()
+	SaveData.apply_dictionary(restored, snapshot)
+	_expect(restored.coins == 80 and restored.stock.salt == 12, "Saved economy should round-trip")
+	_expect(restored.discovered_stains.has("coffee"), "Atlas discoveries should round-trip")
+	restored.reset()
+	_expect(restored.coins == 80 and restored.stock.salt == 12, "New basket should preserve meta progress")
 
 func _complete_stain(game) -> void:
 	if game.stain_step == GameState.STAIN_PRODUCT_ONE:

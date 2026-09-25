@@ -16,6 +16,12 @@ Mevcut prototip şu akışı baştan sona oynatır:
 
 Yanlış karışımlar doz harcar; yanlış sepet ve yıkama sırası kalp düşürür. Oyun kuralları `little_laundry_oyun_akisi.docx` belgesindeki güncel tasarımdan alınmıştır.
 
+Meta ilerleme de kullanılabilir durumdadır:
+
+- Çözülen lekelerin formüllerini saklayan Leke Atlası
+- On ürünün paket fiyatı, doz miktarı ve iki paketlik raf sınırıyla Temizlik Dolabı
+- Altın, ürün stokları ve keşfedilmiş lekeler için yerel JSON kayıt sistemi
+
 ## Responsive arayüz
 
 - 320×568 küçük telefonlardan tablet ve yatay masaüstü pencerelerine kadar akışkan içerik genişliği
@@ -47,5 +53,5 @@ Godot 4.6 ile `project.godot` dosyasını açın veya:
 - Diğer kıyafet ve ürün assetlerini üretmek
 - Kurutma ve katlama animasyonlarını geliştirmek
 - Ses, parçacık ve dokunsal geri bildirim eklemek
-- Leke Atlası, Çamaşır Odası ve Temizlik Dolabı metası
-- Kayıt sistemi ve mobil export profilleri
+- Çamaşır Odası geliştirmeleri
+- Mobil export profilleri
