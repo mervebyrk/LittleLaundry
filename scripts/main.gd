@@ -1,6 +1,9 @@
 extends Control
 
 const GameState = preload("res://scripts/game_state.gd")
+const Responsive = preload("res://scripts/responsive_layout.gd")
+const BACKGROUND_TEXTURE = preload("res://assets/generated/laundry_room_background.png")
+const COFFEE_SHIRT_TEXTURE = preload("res://assets/generated/white_shirt_coffee.png")
 
 const CREAM := Color("#f7ecd8")
 const PAPER := Color("#fffaf0")
@@ -17,34 +20,50 @@ var feedback_label: Label
 var coins_label: Label
 var hearts_label: Label
 var step_label: Label
+var shell_margin: MarginContainer
+var root_layout: VBoxContainer
 
 func _ready() -> void:
 	game = GameState.new()
 	game.changed.connect(_render)
 	_build_shell()
+	_apply_responsive_layout()
+	get_viewport().size_changed.connect(_apply_responsive_layout)
 	_render()
 
 func _build_shell() -> void:
-	var background := ColorRect.new()
-	background.color = CREAM
+	var background := TextureRect.new()
+	background.texture = BACKGROUND_TEXTURE
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_bottom", 18)
-	add_child(margin)
+	var wash := ColorRect.new()
+	wash.color = Color(1.0, 0.965, 0.89, 0.30)
+	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(wash)
 
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 12)
-	margin.add_child(root)
+	shell_margin = MarginContainer.new()
+	shell_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shell_margin)
+
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shell_margin.add_child(center)
+
+	root_layout = VBoxContainer.new()
+	root_layout.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	root_layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_layout.add_theme_constant_override("separation", 12)
+	center.add_child(root_layout)
 
 	var header := PanelContainer.new()
 	header.add_theme_stylebox_override("panel", _panel_style(Color("#fff7e8"), 18, Color("#d8b98c")))
-	root.add_child(header)
+	root_layout.add_child(header)
 	var header_row := HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 8)
 	header.add_child(header_row)
@@ -63,12 +82,12 @@ func _build_shell() -> void:
 	step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	step_label.add_theme_font_size_override("font_size", 13)
 	step_label.add_theme_color_override("font_color", MUTED)
-	root.add_child(step_label)
+	root_layout.add_child(step_label)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(scroll)
+	root_layout.add_child(scroll)
 	content = VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 12)
@@ -81,7 +100,21 @@ func _build_shell() -> void:
 	feedback_label.add_theme_font_size_override("font_size", 14)
 	feedback_label.add_theme_color_override("font_color", INK)
 	feedback_label.add_theme_stylebox_override("normal", _panel_style(Color("#fff6dc"), 12, Color("#e1c991")))
-	root.add_child(feedback_label)
+	root_layout.add_child(feedback_label)
+
+func _apply_responsive_layout() -> void:
+	if shell_margin == null or root_layout == null:
+		return
+	var viewport_size := get_viewport_rect().size
+	var layout: Dictionary = Responsive.metrics(viewport_size)
+	var safe: Dictionary = Responsive.mobile_safe_insets(viewport_size)
+	var gutter: int = roundi(layout.gutter)
+	shell_margin.add_theme_constant_override("margin_left", gutter + roundi(safe.left))
+	shell_margin.add_theme_constant_override("margin_right", gutter + roundi(safe.right))
+	shell_margin.add_theme_constant_override("margin_top", gutter + roundi(safe.top))
+	shell_margin.add_theme_constant_override("margin_bottom", gutter + roundi(safe.bottom))
+	root_layout.custom_minimum_size.x = layout.content_width
+	root_layout.add_theme_constant_override("separation", 8 if layout.compact_height else 12)
 
 func _render() -> void:
 	for child in content.get_children():
@@ -104,7 +137,7 @@ func _render() -> void:
 func _render_formula() -> void:
 	step_label.text = "1 / 5  •  LEKE FORMÜLÜ"
 	_title("Kurumuş kahveyi çıkar", "Önce yumuşat, sonra soğuk suyla köpürt.")
-	_garment_card("BEYAZ GÖMLEK", Color("#e9e4da"), "KAHVE", Color("#8b593d"))
+	_garment_card("BEYAZ GÖMLEK", Color("#e9e4da"), "KAHVE", Color("#8b593d"), COFFEE_SHIRT_TEXTURE)
 
 	var progress := ProgressBar.new()
 	progress.value = game.stain_progress
@@ -138,7 +171,7 @@ func _render_formula() -> void:
 func _render_prepare() -> void:
 	step_label.text = "2 / 5  •  HAZIRLA"
 	_title("Ters çevir", "Renkleri ve baskıları yıkama sırasında koru.")
-	_garment_card("BEYAZ GÖMLEK", Color("#e7e2d8"), "ÖN YÜZ", Color("#9f8e79"))
+	_garment_card("BEYAZ GÖMLEK", Color("#e7e2d8"), "ÖN YÜZ", Color("#9f8e79"), COFFEE_SHIRT_TEXTURE)
 	var note := Label.new()
 	note.text = "↻  Kumaşı iç yüzü dışa gelecek şekilde çevir"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -235,9 +268,9 @@ func _title(title_text: String, subtitle: String) -> void:
 	sub.add_theme_color_override("font_color", MUTED)
 	content.add_child(sub)
 
-func _garment_card(title_text: String, garment_color: Color, badge: String, badge_color: Color) -> void:
+func _garment_card(title_text: String, garment_color: Color, badge: String, badge_color: Color, texture: Texture2D = null) -> void:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(0, 210)
+	card.custom_minimum_size = Vector2(0, 225)
 	card.add_theme_stylebox_override("panel", _panel_style(Color("#ead2b0"), 20, Color("#c18a5b"), 2))
 	content.add_child(card)
 	var center := CenterContainer.new()
@@ -246,17 +279,27 @@ func _garment_card(title_text: String, garment_color: Color, badge: String, badg
 	stack.custom_minimum_size = Vector2(230, 0)
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(stack)
-	var garment := PanelContainer.new()
-	garment.custom_minimum_size = Vector2(180, 105)
-	garment.add_theme_stylebox_override("panel", _panel_style(garment_color, 28, garment_color.darkened(0.2), 2))
-	stack.add_child(garment)
 	var label := Label.new()
 	label.text = title_text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 17)
 	label.add_theme_color_override("font_color", INK)
-	garment.add_child(label)
+	if texture != null:
+		var art := TextureRect.new()
+		art.texture = texture
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.custom_minimum_size = Vector2(230, 150)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.add_child(art)
+		stack.add_child(label)
+	else:
+		var garment := PanelContainer.new()
+		garment.custom_minimum_size = Vector2(180, 105)
+		garment.add_theme_stylebox_override("panel", _panel_style(garment_color, 28, garment_color.darkened(0.2), 2))
+		stack.add_child(garment)
+		garment.add_child(label)
 	var badge_label := Label.new()
 	badge_label.text = badge
 	badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

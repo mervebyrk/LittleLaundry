@@ -14,6 +14,16 @@ Mevcut prototip şu akışı baştan sona oynatır:
 
 Yanlış karışımlar doz harcar; yanlış sepet ve yıkama sırası kalp düşürür. Oyun kuralları `little_laundry_oyun_akisi.docx` belgesindeki güncel tasarımdan alınmıştır.
 
+## Responsive arayüz
+
+- 320×568 küçük telefonlardan tablet ve yatay masaüstü pencerelerine kadar akışkan içerik genişliği
+- Tabletlerde okunabilirliği koruyan 680 px oynanış sütunu sınırı
+- Kısa ekranlarda kaydırılabilir içerik ve sıkıştırılmış boşluklar
+- Mobil güvenli alan (çentik ve ana ekran göstergesi) payları
+- Tam ekranı oran bozmadan dolduran, kırpılabilir arka plan katmanı
+
+İlk üretilen oyun görselleri `assets/generated/` klasöründedir. Görsel yön ve üretim notları `docs/visual-direction.md` dosyasında tutulur.
+
 ## Çalıştırma
 
 Godot 4.6 ile `project.godot` dosyasını açın veya:
@@ -30,9 +40,8 @@ Godot 4.6 ile `project.godot` dosyasını açın veya:
 
 ## Sonraki adımlar
 
-- Gerçek kıyafet, leke ve ürün assetlerini sahnelere ayırmak
+- Diğer kıyafet, sepet, makine ve ürün assetlerini üretmek
 - Sürükle-bırak ve dokunsal geri bildirim eklemek
 - Kurutma ve katlama mini oyunlarını eklemek
 - Leke Atlası, Çamaşır Odası ve Temizlik Dolabı metası
 - Kayıt sistemi ve mobil export profilleri
-

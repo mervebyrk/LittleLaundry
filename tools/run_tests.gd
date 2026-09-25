@@ -1,6 +1,7 @@
 extends SceneTree
 
 const GameState = preload("res://scripts/game_state.gd")
+const Responsive = preload("res://scripts/responsive_layout.gd")
 
 var failures := 0
 
@@ -8,8 +9,9 @@ func _init() -> void:
 	_test_formula_and_stock()
 	_test_sort_and_wash_flow()
 	_test_wrong_actions()
+	_test_responsive_layouts()
 	if failures == 0:
-		print("PASS: 3 Little Laundry gameplay checks")
+		print("PASS: 4 Little Laundry gameplay and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -53,3 +55,13 @@ func _test_wrong_actions() -> void:
 	_expect(not game.sort_current("dark"), "Wrong basket must reject garment")
 	_expect(game.hearts == 2 and game.garment_index == 0, "Wrong basket should cost a heart without advancing")
 
+func _test_responsive_layouts() -> void:
+	var viewports := [Vector2(320, 568), Vector2(390, 844), Vector2(768, 1024), Vector2(1366, 768)]
+	for viewport in viewports:
+		var layout: Dictionary = Responsive.metrics(viewport)
+		_expect(layout.gutter >= Responsive.MIN_GUTTER, "All layouts need a usable outer gutter")
+		_expect(layout.content_width > 0.0, "Content width must stay positive")
+		_expect(layout.content_width <= Responsive.MAX_CONTENT_WIDTH, "Tablet and desktop content must stay readable")
+		_expect(layout.content_width + layout.gutter * 2.0 <= viewport.x + 0.01, "Layout must fit viewport width")
+	_expect(Responsive.metrics(Vector2(1366, 768)).wide, "Landscape viewport should be detected")
+	_expect(Responsive.metrics(Vector2(320, 568)).compact_height, "Short phone should use compact spacing")
