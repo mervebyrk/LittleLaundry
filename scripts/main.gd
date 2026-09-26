@@ -26,6 +26,10 @@ const INK_STAIN_TEXTURE = preload("res://assets/generated/stain_ink.png")
 const MUD_STAIN_TEXTURE = preload("res://assets/generated/stain_mud.png")
 const SWEAT_STAIN_TEXTURE = preload("res://assets/generated/stain_sweat.png")
 const RUST_STAIN_TEXTURE = preload("res://assets/generated/stain_rust.png")
+const CARE_FOAM_TEXTURE = preload("res://assets/generated/care_foam.png")
+const CARE_BRUSH_TEXTURE = preload("res://assets/generated/care_brush.png")
+const CARE_RINSE_TEXTURE = preload("res://assets/generated/care_rinse.png")
+const DELIVERY_BASKET_TEXTURE = preload("res://assets/generated/delivery_basket.png")
 
 const CREAM := Color("#f7ecd8")
 const PAPER := Color("#fffaf0")
@@ -249,6 +253,21 @@ func _stain_overlay_texture(stain_id: String) -> Texture2D:
 			return RUST_STAIN_TEXTURE
 	return null
 
+func _care_effect_texture(stain: Dictionary) -> Texture2D:
+	var action_id := ""
+	if game.stain_step == GameState.STAIN_ACTION_ONE:
+		action_id = stain.action_one
+	elif game.stain_step == GameState.STAIN_ACTION_TWO:
+		action_id = stain.action_two
+	match action_id:
+		"brush":
+			return CARE_BRUSH_TEXTURE
+		"rinse", "soak", "hot_water":
+			return CARE_RINSE_TEXTURE
+		"dab", "rub", "soften", "paste":
+			return CARE_FOAM_TEXTURE
+	return null
+
 func _render_atlas() -> void:
 	step_label.text = "LEKE ATLASI"
 	_title("Bakım formülleri", "%d / %d leke keşfedildi" % [game.discovered_stains.size(), GameState.STAIN_ATLAS.size()])
@@ -310,7 +329,7 @@ func _render_formula() -> void:
 	_title("%s lekesini çıkar" % stain.name, "Ürünü ve kumaş hareketini doğru sırayla uygula.")
 	var garment_texture: Texture2D = _stain_garment_texture(stain)
 	var stain_opacity := clampf(1.0 - game.stain_progress / 100.0, 0.0, 1.0)
-	_garment_card(stain.garment.to_upper(), stain.garment_color, stain.name.to_upper(), Color("#8b593d"), garment_texture, _stain_overlay_texture(stain.id), stain_opacity)
+	_garment_card(stain.garment.to_upper(), stain.garment_color, stain.name.to_upper(), Color("#8b593d"), garment_texture, _stain_overlay_texture(stain.id), stain_opacity, _care_effect_texture(stain))
 
 	var progress := ProgressBar.new()
 	progress.value = game.stain_progress
@@ -548,6 +567,7 @@ func _render_fold() -> void:
 func _render_delivery() -> void:
 	step_label.text = "7 / 7  •  TESLİM VE ÖDEME"
 	_title("Sepet hazır!", "Temiz kıyafetler, mutlu hikâyeler.")
+	_object_art(DELIVERY_BASKET_TEXTURE, 210)
 	var receipt := PanelContainer.new()
 	receipt.add_theme_stylebox_override("panel", _panel_style(PAPER, 10, Color("#c9bca7")))
 	content.add_child(receipt)
@@ -581,7 +601,7 @@ func _title(title_text: String, subtitle: String) -> void:
 	sub.add_theme_color_override("font_color", MUTED)
 	content.add_child(sub)
 
-func _garment_card(title_text: String, garment_color: Color, badge: String, badge_color: Color, texture: Texture2D = null, stain_overlay: Texture2D = null, stain_opacity: float = 1.0) -> void:
+func _garment_card(title_text: String, garment_color: Color, badge: String, badge_color: Color, texture: Texture2D = null, stain_overlay: Texture2D = null, stain_opacity: float = 1.0, care_effect: Texture2D = null) -> void:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(0, 225)
 	card.add_theme_stylebox_override("panel", _panel_style(Color("#ead2b0"), 20, Color("#c18a5b"), 2))
@@ -618,6 +638,15 @@ func _garment_card(title_text: String, garment_color: Color, badge: String, badg
 			stain_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			stain_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			art_layer.add_child(stain_art)
+		if care_effect != null:
+			var effect_art := TextureRect.new()
+			effect_art.texture = care_effect
+			effect_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			effect_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			effect_art.modulate.a = 0.78
+			effect_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			effect_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			art_layer.add_child(effect_art)
 		stack.add_child(label)
 	else:
 		var garment := PanelContainer.new()
@@ -645,6 +674,22 @@ func _scene_art(texture: Texture2D, minimum_height: float) -> void:
 	art.texture = texture
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(art)
+
+func _object_art(texture: Texture2D, minimum_height: float) -> void:
+	var frame := PanelContainer.new()
+	var available_width := maxf(260.0, root_layout.custom_minimum_size.x)
+	var frame_width := minf(360.0, available_width)
+	frame.custom_minimum_size = Vector2(frame_width, minimum_height)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.clip_contents = true
+	frame.add_theme_stylebox_override("panel", _panel_style(Color("#f6dfba"), 18, Color("#c18a5b"), 2))
+	content.add_child(frame)
+	var art := TextureRect.new()
+	art.texture = texture
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(art)
 
