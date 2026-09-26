@@ -9,12 +9,15 @@ const BasketTarget = preload("res://scripts/drop_basket.gd")
 const FoldSwipePad = preload("res://scripts/swipe_pad.gd")
 const BACKGROUND_TEXTURE = preload("res://assets/generated/laundry_room_background.png")
 const COFFEE_SHIRT_TEXTURE = preload("res://assets/generated/white_shirt_coffee.png")
+const CLEAN_WHITE_SHIRT_TEXTURE = preload("res://assets/generated/clean_white_shirt.png")
 const SILK_BLOUSE_TEXTURE = preload("res://assets/generated/silk_blouse.png")
 const TSHIRT_TEXTURE = preload("res://assets/generated/red_tshirt.png")
 const WOOL_SWEATER_TEXTURE = preload("res://assets/generated/wool_sweater.png")
 const JEANS_TEXTURE = preload("res://assets/generated/blue_jeans.png")
 const BASKETS_TEXTURE = preload("res://assets/generated/laundry_baskets.png")
 const WASHER_TEXTURE = preload("res://assets/generated/washing_machine.png")
+const DRYING_RACK_TEXTURE = preload("res://assets/generated/drying_rack.png")
+const FOLDING_TABLE_TEXTURE = preload("res://assets/generated/folding_table.png")
 
 const CREAM := Color("#f7ecd8")
 const PAPER := Color("#fffaf0")
@@ -198,6 +201,8 @@ func _on_feedback_event(success: bool, intensity: String) -> void:
 
 func _garment_texture(garment_name: String) -> Texture2D:
 	match garment_name:
+		"Beyaz gömlek":
+			return CLEAN_WHITE_SHIRT_TEXTURE
 		"İpek bluz":
 			return SILK_BLOUSE_TEXTURE
 		"Tişört":
@@ -208,10 +213,15 @@ func _garment_texture(garment_name: String) -> Texture2D:
 			return JEANS_TEXTURE
 	return null
 
+func _clean_stain_garment_texture(garment_name: String) -> Texture2D:
+	if garment_name in ["Beyaz gömlek", "Beyaz pamuk", "Gömlek"]:
+		return CLEAN_WHITE_SHIRT_TEXTURE
+	return _garment_texture(garment_name)
+
 func _stain_garment_texture(stain: Dictionary) -> Texture2D:
 	if stain.id == "coffee":
 		return COFFEE_SHIRT_TEXTURE
-	return _garment_texture(stain.garment)
+	return _clean_stain_garment_texture(stain.garment)
 
 func _render_atlas() -> void:
 	step_label.text = "LEKE ATLASI"
@@ -354,7 +364,7 @@ func _render_prepare() -> void:
 	var stain: Dictionary = game.current_stain()
 	step_label.text = "2 / 7  •  HAZIRLA"
 	_title("Ters çevir", "Renkleri ve baskıları yıkama sırasında koru.")
-	var garment_texture: Texture2D = _stain_garment_texture(stain)
+	var garment_texture: Texture2D = _clean_stain_garment_texture(stain.garment)
 	_garment_card(stain.garment.to_upper(), stain.garment_color, "ÖN YÜZ", Color("#9f8e79"), garment_texture)
 	var note := Label.new()
 	note.text = "↻  Kumaşı iç yüzü dışa gelecek şekilde çevir"
@@ -456,6 +466,7 @@ func _render_wash() -> void:
 func _render_dry() -> void:
 	step_label.text = "5 / 7  •  KURUT"
 	_title("Doğru yöntemle kurut", "Kumaşın formunu koruyacak yöntemi seç.")
+	_scene_art(DRYING_RACK_TEXTURE, 140)
 	var garment: Dictionary = game.current_drying_garment()
 	_garment_card(garment.name.to_upper(), garment.color, "HASSAS" if garment.delicate else "TEMİZ", GOLD if garment.delicate else GREEN, _garment_texture(garment.name))
 	var progress := Label.new()
@@ -478,6 +489,7 @@ func _render_dry() -> void:
 func _render_fold() -> void:
 	step_label.text = "6 / 7  •  KATLA"
 	_title("Kat izlerini takip et", "Parmağını doğru yönlere sırayla sürükle.")
+	_scene_art(FOLDING_TABLE_TEXTURE, 140)
 	var garment: Dictionary = game.current_folding_garment()
 	_garment_card(garment.name.to_upper(), garment.color, "KURU", GREEN, _garment_texture(garment.name))
 	var progress := Label.new()
@@ -579,6 +591,19 @@ func _garment_card(title_text: String, garment_color: Color, badge: String, badg
 	badge_label.add_theme_font_size_override("font_size", 13)
 	badge_label.add_theme_color_override("font_color", badge_color)
 	stack.add_child(badge_label)
+
+func _scene_art(texture: Texture2D, minimum_height: float) -> void:
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size = Vector2(0, minimum_height)
+	frame.clip_contents = true
+	frame.add_theme_stylebox_override("panel", _panel_style(Color("#ead2b0"), 18, Color("#c18a5b"), 2))
+	content.add_child(frame)
+	var art := TextureRect.new()
+	art.texture = texture
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(art)
 
 func _button(label: String, color: Color) -> Button:
 	var button := Button.new()

@@ -18,6 +18,9 @@
 - `red_tshirt.png`: Mercan tonlu, küçük güneş desenli pamuklu tişört; şeffaf zeminli tam kıyafet kesiti.
 - `wool_sweater.png`: Adaçayı yeşili, kablo örgülü yün kazak; şeffaf zeminli tam kıyafet kesiti.
 - `blue_jeans.png`: Soluk mavi, sıcak sarı dikişli kot pantolon; şeffaf zeminli tam kıyafet kesiti.
+- `clean_white_shirt.png`: Kahve lekeli gömleğin temizlenmiş, şeffaf zeminli oyun karşılığı.
+- `drying_rack.png`: Kurutma aşaması için ahşap raf, ip, mandal ve katlı havlu vignette'i.
+- `folding_table.png`: Katlama aşaması için üzerinde yön çizgileri bulunan ahşap masa vignette'i.
 
 Tüm görseller yerleşik `imagegen` aracıyla, mevcut konsept panosu yalnızca stil ve palet referansı olarak kullanılarak üretildi. Kompozisyonlar özgündür.
 
@@ -33,9 +36,12 @@ Sepetler: aynı ölçekte üç sıcak hasır sepet; beyaz, pastel renkli ve koyu
 
 Kıyafet seti: tek ve eksiksiz kıyafet, hafif üstten ön görünüş, geniş şeffaf pay; kumaşa özgü ipek, pamuk, örgü ve denim dokusu; aynı sıcak gün ışığı ve guaj/suluboya işçiliği; metin, askı, masa, el ve marka yok.
 
+Temiz gömlek: kahveli gömleğin silüet ve perspektifini koruyan, lekesiz ve şeffaf karşılık; yıkama sonrası aşamalarda kullanılır.
+
+Kurutma ve katlama vignette'leri: sıcak bal rengi ahşap, yumuşak guaj dokusu, yatay mobil oyun kartı kompozisyonu; rafın ipi kıyafet yerleşimi için boş, masanın yüzeyi kat izlerini göstermek için sade tutulur.
+
 ## Sıradaki asset sırası
 
-1. Temiz beyaz gömlek kesiti
-2. Kurutma ipi ve katlama masası
-3. On temizlik ürünü için tutarlı küçük şişe/kutu seti
-4. Kahve dışındaki yedi leke katmanı
+1. On temizlik ürünü için tutarlı küçük şişe/kutu seti
+2. Kahve dışındaki yedi leke katmanı
+3. Teslim fişi ve sipariş paketi görselleri
