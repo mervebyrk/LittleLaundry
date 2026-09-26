@@ -6,6 +6,9 @@ const BasketTarget = preload("res://scripts/drop_basket.gd")
 const SwipePad = preload("res://scripts/swipe_pad.gd")
 const SaveData = preload("res://scripts/save_data.gd")
 const FeedbackFX = preload("res://scripts/feedback_fx.gd")
+const EconomyRules = preload("res://scripts/economy_rules.gd")
+const WashQueue = preload("res://scripts/wash_queue.gd")
+const MonetizationService = preload("res://scripts/monetization_service.gd")
 
 var failures := 0
 
@@ -19,8 +22,12 @@ func _init() -> void:
 	_test_meta_progress_and_save_data()
 	_test_all_stain_formulas()
 	_test_feedback_assets()
+	_test_timed_wash_queue_and_upgrades()
+	_test_quality_lives_and_delivery()
+	_test_monetization_grants()
+	_test_side_care_during_wash()
 	if failures == 0:
-		print("PASS: 9 Little Laundry gameplay, feedback and layout checks")
+		print("PASS: 13 Little Laundry gameplay, economy, timer and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -52,9 +59,14 @@ func _test_sort_and_wash_flow() -> void:
 	for garment in GameState.GARMENTS:
 		_expect(game.sort_current(garment.group), "Correct basket should accept garment")
 	_expect(game.phase == GameState.PHASE_WASH, "Sorting all garments should reach washing")
+	game.machine_slots = 3
+	game.wash_queue.configure(3)
+	var now := 1000
 	for group in GameState.WASH_ORDER:
-		_expect(game.select_wash_group(group), "Correct wash order should be accepted")
-		_expect(game.run_wash_program(GameState.WASH_PROGRAMS[group]), "Matching wash program should run")
+		_expect(game.select_wash_group(group, now), "Correct wash order should be accepted")
+		_expect(game.run_wash_program(GameState.WASH_PROGRAMS[group], now), "Matching wash program should run")
+	_expect(game.phase == GameState.PHASE_WASH, "Loads should remain in timed washing before five minutes")
+	game.refresh_time(now + EconomyRules.WASH_DURATION_SECONDS)
 	_expect(game.phase == GameState.PHASE_DRY, "All loads should reach drying")
 	for _garment in GameState.GARMENTS:
 		var garment: Dictionary = game.current_drying_garment()
@@ -65,7 +77,7 @@ func _test_sort_and_wash_flow() -> void:
 		for direction in garment.fold:
 			_expect(game.fold_current(direction), "Correct fold direction should be accepted")
 	_expect(game.phase == GameState.PHASE_DELIVERY, "Folding all garments should reach delivery")
-	_expect(game.coins == 72, "Delivery should add 60 coins")
+	_expect(game.coins == 82, "Perfect delivery should add 60 coins and a 10 coin quality tip")
 	_expect(game.completed_orders == 1, "Delivery should advance the order rotation")
 
 func _test_wrong_actions() -> void:
@@ -81,14 +93,14 @@ func _test_wrong_actions() -> void:
 	game.continue_from_formula()
 	game.flip_garment()
 	_expect(not game.sort_current("dark"), "Wrong basket must reject garment")
-	_expect(game.hearts == 2 and game.garment_index == 0, "Wrong basket should cost a heart without advancing")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 75 and game.garment_index == 0, "Wrong basket should reduce quality without spending a life")
 	for garment in GameState.GARMENTS:
 		game.sort_current(garment.group)
-	_expect(not game.select_wash_group("dark"), "Dark load should not wash before lighter loads")
-	_expect(game.hearts == 1, "Wrong wash order should cost a heart")
-	game.select_wash_group("white")
-	_expect(not game.run_wash_program("delicate"), "Wrong program should be rejected")
-	_expect(game.hearts == 0 and game.wash_index == 0, "Wrong program should cost a heart without washing")
+	_expect(not game.select_wash_group("dark", 1000), "Dark load should not wash before lighter loads")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 60, "Wrong wash order should reduce quality")
+	game.select_wash_group("white", 1000)
+	_expect(not game.run_wash_program("delicate", 1000), "Wrong program should be rejected")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 42 and game.wash_index == 0, "Wrong program should reduce quality without starting a wash")
 
 func _test_responsive_layouts() -> void:
 	var viewports := [Vector2(320, 568), Vector2(390, 844), Vector2(768, 1024), Vector2(1366, 768)]
@@ -112,12 +124,12 @@ func _test_dry_fold_and_swipes() -> void:
 	var game := GameState.new()
 	game.phase = GameState.PHASE_DRY
 	_expect(not game.dry_current("flat"), "Shirt should not be dried flat")
-	_expect(game.hearts == 2 and game.dry_index == 0, "Wrong drying method should cost a heart without advancing")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 90 and game.dry_index == 0, "Wrong drying should reduce quality without advancing")
 	for garment in GameState.GARMENTS:
 		_expect(game.dry_current(garment.dry_method), "Care label drying method should work")
 	_expect(game.phase == GameState.PHASE_FOLD, "Drying should advance to folding")
 	_expect(not game.fold_current("down"), "Wrong fold direction should be rejected")
-	_expect(game.hearts == 1 and game.fold_step == 0, "Wrong fold should cost a heart without advancing")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 85 and game.fold_step == 0, "Wrong fold should reduce quality without advancing")
 	_expect(SwipePad.direction_for_delta(Vector2(-60, 5)) == "left", "Horizontal swipe should resolve left")
 	_expect(SwipePad.direction_for_delta(Vector2(3, -60)) == "up", "Vertical swipe should resolve up")
 	_expect(SwipePad.direction_for_delta(Vector2(10, 5)).is_empty(), "Short movement should not count as a swipe")
@@ -138,12 +150,16 @@ func _test_meta_progress_and_save_data() -> void:
 	_expect(not game.buy_product("oxygen_bleach"), "Unaffordable package should be rejected")
 	game.coins = 80
 	game.completed_orders = 5
+	game.phase = GameState.PHASE_SORT
+	game.order_quality = 84
+	game.garment_index = 2
 	var snapshot := SaveData.to_dictionary(game)
 	var restored := GameState.new()
 	SaveData.apply_dictionary(restored, snapshot)
 	_expect(restored.coins == 80 and restored.stock.salt == 12, "Saved economy should round-trip")
 	_expect(restored.discovered_stains.has("coffee"), "Atlas discoveries should round-trip")
 	_expect(restored.completed_orders == 5, "Order rotation should round-trip")
+	_expect(restored.phase == GameState.PHASE_SORT and restored.order_quality == 84 and restored.garment_index == 2, "In-progress order should round-trip")
 	restored.reset()
 	_expect(restored.coins == 80 and restored.stock.salt == 12, "New basket should preserve meta progress")
 
@@ -170,6 +186,67 @@ func _test_feedback_assets() -> void:
 	game.toggle_product("glycerin")
 	game.apply_formula()
 	_expect(results == [false, true], "Game actions should emit error and success feedback events")
+
+func _test_timed_wash_queue_and_upgrades() -> void:
+	var queue := WashQueue.new()
+	queue.configure(1)
+	var first := queue.start_job(0, "white", "normal", 1000)
+	_expect(not first.is_empty(), "An empty machine should accept a wash job")
+	_expect(queue.start_job(0, "colored", "delicate", 1000).is_empty(), "A single busy machine should reject another job")
+	_expect(not queue.order_is_ready(0, 1, 1299), "A wash must not finish before five minutes")
+	_expect(queue.order_is_ready(0, 1, 1300), "A wash should finish after five minutes")
+	var game := GameState.new()
+	game.coins = 1200
+	_expect(game.upgrade_station("machine"), "Coins should buy a second machine")
+	_expect(game.machine_slots == 2 and game.coins == 900, "Machine upgrade should spend its configured cost")
+	_expect(game.upgrade_station("drying"), "Coins should buy another drying slot")
+	_expect(game.drying_slots == 3, "Drying capacity should increase")
+
+func _test_quality_lives_and_delivery() -> void:
+	var game := GameState.new()
+	game.phase = GameState.PHASE_FOLD
+	game.fold_index = GameState.GARMENTS.size() - 1
+	game.order_quality = 40
+	var garment: Dictionary = game.current_folding_garment()
+	for direction in garment.fold:
+		game.fold_current(direction)
+	_expect(not game.last_delivery_accepted and game.last_payment == 0, "Low-quality delivery should be rejected without payment")
+	_expect(game.hearts == 4 and game.completed_orders == 0, "A rejected delivery should consume exactly one life")
+	_expect(game.reset(2000), "A player with remaining lives should retry the same order")
+	_expect(game.hearts == 4 and game.order_quality == 100, "Retry should preserve lives and reset order quality")
+	game.hearts = 0
+	game.next_life_at = 2100
+	_expect(not game.reset(2050), "Zero lives should temporarily block a new order")
+	game.refresh_time(2100)
+	_expect(game.hearts == 1, "A life should regenerate for free when its timer completes")
+
+func _test_monetization_grants() -> void:
+	var game := GameState.new()
+	var service := MonetizationService.new()
+	_expect(service.fulfill_verified_purchase(game, "gold_250", "tx-1"), "Verified coin purchase should be granted")
+	_expect(game.coins == 262, "Coin purchase should add its declared amount")
+	_expect(not service.fulfill_verified_purchase(game, "gold_250", "tx-1"), "Duplicate transaction must not grant twice")
+	game.hearts = 3
+	game.next_life_at = 5000
+	_expect(service.fulfill_rewarded_ad(game, "life_refill", 1000), "Completed rewarded ad should grant one life")
+	_expect(game.hearts == 4, "Rewarded life should respect the five-life cap")
+	_expect(not service.fulfill_rewarded_ad(game, "life_refill", 1001), "Rewarded ad cooldown should block immediate repeats")
+	service.free()
+
+func _test_side_care_during_wash() -> void:
+	var game := GameState.new()
+	game.phase = GameState.PHASE_WASH
+	game.wash_queue.start_job(0, "white", "normal", 1000)
+	_expect(game.start_side_care(1000), "A running washer should unlock a side-care task")
+	var stain: Dictionary = game.current_side_stain()
+	var starting_coins: int = game.coins
+	_expect(game.apply_side_product(stain.product_one, 1000), "Side care should consume the correct first product")
+	_expect(game.perform_side_action(stain.action_one, 1000), "Side care should accept the correct first action")
+	_expect(game.apply_side_product(stain.product_two, 1000), "Side care should consume the correct second product")
+	while game.side_task_stain_index >= 0:
+		_expect(game.perform_side_action(stain.action_two, 1000), "Side care should accept its finishing action")
+	_expect(game.coins == starting_coins + EconomyRules.SIDE_CARE_REWARD, "Completing side care should grant its declared coin reward")
+	_expect(game.side_tasks_completed == 1 and game.order_quality == 100, "Side care should not change the main order quality")
 
 func _complete_stain(game) -> void:
 	var stain: Dictionary = game.current_stain()

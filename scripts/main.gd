@@ -4,6 +4,8 @@ const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
 const SaveData = preload("res://scripts/save_data.gd")
 const FeedbackFX = preload("res://scripts/feedback_fx.gd")
+const EconomyRules = preload("res://scripts/economy_rules.gd")
+const MonetizationService = preload("res://scripts/monetization_service.gd")
 const DragSource = preload("res://scripts/draggable_garment.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
 const FoldSwipePad = preload("res://scripts/swipe_pad.gd")
@@ -51,15 +53,25 @@ var root_layout: VBoxContainer
 var nav_buttons := {}
 var active_view := "game"
 var feedback_fx
+var monetization
+var runtime_timer: Timer
 
 func _ready() -> void:
 	game = GameState.new()
 	SaveData.load_from_disk(game)
 	game.changed.connect(_render)
-	game.save_requested.connect(_save_progress)
+	game.changed.connect(_save_progress)
 	game.feedback_event.connect(_on_feedback_event)
 	feedback_fx = FeedbackFX.new()
 	add_child(feedback_fx)
+	monetization = MonetizationService.new()
+	monetization.service_unavailable.connect(_on_monetization_unavailable)
+	add_child(monetization)
+	runtime_timer = Timer.new()
+	runtime_timer.wait_time = 1.0
+	runtime_timer.timeout.connect(_on_runtime_tick)
+	add_child(runtime_timer)
+	runtime_timer.start()
 	_build_shell()
 	_apply_responsive_layout()
 	get_viewport().size_changed.connect(_apply_responsive_layout)
@@ -115,8 +127,8 @@ func _build_shell() -> void:
 	var nav := HBoxContainer.new()
 	nav.add_theme_constant_override("separation", 6)
 	root_layout.add_child(nav)
-	for view_id in ["game", "atlas", "closet"]:
-		var names := {"game": "OYUN", "atlas": "LEKE ATLASI", "closet": "DOLAP"}
+	for view_id in ["game", "room", "atlas", "closet"]:
+		var names := {"game": "OYUN", "room": "ODA", "atlas": "ATLAS", "closet": "DOLAP"}
 		var nav_button := Button.new()
 		nav_button.text = names[view_id]
 		nav_button.custom_minimum_size = Vector2(0, 38)
@@ -167,8 +179,8 @@ func _render() -> void:
 	for child in content.get_children():
 		child.queue_free()
 	coins_label.text = "★ %d" % game.coins
-	hearts_label.text = "♥ %d" % game.hearts
-	feedback_label.text = game.feedback
+	hearts_label.text = "♥ %d/%d" % [game.hearts, EconomyRules.MAX_LIVES]
+	feedback_label.text = "%s\nSipariş kalitesi: %d / 100" % [game.feedback, game.order_quality] if game.phase != GameState.PHASE_DELIVERY else game.feedback
 	for view_id in nav_buttons:
 		_style_button(nav_buttons[view_id], GOLD if view_id == active_view else Color("#ead2b0"))
 		nav_buttons[view_id].custom_minimum_size.y = 38
@@ -177,6 +189,9 @@ func _render() -> void:
 		return
 	if active_view == "closet":
 		_render_closet()
+		return
+	if active_view == "room":
+		_render_room()
 		return
 	match game.phase:
 		GameState.PHASE_FORMULA:
@@ -197,6 +212,8 @@ func _render() -> void:
 func _set_active_view(view_id: String) -> void:
 	active_view = view_id
 	match view_id:
+		"room":
+			game.feedback = "İstasyon kapasitesi aynı anda yapabileceğin işleri artırır."
 		"atlas":
 			game.feedback = "Keşfedilen formüller sonraki siparişlerde burada kalır."
 		"closet":
@@ -210,6 +227,15 @@ func _save_progress() -> void:
 
 func _on_feedback_event(success: bool, intensity: String) -> void:
 	feedback_fx.play(success, intensity, feedback_label, self)
+
+func _on_runtime_tick() -> void:
+	var state_changed: bool = game.refresh_time()
+	if not state_changed and (game.phase == GameState.PHASE_WASH or active_view == "room"):
+		_render()
+
+func _on_monetization_unavailable(message: String) -> void:
+	game.feedback = message
+	_render()
 
 func _garment_texture(garment_name: String) -> Texture2D:
 	match garment_name:
@@ -323,6 +349,99 @@ func _render_closet() -> void:
 		buy.pressed.connect(game.buy_product.bind(product_id))
 		stack.add_child(buy)
 
+func _render_room() -> void:
+	step_label.text = "ÇAMAŞIR ODASI"
+	_title("İstasyonlarını geliştir", "Altın biriktir; bekleme süresini değil aynı anda iş kapasiteni büyüt.")
+	var now := int(Time.get_unix_time_from_system())
+	if game.hearts < EconomyRules.MAX_LIVES:
+		var life_timer := Label.new()
+		life_timer.text = "Sonraki ücretsiz can: %s" % _format_duration(game.seconds_until_next_life(now))
+		life_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		life_timer.add_theme_color_override("font_color", RED)
+		content.add_child(life_timer)
+
+	var station_data := {
+		"machine": {"title": "Çamaşır makineleri", "detail": "Aynı anda yıkanabilen yük"},
+		"drying": {"title": "Askı alanları", "detail": "Aynı anda kurutulabilen parça"},
+		"folding": {"title": "Katlama rafları", "detail": "Hazır bekleyebilen katlama işi"},
+	}
+	for station_id in ["machine", "drying", "folding"]:
+		var station: Dictionary = station_data[station_id]
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _panel_style(Color("#fff8e9"), 14, Color("#d8b98c")))
+		content.add_child(card)
+		var stack := VBoxContainer.new()
+		card.add_child(stack)
+		var station_title := Label.new()
+		station_title.text = "%s  •  %d / %d" % [station.title, game.station_slots(station_id), EconomyRules.station_limit(station_id)]
+		station_title.add_theme_font_size_override("font_size", 17)
+		station_title.add_theme_color_override("font_color", INK)
+		stack.add_child(station_title)
+		var detail := Label.new()
+		detail.text = station.detail
+		detail.add_theme_color_override("font_color", MUTED)
+		stack.add_child(detail)
+		var cost := EconomyRules.upgrade_cost(station_id, game.station_slots(station_id))
+		var upgrade := _button("EN YÜKSEK SEVİYE" if cost < 0 else "%d ★  YÜKSELT" % cost, GOLD)
+		upgrade.disabled = cost < 0 or game.coins < cost
+		upgrade.pressed.connect(game.upgrade_station.bind(station_id))
+		stack.add_child(upgrade)
+
+	var jobs_title := Label.new()
+	jobs_title.text = "Makine durumu"
+	jobs_title.add_theme_font_size_override("font_size", 18)
+	jobs_title.add_theme_color_override("font_color", INK)
+	content.add_child(jobs_title)
+	var order_jobs: Array[Dictionary] = game.wash_queue.jobs_for_order(game.completed_orders)
+	if order_jobs.is_empty():
+		var empty := Label.new()
+		empty.text = "Şu anda çalışan yük yok."
+		empty.add_theme_color_override("font_color", MUTED)
+		content.add_child(empty)
+	else:
+		for job in order_jobs:
+			var job_label := Label.new()
+			job_label.text = "%s • %s" % [_wash_group_name(job.group), "Hazır" if job.status == "ready" else _format_duration(game.wash_queue.remaining_seconds(job, now))]
+			job_label.add_theme_stylebox_override("normal", _panel_style(Color("#edf3df"), 10, Color("#bac9a7")))
+			job_label.add_theme_color_override("font_color", GREEN)
+			content.add_child(job_label)
+
+	var monetization_note := Label.new()
+	monetization_note.text = "İsteğe bağlı teklifler yalnızca doğrulanmış mağaza veya tamamlanmış ödüllü reklam sonucu ödül verir. Zorunlu reklam kullanılmaz."
+	monetization_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	monetization_note.add_theme_color_override("font_color", MUTED)
+	content.add_child(monetization_note)
+	var offers := HBoxContainer.new()
+	offers.add_theme_constant_override("separation", 8)
+	content.add_child(offers)
+	var life_ad := _button("REKLAMLA +1 CAN", Color("#d9a3a0"))
+	life_ad.disabled = not monetization.rewarded_ads_available or game.hearts >= EconomyRules.MAX_LIVES
+	life_ad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	life_ad.pressed.connect(monetization.request_rewarded_ad.bind("life_refill"))
+	offers.add_child(life_ad)
+	var speed_ad := _button("2 DK HIZLANDIR", Color("#9dbed8"))
+	speed_ad.disabled = not monetization.rewarded_ads_available or game.wash_queue.running_count(now) == 0
+	speed_ad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	speed_ad.pressed.connect(monetization.request_rewarded_ad.bind("wash_speedup"))
+	offers.add_child(speed_ad)
+
+	var shop_title := Label.new()
+	shop_title.text = "İsteğe bağlı mağaza teklifleri"
+	shop_title.add_theme_font_size_override("font_size", 18)
+	shop_title.add_theme_color_override("font_color", INK)
+	content.add_child(shop_title)
+	var offer_names := {
+		"gold_250": "250 ALTIN",
+		"gold_700": "700 ALTIN",
+		"lives_full": "CANLARI DOLDUR",
+		"starter_bundle": "BAŞLANGIÇ PAKETİ",
+	}
+	for product_id in offer_names:
+		var store_offer := _button("%s  •  %s" % [offer_names[product_id], "MAĞAZAYI AÇ" if monetization.store_available else "SAĞLAYICI BEKLENİYOR"], GOLD)
+		store_offer.disabled = not monetization.store_available
+		store_offer.pressed.connect(monetization.request_purchase.bind(product_id))
+		content.add_child(store_offer)
+
 func _render_formula() -> void:
 	var stain: Dictionary = game.current_stain()
 	step_label.text = "1 / 7  •  LEKE ÇIKAR"
@@ -369,6 +488,13 @@ func _render_product_picker() -> void:
 		var button := _button("%s  ·  %d doz" % [product.name, game.stock[product_id]], product.color if not selected else GOLD)
 		button.pressed.connect(game.toggle_product.bind(product_id))
 		grid.add_child(button)
+	var stain: Dictionary = game.current_stain()
+	var needed_product: String = stain.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else stain.product_two
+	var needed: Dictionary = GameState.PRODUCTS[needed_product]
+	if game.stock[needed_product] <= 0 and game.coins < int(needed.price) and not game.emergency_refill_used:
+		var emergency := _button("ACİL 1 DOZ: %s" % needed.name, Color("#f4df9c"))
+		emergency.pressed.connect(game.claim_emergency_dose.bind(needed_product))
+		content.add_child(emergency)
 	var apply := _button("ÜRÜNÜ UYGULA", GREEN)
 	apply.disabled = game.selected_product.is_empty()
 	apply.pressed.connect(game.apply_formula)
@@ -472,8 +598,10 @@ func _render_wash() -> void:
 	washer.custom_minimum_size = Vector2(0, 235)
 	washer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(washer)
+	var now := int(Time.get_unix_time_from_system())
+	var available_machines: int = game.wash_queue.available_slots(now)
 	var washer_text := Label.new()
-	washer_text.text = "%d / 3 yük tamamlandı" % game.wash_index
+	washer_text.text = "%d / 3 yük başlatıldı  •  %d / %d makine boş" % [game.wash_index, available_machines, game.machine_slots]
 	washer_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	washer_text.add_theme_font_size_override("font_size", 16)
 	washer_text.add_theme_color_override("font_color", INK)
@@ -487,7 +615,7 @@ func _render_wash() -> void:
 		var group: String = GameState.WASH_ORDER[index]
 		var label: String = "✓ " + names[group] if index < game.wash_index else names[group]
 		var button := _button(label, colors[group])
-		button.disabled = index < game.wash_index or not game.selected_wash_group.is_empty()
+		button.disabled = index < game.wash_index or not game.selected_wash_group.is_empty() or available_machines <= 0
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(game.select_wash_group.bind(group))
 		row.add_child(button)
@@ -509,6 +637,70 @@ func _render_wash() -> void:
 		delicate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		delicate.pressed.connect(game.run_wash_program.bind("delicate"))
 		programs.add_child(delicate)
+	var order_jobs: Array[Dictionary] = game.wash_queue.jobs_for_order(game.completed_orders)
+	for job in order_jobs:
+		var status := Label.new()
+		status.text = "%s: %s" % [_wash_group_name(job.group), "Hazır" if job.status == "ready" else _format_duration(game.wash_queue.remaining_seconds(job, now))]
+		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		status.add_theme_color_override("font_color", GREEN if job.status == "ready" else MUTED)
+		content.add_child(status)
+	_render_side_care(now)
+	if available_machines <= 0 or game.wash_index == GameState.WASH_ORDER.size():
+		var room := _button("ÇAMAŞIR ODASINI AÇ", WOOD)
+		room.pressed.connect(_set_active_view.bind("room"))
+		content.add_child(room)
+
+func _render_side_care(now: int) -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#fff5df"), 14, Color("#dfbf83")))
+	content.add_child(panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 8)
+	panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "BEKLERKEN HIZLI BAKIM  •  %d / %d" % [game.side_tasks_completed, EconomyRules.SIDE_CARE_LIMIT_PER_ORDER]
+	heading.add_theme_font_size_override("font_size", 17)
+	heading.add_theme_color_override("font_color", INK)
+	stack.add_child(heading)
+	var stain: Dictionary = game.current_side_stain()
+	if stain.is_empty():
+		var info := Label.new()
+		info.text = "Makine çalışırken başka bir müşterinin lekeli parçasını temizleyip %d altın kazan." % EconomyRules.SIDE_CARE_REWARD
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_theme_color_override("font_color", MUTED)
+		stack.add_child(info)
+		var take_job := _button("HIZLI LEKE İŞİ AL", GREEN)
+		take_job.disabled = not game.can_start_side_care(now)
+		take_job.pressed.connect(game.start_side_care.bind(now))
+		stack.add_child(take_job)
+		return
+	var task := Label.new()
+	task.text = "%s • %s\n%s" % [stain.garment, stain.name, stain.warning]
+	task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	task.add_theme_color_override("font_color", INK)
+	stack.add_child(task)
+	var choices := GridContainer.new()
+	choices.columns = 1 if get_viewport_rect().size.x < 480.0 else 3
+	choices.add_theme_constant_override("h_separation", 6)
+	choices.add_theme_constant_override("v_separation", 6)
+	stack.add_child(choices)
+	if game.side_task_step == GameState.STAIN_PRODUCT_ONE or game.side_task_step == GameState.STAIN_PRODUCT_TWO:
+		for product_id in game.side_product_options():
+			var product: Dictionary = GameState.PRODUCTS[product_id]
+			var choice := _button("%s\n%d doz" % [product.name, game.stock[product_id]], product.color)
+			choice.disabled = game.stock[product_id] <= 0
+			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			choice.pressed.connect(game.apply_side_product.bind(product_id, now))
+			choices.add_child(choice)
+	else:
+		for action_id in game.side_action_options():
+			var action := _button(GameState.STAIN_ACTIONS[action_id], Color("#9dbed8"))
+			action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			action.pressed.connect(game.perform_side_action.bind(action_id, now))
+			choices.add_child(action)
+	var cancel := _button("HIZLI İŞİ BIRAK", Color("#ead2b0"))
+	cancel.pressed.connect(game.cancel_side_care)
+	stack.add_child(cancel)
 
 func _render_dry() -> void:
 	step_label.text = "5 / 7  •  KURUT"
@@ -572,17 +764,27 @@ func _render_delivery() -> void:
 	receipt.add_theme_stylebox_override("panel", _panel_style(PAPER, 10, Color("#c9bca7")))
 	content.add_child(receipt)
 	var receipt_text := Label.new()
-	receipt_text.text = "TESLİM FİŞİ\n\nLekesi çıkan parça      20 altın\nTemiz gelen 4 parça     40 altın\n────────────────────\nTOPLAM                   60 altın"
+	if game.last_delivery_accepted:
+		receipt_text.text = "TESLİM FİŞİ\n\nSipariş kalitesi        %d / 100\nTemel ödeme              %d altın\nKalite düzenlemesi       %s\n────────────────────\nTOPLAM                   %d altın" % [game.order_quality, EconomyRules.BASE_ORDER_PAYMENT, "+10 altın" if game.order_quality == 100 else "uygulandı", game.last_payment]
+	else:
+		receipt_text.text = "KALİTE KONTROLÜ\n\nSipariş kalitesi        %d / 100\nKabul sınırı             %d / 100\n────────────────────\nSEPET GERİ ÇEVRİLDİ\n1 can kullanıldı" % [game.order_quality, EconomyRules.BAD_DELIVERY_THRESHOLD]
 	receipt_text.add_theme_font_size_override("font_size", 16)
 	receipt_text.add_theme_color_override("font_color", INK)
 	receipt.add_child(receipt_text)
 	var earned := Label.new()
-	earned.text = "+60 ★"
+	earned.text = "+%d ★" % game.last_payment if game.last_delivery_accepted else "YENİDEN HAZIRLA"
 	earned.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	earned.add_theme_font_size_override("font_size", 36)
 	earned.add_theme_color_override("font_color", GOLD)
 	content.add_child(earned)
-	var replay := _button("YENİ SEPET", GREEN)
+	if game.hearts <= 0:
+		var wait := Label.new()
+		wait.text = "Yeni sipariş için can yenilenmesi: %s" % _format_duration(game.seconds_until_next_life())
+		wait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		wait.add_theme_color_override("font_color", RED)
+		content.add_child(wait)
+	var replay := _button("YENİ SEPET" if game.last_delivery_accepted else "SİPARİŞİ TEKRARLA", GREEN)
+	replay.disabled = game.hearts <= 0
 	replay.pressed.connect(game.reset)
 	content.add_child(replay)
 
@@ -692,6 +894,13 @@ func _object_art(texture: Texture2D, minimum_height: float) -> void:
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(art)
+
+func _format_duration(total_seconds: int) -> String:
+	var safe_seconds := maxi(0, total_seconds)
+	return "%02d:%02d" % [floori(safe_seconds / 60.0), safe_seconds % 60]
+
+func _wash_group_name(group: String) -> String:
+	return {"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}.get(group, group)
 
 func _button(label: String, color: Color) -> Button:
 	var button := Button.new()

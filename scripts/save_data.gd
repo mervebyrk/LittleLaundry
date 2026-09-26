@@ -2,7 +2,7 @@ class_name LaundrySaveData
 extends RefCounted
 
 const SAVE_PATH := "user://little_laundry_save.json"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 
 static func to_dictionary(game) -> Dictionary:
 	return {
@@ -11,11 +11,88 @@ static func to_dictionary(game) -> Dictionary:
 		"stock": game.stock.duplicate(true),
 		"discovered_stains": game.discovered_stains.duplicate(),
 		"completed_orders": game.completed_orders,
+		"phase": game.phase,
+		"hearts": game.hearts,
+		"next_life_at": game.next_life_at,
+		"order_quality": game.order_quality,
+		"order_mistakes": game.order_mistakes,
+		"last_payment": game.last_payment,
+		"last_delivery_accepted": game.last_delivery_accepted,
+		"emergency_refill_used": game.emergency_refill_used,
+		"stain_progress": game.stain_progress,
+		"stain_step": game.stain_step,
+		"stain_action_count": game.stain_action_count,
+		"selected_product": game.selected_product,
+		"garment_index": game.garment_index,
+		"sorted": game.sorted.duplicate(true),
+		"wash_index": game.wash_index,
+		"selected_wash_group": game.selected_wash_group,
+		"dry_index": game.dry_index,
+		"fold_index": game.fold_index,
+		"fold_step": game.fold_step,
+		"machine_slots": game.machine_slots,
+		"drying_slots": game.drying_slots,
+		"folding_slots": game.folding_slots,
+		"wash_queue": game.wash_queue.to_dictionary(),
+		"side_task_stain_index": game.side_task_stain_index,
+		"side_task_step": game.side_task_step,
+		"side_task_action_count": game.side_task_action_count,
+		"side_tasks_completed": game.side_tasks_completed,
+		"processed_transactions": game.processed_transactions.duplicate(),
+		"last_rewarded_ad_at": game.last_rewarded_ad_at,
 	}
 
 static func apply_dictionary(game, data: Dictionary) -> void:
 	game.coins = maxi(0, int(data.get("coins", game.coins)))
 	game.completed_orders = maxi(0, int(data.get("completed_orders", game.completed_orders)))
+	var valid_phases := [game.PHASE_FORMULA, game.PHASE_PREPARE, game.PHASE_SORT, game.PHASE_WASH, game.PHASE_DRY, game.PHASE_FOLD, game.PHASE_DELIVERY]
+	var saved_phase := str(data.get("phase", game.phase))
+	if saved_phase in valid_phases:
+		game.phase = saved_phase
+	game.hearts = clampi(int(data.get("hearts", game.hearts)), 0, game.EconomyRules.MAX_LIVES)
+	game.next_life_at = maxi(0, int(data.get("next_life_at", game.next_life_at)))
+	game.order_quality = clampi(int(data.get("order_quality", game.order_quality)), 0, 100)
+	game.order_mistakes = maxi(0, int(data.get("order_mistakes", game.order_mistakes)))
+	game.last_payment = maxi(0, int(data.get("last_payment", game.last_payment)))
+	game.last_delivery_accepted = bool(data.get("last_delivery_accepted", game.last_delivery_accepted))
+	game.emergency_refill_used = bool(data.get("emergency_refill_used", game.emergency_refill_used))
+	game.stain_progress = clampi(int(data.get("stain_progress", game.stain_progress)), 0, 100)
+	game.stain_step = clampi(int(data.get("stain_step", game.stain_step)), game.STAIN_PRODUCT_ONE, game.STAIN_COMPLETE)
+	game.stain_action_count = maxi(0, int(data.get("stain_action_count", game.stain_action_count)))
+	var saved_product := str(data.get("selected_product", ""))
+	game.selected_product = saved_product if saved_product.is_empty() or game.PRODUCTS.has(saved_product) else ""
+	game.garment_index = clampi(int(data.get("garment_index", game.garment_index)), 0, game.GARMENTS.size())
+	game.wash_index = clampi(int(data.get("wash_index", game.wash_index)), 0, game.WASH_ORDER.size())
+	var saved_group := str(data.get("selected_wash_group", ""))
+	game.selected_wash_group = saved_group if saved_group.is_empty() or saved_group in game.WASH_ORDER else ""
+	game.dry_index = clampi(int(data.get("dry_index", game.dry_index)), 0, game.GARMENTS.size())
+	game.fold_index = clampi(int(data.get("fold_index", game.fold_index)), 0, game.GARMENTS.size())
+	game.fold_step = clampi(int(data.get("fold_step", game.fold_step)), 0, 3)
+	game.machine_slots = clampi(int(data.get("machine_slots", game.machine_slots)), 1, game.EconomyRules.station_limit("machine"))
+	game.drying_slots = clampi(int(data.get("drying_slots", game.drying_slots)), 2, game.EconomyRules.station_limit("drying"))
+	game.folding_slots = clampi(int(data.get("folding_slots", game.folding_slots)), 1, game.EconomyRules.station_limit("folding"))
+	game.wash_queue.configure(game.machine_slots)
+	var saved_queue: Variant = data.get("wash_queue", {})
+	if saved_queue is Dictionary:
+		game.wash_queue.apply_dictionary(saved_queue)
+		game.wash_queue.configure(game.machine_slots)
+	game.side_task_stain_index = clampi(int(data.get("side_task_stain_index", -1)), -1, game.STAIN_ATLAS.size() - 1)
+	game.side_task_step = clampi(int(data.get("side_task_step", game.STAIN_PRODUCT_ONE)), game.STAIN_PRODUCT_ONE, game.STAIN_ACTION_TWO)
+	game.side_task_action_count = maxi(0, int(data.get("side_task_action_count", 0)))
+	game.side_tasks_completed = clampi(int(data.get("side_tasks_completed", 0)), 0, game.EconomyRules.SIDE_CARE_LIMIT_PER_ORDER)
+	var saved_sorted: Variant = data.get("sorted", {})
+	if saved_sorted is Dictionary:
+		for group in game.WASH_ORDER:
+			if saved_sorted.has(group) and saved_sorted[group] is Array:
+				game.sorted[group] = saved_sorted[group].duplicate()
+	game.processed_transactions.clear()
+	var saved_transactions: Variant = data.get("processed_transactions", [])
+	if saved_transactions is Array:
+		for transaction_id in saved_transactions:
+			var clean_id := str(transaction_id)
+			if not clean_id.is_empty() and not game.processed_transactions.has(clean_id):
+				game.processed_transactions.append(clean_id)
+	game.last_rewarded_ad_at = maxi(0, int(data.get("last_rewarded_ad_at", game.last_rewarded_ad_at)))
 	var saved_stock: Dictionary = data.get("stock", {})
 	for product_id in game.PRODUCTS:
 		if saved_stock.has(product_id):
@@ -26,6 +103,7 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	for stain_id in saved_stains:
 		if _is_known_stain(game, str(stain_id)) and not game.discovered_stains.has(str(stain_id)):
 			game.discovered_stains.append(str(stain_id))
+	game.refresh_time()
 
 static func save_to_disk(game) -> bool:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
