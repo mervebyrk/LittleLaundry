@@ -6,6 +6,7 @@ signal rewarded_ad_requested(placement_id: String)
 signal service_unavailable(message: String)
 
 const EconomyRules = preload("res://scripts/economy_rules.gd")
+const GameStateRules = preload("res://scripts/game_state.gd")
 
 var store_available := false
 var rewarded_ads_available := false
@@ -20,7 +21,9 @@ func request_purchase(product_id: String) -> bool:
 	return true
 
 func request_rewarded_ad(placement_id: String) -> bool:
-	if placement_id not in ["life_refill", "wash_speedup"]:
+	if placement_id != "life_refill" and not placement_id.begins_with("product_refill:"):
+		return false
+	if placement_id.begins_with("product_refill:") and not GameStateRules.PRODUCTS.has(placement_id.trim_prefix("product_refill:")):
 		return false
 	if not rewarded_ads_available:
 		service_unavailable.emit("Ödüllü reklam servisi henüz yapılandırılmadı.")

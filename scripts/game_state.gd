@@ -3,6 +3,7 @@ extends RefCounted
 
 const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
+const ProgressionRules = preload("res://scripts/progression_rules.gd")
 
 signal changed
 signal save_requested
@@ -83,6 +84,7 @@ var drying_slots := 2
 var folding_slots := 1
 var processed_transactions: Array[String] = []
 var last_rewarded_ad_at := 0
+var support_reward_claimed := false
 var wash_queue = WashQueue.new()
 var side_task_stain_index := -1
 var side_task_step := STAIN_PRODUCT_ONE
@@ -294,6 +296,7 @@ func wash_group(group: String) -> bool:
 
 func can_start_side_care(now: int = -1) -> bool:
 	return phase == PHASE_WASH \
+		and ProgressionRules.feature_unlocked("side_care", completed_orders) \
 		and side_task_stain_index < 0 \
 		and side_tasks_completed < side_care_limit() \
 		and wash_queue.running_count(_resolve_time(now)) > 0
@@ -619,25 +622,36 @@ func grant_verified_purchase(product_id: String, transaction_id: String) -> bool
 	return true
 
 func grant_rewarded_ad(placement_id: String, now: int) -> bool:
-	if now - last_rewarded_ad_at < EconomyRules.REWARDED_AD_COOLDOWN_SECONDS:
+	if not can_claim_rewarded_ad(placement_id, now):
 		return false
-	match placement_id:
-		"life_refill":
-			if hearts >= EconomyRules.MAX_LIVES:
-				return false
-			hearts += 1
-			if hearts >= EconomyRules.MAX_LIVES:
-				next_life_at = 0
-		"wash_speedup":
-			if not wash_queue.accelerate_first_running(120, now):
-				return false
-		_:
-			return false
+	if placement_id == "life_refill":
+		hearts += 1
+		if hearts >= EconomyRules.MAX_LIVES:
+			next_life_at = 0
+		support_reward_claimed = true
+	elif placement_id.begins_with("product_refill:"):
+		var product_id := placement_id.trim_prefix("product_refill:")
+		var max_doses: int = int(PRODUCTS[product_id].doses) * 2
+		stock[product_id] = mini(max_doses, int(stock[product_id]) + 1)
+		support_reward_claimed = true
+	else:
+		return false
 	last_rewarded_ad_at = now
-	feedback = "İsteğe bağlı ödül hesabına uygulandı."
+	feedback = "İsteğe bağlı reklam ödülü uygulandı. Ürün/can desteği bu siparişte bir kez kullanılabilir."
 	changed.emit()
 	save_requested.emit()
 	return true
+
+func can_claim_rewarded_ad(placement_id: String, now: int = -1) -> bool:
+	var current_time := _resolve_time(now)
+	if support_reward_claimed or current_time - last_rewarded_ad_at < EconomyRules.REWARDED_AD_COOLDOWN_SECONDS:
+		return false
+	if placement_id == "life_refill":
+		return hearts < EconomyRules.MAX_LIVES
+	if placement_id.begins_with("product_refill:"):
+		var product_id := placement_id.trim_prefix("product_refill:")
+		return PRODUCTS.has(product_id) and stock[product_id] <= 0
+	return false
 
 func current_garment() -> Dictionary:
 	if garment_index >= GARMENTS.size():
@@ -650,12 +664,15 @@ func reset(now: int = -1) -> bool:
 		feedback = "Yeni sipariş için bir can yenilenmesini bekle veya isteğe bağlı ödül kullan."
 		changed.emit()
 		return false
+	var starts_new_customer_order := last_delivery_accepted
 	phase = PHASE_FORMULA
 	order_quality = 100
 	order_mistakes = 0
 	last_payment = 0
 	last_delivery_accepted = true
 	emergency_refill_used = false
+	if starts_new_customer_order:
+		support_reward_claimed = false
 	stain_progress = 0
 	stain_step = STAIN_PRODUCT_ONE
 	stain_action_count = 0

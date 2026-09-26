@@ -1,5 +1,11 @@
 # Little Laundry görsel yönü
 
+## Tipografi
+
+Arayüz ailesi Nunito Variable'dır. Yuvarlak terminalleri oyunun sakin ve dokunsal tonuna uyar; Latin Extended kapsamı Türkçe karakterleri destekler. Varsayılan metin 15 px, yardımcı metin 12–14 px, bölüm başlıkları 17–18 px ve ana ekran başlıkları 27 px kullanır. Tamamı büyük harf yalnız kısa adım, rozet ve düğme etiketlerinde kullanılır; uzun açıklamalar normal cümle düzeninde kalır.
+
+Font dosyası `assets/fonts/Nunito-Variable.ttf`, lisansı `assets/fonts/OFL.txt` altında tutulur.
+
 ## Stil
 
 - Sıcak, el boyaması hikâye kitabı görünümü

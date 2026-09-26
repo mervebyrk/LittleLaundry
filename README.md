@@ -27,6 +27,8 @@ Meta ilerleme de kullanılabilir durumdadır:
 - Makine çalışırken tamamlanabilen, stok tüketip altın kazandıran sınırlı hızlı leke işleri
 - Altınla açılan makine, askı alanı ve katlama rafı kapasitesi
 - Doğrulanmış mağaza işlemi ve tamamlanmış ödüllü reklam callback'i bekleyen sağlayıcıdan bağımsız gelir katmanı
+- Sipariş başına yalnız bir kez seçilebilen `+1 ürün dozu` veya `+1 can` reklam desteği
+- İlk siparişte rehberli üç seçenekten başlayıp dolap, oda, yan işler ve teklifleri sırayla açan kademeli öğretim
 
 Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/economy-and-liveops.md` belgesinde açıklanır.
 
@@ -37,6 +39,7 @@ Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/
 - Kısa ekranlarda kaydırılabilir içerik ve sıkıştırılmış boşluklar
 - Mobil güvenli alan (çentik ve ana ekran göstergesi) payları
 - Tam ekranı oran bozmadan dolduran, kırpılabilir arka plan katmanı
+- Türkçe karakter destekli Nunito arayüz fontu ve yumuşak oda geçişleri
 - Ayırma ekranında sürükle-bırak ve dokunma ile çalışan hibrit giriş
 - Katlamada sürükleme hareketi ve erişilebilir dokunma alternatifi
 - Doğru/yanlış hamleler için prosedürel ses, panel animasyonu ve mobil haptik

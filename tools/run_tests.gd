@@ -9,6 +9,7 @@ const FeedbackFX = preload("res://scripts/feedback_fx.gd")
 const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const MonetizationService = preload("res://scripts/monetization_service.gd")
+const ProgressionRules = preload("res://scripts/progression_rules.gd")
 
 var failures := 0
 
@@ -26,8 +27,9 @@ func _init() -> void:
 	_test_quality_lives_and_delivery()
 	_test_monetization_grants()
 	_test_side_care_during_wash()
+	_test_progressive_disclosure()
 	if failures == 0:
-		print("PASS: 13 Little Laundry gameplay, economy, timer and layout checks")
+		print("PASS: 14 Little Laundry gameplay, economy, timer, teaching and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -153,6 +155,7 @@ func _test_meta_progress_and_save_data() -> void:
 	game.phase = GameState.PHASE_SORT
 	game.order_quality = 84
 	game.garment_index = 2
+	game.support_reward_claimed = true
 	var snapshot := SaveData.to_dictionary(game)
 	var restored := GameState.new()
 	SaveData.apply_dictionary(restored, snapshot)
@@ -160,6 +163,7 @@ func _test_meta_progress_and_save_data() -> void:
 	_expect(restored.discovered_stains.has("coffee"), "Atlas discoveries should round-trip")
 	_expect(restored.completed_orders == 5, "Order rotation should round-trip")
 	_expect(restored.phase == GameState.PHASE_SORT and restored.order_quality == 84 and restored.garment_index == 2, "In-progress order should round-trip")
+	_expect(restored.support_reward_claimed, "One-use support reward state should round-trip")
 	restored.reset()
 	_expect(restored.coins == 80 and restored.stock.salt == 12, "New basket should preserve meta progress")
 
@@ -215,8 +219,10 @@ func _test_quality_lives_and_delivery() -> void:
 		game.fold_current(direction)
 	_expect(not game.last_delivery_accepted and game.last_payment == 0, "Low-quality delivery should be rejected without payment")
 	_expect(game.hearts == 4 and game.completed_orders == 0, "A rejected delivery should consume exactly one life")
+	game.support_reward_claimed = true
 	_expect(game.reset(2000), "A player with remaining lives should retry the same order")
 	_expect(game.hearts == 4 and game.order_quality == 100, "Retry should preserve lives and reset order quality")
+	_expect(game.support_reward_claimed, "Retrying a rejected basket must not renew its one-use ad support")
 	game.hearts = 0
 	game.next_life_at = 2100
 	_expect(not game.reset(2050), "Zero lives should temporarily block a new order")
@@ -233,11 +239,18 @@ func _test_monetization_grants() -> void:
 	game.next_life_at = 5000
 	_expect(service.fulfill_rewarded_ad(game, "life_refill", 1000), "Completed rewarded ad should grant one life")
 	_expect(game.hearts == 4, "Rewarded life should respect the five-life cap")
-	_expect(not service.fulfill_rewarded_ad(game, "life_refill", 1001), "Rewarded ad cooldown should block immediate repeats")
+	_expect(not service.fulfill_rewarded_ad(game, "life_refill", 2000), "Life/product support should be available only once per order")
+	var product_game := GameState.new()
+	product_game.stock.glycerin = 0
+	_expect(service.fulfill_rewarded_ad(product_game, "product_refill:glycerin", 1000), "Completed rewarded ad should grant one missing product dose")
+	_expect(product_game.stock.glycerin == 1 and product_game.support_reward_claimed, "Product support should add exactly one dose and consume the order support")
+	product_game.hearts = 3
+	_expect(not service.fulfill_rewarded_ad(product_game, "life_refill", 2000), "Product and life support should share the same one-use order limit")
 	service.free()
 
 func _test_side_care_during_wash() -> void:
 	var game := GameState.new()
+	game.completed_orders = 2
 	game.phase = GameState.PHASE_WASH
 	game.wash_queue.start_job(0, "white", "normal", 1000)
 	_expect(game.start_side_care(1000), "A running washer should unlock a side-care task")
@@ -250,6 +263,17 @@ func _test_side_care_during_wash() -> void:
 		_expect(game.perform_side_action(stain.action_two, 1000), "Side care should accept its finishing action")
 	_expect(game.coins == starting_coins + EconomyRules.SIDE_CARE_REWARD, "Completing side care should grant its declared coin reward")
 	_expect(game.side_tasks_completed == 1 and game.order_quality == 100, "Side care should not change the main order quality")
+
+func _test_progressive_disclosure() -> void:
+	_expect(ProgressionRules.feature_unlocked("game", 0), "The core game should be visible from the start")
+	_expect(not ProgressionRules.feature_unlocked("closet", 0), "The closet should stay hidden during the first guided order")
+	_expect(ProgressionRules.feature_unlocked("closet", 1), "The closet should unlock after one completed order")
+	_expect(not ProgressionRules.feature_unlocked("side_care", 1), "Side work should not appear before its explanation stage")
+	_expect(ProgressionRules.feature_unlocked("side_care", 2), "Side work should unlock with laundry management")
+	_expect(not ProgressionRules.feature_unlocked("offers", 2), "Offers should remain hidden until the mastery stage")
+	_expect(ProgressionRules.feature_unlocked("offers", 3), "Optional offers should unlock after three completed orders")
+	_expect(ProgressionRules.product_choice_count(0) == 3 and ProgressionRules.product_choice_count(2) == 10, "Product choices should grow from guided to full complexity")
+	_expect(FileAccess.file_exists("res://assets/fonts/Nunito-Variable.ttf"), "The bundled interface font should be available")
 
 func _complete_stain(game) -> void:
 	var stain: Dictionary = game.current_stain()

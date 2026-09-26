@@ -46,12 +46,22 @@ Kod yalnızca ürün kimliği ve verilecek içeriği tanır; fiyatı Apple/Googl
 
 ## Reklam yerleşimleri
 
-Yalnızca iki isteğe bağlı ödüllü yerleşim tanımlıdır:
+Her siparişte aynı destek hakkını paylaşan iki isteğe bağlı ödül seçeneği vardır:
 
+- Gerekli ürünün stoğu sıfırken `+1 doz`
 - Eksik can varken `+1 can`
-- Çalışan makine varken ilk yükten `2 dakika azalt`
 
-Aynı oyuncu on dakika içinde yeniden reklam ödülü alamaz. Geliştirmede test reklam birimleri kullanılmalı; reklam yüklenmez veya yarıda kapanırsa ödül verilmemelidir. Geçiş reklamı ve zorunlu reklam ana döngüye eklenmemelidir.
+Oyuncu bu iki seçenekten yalnızca birini bir kez kullanabilir. Yeni sipariş destek hakkını yeniler; ayrıca reklamlar arasında on dakikalık bekleme korunur. Uygun olmayan durumda reklam isteği sağlayıcıya gönderilmez. Geliştirmede test reklam birimleri kullanılmalı; reklam yüklenmez veya yarıda kapanırsa ödül verilmemelidir. Geçiş reklamı ve zorunlu reklam ana döngüye eklenmemelidir.
+
+## Kademeli öğretim
+
+- İlk sipariş: yalnız üç ürün seçeneği, doğru adımı söyleyen bağlamsal rehber ve sade adım göstergesi.
+- Bir sipariş sonrası: Temizlik Dolabı ve siparişe kadar karşılaşılan ürünler açılır.
+- İki sipariş sonrası: Çamaşır Odası, kapasite yükseltmeleri ve makine çalışırken hızlı bakım işleri açıklanır.
+- Üç sipariş sonrası: isteğe bağlı mağaza/reklam teklifleri ve tam ürün kataloğu gösterilir.
+- Atlas erken aşamada yalnız öğrenilmiş formülleri ve tek bir sonraki gizemi gösterir; bütün leke kataloğunu başlangıçta açmaz.
+
+Arayüzde başlık, açıklama ve düğmeler için Türkçe karakter destekli Nunito değişken fontu kullanılır. Oda sekmeleri kısa bir solma geçişiyle değişir; açılmamış odaların sekmeleri gösterilmez.
 
 ## Üretim kontrol listesi
 

@@ -2,7 +2,7 @@ class_name LaundrySaveData
 extends RefCounted
 
 const SAVE_PATH := "user://little_laundry_save.json"
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 
 static func to_dictionary(game) -> Dictionary:
 	return {
@@ -40,6 +40,7 @@ static func to_dictionary(game) -> Dictionary:
 		"side_tasks_completed": game.side_tasks_completed,
 		"processed_transactions": game.processed_transactions.duplicate(),
 		"last_rewarded_ad_at": game.last_rewarded_ad_at,
+		"support_reward_claimed": game.support_reward_claimed,
 	}
 
 static func apply_dictionary(game, data: Dictionary) -> void:
@@ -93,6 +94,7 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 			if not clean_id.is_empty() and not game.processed_transactions.has(clean_id):
 				game.processed_transactions.append(clean_id)
 	game.last_rewarded_ad_at = maxi(0, int(data.get("last_rewarded_ad_at", game.last_rewarded_ad_at)))
+	game.support_reward_claimed = bool(data.get("support_reward_claimed", false))
 	var saved_stock: Dictionary = data.get("stock", {})
 	for product_id in game.PRODUCTS:
 		if saved_stock.has(product_id):
