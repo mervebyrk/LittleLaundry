@@ -57,6 +57,7 @@ Her adım ilk HTML tasarımındaki kalıbı izler: küçük üst gösterge, büy
 - `?` düğmesi doğru yöntemi ve nedenini açıklar. Yardım almak kaliteyi düşürmez
 - İlk sipariş rehberlidir ve doğru seçimi baştan gösterir; Atlas'ta kayıtlı lekelerin formülü de doğrudan görünür
 - Sipariş iş yükü de kademelidir: ilkinde 1 parça/1 yük, ikincide 3 parça/2 yük, üçüncüden sonra 5 parça/3 yük
+- Öğrenme siparişlerinde makine hızlandırılmış çalışır: yük başına 15 sn, 45 sn ve 90 sn; dördüncü siparişten itibaren normal 5 dakika
 - Hazırlıkta cep, kapama ve ters çevirme adımları nedenleriyle birlikte tek tek yapılır
 - Leke çıkınca ve teslimde kısa sonuç görünür; formül ve “neden işe yaradı?” açıklaması yardımda kalır
 

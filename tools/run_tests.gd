@@ -31,12 +31,13 @@ func _init() -> void:
 	_test_progressive_disclosure()
 	_test_care_hints()
 	_test_staged_order_complexity()
+	_test_learning_wash_boost()
 
 func _initialize() -> void:
 	await _test_main_scene_layout()
 	await _test_focused_care_flow()
 	if failures == 0:
-		print("PASS: 18 Little Laundry gameplay, economy, timer, teaching and layout checks")
+		print("PASS: 19 Little Laundry gameplay, economy, timer, teaching and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -455,6 +456,29 @@ func _test_staged_order_complexity() -> void:
 	var legacy := GameState.new()
 	SaveData.apply_dictionary(legacy, {"version": 4, "completed_orders": 0, "phase": GameState.PHASE_SORT, "garment_index": 3})
 	_expect(legacy.order_complexity_tier == 2 and legacy.garment_index == 3, "Older in-progress saves should retain the full legacy order size")
+
+func _test_learning_wash_boost() -> void:
+	_expect(ProgressionRules.wash_duration_seconds(0) == 15 and ProgressionRules.wash_duration_seconds(1) == 45 and ProgressionRules.wash_duration_seconds(2) == 90, "Learning orders should use short, gradually longer washes")
+	_expect(ProgressionRules.wash_duration_seconds(3) == EconomyRules.WASH_DURATION_SECONDS and not ProgressionRules.wash_boosted(3), "The wash boost should end after the learning stages")
+	var game := GameState.new()
+	_complete_stain(game)
+	game.continue_from_formula()
+	game.flip_garment()
+	game.sort_current("white")
+	var now := 1000
+	_expect(game.select_wash_group("white", now) and game.run_wash_program("normal", now), "The guided load should start washing")
+	game.refresh_time(now + 14)
+	_expect(game.phase == GameState.PHASE_WASH, "The boosted first wash should still show a real countdown")
+	game.refresh_time(now + 15)
+	_expect(game.phase == GameState.PHASE_DRY, "The first guided wash should finish in fifteen seconds")
+	var veteran := GameState.new()
+	veteran.completed_orders = 3
+	veteran.order_complexity_tier = 2
+	veteran.phase = GameState.PHASE_WASH
+	veteran.select_wash_group("white", now)
+	veteran.run_wash_program("normal", now)
+	var jobs: Array[Dictionary] = veteran.wash_queue.jobs_for_order(3)
+	_expect(jobs.size() == 1 and int(jobs[0].finishes_at) - now == EconomyRules.WASH_DURATION_SECONDS, "Mastery orders should keep the full five-minute wash")
 
 func _complete_stain(game) -> void:
 	var stain: Dictionary = game.current_stain()

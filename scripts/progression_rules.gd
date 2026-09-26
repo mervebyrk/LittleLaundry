@@ -1,12 +1,18 @@
 class_name LaundryProgressionRules
 extends RefCounted
 
+const EconomyRules = preload("res://scripts/economy_rules.gd")
+
 const STAGE_NAMES := [
 	"İlk Gün · Rehberli",
 	"Temel Bakım",
 	"Çamaşırhane Yönetimi",
 	"Ustalık",
 ]
+
+# Learning orders run on a boosted machine: the player still sees a real
+# countdown, but waits grow gradually before the full five-minute wash.
+const LEARNING_WASH_SECONDS := [15, 45, 90]
 
 static func stage_for(completed_orders: int) -> int:
 	return clampi(completed_orders, 0, STAGE_NAMES.size() - 1)
@@ -38,6 +44,19 @@ static func product_choice_count(completed_orders: int) -> int:
 			return 6
 		_:
 			return 10
+
+static func wash_duration_seconds(completed_orders: int) -> int:
+	if completed_orders >= 0 and completed_orders < LEARNING_WASH_SECONDS.size():
+		return int(LEARNING_WASH_SECONDS[completed_orders])
+	return EconomyRules.WASH_DURATION_SECONDS
+
+static func wash_boosted(completed_orders: int) -> bool:
+	return wash_duration_seconds(completed_orders) < EconomyRules.WASH_DURATION_SECONDS
+
+static func duration_label(seconds: int) -> String:
+	if seconds < 120:
+		return "%d sn" % seconds
+	return "%d dk" % roundi(seconds / 60.0)
 
 static func garment_count_for_tier(order_tier: int) -> int:
 	match clampi(order_tier, 0, 2):

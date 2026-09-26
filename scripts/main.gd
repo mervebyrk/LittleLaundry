@@ -570,6 +570,8 @@ func _home_timing_text() -> String:
 	if game.phase == GameState.PHASE_WASH:
 		for job in game.wash_queue.jobs_for_order(game.completed_orders):
 			if job.status == "running":
+				if ProgressionRules.wash_boosted(game.completed_orders):
+					return "Makinen hızlandırılmış çalışıyor; yük birazdan biter."
 				return "Makinen çalışıyor; mola verebilirsin."
 		return "Sıradaki sepet makineyi bekliyor."
 	if game.hearts < EconomyRules.MAX_LIVES:
@@ -912,9 +914,12 @@ func _render_wash() -> void:
 				loads.add_child(button)
 		else:
 			var program: String = GameState.WASH_PROGRAMS[game.selected_wash_group]
-			var instruction: String = GROUP_NAMES[game.selected_wash_group] + " · Her yük 5 dakika yıkanır."
+			var duration := ProgressionRules.duration_label(ProgressionRules.wash_duration_seconds(game.completed_orders))
+			var instruction: String = GROUP_NAMES[game.selected_wash_group] + " · Her yük %s yıkanır." % duration
+			if ProgressionRules.wash_boosted(game.completed_orders):
+				instruction = GROUP_NAMES[game.selected_wash_group] + " · Öğrenme hızlandırması: %s (normalde 5 dk)." % duration
 			if _is_guided():
-				instruction = "Bu pamuklu yük için Normal seç. Süre: 5 dk."
+				instruction = "Bu pamuklu yük için Normal seç. Hızlandırılmış süre: %s." % duration
 			_task("Yıkama programını seç", instruction, CareHints.wash_hint(game.selected_wash_group, true, CareHints.LEVEL_REVEAL, "Hassas" if program == "delicate" else "Normal"))
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
@@ -924,7 +929,11 @@ func _render_wash() -> void:
 				button.pressed.connect(game.run_wash_program.bind(program_id))
 				row.add_child(button)
 	else:
-		_task("Yıkanıyor…", "Bu sırada mola verebilirsin. Süre, oyun kapalıyken de ilerler.", "Her yük 5 dakika sürer. Yıkama tamamlanınca sıradaki sepeti seçersin; tüm sepetler bitince kurutmaya geçilir.")
+		if ProgressionRules.wash_boosted(game.completed_orders):
+			var boosted := ProgressionRules.duration_label(ProgressionRules.wash_duration_seconds(game.completed_orders))
+			_task("Yıkanıyor…", "Öğrenme hızlandırması açık: yük %s içinde biter." % boosted, "İlk siparişlerde makine hızlandırılmış çalışır; bu yük %s sürer. Öğrenme bitince her yük 5 dakika yıkanır ve süre oyun kapalıyken de ilerler. Yıkama tamamlanınca sıradaki sepeti seçersin; tüm sepetler bitince kurutmaya geçilir." % boosted)
+		else:
+			_task("Yıkanıyor…", "Bu sırada mola verebilirsin. Süre, oyun kapalıyken de ilerler.", "Her yük 5 dakika sürer. Yıkama tamamlanınca sıradaki sepeti seçersin; tüm sepetler bitince kurutmaya geçilir.")
 		if ProgressionRules.feature_unlocked("side_care", game.completed_orders) and (game.can_start_side_care(now) or not game.current_side_stain().is_empty()):
 			_primary("Beklerken leke işi yap", _toggle_side_care)
 		else:
@@ -944,6 +953,10 @@ func _wash_timer(order_jobs: Array[Dictionary], now: int) -> void:
 		var label := _small_label(_format_duration(remaining), 30, TITLE_BG, true)
 		content.add_child(label)
 		countdowns.append({"label": label, "ends_at": now + remaining, "prefix": ""})
+		if ProgressionRules.wash_boosted(game.completed_orders):
+			var boost := _pill("Öğrenme hızlandırması · normalde 5 dk", HONEY_LIGHT, Color("#8a5a1c"), 12)
+			boost.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			content.add_child(boost)
 		break
 
 func _render_side_care(now: int) -> void:

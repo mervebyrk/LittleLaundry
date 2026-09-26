@@ -294,7 +294,8 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
-	var job := wash_queue.start_job(completed_orders, selected_wash_group, program, current_time)
+	var duration := ProgressionRules.wash_duration_seconds(completed_orders)
+	var job := wash_queue.start_job(completed_orders, selected_wash_group, program, current_time, duration)
 	if job.is_empty():
 		feedback = "Boş makine yok. Çalışan yükün süresini odadan takip edebilirsin."
 		changed.emit()
@@ -304,7 +305,8 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 	if wash_index == active_wash_order().size():
 		feedback = "Tüm yükler sırada. Son makine bitince kurutmaya geçilecek."
 	else:
-		feedback = "Yük 5 dakikalık yıkamaya başladı. Boş makine varsa sıradaki yükü seç."
+		var boost_note := " (öğrenme hızlandırması)" if ProgressionRules.wash_boosted(completed_orders) else ""
+		feedback = "Yük yıkamada · %s%s. Boş makine varsa sıradaki yükü seç." % [ProgressionRules.duration_label(duration), boost_note]
 	changed.emit()
 	save_requested.emit()
 	feedback_event.emit(true, "light")

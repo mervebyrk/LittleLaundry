@@ -29,7 +29,7 @@ func running_count(now: int) -> int:
 func available_slots(now: int) -> int:
 	return maxi(0, slots - running_count(now))
 
-func start_job(order_id: int, group: String, program: String, now: int) -> Dictionary:
+func start_job(order_id: int, group: String, program: String, now: int, duration_seconds: int = EconomyRules.WASH_DURATION_SECONDS) -> Dictionary:
 	if available_slots(now) <= 0:
 		return {}
 	var job := {
@@ -38,7 +38,7 @@ func start_job(order_id: int, group: String, program: String, now: int) -> Dicti
 		"group": group,
 		"program": program,
 		"started_at": now,
-		"finishes_at": now + EconomyRules.WASH_DURATION_SECONDS,
+		"finishes_at": now + maxi(1, duration_seconds),
 		"status": "running",
 	}
 	next_job_id += 1

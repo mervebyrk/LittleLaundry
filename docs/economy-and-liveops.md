@@ -14,7 +14,7 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 ## Uygulanan oyun döngüsü
 
 1. Oyuncu lekeyi çıkarır, giysileri ayırır ve kalite puanını korur.
-2. Her yük gerçek zaman damgasıyla beş dakika yıkanır. Uygulama kapanıp açılsa da kalan süre kayıtlı bitiş zamanından hesaplanır.
+2. Her yük gerçek zaman damgasıyla beş dakika yıkanır. Uygulama kapanıp açılsa da kalan süre kayıtlı bitiş zamanından hesaplanır. İlk üç öğrenme siparişinde makine hızlandırılmış çalışır (bkz. Kademeli öğretim).
 3. Bir makine üç yükü sırayla yaklaşık 15 dakikada, iki makine yaklaşık 10 dakikada, üç makine yaklaşık 5 dakikada tamamlayabilir.
 4. Makine çalışırken başlangıçta iki hızlı leke işi alınabilir. Her ek askı veya katlama rafı, sipariş sırasında bekletilebilen yan işi bir artırır. Her iş iki ürün dozu tüketir ve tamamlanınca 12 altın verir.
 5. Teslimat kalitesi 60'ın altındaysa sipariş reddedilir, ödeme yapılmaz ve bir can gider. 60 ve üzeri siparişler kaliteyle orantılı ödeme alır; kusursuz sipariş 70 altın verir.
@@ -59,6 +59,7 @@ Oyuncu bu iki seçenekten yalnızca birini bir kez kullanabilir. Yeni sipariş d
 - Bir sipariş sonrası: üç giysi ve beyaz/renkli iki yük; Temizlik Dolabı ve siparişe kadar karşılaşılan ürünler açılır.
 - İki sipariş sonrası: tam beş giysi ve üç renk yükü; Çamaşır Odası, kapasite yükseltmeleri ve makine çalışırken hızlı bakım işleri açıklanır.
 - Üç sipariş sonrası: isteğe bağlı mağaza/reklam teklifleri ve tam ürün kataloğu gösterilir.
+- Öğrenme hızlandırması: yıkama yük başına ilk siparişte 15 sn, ikincide 45 sn, üçüncüde 90 sn sürer ve ekranda “normalde 5 dk” etiketi görünür. Oyuncu gerçek geri sayımı görür ama beklemekten sıkılmaz; dördüncü siparişten itibaren tam beş dakikalık yıkama başlar.
 - Atlas erken aşamada yalnız öğrenilmiş formülleri ve tek bir sonraki gizemi gösterir; bütün leke kataloğunu başlangıçta açmaz.
 
 Arayüzde başlık, açıklama ve düğmeler için Türkçe karakter destekli Nunito değişken fontu kullanılır. Oda sekmeleri kısa bir solma geçişiyle değişir; açılmamış odaların sekmeleri gösterilmez.
