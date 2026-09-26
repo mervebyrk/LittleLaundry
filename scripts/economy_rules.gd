@@ -26,6 +26,19 @@ const REWARDED_AD_COOLDOWN_SECONDS := 10 * 60
 # many times per local calendar day; after that the player is sent to the store.
 const PRODUCT_AD_DAILY_LIMIT := 3
 const SIDE_CARE_REWARD := 12
+const PENALTY_WRONG_FABRIC := 5
+
+# One-time laundry room equipment.
+# stain_drawer: shelves hold three packs instead of two.
+# magnifier_lamp: once per order, read the care label instead of guessing the fabric.
+# cat_cushion: decoration; a cat drops by in the laundry room.
+const EQUIPMENT := {
+	"stain_drawer": {"price": 250},
+	"magnifier_lamp": {"price": 220},
+	"cat_cushion": {"price": 70},
+}
+const SHELF_PACKS := 2
+const SHELF_PACKS_WITH_DRAWER := 3
 
 const STATION_LIMITS := {
 	"machine": 3,

@@ -90,7 +90,20 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			main.game.discovered_stains.append("coffee")
 			main.game.stock.glycerin = 1
 			main.active_view = preview
-		elif preview in ["expert", "book", "receipt", "program2"]:
+		elif preview in ["feel", "feel2"]:
+			main.game.phase = "feel"
+			if preview == "feel2":
+				main._render()
+				main._touch_fabric()
+		elif preview in ["cards", "traps", "equipment"]:
+			main.game.completed_orders = 3
+			main.game.discovered_stains.append("coffee")
+			main.game.care_cards.assign(["white_shirt", "jeans"])
+			main.game.coins = 300
+			main.game.equipment.assign(["cat_cushion"])
+			main.active_view = "room" if preview == "equipment" else "atlas"
+			main.book_tab = preview
+		elif preview in ["expert", "book", "receipt", "program2", "dry2", "queue"]:
 			# A later, unguided order: no highlighted answers, several stains.
 			main.game.completed_orders = 15
 			main.game.discovered_stains.append("coffee")
@@ -105,6 +118,15 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			elif preview == "program2":
 				main.game.phase = "wash"
 				main.game.select_wash_group("white")
+			elif preview == "dry2":
+				main.game.phase = "dry"
+			elif preview == "queue":
+				main.game.phase = "wash"
+				main.game.machine_slots = 2
+				main.game.wash_queue.configure(2)
+				for group in ["white", "colored"]:
+					main.game.select_wash_group(group)
+					main.game.run_wash_program(main.game.load_program(group))
 		elif preview in ["restock", "exhausted", "ad", "purchase"]:
 			main.game.stock.glycerin = 0
 			main.game.coins = 0

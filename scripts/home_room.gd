@@ -3,6 +3,8 @@ extends Control
 # A quiet title-screen vignette, not a live garment or an extra game surface.
 # Normalized drawing keeps the furniture together on phones and wide screens.
 var washing := false
+# Kedi minderi (room equipment): a cushion, and a cat that visits now and then.
+var cat_cushion := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -54,3 +56,17 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(274, 140), Vector2(258, 128), Vector2(262, 117), Vector2(274, 127)]), Color("#94b69b"))
 	draw_colored_polygon(PackedVector2Array([Vector2(274, 132), Vector2(290, 120), Vector2(287, 111), Vector2(274, 122)]), Color("#aac8ac"))
 	_box(Rect2(262, 146, 25, 19), Color("#daa991"), 5)
+	if cat_cushion:
+		_draw_cat_cushion()
+
+func _draw_cat_cushion() -> void:
+	_box(Rect2(146, 207, 34, 12), Color("#e3a99a"), 6)
+	# The cat is there two ten-minute stretches out of three.
+	if int(Time.get_unix_time_from_system() / 600.0) % 3 == 2:
+		return
+	var fur := Color("#8a7768")
+	draw_circle(Vector2(160, 201), 10, fur, true, -1, true)
+	draw_circle(Vector2(171, 195), 7, fur, true, -1, true)
+	draw_colored_polygon(PackedVector2Array([Vector2(166, 191), Vector2(167, 183), Vector2(171, 189)]), fur)
+	draw_colored_polygon(PackedVector2Array([Vector2(173, 189), Vector2(177, 183), Vector2(177, 191)]), fur)
+	draw_arc(Vector2(150, 206), 7, PI * 0.6, PI * 1.5, 12, fur, 3, true)

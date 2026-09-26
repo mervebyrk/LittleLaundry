@@ -6,26 +6,26 @@ Little Laundry, çamaşır bakımını küçük dokunsal bulmacalara dönüştü
 
 Mevcut prototip şu akışı baştan sona oynatır:
 
-1. Sekiz farklı leke için iki ürün ve iki kumaş hareketini doğru sırayla uygulama
+1. Lekeli parçanın kumaşını dokunuş ipuçlarından tanıma (Hisset), ardından sekiz farklı leke ve varyantları için ürün ve kumaş hareketlerini doğru sırayla uygulama
 2. Kıyafeti yıkamaya hazırlamak için ters çevirme
 3. Beş parçayı Beyazlar, Renkliler ve Koyular sepetlerine ayırma
 4. Sepetleri açıktan koyuya seçip yükün içeriğine uygun Normal veya Hassas programda beş dakikalık yıkama
-5. Kumaşa göre ipe asma veya düz serme yöntemiyle kurutma
+5. Kumaşa göre güneşte, gölgede ya da düz sererek kurutma
 6. Yönlü sürükleme hareketleriyle kuruyan parçaları katlama
-7. Parça bazlı teslim fişi ve ödeme
+7. Müşteri adıyla parça bazlı teslim fişi ve ödeme
 
 Her parçanın kendi temizlik yüzdesi vardır; bakım hataları o parçanın yüzdesini ve ücretini düşürür. Teslimat geri çevrilmez: tam temizlenen parça tam ücret alır, diğerleri yüzdesi kadar alır, %20'nin altındaki sipariş ödeme almaz. Can yalnız ipek ya da yünde alkol veya limon kullanılınca gider. Oyun kuralları `little_laundry_oyun_akisi.docx` belgesindeki güncel tasarımdan alınmıştır.
 
 Meta ilerleme de kullanılabilir durumdadır:
 
-- Karşılaşılan lekelerin çıkarma sırlarını tutan, bakım ekranından da açılabilen Leke Kitabı
+- Karşılaşılan lekelerin çıkarma sırlarını tutan, bakım ekranından da açılabilen Leke Kitabı; kusursuz teslimle açılan Bakım Defteri kartları ve Tuzaklar sayfası
 - Tohumlu sipariş üretici: Keşif'te her siparişte yeni leke, sonra en az temizlenen lekeler; taze/kurumuş/sabitlenmiş ve kumaşa göre değişen leke varyantları
 - On ürünün paket fiyatı, doz miktarı ve iki paketlik raf sınırıyla Temizlik Dolabı
 - Altın, ürün stokları ve keşfedilmiş lekeler için yerel JSON kayıt sistemi
 - Beş can ve ücretsiz zamanlı can yenileme; can yalnız kumaş hasarında gider
 - Uygulama kapalıyken de ilerleyen beş dakikalık, zaman damgalı makine işleri
 - Makine çalışırken tamamlanabilen, stok tüketip altın kazandıran sınırlı hızlı leke işleri
-- Altınla açılan makine, askı alanı ve katlama rafı kapasitesi
+- Altınla açılan makine, askı alanı ve katlama rafı kapasitesi; Leke çekmecesi, Büyüteçli lamba ve Kedi minderi ekipmanları
 - Doğrulanmış mağaza işlemi ve tamamlanmış ödüllü reklam callback'i bekleyen sağlayıcıdan bağımsız gelir katmanı
 - Mağaza: altın, can ve başlangıç paketlerinin yanında her temizlik ürünü için ayrı raf doldurma paketi (şimdilik test modunda, gerçek ödeme alınmaz)
 - Ürün bitince reklam izleyerek 1 doz alma; günde 3 kez, sonrasında mağazaya yönlendirme

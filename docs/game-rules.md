@@ -6,19 +6,20 @@ Tasarımın ilk hâli `little_laundry_oyun_akisi.docx` belgesindedir. O belgede 
 
 ## 1. Oyunun özü
 
-Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir sepet kıyafet gelir; içlerinden bazıları lekelidir. Lekeler doğru ürün ve hareketlerle çıkarılır, lekeli parçalar hazırlanır, sonra bütün sepet renklerine ayrılır, sırayla yıkanır, kurutulur, katlanır ve teslim edilir. Her parçanın kendi **temizlik yüzdesi** vardır; hatalar o parçanın yüzdesini ve ücretini düşürür. Teslimat hiçbir zaman geri çevrilmez. Kazanılan altınla ürün ve istasyon alınır.
+Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir müşteri bir sepet kıyafet getirir; içlerinden bazıları lekelidir. Lekeli parçanın önce kumaşı hissedilir, sonra lekesi doğru ürün ve hareketlerle çıkarılır, lekeli parçalar hazırlanır, sonra bütün sepet renklerine ayrılır, sırayla yıkanır, kurutulur, katlanır ve teslim edilir. Her parçanın kendi **temizlik yüzdesi** vardır; hatalar o parçanın yüzdesini ve ücretini düşürür. Teslimat hiçbir zaman geri çevrilmez. Kazanılan altınla ürün ve istasyon alınır.
 
 ## 2. Sipariş akışı
 
 | # | Adım | Oyuncu ne yapar | Hata sonucu |
 |---|---|---|---|
+| 0 | Hisset | Lekeli parçaya dokunur; üç dokunuş ipucu görünür (ör. kaygan · serin · ışıltılı). İpuçlarına göre kumaşı seçer: Pamuk, İpek, Yün, Kot kumaşı. Büyüteçli lamba varsa siparişte bir kez etiketi okuyup tahminsiz geçebilir | Yanlış kumaş: o parça −5, tekrar dener |
 | 1 | Leke formülü | Her lekeli parça için 1. ürünü uygular, 1. hareketi yapar, 2. ürünü uygular, 2. hareketi (gerekirse birkaç kez) yapar. Taze kahve gibi tek adımlı lekelerde yalnız 2. ürün ve hareket vardır | Yanlış ürün: o parça −5 ve 1 doz boşa gider. Yanlış hareket: −8. Sıcak su: −12. İpek/yünde alkol ya da limon: −15 ve **1 can** |
-| 2 | Hazırla | Lekesi çıkan parçanın ceplerini boşaltır, düğme/fermuarını kapatır ya da etiketini okur, sonra ters çevirir. Başka lekeli parça varsa sıra ona geçer | Hata yok |
+| 2 | Hazırla | Lekesi çıkan parçanın ceplerini boşaltır, düğme/fermuarını kapatır ya da etiketini okur, sonra ters çevirir. Başka lekeli parça varsa sıra ona geçer (Hisset'ten başlar) | Hata yok |
 | 3 | Renklerine ayır | Her parçayı Beyazlar / Renkliler / Koyular sepetine koyar (sürükle veya dokun) | Yanlış sepet: o parça −12 |
 | 4 | Sırayla yıka | Sepetleri açıktan koyuya seçer ve yükün içeriğine uygun programı seçer | Yanlış sıra: sırası gelen yükteki parçalar −15. Yanlış program: o yükteki parçalar −18 |
-| 5 | Kurut | Parçayı ipe asar ya da düz serer (yalnız yün kazak düz serilir) | O parça −10 |
+| 5 | Kurut | Parçayı **Güneşte as**, **Gölgede as** ya da **Düz ser**: beyaz pamuk güneşte; ipek, renkli tişört ve kot gölgede (renk solmasın); yün kazak düz | O parça −10 |
 | 6 | Katla | Kıyafet üzerinde ok yönünde kaydırır ya da düğmeye dokunur | O parça −5 |
-| 7 | Teslim | Parça parça fişi görür, yeni siparişe geçer | — |
+| 7 | Teslim | Müşterinin adı ve parça parça fişi görür (her parçanın durumu, yüzdesi, ücreti; tam ücret ve eksik), yeni siparişe geçer | — |
 
 - Ceza miktarları `economy_rules.gd` içindeki `PENALTY_*` sabitleridir.
 - Her ürün uygulaması 1 doz harcar; hareketler doz harcamaz.
@@ -68,6 +69,10 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 - Bir sayfada şunlar yer alır: lekenin varyantları ve kıyafeti, neden işe yarar, formül (ürün → hareket → ürün → hareket) ve dikkat notu. Temizlenen lekelerde "Temizlendi ×N" damgası görünür.
 - **Sıkışınca:** leke ekranında kıyafetin sağ üst köşesindeki kitap düğmesi, öndeki lekenin sayfasını doğrudan açar. Kitaba bakmak ücreti ya da yüzdeyi düşürmez.
 - Ana ekrandaki "Leke kitabı" kutucuğu ilk leke temizlenince açılır; bakım ekranındaki kitap düğmesi ilk siparişten itibaren çalışır.
+- Kitabın üç sekmesi vardır:
+  - **Lekeler:** yukarıdaki leke sayfaları.
+  - **Bakım Defteri:** kıyafet türü başına bir kart (Beyaz pamuk, İpek, Renkli pamuk, Yün, Kot). Bir kart, o türden bir parça **%100** teslim edilince açılır; yıkama, bakım ve kurutma kuralını ve sık yapılan hatayı tutar. Yeni açılan kart teslim fişinde yazılır (`CARE_CARDS`).
+  - **Tuzaklar:** oyunun gerçekten cezalandırdığı hatalar ve bedelleri (kumaş hasarı, sıcak su, ovmak, yanlış yıkama sırası, yanlış program, renkliyi güneşte kurutmak; `TRAPS`).
 
 ## 6. Yıkama ve makineler
 
@@ -75,6 +80,8 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 - Süre gerçek zaman damgasıyla tutulur; oyun kapalıyken de ilerler.
 - Başta 1 makine vardır, yükler sırayla yıkanır. Ek makineler yükleri aynı anda yıkar.
 - Tüm yükler bitince oyun kendiliğinden kurutmaya geçer.
+- Makinenin altında **yük sırası** görünür: her yük için "sırada", "seçildi", kalan süre ya da "bitti". Birden fazla makinede her çalışan yükün sayacı ayrı görünür.
+- Yükler bittiği hâlde açık bir yan iş varsa ekran "Yıkama bitti" der ve oyuncuyu yan işi bitirmeye ya da bırakmaya yönlendirir.
 
 ## 7. Hızlı bakım (yan işler)
 
@@ -106,6 +113,16 @@ Oyuncu 12 altın ve her üründen 1 paketle başlar. Bir üründen rafta **en fa
 | Çamaşır makinesi | 1 → 3 | 300, 900 | Aynı anda bir yük daha |
 | Askı alanı | 2 → 6 | 120, 220, 360, 520 | Siparişte +1 hızlı bakım işi |
 | Katlama rafı | 1 → 4 | 180, 360, 700 | Siparişte +1 hızlı bakım işi |
+
+Çamaşır Odası'nda tek seferlik **ekipman** de satılır (`EQUIPMENT`):
+
+| Ekipman | Bedel (altın) | Etkisi |
+|---|---:|---|
+| Leke çekmecesi | 250 | Raf sınırı 2 paketten 3 pakete çıkar (Dolap, mağaza rafı ve reklam dozu buna göre) |
+| Büyüteçli lamba | 220 | Her siparişte bir kez Hisset adımında etiketi okur; kumaş tahminsiz ve cezasız bulunur |
+| Kedi minderi | 70 | Süs: ana ekrandaki odada minder durur, kedi arada uğrar |
+
+**Temizlik Dolabı** kartında ürünün dozu ve raf durumu ("Raf: 1 / 2 paket") görünür. Ayrıca karşılaşılan hangi lekelerin formülünde kullanıldığı, alkol ve limonda "İpek ve yünde kullanılmaz" uyarısı ve Leke Kitabı'na giden "Formülleri gör" düğmesi yer alır.
 
 ## 9. Ürün bitince
 
@@ -180,7 +197,7 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 |---|---|
 | Altın | +100 / +1000 / +10000 ya da istenen miktar (eksi değer altın düşer) |
 | Güçlendirmeler | **Hızlı yıkama** (yeni başlayan her yük 5 sn), **Reklamları atla** (test reklamı beklenmeden ödül), **Sınırsız can**, **Ürünler bitmez** |
-| Hızlı işlemler | Canları doldur, Tüm rafları doldur, Yıkamayı bitir, Reklam haklarını yenile, İstasyonlar en üstte, Tüm lekeleri aç (Leke Kitabı'nın bütün sayfaları) |
+| Hızlı işlemler | Canları doldur, Tüm rafları doldur, Yıkamayı bitir, Reklam haklarını yenile, İstasyon + ekipman (hepsi en üst seviyede ve odada), Kitabı tamamen aç (tüm leke sayfaları ve Bakım Defteri kartları) |
 | Aşamaya atla | Altı aşamadan birinde (İlk Gün … Uzman) yeni sipariş başlatır; açık sipariş silinir. Öğrenmeyi, zorluk kademelerini ve açılan alanları denemek için |
 | Durum | Tamamlanan sipariş, aşama, bugünkü reklam hakkı, mağazanın açık olup olmadığı |
 | Bildirimler (test) | Bekleyen ve gösterilmiş test bildirimleri; "Şimdi planla" düğmesi oyundan çıkmayı taklit eder |
@@ -193,7 +210,7 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar, açık sipariş (sepet, lekeli parçalar, parça yüzdeleri, tohum), Leke Kitabı sayfaları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
+| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar, açık sipariş (sepet, lekeli parçalar, parça yüzdeleri, tohum), müşteri, Leke Kitabı sayfaları, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim ve dev güçlendirmeleri |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 
@@ -225,7 +242,13 @@ Mağaza, ödüllü reklam ve bildirimler şimdilik **test modunda** çalışır:
 
 ## 19. Tasarım belgesinde olup henüz kodda olmayanlar
 
-- Kısmi leke sonucu (%50–99 iz kalır): leke şu an her zaman tamamen çıkarılarak ilerlenir; parça yüzdesi yalnız hatalarla düşer.
-- Tutmayan karışımlar (sirke + karbonat birbirini nötrler). Mevcut formüllerde bu hatayı doğal olarak üreten bir durum yok; yeni formüllerle birlikte eklenmeli.
-- Hassas parçalar için file torba, Leke çekmecesi (raf sınırını 3 pakete çıkarır), Hisset ekranı.
-- Özel müşteri istekleri (ör. "kalite en az %90") ve ustalık yıldızları planlandı ama uygulanmadı; ödeme yalnız parça yüzdesine bağlı.
+Tasarım tuvalindeki (`Little Laundry — Tactile Puzzle.html`) panolarla karşılaştırma:
+
+- **Tekrar yıka** ekranı kasıtlı olarak yok: teslimat geri çevrilmez.
+- **Sırayla yıka:** beklerken "Köpük taştı: baloncukları patlat" mini oyunu ve yıkamayı iptal etme.
+- **Kurut:** "Bulut geliyor: hassasları içeri al" hava olayı.
+- **Leke formülü:** su sıcaklığı seçimi (soğuk/ılık) ve ürünle suyun "leke kasesinde" birleştirilmesi; "ürün azaldı" uyarı satırı.
+- **Çamaşır Odası:** ekipman yuvaları (ör. 4/6) ve "Uzun çamaşır ipi" (askı alanı yükseltmesiyle aynı işi gördüğü için eklenmedi).
+- **Bakım Defteri:** Havlu, Payetli elbise ve Karışım kumaş kartları (bu kıyafetler oyunda ve görsellerde yok); ileri sepetlerde etiketlerin kaybolması.
+- Kısmi leke sonucu (%50–99 iz kalır), tutmayan karışımlar (sirke + karbonat), hassas parçalar için file torba, desenli/renkli gömlek türleri.
+- Özel müşteri istekleri (ör. "kalite en az %90") ve ustalık yıldızları.

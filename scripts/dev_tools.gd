@@ -42,7 +42,10 @@ static func max_stations(game) -> void:
 	game.drying_slots = EconomyRules.station_limit("drying")
 	game.folding_slots = EconomyRules.station_limit("folding")
 	game.wash_queue.configure(game.machine_slots)
-	_done(game, "Geliştirici: istasyonlar en üst seviyede.")
+	for equipment_id in EconomyRules.EQUIPMENT:
+		if not game.equipment.has(equipment_id):
+			game.equipment.append(equipment_id)
+	_done(game, "Geliştirici: istasyonlar en üst seviyede, tüm ekipman odada.")
 
 static func discover_all_stains(game) -> void:
 	for stain in game.STAIN_ATLAS:
@@ -53,7 +56,10 @@ static func discover_all_stains(game) -> void:
 			var key: String = "%s:%s" % [stain.id, option.id]
 			if not game.seen_stains.has(key):
 				game.seen_stains.append(key)
-	_done(game, "Geliştirici: Leke Kitabı'nın tüm sayfaları açık.")
+	for garment in game.GARMENTS:
+		if not game.care_cards.has(garment.id):
+			game.care_cards.append(garment.id)
+	_done(game, "Geliştirici: Leke Kitabı ve Bakım Defteri tamamen açık.")
 
 # Jumps to a stage on the progression ladder (0 = first guided order,
 # 5 = Uzman) and starts a fresh order for it. The running order is discarded.

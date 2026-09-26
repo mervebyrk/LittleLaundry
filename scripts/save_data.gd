@@ -22,6 +22,11 @@ static func to_dictionary(game) -> Dictionary:
 		"seen_stains": game.seen_stains.duplicate(),
 		"stain_clean_counts": game.stain_clean_counts.duplicate(),
 		"recent_order_percents": game.recent_order_percents.duplicate(),
+		"order_customer": game.order_customer,
+		"care_cards": game.care_cards.duplicate(),
+		"new_care_cards": game.new_care_cards.duplicate(),
+		"equipment": game.equipment.duplicate(),
+		"lamp_used": game.lamp_used,
 		"phase": game.phase,
 		"hearts": game.hearts,
 		"next_life_at": game.next_life_at,
@@ -60,7 +65,7 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	game.coins = maxi(0, int(data.get("coins", game.coins)))
 	game.completed_orders = maxi(0, int(data.get("completed_orders", game.completed_orders)))
 	_apply_order(game, data)
-	var valid_phases := [game.PHASE_FORMULA, game.PHASE_PREPARE, game.PHASE_SORT, game.PHASE_WASH, game.PHASE_DRY, game.PHASE_FOLD, game.PHASE_DELIVERY]
+	var valid_phases := [game.PHASE_FEEL, game.PHASE_FORMULA, game.PHASE_PREPARE, game.PHASE_SORT, game.PHASE_WASH, game.PHASE_DRY, game.PHASE_FOLD, game.PHASE_DELIVERY]
 	var saved_phase := str(data.get("phase", game.phase))
 	if saved_phase in valid_phases:
 		game.phase = saved_phase
@@ -110,11 +115,15 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	game.product_ad_day = int(data.get("product_ad_day", -1))
 	game.product_ads_used = clampi(int(data.get("product_ads_used", 0)), 0, game.EconomyRules.PRODUCT_AD_DAILY_LIMIT)
 	game.store_revealed = bool(data.get("store_revealed", false))
+	game.equipment.clear()
+	for value in data.get("equipment", []):
+		if game.EconomyRules.EQUIPMENT.has(str(value)) and not game.equipment.has(str(value)):
+			game.equipment.append(str(value))
+	game.lamp_used = bool(data.get("lamp_used", false))
 	var saved_stock: Dictionary = data.get("stock", {})
 	for product_id in game.PRODUCTS:
 		if saved_stock.has(product_id):
-			var max_doses: int = game.PRODUCTS[product_id].doses * 2
-			game.stock[product_id] = clampi(int(saved_stock[product_id]), 0, max_doses)
+			game.stock[product_id] = clampi(int(saved_stock[product_id]), 0, game.shelf_capacity(product_id))
 	var saved_stains: Array = data.get("discovered_stains", [])
 	game.discovered_stains.clear()
 	for stain_id in saved_stains:
@@ -180,6 +189,14 @@ static func _apply_stain_memory(game, data: Dictionary) -> void:
 	game.recent_order_percents.clear()
 	for value in data.get("recent_order_percents", []):
 		game.recent_order_percents.append(clampi(int(value), 0, 100))
+	var customer := str(data.get("order_customer", ""))
+	game.order_customer = customer if customer in StainCatalog.CUSTOMERS else StainCatalog.CUSTOMERS[absi(game.order_seed) % StainCatalog.CUSTOMERS.size()]
+	for field in ["care_cards", "new_care_cards"]:
+		var target: Array = game.get(field)
+		target.clear()
+		for value in data.get(field, []):
+			if not StainCatalog.garment(str(value)).is_empty() and not target.has(str(value)):
+				target.append(str(value))
 
 static func save_to_disk(game) -> bool:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)

@@ -6,12 +6,48 @@ extends RefCounted
 
 # Garment names double as art and hint keys (main.gd, care_hints.gd).
 const GARMENTS: Array[Dictionary] = [
-	{"id": "white_shirt", "name": "Beyaz gömlek", "group": "white", "fabric": "cotton", "delicate": false, "dry_method": "hang", "fold": ["left", "right", "up"], "color": Color("#eee9df")},
-	{"id": "silk_blouse", "name": "İpek bluz", "group": "colored", "fabric": "silk", "delicate": true, "dry_method": "hang", "fold": ["left", "right", "up"], "color": Color("#d98f8b")},
-	{"id": "tshirt", "name": "Tişört", "group": "colored", "fabric": "cotton", "delicate": false, "dry_method": "hang", "fold": ["left", "right", "up"], "color": Color("#d66b58")},
+	{"id": "white_shirt", "name": "Beyaz gömlek", "group": "white", "fabric": "cotton", "delicate": false, "dry_method": "sun", "fold": ["left", "right", "up"], "color": Color("#eee9df")},
+	{"id": "silk_blouse", "name": "İpek bluz", "group": "colored", "fabric": "silk", "delicate": true, "dry_method": "shade", "fold": ["left", "right", "up"], "color": Color("#d98f8b")},
+	{"id": "tshirt", "name": "Tişört", "group": "colored", "fabric": "cotton", "delicate": false, "dry_method": "shade", "fold": ["left", "right", "up"], "color": Color("#d66b58")},
 	{"id": "wool_sweater", "name": "Yün kazak", "group": "dark", "fabric": "wool", "delicate": true, "dry_method": "flat", "fold": ["left", "right", "up"], "color": Color("#60705a")},
-	{"id": "jeans", "name": "Kot", "group": "dark", "fabric": "denim", "delicate": false, "dry_method": "hang", "fold": ["right", "up", "up"], "color": Color("#587a9b")},
+	{"id": "jeans", "name": "Kot", "group": "dark", "fabric": "denim", "delicate": false, "dry_method": "shade", "fold": ["right", "up", "up"], "color": Color("#587a9b")},
 ]
+
+# Drying spots: white cotton bleaches in the sun, colors and silk fade there,
+# and heavy wet wool stretches unless it lies flat.
+const DRY_METHODS: Array[String] = ["sun", "shade", "flat"]
+const DRY_NAMES := {"sun": "Güneşte as", "shade": "Gölgede as", "flat": "Düz ser"}
+
+# Touch cues for the Hisset step: the player names the fabric from them.
+const FABRIC_ORDER: Array[String] = ["cotton", "silk", "wool", "denim"]
+const FABRICS := {
+	"cotton": {"name": "Pamuk", "cues": ["yumuşak", "mat", "nefes alır"]},
+	"silk": {"name": "İpek", "cues": ["kaygan", "serin", "ışıltılı"]},
+	"wool": {"name": "Yün", "cues": ["tüylü", "sıcak", "esnek"]},
+	"denim": {"name": "Kot kumaşı", "cues": ["kalın", "sert", "çapraz dokulu"]},
+}
+
+# Care notebook: one card per garment type, opened by delivering it spotless.
+const CARE_CARDS := {
+	"white_shirt": {"title": "Beyaz pamuk", "rules": ["Yalnız beyazlarla, normal program", "Cepleri boşalt, düğmeleri kapat", "Güneşte as; güneş beyazı açar"], "miss": "Tek bir renkli parça: bütün yük pembeye boyanır"},
+	"silk_blouse": {"title": "İpek", "rules": ["Renkliler sepeti, hassas program", "Alkol ve limon kullanma", "Gölgede as; güneş ipeği soldurur"], "miss": "Alkol ya da limon: rengi açılır, 1 can gider"},
+	"tshirt": {"title": "Renkli pamuk", "rules": ["Renkliler sepeti", "Yükte hassas parça yoksa normal program", "Gölgede as; renk solmasın"], "miss": "Beyazlarla yıkamak: boyası akar"},
+	"wool_sweater": {"title": "Yün", "rules": ["Koyular sepeti, hassas program", "Asla ovma", "Düz serilerek kurut"], "miss": "Ovmak ya da asmak: keçeleşir, boyu uzar"},
+	"jeans": {"title": "Kot", "rules": ["Koyular sepeti, normal program", "Fermuarı kapat, ters çevir", "Gölgede as; indigo solmasın"], "miss": "Açık fermuar: yanındaki parçayı çizer"},
+}
+
+# Traps the rules actually punish (penalty keys point at economy_rules.gd).
+const TRAPS: Array[Dictionary] = [
+	{"title": "Alkol ya da limon + ipek/yün", "result": "Renk açılır: parça -%d ve 1 can gider.", "penalty": "fabric"},
+	{"title": "Sıcak su + leke", "result": "Leke liflere kilitlenir: parça -%d.", "penalty": "hot_water"},
+	{"title": "Yünü ya da ıslak çamuru ovmak", "result": "Yün keçeleşir, çamur kumaşa işler: parça -%d.", "penalty": "move"},
+	{"title": "Koyuyu açık renkten önce yıkamak", "result": "Boya akar: sırası gelen yükteki parçalar -%d.", "penalty": "wash_order"},
+	{"title": "Hassas parçayı normal programda yıkamak", "result": "İpek ve yün yıpranır: o yükteki parçalar -%d.", "penalty": "program"},
+	{"title": "Renkliyi güneşte kurutmak", "result": "Renk solar: parça -%d.", "penalty": "drying"},
+]
+
+# Who brings the basket (shown on the delivery receipt).
+const CUSTOMERS: Array[String] = ["Ayla Teyze", "Mert Bey", "Selin", "Kerem", "Defne", "Emre Amca", "Nazan Teyze", "Baran"]
 
 # Alcohol and lemon strip color from silk and wool (costs a life).
 const SENSITIVE_FABRICS: Array[String] = ["silk", "wool"]

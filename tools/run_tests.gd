@@ -46,6 +46,7 @@ func _init() -> void:
 	_test_notification_plan()
 	_test_dev_tools()
 	_test_orders_and_difficulty()
+	_test_feel_cards_and_equipment()
 
 func _initialize() -> void:
 	await _test_main_scene_layout()
@@ -53,10 +54,11 @@ func _initialize() -> void:
 	await _test_store_ads_and_settings_ui()
 	await _test_english_screens()
 	await _test_stain_book_ui()
+	await _test_room_book_and_wash_ui()
 	await _test_care_motion()
 	await _test_home_entry()
 	if failures == 0:
-		print("PASS: 29 Little Laundry gameplay, economy, timer, teaching, layout, home and motion checks")
+		print("PASS: 31 Little Laundry gameplay, economy, timer, teaching, layout, home and motion checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -99,6 +101,7 @@ func _test_care_motion() -> void:
 	main.active_view = "game"
 	main._render()
 	await _settle_ui()
+	_feel(main.game)
 	main.game.toggle_product("glycerin")
 	await _settle_ui()
 	var stock_before: int = main.game.stock.glycerin
@@ -131,6 +134,8 @@ func _test_care_motion() -> void:
 
 func _test_formula_and_stock() -> void:
 	var game := GameState.new()
+	_expect(game.phase == GameState.PHASE_FEEL, "Every order should start by feeling the fabric")
+	_feel(game)
 	game.toggle_product("glycerin")
 	_expect(game.apply_formula(), "Glycerin should start the dried coffee formula")
 	_expect(game.perform_stain_action("soften"), "Dried coffee should be softened")
@@ -175,6 +180,7 @@ func _test_sort_and_wash_flow() -> void:
 func _test_wrong_actions() -> void:
 	var game := GameState.new()
 	_full_basket(game)
+	_feel(game)
 	game.toggle_product("vinegar")
 	_expect(not game.apply_formula(), "Wrong first product must fail")
 	_expect(game.stock.vinegar == 4 and game.stain_progress == 0, "Wrong product should consume one dose without progress")
@@ -311,6 +317,15 @@ func _test_focused_care_flow() -> void:
 	main.active_view = "game"
 	main._render()
 	await _settle_ui()
+	var cotton := _find_any_button(main.task_actions, "Pamuk")
+	_expect(cotton != null and cotton.disabled, "Fabric choices should wait until the garment is touched")
+	main._touch_fabric()
+	await _settle_ui()
+	cotton = _find_any_button(main.task_actions, "Pamuk")
+	_expect(cotton != null and not cotton.disabled, "Touching the garment should reveal the cues and enable the choices")
+	cotton.pressed.emit()
+	await _settle_ui()
+	_expect(main.game.phase == GameState.PHASE_FORMULA, "Naming the right fabric should open the stain formula")
 	main.game.toggle_product("glycerin")
 	await _settle_ui()
 	var apply: Button = main.task_actions.get_child(-1)
@@ -362,7 +377,7 @@ func _test_focused_care_flow() -> void:
 	for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(768, 1024), Vector2i(844, 390), Vector2i(1366, 768)]:
 		viewport.size = dimensions
 		await _settle_ui()
-		for phase in ["formula", "prepare", "sort", "wash", "dry", "fold", "delivery"]:
+		for phase in ["feel", "formula", "prepare", "sort", "wash", "dry", "fold", "delivery"]:
 			main.game.phase = phase
 			main.game.stain_step = GameState.STAIN_PRODUCT_ONE
 			main.game.garment_index = 0
@@ -509,6 +524,7 @@ func _test_feedback_assets() -> void:
 	_expect(error_tone.data.size() > success_tone.data.size(), "Longer error tone should contain more PCM data")
 	var game := GameState.new()
 	var results: Array[bool] = []
+	_feel(game)
 	game.feedback_event.connect(func(success: bool, _intensity: String) -> void: results.append(success))
 	game.toggle_product("vinegar")
 	game.apply_formula()
@@ -549,6 +565,7 @@ func _test_quality_lives_and_delivery() -> void:
 	_expect(partial.receipt().size() == 5 and partial.receipt()[0].stained and partial.receipt()[1].payment == 5, "The receipt should list every piece with its pay")
 	var silk := GameState.new()
 	silk.set_order(["silk_blouse"], [{"id": "ink", "variant": "silk", "piece": 0}])
+	_feel(silk)
 	silk.toggle_product("alcohol")
 	_expect(not silk.apply_formula(), "Alcohol must not be accepted on silk")
 	_expect(silk.hearts == EconomyRules.MAX_LIVES - 1 and silk.piece_quality[0] == 100 - EconomyRules.PENALTY_FABRIC_DAMAGE and silk.stock.alcohol == 3, "Fabric damage costs a life, the piece's percent and the dose")
@@ -805,7 +822,7 @@ func _test_dev_tools() -> void:
 	DevTools.apply_boosts(game, false, false, false)
 	_expect(game.dev_wash_seconds == 0 and not game.dev_infinite_lives and not game.dev_infinite_stock, "Boosts should switch off")
 	DevTools.jump_to_stage(game, 1)
-	_expect(game.completed_orders == 1 and game.active_garments().size() == 3 and game.phase == GameState.PHASE_FORMULA, "Jumping to a stage should start an order sized for it")
+	_expect(game.completed_orders == 1 and game.active_garments().size() == 3 and game.phase == GameState.PHASE_FEEL, "Jumping to a stage should start an order sized for it")
 	DevTools.jump_to_stage(game, ProgressionRules.STAGE_UZMAN)
 	_expect(game.completed_orders == 15 and game.active_garments().size() == 6 and game.order_stains.size() >= 2, "Jumping to Uzman should start a six-piece order with several stains")
 	DevTools.discover_all_stains(game)
@@ -823,6 +840,7 @@ func _test_store_ads_and_settings_ui() -> void:
 	viewport.add_child(main)
 	main.runtime_timer.stop()
 	main.active_view = "game"
+	_feel(main.game)
 	main.game.stock.glycerin = 0
 	main.game.coins = 0
 	main._render()
@@ -907,7 +925,7 @@ func _test_english_screens() -> void:
 		await _settle_ui()
 		_expect_english(main, turkish, view_id)
 	main.active_view = "game"
-	for phase in ["formula", "prepare", "sort", "wash", "dry", "fold", "delivery"]:
+	for phase in ["feel", "formula", "prepare", "sort", "wash", "dry", "fold", "delivery"]:
 		main.game.phase = phase
 		main._render()
 		await _settle_ui()
@@ -929,6 +947,15 @@ func _expect_english(node: Node, turkish: RegEx, screen: String) -> void:
 		_expect(turkish.search(shown) == null, "%s shows untranslated text in English: %s" % [screen, shown])
 	for child in node.get_children():
 		_expect_english(child, turkish, screen)
+
+func _find_any_button(node: Node, prefix: String) -> Button:
+	if node is Button and node.text.begins_with(prefix):
+		return node
+	for child in node.get_children():
+		var found := _find_any_button(child, prefix)
+		if found != null:
+			return found
+	return null
 
 func _find_button(node: Node, prefix: String) -> Button:
 	if node is Button and node.text.begins_with(prefix) and not node.disabled:
@@ -982,13 +1009,14 @@ func _test_orders_and_difficulty() -> void:
 	_expect(multi.stain_step == GameState.STAIN_PRODUCT_TWO, "A one-step stain should start at its only product")
 	_complete_stain(multi)
 	multi.continue_from_formula()
-	_expect(multi.flip_garment() and multi.phase == GameState.PHASE_FORMULA and multi.current_stain().id == "mud", "After preparing one stained piece the next stain should come to the table")
+	_expect(multi.flip_garment() and multi.phase == GameState.PHASE_FEEL and multi.current_stain().id == "mud", "After preparing one stained piece the next stain should come to the table")
 	_complete_stain(multi)
 	multi.continue_from_formula()
 	_expect(multi.flip_garment() and multi.phase == GameState.PHASE_SORT, "The last stained piece should lead to sorting")
 	_expect(multi.seen_stains.has("coffee:fresh") and multi.seen_stains.has("mud:denim") and multi.stain_clean_counts.get("mud") == 1, "Every stain met should open its book page and count its clean")
 	var hot := GameState.new()
 	hot.set_order(["white_shirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+	_feel(hot)
 	hot.toggle_product("glycerin")
 	hot.apply_formula()
 	hot.perform_stain_action("hot_water")
@@ -1067,7 +1095,86 @@ func _fold_last_piece(game) -> void:
 	for direction in game.current_folding_garment().fold:
 		game.fold_current(direction)
 
+func _feel(game) -> void:
+	if game.phase == GameState.PHASE_FEEL:
+		game.identify_fabric(game.current_stain().fabric)
+
+func _test_feel_cards_and_equipment() -> void:
+	var game := GameState.new()
+	game.set_order(["silk_blouse", "white_shirt"], [{"id": "ink", "variant": "silk", "piece": 0}])
+	var options: Array[String] = game.fabric_options()
+	_expect(options.size() == 4 and options.has("silk") and options == game.fabric_options(), "Hisset should offer the four fabrics in a stable order")
+	_expect(not game.identify_fabric("cotton") and game.phase == GameState.PHASE_FEEL and game.piece_quality[0] == 100 - EconomyRules.PENALTY_WRONG_FABRIC, "A wrong fabric guess should lower that piece and keep feeling")
+	_expect(not game.can_use_lamp(), "The lamp needs to be bought first")
+	game.coins = 1000
+	_expect(game.buy_equipment("magnifier_lamp") and not game.buy_equipment("magnifier_lamp"), "Equipment is bought once")
+	_expect(game.use_lamp() and game.phase == GameState.PHASE_FORMULA and game.lamp_used, "The lamp should read the label once and open the formula")
+	_expect(game.piece_quality[0] == 100 - EconomyRules.PENALTY_WRONG_FABRIC, "Reading the label costs nothing")
+	game.reset(1000)
+	_expect(not game.lamp_used and game.phase == GameState.PHASE_FEEL and game.order_customer in StainCatalog.CUSTOMERS, "Each new order brings a customer and a fresh lamp use")
+	_expect(game.shelf_capacity("salt") == 12, "Shelves hold two packs by default")
+	_expect(game.buy_equipment("stain_drawer") and game.shelf_capacity("salt") == 18, "The stain drawer should raise shelves to three packs")
+	game.stock.salt = 12
+	_expect(game.buy_product("salt") and game.stock.salt == 18, "A third pack should fit once the drawer is in the room")
+	var perfect := GameState.new()
+	_full_basket(perfect)
+	perfect.piece_quality.assign([100, 100, 90, 100, 100])
+	_fold_last_piece(perfect)
+	_expect(perfect.care_cards.has("white_shirt") and perfect.care_cards.has("jeans") and not perfect.care_cards.has("tshirt"), "Only garments delivered spotless should open their care card")
+	_expect(perfect.new_care_cards.size() == 4, "The receipt should know which cards just opened")
+	var rows := perfect.receipt()
+	_expect(rows[0].stain == "Kahve" and rows[1].stain == "" and perfect.full_price() == 70, "The receipt should name each stain and the full price")
+	var dry := GameState.new()
+	dry.set_order(["silk_blouse", "white_shirt"], [{"id": "ink", "variant": "silk", "piece": 0}])
+	dry.phase = GameState.PHASE_DRY
+	_expect(not dry.dry_current("sun") and dry.piece_quality[0] == 100 - EconomyRules.PENALTY_WRONG_DRYING, "Silk must not dry in the sun")
+	_expect(dry.dry_current("shade") and dry.dry_current("sun"), "Silk dries in the shade and white cotton in the sun")
+	var snapshot := SaveData.to_dictionary(game)
+	var restored := GameState.new()
+	SaveData.apply_dictionary(restored, snapshot)
+	_expect(restored.equipment == game.equipment and restored.order_customer == game.order_customer and restored.stock.salt == 18, "Equipment, customer and three-pack shelves should round-trip")
+
+func _test_room_book_and_wash_ui() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	main.game.completed_orders = 3
+	main.game.discovered_stains.append("coffee")
+	main.game.coins = 1000
+	main.active_view = "room"
+	main._render()
+	await _settle_ui()
+	var drawer := _find_button(main.content, main.tr("Al · %d altın") % EconomyRules.EQUIPMENT.stain_drawer.price)
+	_expect(drawer != null, "The laundry room should sell equipment")
+	for tab in ["cards", "traps", "stains"]:
+		main.book_tab = tab
+		main.active_view = "atlas"
+		main._render()
+		await _settle_ui()
+		_expect(main.content.get_child_count() > 2, "The %s tab of the stain book should render" % tab)
+	main.game.set_order(["white_shirt", "tshirt", "jeans"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+	main.game.phase = GameState.PHASE_WASH
+	main.game.wash_index = 3
+	main.game.completed_orders = 3
+	main.game.side_task_stain_index = 0
+	main.active_view = "game"
+	main._render()
+	await _settle_ui()
+	_expect(_has_text(main.task_actions, main.tr("Yıkama bitti")), "A finished wash with an open side job should say so instead of washing")
+	main.game.side_task_stain_index = -1
+	main.game.wash_index = 1
+	main.game.wash_queue.start_job(main.game.completed_orders, "white", "normal", int(Time.get_unix_time_from_system()))
+	main._render()
+	await _settle_ui()
+	_expect(_has_text(main.content, "1 · " + main.tr("Beyazlar")) and _has_text(main.content, main.tr("sırada")), "The wash queue should list every load and its state")
+	viewport.queue_free()
+
 func _complete_stain(game) -> void:
+	_feel(game)
 	var stain: Dictionary = game.current_stain()
 	if game.stain_step == GameState.STAIN_PRODUCT_ONE:
 		game.toggle_product(stain.product_one)

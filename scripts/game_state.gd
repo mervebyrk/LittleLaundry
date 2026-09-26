@@ -11,6 +11,7 @@ signal changed
 signal save_requested
 signal feedback_event(success: bool, intensity: String)
 
+const PHASE_FEEL := "feel"
 const PHASE_FORMULA := "formula"
 const PHASE_PREPARE := "prepare"
 const PHASE_SORT := "sort"
@@ -56,7 +57,7 @@ const PRODUCTS := {
 
 const GARMENTS: Array[Dictionary] = StainCatalog.GARMENTS
 
-var phase := PHASE_FORMULA
+var phase := PHASE_FEEL
 var hearts := EconomyRules.MAX_LIVES
 var coins := 12
 var order_quality := 100
@@ -112,6 +113,12 @@ var order_assist := false
 var seen_stains: Array[String] = []
 var stain_clean_counts := {}
 var recent_order_percents: Array[int] = []
+var order_customer := ""
+# Garment types whose care card is open (a piece of that type was delivered spotless).
+var care_cards: Array[String] = []
+var new_care_cards: Array[String] = []
+var equipment: Array[String] = []
+var lamp_used := false
 var garment_index := 0
 var sorted := {"white": [], "colored": [], "dark": []}
 var wash_index := 0
@@ -123,7 +130,7 @@ var feedback := ""
 
 func _init() -> void:
 	_start_order(randi())
-	feedback = tr("Lekeyi incele ve ilk bakım ürününü seç.")
+	feedback = tr("Önce kumaşı hisset: kıyafete dokun.")
 
 func toggle_product(product_id: String) -> void:
 	if phase != PHASE_FORMULA or not PRODUCTS.has(product_id):
@@ -234,7 +241,7 @@ func flip_garment() -> bool:
 		return false
 	if stain_index + 1 < order_stains.size():
 		stain_index += 1
-		phase = PHASE_FORMULA
+		phase = PHASE_FEEL
 		_begin_stain()
 		var stain := current_stain()
 		feedback = tr("Sıradaki lekeli parça: %s · %s") % [tr(stain.garment), tr(stain.name)]
@@ -242,6 +249,61 @@ func flip_garment() -> bool:
 		phase = PHASE_SORT
 		feedback = tr("%s hangi sepete ait?") % tr(active_garments()[0].name)
 	changed.emit()
+	return true
+
+# Hisset: the player names the fabric from touch cues before treating the stain.
+func identify_fabric(fabric_id: String) -> bool:
+	if phase != PHASE_FEEL:
+		return false
+	var stain := current_stain()
+	if fabric_id != stain.fabric:
+		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_FABRIC)
+		feedback = tr("Bu dokunuş %s değil. Kumaşı yeniden hisset.") % tr(StainCatalog.FABRICS[fabric_id].name)
+		changed.emit()
+		feedback_event.emit(false, "error")
+		return false
+	phase = PHASE_FORMULA
+	feedback = tr("%s bulundu! Şimdi lekeye bak.") % tr(StainCatalog.FABRICS[fabric_id].name)
+	changed.emit()
+	feedback_event.emit(true, "light")
+	return true
+
+func fabric_options() -> Array[String]:
+	var result: Array[String] = []
+	result.assign(OrderGenerator.shuffled(StainCatalog.FABRIC_ORDER, _rng(600 + stain_index)))
+	return result
+
+func can_use_lamp() -> bool:
+	return phase == PHASE_FEEL and has_equipment("magnifier_lamp") and not lamp_used
+
+# The magnifier lamp reads the care label: the fabric is named without a guess.
+func use_lamp() -> bool:
+	if not can_use_lamp():
+		return false
+	lamp_used = true
+	identify_fabric(current_stain().fabric)
+	feedback = tr("Etikette yazıyor: %s. Şimdi lekeye bak.") % tr(StainCatalog.FABRICS[current_stain().fabric].name)
+	changed.emit()
+	return true
+
+func has_equipment(equipment_id: String) -> bool:
+	return equipment.has(equipment_id)
+
+func buy_equipment(equipment_id: String) -> bool:
+	if not EconomyRules.EQUIPMENT.has(equipment_id) or has_equipment(equipment_id):
+		return false
+	var price := int(EconomyRules.EQUIPMENT[equipment_id].price)
+	if coins < price:
+		feedback = tr("Bu ekipman için %d altın daha gerekli.") % (price - coins)
+		changed.emit()
+		feedback_event.emit(false, "error")
+		return false
+	coins -= price
+	equipment.append(equipment_id)
+	feedback = tr("Yeni ekipman çamaşır odasına yerleşti.")
+	changed.emit()
+	save_requested.emit()
+	feedback_event.emit(true, "complete")
 	return true
 
 func active_garments() -> Array[Dictionary]:
@@ -293,8 +355,18 @@ func receipt() -> Array[Dictionary]:
 	for garment in active_garments():
 		var price := EconomyRules.piece_price(garment.stained)
 		var percent: int = piece_quality[garment.piece] if garment.piece < piece_quality.size() else 100
-		rows.append({"name": garment.name, "stained": garment.stained, "percent": percent, "price": price, "payment": EconomyRules.piece_payment(price, percent)})
+		var stain_name := ""
+		for entry in order_stains:
+			if int(entry.piece) == garment.piece:
+				stain_name = StainCatalog.stain(entry.id).name
+		rows.append({"name": garment.name, "stained": garment.stained, "stain": stain_name, "percent": percent, "price": price, "payment": EconomyRules.piece_payment(price, percent)})
 	return rows
+
+func full_price() -> int:
+	var total := 0
+	for row in receipt():
+		total += int(row.price)
+	return total
 
 func seen_stain_ids() -> Array[String]:
 	var ids: Array[String] = []
@@ -577,7 +649,7 @@ func dry_current(method: String) -> bool:
 	var garment: Dictionary = garments[dry_index]
 	if method != garment.dry_method:
 		_penalize_piece(dry_index, EconomyRules.PENALTY_WRONG_DRYING)
-		feedback = tr("%s için doğru kurutma: %s. Parça değeri %%%d.") % [tr(garment.name), tr("Düz ser") if garment.dry_method == "flat" else tr("İpe as"), piece_quality[dry_index]]
+		feedback = tr("%s için doğru kurutma: %s. Parça değeri %%%d.") % [tr(garment.name), tr(StainCatalog.DRY_NAMES[garment.dry_method]), piece_quality[dry_index]]
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
@@ -622,6 +694,7 @@ func fold_current(direction: String) -> bool:
 		recent_order_percents.append(order_percent())
 		if recent_order_percents.size() > 2:
 			recent_order_percents.remove_at(0)
+		_open_care_cards()
 		if last_payment > 0:
 			feedback = tr("Sipariş teslim edildi: %%%d temizlik, %d altın.") % [order_percent(), last_payment]
 		else:
@@ -662,8 +735,7 @@ func buy_product(product_id: String) -> bool:
 		return false
 	var product: Dictionary = PRODUCTS[product_id]
 	var package_doses: int = product.doses
-	var max_doses := package_doses * 2
-	if stock[product_id] + package_doses > max_doses:
+	if stock[product_id] + package_doses > shelf_capacity(product_id):
 		feedback = tr("%s rafı zaten dolu.") % tr(product.name)
 		changed.emit()
 		feedback_event.emit(false, "error")
@@ -806,7 +878,10 @@ func grant_verified_purchase(product_id: String, transaction_id: String) -> bool
 	return true
 
 func shelf_capacity(product_id: String) -> int:
-	return int(PRODUCTS[product_id].doses) * 2
+	return int(PRODUCTS[product_id].doses) * shelf_packs()
+
+func shelf_packs() -> int:
+	return EconomyRules.SHELF_PACKS_WITH_DRAWER if has_equipment("stain_drawer") else EconomyRules.SHELF_PACKS
 
 # Real-money items that would have no effect are not sold.
 func store_purchasable(store_id: String) -> bool:
@@ -865,11 +940,13 @@ func reset(now: int = -1) -> bool:
 		feedback = tr("Yeni sipariş için bir can yenilenmesini bekle veya isteğe bağlı ödül kullan.")
 		changed.emit()
 		return false
-	phase = PHASE_FORMULA
+	phase = PHASE_FEEL
 	order_mistakes = 0
 	last_payment = 0
 	last_delivery_accepted = true
 	support_reward_claimed = false
+	lamp_used = false
+	new_care_cards.clear()
 	_start_order(randi())
 	garment_index = 0
 	sorted = {"white": [], "colored": [], "dark": []}
@@ -882,7 +959,7 @@ func reset(now: int = -1) -> bool:
 	dry_index = 0
 	fold_index = 0
 	fold_step = 0
-	feedback = tr("%s lekesini incele ve ilk bakım ürününü seç.") % tr(current_stain().name)
+	feedback = tr("%s getirdi. Önce kumaşı hisset.") % order_customer
 	changed.emit()
 	save_requested.emit()
 	return true
@@ -895,6 +972,15 @@ func _start_order(seed: int) -> void:
 			order_assist = false
 	var order := OrderGenerator.generate(completed_orders, seed, seen_stains, stain_clean_counts)
 	set_order(order.garments, order.stains)
+	order_customer = StainCatalog.CUSTOMERS[absi(seed) % StainCatalog.CUSTOMERS.size()]
+
+# A garment type whose piece was delivered spotless opens its care card.
+func _open_care_cards() -> void:
+	new_care_cards.clear()
+	for garment in active_garments():
+		if piece_quality[garment.piece] >= 100 and not care_cards.has(garment.id):
+			care_cards.append(garment.id)
+			new_care_cards.append(garment.id)
 
 func _begin_stain() -> void:
 	var stain := current_stain()

@@ -15,7 +15,7 @@ func _draw() -> void:
 	var wall := Color("#efdfeb")
 	if room == "dry":
 		wall = Color("#dfedf4")
-	elif room in ["formula", "prepare", "fold"]:
+	elif room in ["feel", "formula", "prepare", "fold"]:
 		wall = Color("#f3e7dc")
 	draw_rect(Rect2(Vector2.ZERO, size), wall)
 	var floor_y := size.y * 0.70

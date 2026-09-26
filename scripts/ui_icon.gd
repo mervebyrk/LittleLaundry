@@ -73,6 +73,16 @@ func _draw() -> void:
 			draw_line(c + Vector2(-0.48, 0.04) * s, c + Vector2(0.48, 0.04) * s, color.darkened(0.3), leg_width, true)
 			draw_line(c + Vector2(-0.36, 0.04) * s, c + Vector2(-0.44, 0.38) * s, color.darkened(0.3), leg_width, true)
 			draw_line(c + Vector2(0.36, 0.04) * s, c + Vector2(0.44, 0.38) * s, color.darkened(0.3), leg_width, true)
+		"sun":
+			draw_circle(c, s * 0.2, color)
+			for ray in range(8):
+				var direction := Vector2.from_angle(TAU * ray / 8.0)
+				draw_line(c + direction * s * 0.3, c + direction * s * 0.46, color, maxf(1.6, s * 0.08), true)
+		"shade":
+			draw_circle(c + Vector2(-0.16, 0.06) * s, s * 0.17, color)
+			draw_circle(c + Vector2(0.04, -0.06) * s, s * 0.22, color)
+			draw_circle(c + Vector2(0.24, 0.08) * s, s * 0.15, color)
+			draw_rect(Rect2(c + Vector2(-0.32, 0.06) * s, Vector2(0.7, 0.17) * s), color)
 		"gear":
 			for tooth in range(8):
 				var angle := TAU * tooth / 8.0

@@ -163,17 +163,17 @@ const ACTION_NAMES := {
 const GARMENT_HINTS := {
 	"Beyaz gömlek": {
 		"sort": ["Beyaz pamuk en çok boya kapan kumaştır; yanına tek bir renkli parça bile girmemeli.", "Rengine bak: tamamen beyaz.", "Beyazlar ayrı yıkanırsa grileşmez."],
-		"dry": ["Pamuk gömlek hafif ve dayanıklı; asılınca kırışıkları kendiliğinden açılır.", "Islakken şeklini kaybetmez.", "Pamuk gömlek askıda düzgün kurur."],
+		"dry": ["Beyaz pamuğu güneş soldurmaz; tam tersine daha da beyazlatır.", "Rengi olmayan, dayanıklı bir kumaş.", "Beyaz pamuk güneşte beyazlaşır ve çabuk kurur."],
 		"fold": "Kolları sırtına katla: önce sol, sonra sağ. Ardından etekten yukarı ikiye katla.",
 	},
 	"İpek bluz": {
 		"sort": ["Pudra pembe açık görünse de bir renktir ve boya verebilir. İpek ayrıca hassastır.", "Ne beyaz ne koyu; hassas olduğu için file torbaya girer.", "İpek olduğu için file torbaya al."],
-		"dry": ["İpek hafiftir, kendi ağırlığıyla sarkmaz; ama güneşte solar.", "Gölgede asılabilir.", "İpek hafiftir; gölgede asarsan solmaz."],
+		"dry": ["İpek hafiftir, asılabilir; ama güneşte solar ve parlaklığını kaybeder.", "Işıktan uzak bir yere as.", "İpek gölgede asılınca solmaz."],
 		"fold": "Bluzu sırtüstü yatır, kolları içe katla; sonra etekten yukarı. İpeği bastırarak katlama.",
 	},
 	"Tişört": {
 		"sort": ["Mercan kırmızısı yeni tişörtler ilk yıkamalarda boya bırakır. Beyazlara girerse onları pembeye boyar.", "Açık ve canlı bir renk.", "Kırmızı tişört beyazları pembeye boyar."],
-		"dry": ["Pamuk tişört hafiftir, askıda şeklini korur.", "Islakken fazla ağırlaşmaz.", "Tişört askıda hızlı ve düzgün kurur."],
+		"dry": ["Canlı renkli pamuk güneşte hızla solar.", "Rengini korumak için güneşten uzak as.", "Renkli tişört gölgede rengini korur."],
 		"fold": "Kolları içe katla: önce sol, sonra sağ. Baskı ortada kalacak şekilde alttan yukarı katla.",
 	},
 	"Yün kazak": {
@@ -183,7 +183,7 @@ const GARMENT_HINTS := {
 	},
 	"Kot": {
 		"sort": ["İndigo boya kot pantolondan yıllarca akar.", "Koyu mavi; en çok boya veren parça.", "Kotun indigosu açık renkleri boyar."],
-		"dry": ["Kot ağır ama dayanıklı; asıldığında şekli bozulmaz.", "Sağlam, kalın bir kumaş.", "Kot dayanıklıdır; ters asılınca rengi de korunur."],
+		"dry": ["İndigo boya güneşte açılır; kot ağır ama asılabilir.", "Rengini korumak için güneşten uzak as.", "Kot gölgede asılınca rengini korur."],
 		"fold": "Paçaları üst üste getir, sonra iki kez yukarı katla; kot rafta düzgün durur.",
 	},
 }
@@ -204,7 +204,8 @@ const PROGRAM_NOTES := {
 }
 
 const DRY_NOTES := {
-	"hang": "Hafif ve dayanıklı kumaşlar",
+	"sun": "Beyaz pamuk: güneş beyazı açar",
+	"shade": "Renkliler, ipek ve kot: renk solmasın",
 	"flat": "Islakken ağırlaşan, esneyen kumaşlar",
 }
 
