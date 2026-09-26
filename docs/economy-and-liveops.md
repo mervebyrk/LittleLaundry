@@ -16,7 +16,7 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 1. Oyuncu lekeyi çıkarır, giysileri ayırır ve kalite puanını korur.
 2. Her yük gerçek zaman damgasıyla beş dakika yıkanır. Uygulama kapanıp açılsa da kalan süre kayıtlı bitiş zamanından hesaplanır.
 3. Bir makine üç yükü sırayla yaklaşık 15 dakikada, iki makine yaklaşık 10 dakikada, üç makine yaklaşık 5 dakikada tamamlayabilir.
-4. Makine çalışırken sipariş başına en fazla iki hızlı leke işi alınabilir. Her iş iki ürün dozu tüketir ve tamamlanınca 12 altın verir.
+4. Makine çalışırken başlangıçta iki hızlı leke işi alınabilir. Her ek askı veya katlama rafı, sipariş sırasında bekletilebilen yan işi bir artırır. Her iş iki ürün dozu tüketir ve tamamlanınca 12 altın verir.
 5. Teslimat kalitesi 60'ın altındaysa sipariş reddedilir, ödeme yapılmaz ve bir can gider. 60 ve üzeri siparişler kaliteyle orantılı ödeme alır; kusursuz sipariş 70 altın verir.
 6. Altınla ürün paketi ve kalıcı istasyon kapasitesi alınır. Acil doz, oyuncunun hem gerekli ürünü hem de satın alma gücü kalmadığında sipariş başına bir kez yumuşak kilidi önler.
 
@@ -28,10 +28,10 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 | Makine | 1 | 3 | 300, ardından 900 altın |
 | Askı alanı | 2 | 6 | 120 / 220 / 360 / 520 altın |
 | Katlama rafı | 1 | 4 | 180 / 360 / 700 altın |
-| Hızlı bakım | 0 | Sipariş başına 2 | İş başına +12 altın, 2 doz tüketir |
+| Hızlı bakım | Sipariş başına 2 | Sipariş başına 9 | Her askı/raf +1 kapasite; iş başına +12 altın, 2 doz tüketir |
 | Ana sipariş | kaliteye bağlı | 70 altın | 60 altı reddedilir |
 
-Makine yükseltmesi bugün gerçek süre avantajı sağlar. Askı ve katlama kapasitesi kaydedilir ve satın alınabilir; ancak eşzamanlı çoklu sipariş hattı tamamlanmadan bunları güçlü bir hız avantajı gibi pazarlamamak gerekir. Üretim öncesi sonraki teknik adım, siparişleri ayrı kimliklerle `leke → yıkama → kurutma → katlama` istasyonları arasında taşıyan kuyruktur.
+Makine yükseltmesi gerçek süre avantajı sağlar. Askı ve katlama yükseltmeleri yan müşteri işi kapasitesini hemen büyütür. Tam eşzamanlı sipariş yönetimi için sonraki teknik adım, siparişleri ayrı kimliklerle `leke → yıkama → kurutma → katlama` istasyonları arasında taşıyan kuyruktur.
 
 ## Gerçek para ürünleri
 

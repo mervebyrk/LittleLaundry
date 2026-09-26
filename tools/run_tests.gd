@@ -201,6 +201,9 @@ func _test_timed_wash_queue_and_upgrades() -> void:
 	_expect(game.machine_slots == 2 and game.coins == 900, "Machine upgrade should spend its configured cost")
 	_expect(game.upgrade_station("drying"), "Coins should buy another drying slot")
 	_expect(game.drying_slots == 3, "Drying capacity should increase")
+	_expect(game.side_care_limit() == 3, "A purchased hanger should add one staged side-care job")
+	_expect(game.upgrade_station("folding"), "Coins should buy another folding shelf")
+	_expect(game.side_care_limit() == 4, "A purchased folding shelf should add one staged side-care job")
 
 func _test_quality_lives_and_delivery() -> void:
 	var game := GameState.new()

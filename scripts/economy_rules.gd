@@ -9,7 +9,6 @@ const BASE_ORDER_PAYMENT := 60
 const PERFECT_ORDER_BONUS := 10
 const REWARDED_AD_COOLDOWN_SECONDS := 10 * 60
 const SIDE_CARE_REWARD := 12
-const SIDE_CARE_LIMIT_PER_ORDER := 2
 
 const STATION_LIMITS := {
 	"machine": 3,
@@ -52,3 +51,8 @@ static func upgrade_cost(station_id: String, current_slots: int) -> int:
 
 static func station_limit(station_id: String) -> int:
 	return int(STATION_LIMITS.get(station_id, 0))
+
+static func side_care_capacity(drying_slots: int, folding_slots: int) -> int:
+	# Two starting work surfaces allow two side jobs. Every purchased hanger or
+	# folding shelf adds one more staged customer garment to the active order.
+	return maxi(2, drying_slots + folding_slots - 1)

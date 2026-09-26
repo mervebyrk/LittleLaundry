@@ -79,7 +79,7 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	game.side_task_stain_index = clampi(int(data.get("side_task_stain_index", -1)), -1, game.STAIN_ATLAS.size() - 1)
 	game.side_task_step = clampi(int(data.get("side_task_step", game.STAIN_PRODUCT_ONE)), game.STAIN_PRODUCT_ONE, game.STAIN_ACTION_TWO)
 	game.side_task_action_count = maxi(0, int(data.get("side_task_action_count", 0)))
-	game.side_tasks_completed = clampi(int(data.get("side_tasks_completed", 0)), 0, game.EconomyRules.SIDE_CARE_LIMIT_PER_ORDER)
+	game.side_tasks_completed = clampi(int(data.get("side_tasks_completed", 0)), 0, game.side_care_limit())
 	var saved_sorted: Variant = data.get("sorted", {})
 	if saved_sorted is Dictionary:
 		for group in game.WASH_ORDER:

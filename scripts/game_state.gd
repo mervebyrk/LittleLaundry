@@ -295,8 +295,11 @@ func wash_group(group: String) -> bool:
 func can_start_side_care(now: int = -1) -> bool:
 	return phase == PHASE_WASH \
 		and side_task_stain_index < 0 \
-		and side_tasks_completed < EconomyRules.SIDE_CARE_LIMIT_PER_ORDER \
+		and side_tasks_completed < side_care_limit() \
 		and wash_queue.running_count(_resolve_time(now)) > 0
+
+func side_care_limit() -> int:
+	return EconomyRules.side_care_capacity(drying_slots, folding_slots)
 
 func start_side_care(now: int = -1) -> bool:
 	if not can_start_side_care(now):

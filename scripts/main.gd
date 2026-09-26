@@ -362,8 +362,8 @@ func _render_room() -> void:
 
 	var station_data := {
 		"machine": {"title": "Çamaşır makineleri", "detail": "Aynı anda yıkanabilen yük"},
-		"drying": {"title": "Askı alanları", "detail": "Aynı anda kurutulabilen parça"},
-		"folding": {"title": "Katlama rafları", "detail": "Hazır bekleyebilen katlama işi"},
+		"drying": {"title": "Askı alanları", "detail": "Her ek askı, beklerken +1 müşteri bakım işi açar"},
+		"folding": {"title": "Katlama rafları", "detail": "Her ek raf, beklerken +1 müşteri bakım işi açar"},
 	}
 	for station_id in ["machine", "drying", "folding"]:
 		var station: Dictionary = station_data[station_id]
@@ -658,7 +658,7 @@ func _render_side_care(now: int) -> void:
 	stack.add_theme_constant_override("separation", 8)
 	panel.add_child(stack)
 	var heading := Label.new()
-	heading.text = "BEKLERKEN HIZLI BAKIM  •  %d / %d" % [game.side_tasks_completed, EconomyRules.SIDE_CARE_LIMIT_PER_ORDER]
+	heading.text = "BEKLERKEN HIZLI BAKIM  •  %d / %d" % [game.side_tasks_completed, game.side_care_limit()]
 	heading.add_theme_font_size_override("font_size", 17)
 	heading.add_theme_color_override("font_color", INK)
 	stack.add_child(heading)
