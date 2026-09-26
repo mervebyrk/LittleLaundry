@@ -19,6 +19,13 @@ const WASHER_TEXTURE = preload("res://assets/generated/washing_machine.png")
 const DRYING_RACK_TEXTURE = preload("res://assets/generated/drying_rack.png")
 const FOLDING_TABLE_TEXTURE = preload("res://assets/generated/folding_table.png")
 const CLEANING_PRODUCTS_TEXTURE = preload("res://assets/generated/cleaning_products_shelf.png")
+const WINE_STAIN_TEXTURE = preload("res://assets/generated/stain_wine.png")
+const GRASS_STAIN_TEXTURE = preload("res://assets/generated/stain_grass.png")
+const OIL_STAIN_TEXTURE = preload("res://assets/generated/stain_oil.png")
+const INK_STAIN_TEXTURE = preload("res://assets/generated/stain_ink.png")
+const MUD_STAIN_TEXTURE = preload("res://assets/generated/stain_mud.png")
+const SWEAT_STAIN_TEXTURE = preload("res://assets/generated/stain_sweat.png")
+const RUST_STAIN_TEXTURE = preload("res://assets/generated/stain_rust.png")
 
 const CREAM := Color("#f7ecd8")
 const PAPER := Color("#fffaf0")
@@ -215,7 +222,7 @@ func _garment_texture(garment_name: String) -> Texture2D:
 	return null
 
 func _clean_stain_garment_texture(garment_name: String) -> Texture2D:
-	if garment_name in ["Beyaz gömlek", "Beyaz pamuk", "Gömlek"]:
+	if garment_name in ["Beyaz gömlek", "Beyaz bluz", "Beyaz pamuk", "Gömlek"]:
 		return CLEAN_WHITE_SHIRT_TEXTURE
 	return _garment_texture(garment_name)
 
@@ -223,6 +230,24 @@ func _stain_garment_texture(stain: Dictionary) -> Texture2D:
 	if stain.id == "coffee":
 		return COFFEE_SHIRT_TEXTURE
 	return _clean_stain_garment_texture(stain.garment)
+
+func _stain_overlay_texture(stain_id: String) -> Texture2D:
+	match stain_id:
+		"wine":
+			return WINE_STAIN_TEXTURE
+		"grass":
+			return GRASS_STAIN_TEXTURE
+		"oil":
+			return OIL_STAIN_TEXTURE
+		"ink":
+			return INK_STAIN_TEXTURE
+		"mud":
+			return MUD_STAIN_TEXTURE
+		"sweat":
+			return SWEAT_STAIN_TEXTURE
+		"rust":
+			return RUST_STAIN_TEXTURE
+	return null
 
 func _render_atlas() -> void:
 	step_label.text = "LEKE ATLASI"
@@ -284,7 +309,8 @@ func _render_formula() -> void:
 	step_label.text = "1 / 7  •  LEKE ÇIKAR"
 	_title("%s lekesini çıkar" % stain.name, "Ürünü ve kumaş hareketini doğru sırayla uygula.")
 	var garment_texture: Texture2D = _stain_garment_texture(stain)
-	_garment_card(stain.garment.to_upper(), stain.garment_color, stain.name.to_upper(), Color("#8b593d"), garment_texture)
+	var stain_opacity := clampf(1.0 - game.stain_progress / 100.0, 0.0, 1.0)
+	_garment_card(stain.garment.to_upper(), stain.garment_color, stain.name.to_upper(), Color("#8b593d"), garment_texture, _stain_overlay_texture(stain.id), stain_opacity)
 
 	var progress := ProgressBar.new()
 	progress.value = game.stain_progress
@@ -555,7 +581,7 @@ func _title(title_text: String, subtitle: String) -> void:
 	sub.add_theme_color_override("font_color", MUTED)
 	content.add_child(sub)
 
-func _garment_card(title_text: String, garment_color: Color, badge: String, badge_color: Color, texture: Texture2D = null) -> void:
+func _garment_card(title_text: String, garment_color: Color, badge: String, badge_color: Color, texture: Texture2D = null, stain_overlay: Texture2D = null, stain_opacity: float = 1.0) -> void:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(0, 225)
 	card.add_theme_stylebox_override("panel", _panel_style(Color("#ead2b0"), 20, Color("#c18a5b"), 2))
@@ -573,13 +599,25 @@ func _garment_card(title_text: String, garment_color: Color, badge: String, badg
 	label.add_theme_font_size_override("font_size", 17)
 	label.add_theme_color_override("font_color", INK)
 	if texture != null:
+		var art_layer := Control.new()
+		art_layer.custom_minimum_size = Vector2(230, 150)
+		stack.add_child(art_layer)
 		var art := TextureRect.new()
 		art.texture = texture
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		art.custom_minimum_size = Vector2(230, 150)
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		stack.add_child(art)
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art_layer.add_child(art)
+		if stain_overlay != null and stain_opacity > 0.0:
+			var stain_art := TextureRect.new()
+			stain_art.texture = stain_overlay
+			stain_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			stain_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			stain_art.modulate.a = stain_opacity
+			stain_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			stain_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			art_layer.add_child(stain_art)
 		stack.add_child(label)
 	else:
 		var garment := PanelContainer.new()

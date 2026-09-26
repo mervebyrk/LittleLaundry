@@ -22,6 +22,7 @@
 - `drying_rack.png`: Kurutma aşaması için ahşap raf, ip, mandal ve katlı havlu vignette'i.
 - `folding_table.png`: Katlama aşaması için üzerinde yön çizgileri bulunan ahşap masa vignette'i.
 - `cleaning_products_shelf.png`: On bakım ürününü iki rafta, metinsiz ambalajlarla gösteren Temizlik Dolabı vignette'i.
+- `stain_wine.png`, `stain_grass.png`, `stain_oil.png`, `stain_ink.png`, `stain_mud.png`, `stain_sweat.png`, `stain_rust.png`: Kıyafetten bağımsız, şeffaf zeminli leke katmanları.
 
 Tüm görseller yerleşik `imagegen` aracıyla, mevcut konsept panosu yalnızca stil ve palet referansı olarak kullanılarak üretildi. Kompozisyonlar özgündür.
 
@@ -43,8 +44,10 @@ Kurutma ve katlama vignette'leri: sıcak bal rengi ahşap, yumuşak guaj dokusu,
 
 Temizlik Dolabı: iki katlı ahşap rafta limon, tuz, sirke, karbonat, talk, sıvı sabun, alkol, safra sabunu, gliserin ve oksijenli ağartıcı; marka ve okunabilir etiket olmadan renk ve kap biçimiyle ayrıştırılır.
 
+Leke katmanları: kare tuvalde merkezlenmiş ve geniş alfa payı bırakılmış şarap, çim, yağ, mürekkep, çamur, ter sarısı ve pas izleri; her biri küçük ekranda farklı silüet ve renkle okunur. Oyun içinde temizleme ilerlemesi arttıkça katman opaklığı azalır.
+
 ## Sıradaki asset sırası
 
-1. Kahve dışındaki yedi leke katmanı
-2. Ürün seçimi için ayrı küçük şişe/kutu ikonları
-3. Teslim fişi ve sipariş paketi görselleri
+1. Ürün seçimi için ayrı küçük şişe/kutu ikonları
+2. Teslim fişi ve sipariş paketi görselleri
+3. Leke temizleme hareketleri için köpük, fırça ve su efektleri
