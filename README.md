@@ -53,7 +53,7 @@ Godot 4.6 ile `project.godot` dosyasını açın veya:
 
 ## Sonraki adımlar
 
-- Diğer kıyafet ve ürün assetlerini üretmek
+- Temiz beyaz gömlek, ürün ve leke katmanı assetlerini üretmek
 - Kurutma ve katlama animasyonlarını geliştirmek
 - Ses ayarları ve sessize alma seçeneği eklemek
 - Çamaşır Odası geliştirmeleri

@@ -9,6 +9,10 @@ const BasketTarget = preload("res://scripts/drop_basket.gd")
 const FoldSwipePad = preload("res://scripts/swipe_pad.gd")
 const BACKGROUND_TEXTURE = preload("res://assets/generated/laundry_room_background.png")
 const COFFEE_SHIRT_TEXTURE = preload("res://assets/generated/white_shirt_coffee.png")
+const SILK_BLOUSE_TEXTURE = preload("res://assets/generated/silk_blouse.png")
+const TSHIRT_TEXTURE = preload("res://assets/generated/red_tshirt.png")
+const WOOL_SWEATER_TEXTURE = preload("res://assets/generated/wool_sweater.png")
+const JEANS_TEXTURE = preload("res://assets/generated/blue_jeans.png")
 const BASKETS_TEXTURE = preload("res://assets/generated/laundry_baskets.png")
 const WASHER_TEXTURE = preload("res://assets/generated/washing_machine.png")
 
@@ -192,6 +196,23 @@ func _save_progress() -> void:
 func _on_feedback_event(success: bool, intensity: String) -> void:
 	feedback_fx.play(success, intensity, feedback_label, self)
 
+func _garment_texture(garment_name: String) -> Texture2D:
+	match garment_name:
+		"İpek bluz":
+			return SILK_BLOUSE_TEXTURE
+		"Tişört":
+			return TSHIRT_TEXTURE
+		"Yün kazak":
+			return WOOL_SWEATER_TEXTURE
+		"Kot":
+			return JEANS_TEXTURE
+	return null
+
+func _stain_garment_texture(stain: Dictionary) -> Texture2D:
+	if stain.id == "coffee":
+		return COFFEE_SHIRT_TEXTURE
+	return _garment_texture(stain.garment)
+
 func _render_atlas() -> void:
 	step_label.text = "LEKE ATLASI"
 	_title("Bakım formülleri", "%d / %d leke keşfedildi" % [game.discovered_stains.size(), GameState.STAIN_ATLAS.size()])
@@ -250,7 +271,7 @@ func _render_formula() -> void:
 	var stain: Dictionary = game.current_stain()
 	step_label.text = "1 / 7  •  LEKE ÇIKAR"
 	_title("%s lekesini çıkar" % stain.name, "Ürünü ve kumaş hareketini doğru sırayla uygula.")
-	var garment_texture: Texture2D = COFFEE_SHIRT_TEXTURE if stain.id == "coffee" else null
+	var garment_texture: Texture2D = _stain_garment_texture(stain)
 	_garment_card(stain.garment.to_upper(), stain.garment_color, stain.name.to_upper(), Color("#8b593d"), garment_texture)
 
 	var progress := ProgressBar.new()
@@ -333,7 +354,7 @@ func _render_prepare() -> void:
 	var stain: Dictionary = game.current_stain()
 	step_label.text = "2 / 7  •  HAZIRLA"
 	_title("Ters çevir", "Renkleri ve baskıları yıkama sırasında koru.")
-	var garment_texture: Texture2D = COFFEE_SHIRT_TEXTURE if stain.id == "coffee" else null
+	var garment_texture: Texture2D = _stain_garment_texture(stain)
 	_garment_card(stain.garment.to_upper(), stain.garment_color, "ÖN YÜZ", Color("#9f8e79"), garment_texture)
 	var note := Label.new()
 	note.text = "↻  Kumaşı iç yüzü dışa gelecek şekilde çevir"
@@ -350,7 +371,7 @@ func _render_sort() -> void:
 	step_label.text = "3 / 7  •  RENKLERİNE AYIR"
 	_title("Doğru sepete koy", "İpek ve yün kendi renk grubuna, file torbayla gider.")
 	var garment: Dictionary = game.current_garment()
-	_garment_card(garment.name.to_upper(), garment.color, "HASSAS" if garment.delicate else "GÜNLÜK", GOLD if garment.delicate else GREEN)
+	_garment_card(garment.name.to_upper(), garment.color, "HASSAS" if garment.delicate else "GÜNLÜK", GOLD if garment.delicate else GREEN, _garment_texture(garment.name))
 	var count := Label.new()
 	count.text = "%d / %d parça" % [game.garment_index + 1, GameState.GARMENTS.size()]
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -436,7 +457,7 @@ func _render_dry() -> void:
 	step_label.text = "5 / 7  •  KURUT"
 	_title("Doğru yöntemle kurut", "Kumaşın formunu koruyacak yöntemi seç.")
 	var garment: Dictionary = game.current_drying_garment()
-	_garment_card(garment.name.to_upper(), garment.color, "HASSAS" if garment.delicate else "TEMİZ", GOLD if garment.delicate else GREEN)
+	_garment_card(garment.name.to_upper(), garment.color, "HASSAS" if garment.delicate else "TEMİZ", GOLD if garment.delicate else GREEN, _garment_texture(garment.name))
 	var progress := Label.new()
 	progress.text = "%d / %d parça asıldı" % [game.dry_index, GameState.GARMENTS.size()]
 	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -458,7 +479,7 @@ func _render_fold() -> void:
 	step_label.text = "6 / 7  •  KATLA"
 	_title("Kat izlerini takip et", "Parmağını doğru yönlere sırayla sürükle.")
 	var garment: Dictionary = game.current_folding_garment()
-	_garment_card(garment.name.to_upper(), garment.color, "KURU", GREEN)
+	_garment_card(garment.name.to_upper(), garment.color, "KURU", GREEN, _garment_texture(garment.name))
 	var progress := Label.new()
 	progress.text = "%d / %d parça  •  %d / 3 kat" % [game.fold_index, GameState.GARMENTS.size(), game.fold_step]
 	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -14,8 +14,12 @@
 - `white_shirt_coffee.png`: Şeffaf zeminli, kurumuş kahve lekeli beyaz gömlek.
 - `laundry_baskets.png`: Beyaz, renkli ve koyu yükleri gösteren üçlü şeffaf hasır sepet seti.
 - `washing_machine.png`: Köpüklü çamaşırlar görünen şeffaf zeminli krem çamaşır makinesi.
+- `silk_blouse.png`: Pudra-pembe, bağlamalı ipek bluz; şeffaf zeminli tam kıyafet kesiti.
+- `red_tshirt.png`: Mercan tonlu, küçük güneş desenli pamuklu tişört; şeffaf zeminli tam kıyafet kesiti.
+- `wool_sweater.png`: Adaçayı yeşili, kablo örgülü yün kazak; şeffaf zeminli tam kıyafet kesiti.
+- `blue_jeans.png`: Soluk mavi, sıcak sarı dikişli kot pantolon; şeffaf zeminli tam kıyafet kesiti.
 
-Her iki görsel de yerleşik `imagegen` aracıyla, mevcut konsept panosu yalnızca stil ve palet referansı olarak kullanılarak üretildi. Kompozisyonlar özgündür.
+Tüm görseller yerleşik `imagegen` aracıyla, mevcut konsept panosu yalnızca stil ve palet referansı olarak kullanılarak üretildi. Kompozisyonlar özgündür.
 
 ## Üretim prompt özeti
 
@@ -27,9 +31,11 @@ Sepetler: aynı ölçekte üç sıcak hasır sepet; beyaz, pastel renkli ve koyu
 
 Çamaşır makinesi: krem emaye, adaçayı ve pirinç detaylı tek önden yüklemeli makine; camda köpük ve soluk çamaşırlar; temiz gerçek alfa; marka ve yazı yok.
 
+Kıyafet seti: tek ve eksiksiz kıyafet, hafif üstten ön görünüş, geniş şeffaf pay; kumaşa özgü ipek, pamuk, örgü ve denim dokusu; aynı sıcak gün ışığı ve guaj/suluboya işçiliği; metin, askı, masa, el ve marka yok.
+
 ## Sıradaki asset sırası
 
-1. İpek bluz, tişört, yün kazak ve kot kesitleri
+1. Temiz beyaz gömlek kesiti
 2. Kurutma ipi ve katlama masası
 3. On temizlik ürünü için tutarlı küçük şişe/kutu seti
 4. Kahve dışındaki yedi leke katmanı
