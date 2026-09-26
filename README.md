@@ -38,7 +38,8 @@ Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/
 - Tabletlerde okunabilirliği koruyan 680 px oynanış sütunu sınırı
 - Kısa ekranlarda kaydırılabilir içerik ve sıkıştırılmış boşluklar
 - Mobil güvenli alan (çentik ve ana ekran göstergesi) payları
-- Tam ekranı oran bozmadan dolduran, kırpılabilir arka plan katmanı
+- İlk tasarım tuvaline uygun pastel oda, sade ahşap zemin ve büyük kıyafet sahnesi
+- Dikey ekranda altta, yatay ekranda sahnenin yanında kalan sabit araç alanı
 - Türkçe karakter destekli Nunito arayüz fontu ve yumuşak oda geçişleri
 - Ayırma ekranında sürükle-bırak ve dokunma ile çalışan hibrit giriş
 - Katlamada sürükleme hareketi ve erişilebilir dokunma alternatifi
@@ -47,19 +48,19 @@ Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/
 
 ## Ekranlar ve öğretici ipuçları
 
-Her adım tasarım taslağındaki kalıbı izler: başlık hapı, can/altın göstergesi, sipariş ilerleme çubuğu, masadaki büyük kıyafet sahnesi ve tek ana eylem.
+Her adım ilk HTML tasarımındaki kalıbı izler: küçük üst gösterge, büyük kıyafet sahnesi, kısa yönerge ve o işe ait araçlar. Ana eylem görünür kalır; ayrıntılı açıklamalar `?` ile açılır.
 
-- Uygulama, aktif siparişi kaybetmeden özetleyen ana ekranda açılır; aşama, toplam ilerleme, kalite, yıkama/can sayacı ve bağlama göre değişen tek bir “başla/devam et/fişi aç” eylemi aynı kartta görünür
-- Ana ekran yalnızca açılmış odaları gösterir; Atlas, Dolap ve Çamaşır Odası kartları oyuncunun ilerlemesine göre sırayla eklenir ve sıradaki hedef ayrı bir açıklama kartında anlatılır
-- Oynanıştan geri düğmesi her zaman ana ekrana döner; alt gezinmedeki “Sipariş” sekmesi aynı siparişe ve aynı adıma geri götürür
-- Leke formülünde ikonlu ürün tepsisi, ürün seçilince ne işe yaradığını anlatan not ve nasıl yapıldığını açıklayan hareket kartları
-- Her karar için üç kademeli ipucu: önce ilke, sonra daraltılmış ipucu, en son doğru yöntem ve nedeni. Yanlış hamle ya da “Bir ipucu daha” bir kademe ilerletir; ipucu kaliteyi düşürmez
+- Ana ekranda kısa karşılama, büyük illüstrasyon ve “Başla / Devam et / Fişi aç” eylemi bulunur
+- Atlas, Dolap ve Çamaşır Odası ilerledikçe yalnız ana ekranda açılır; bakım sırasında oda menüsü gösterilmez
+- Geri düğmesi siparişi kaybetmeden ana ekrana döner; “Devam et” aynı adıma götürür
+- Leke bakımında ürün seçimi ve hareket ayrı gösterilir; hazırlıkta yalnız yapılacak işlem açılır
+- `?` düğmesi doğru yöntemi ve nedenini açıklar. Yardım almak kaliteyi düşürmez
 - İlk sipariş rehberlidir ve doğru seçimi baştan gösterir; Atlas'ta kayıtlı lekelerin formülü de doğrudan görünür
 - Sipariş iş yükü de kademelidir: ilkinde 1 parça/1 yük, ikincide 3 parça/2 yük, üçüncüden sonra 5 parça/3 yük
 - Hazırlıkta cep, kapama ve ters çevirme adımları nedenleriyle birlikte tek tek yapılır
-- Leke çıkınca ve teslimde formül ile “neden işe yaradı?” özeti gösterilir
+- Leke çıkınca ve teslimde kısa sonuç görünür; formül ve “neden işe yaradı?” açıklaması yardımda kalır
 
-İpucu metinleri `scripts/care_hints.gd` içindedir ve testler ilk kademenin cevabı söylemediğini doğrular.
+İpucu metinleri `scripts/care_hints.gd` içindedir. Testler ilk siparişin ekran düğmeleriyle tamamlandığını ve araçların beş farklı ekran boyutunda görünür kaldığını doğrular.
 
 İlk üretilen oyun görselleri `assets/generated/` klasöründedir. Görsel yön ve üretim notları `docs/visual-direction.md` dosyasında tutulur.
 
@@ -93,10 +94,10 @@ Godot farklı bir konumdaysa `GODOT=/yol/Godot tools/open_editor.sh` şeklinde b
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tools/run_tests.gd
 ```
 
-Gerçek render sürücüsüyle 390×844 ana ekran önizlemesi almak için:
+Gerçek render sürücüsüyle kayıt dosyasını değiştirmeden 390×844 ekran önizlemeleri almak için:
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry-home.png --size=390x844
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --size=390x844 --screen=home,formula,prepare,sort,program,waiting,dry,fold,delivery
 ```
 
 ## Sonraki üretim adımları

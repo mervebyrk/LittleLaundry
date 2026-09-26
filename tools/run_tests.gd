@@ -34,8 +34,9 @@ func _init() -> void:
 
 func _initialize() -> void:
 	await _test_main_scene_layout()
+	await _test_focused_care_flow()
 	if failures == 0:
-		print("PASS: 17 Little Laundry gameplay, economy, timer, teaching and layout checks")
+		print("PASS: 18 Little Laundry gameplay, economy, timer, teaching and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -125,6 +126,7 @@ func _test_responsive_layouts() -> void:
 
 func _test_main_scene_layout() -> void:
 	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
 	root.add_child(main)
 	for _frame in range(3):
 		await process_frame
@@ -137,12 +139,106 @@ func _test_main_scene_layout() -> void:
 	_expect(main.root_layout.size.y >= viewport_height * 0.8, "Game column should fill the screen height")
 	_expect(scroll.size.y >= 200.0, "Current screen content must get visible height")
 	_expect(main.active_view == "home" and not main.back_button.visible, "The app should open on the resumable home screen")
-	_expect(main.content.get_child_count() >= 3, "The home screen should contain a hero, order summary and continue action")
+	_expect(main.task_dock.visible and main.task_actions.get_child_count() >= 3, "Home must keep its start action in the fixed task area")
 	main._finish_view_swap("game")
 	for _frame in range(3):
 		await process_frame
 	_expect(main.active_view == "game" and main.back_button.visible and main.journey_row.visible, "Continue should enter gameplay with a visible route back home")
+	_expect(not main.nav_row.visible, "Room navigation must not compete with the current care decision")
 	main.queue_free()
+
+func _settle_ui() -> void:
+	for _frame in range(8):
+		await process_frame
+
+func _test_focused_care_flow() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	main.active_view = "game"
+	main._render()
+	await _settle_ui()
+	main.game.toggle_product("glycerin")
+	await _settle_ui()
+	var apply: Button = main.task_actions.get_child(-1)
+	_expect(not apply.disabled, "Selecting a stocked product must enable the visible apply action")
+	apply.pressed.emit()
+	await _settle_ui()
+	_expect(main.game.stain_step == GameState.STAIN_ACTION_ONE, "The visible apply button must advance care")
+	main.help_button.pressed.emit()
+	_expect(main.help_overlay.visible and not main.help_text.text.is_empty(), "Help must open a readable explanation without changing care progress")
+	main.help_overlay.hide()
+	(main.task_actions.get_child(-1) as Button).pressed.emit()
+	await _settle_ui()
+	main.game.toggle_product("liquid_soap")
+	await _settle_ui()
+	(main.task_actions.get_child(-1) as Button).pressed.emit()
+	await _settle_ui()
+	for _tap in range(3):
+		(main.task_actions.get_child(-1) as Button).pressed.emit()
+		await _settle_ui()
+	_expect(main.game.stain_progress == 100, "Guided on-screen actions must remove the first stain")
+	(main.task_actions.get_child(-1) as Button).pressed.emit()
+	await _settle_ui()
+	for _step in CareHints.prep_steps_for(main.game.current_stain().garment):
+		(main.task_actions.get_child(-1) as Button).pressed.emit()
+		await _settle_ui()
+	_expect(main.game.phase == GameState.PHASE_SORT, "One-at-a-time preparation buttons must reach sorting")
+	var baskets: HBoxContainer = main.task_actions.get_child(-1)
+	(baskets.get_child(0) as Button).pressed.emit()
+	await _settle_ui()
+	_expect(main.game.phase == GameState.PHASE_WASH, "The first basket must sort the guided white shirt")
+	(main.task_actions.get_child(-1).get_child(0) as Button).pressed.emit()
+	await _settle_ui()
+	(main.task_actions.get_child(-1).get_child(0) as Button).pressed.emit()
+	await _settle_ui()
+	_expect(main.game.wash_index == 1 and main.game.phase == GameState.PHASE_WASH, "Program controls must start a real timed wash")
+	var waiting_button: Button = main.task_actions.get_child(-1)
+	main._on_runtime_tick()
+	await _settle_ui()
+	_expect(is_instance_valid(waiting_button) and waiting_button == main.task_actions.get_child(-1), "Countdown ticks must not rebuild a control beneath a player's finger")
+	main.game.refresh_time(int(Time.get_unix_time_from_system()) + EconomyRules.WASH_DURATION_SECONDS + 1)
+	await _settle_ui()
+	(main.task_actions.get_child(-1).get_child(0) as Button).pressed.emit()
+	await _settle_ui()
+	for _fold in range(3):
+		(main.task_actions.get_child(-1) as Button).pressed.emit()
+		await _settle_ui()
+	_expect(main.game.phase == GameState.PHASE_DELIVERY and main.game.last_delivery_accepted, "The simplified controls must complete a paid first order")
+	# Exercise actual Control bounds, not just the layout metrics helper.
+	for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(768, 1024), Vector2i(844, 390), Vector2i(1366, 768)]:
+		viewport.size = dimensions
+		await _settle_ui()
+		for phase in ["formula", "prepare", "sort", "wash", "dry", "fold", "delivery"]:
+			main.game.phase = phase
+			main.game.stain_step = GameState.STAIN_PRODUCT_ONE
+			main.game.garment_index = 0
+			main.game.dry_index = 0
+			main.game.fold_index = 0
+			main.game.fold_step = 0
+			main._render()
+			await _settle_ui()
+			var dock: Rect2 = main.task_dock.get_global_rect()
+			_expect(dock.end.y <= dimensions.y + 1 and dock.end.x <= dimensions.x + 1, "%s controls must stay on-screen at %s (bounds: %s)" % [phase, dimensions, dock])
+			_expect(main.task_actions.get_child_count() >= 2, "%s must show its next instruction and tools" % phase)
+		for view_id in ["home", "closet", "room", "atlas"]:
+			main.game.completed_orders = 3
+			main.active_view = view_id
+			main._render()
+			await _settle_ui()
+			_expect(main.root_layout.get_global_rect().end.x <= dimensions.x + 1, "%s must not crop horizontally at %s" % [view_id, dimensions])
+		main.active_view = "game"
+		main.game.phase = "formula"
+		main.game.stain_step = GameState.STAIN_ACTION_ONE
+		main._render()
+		await _settle_ui()
+		_expect(main.task_dock.get_global_rect().end.y <= dimensions.y + 1, "Unfamiliar action choices must fit at %s" % dimensions)
+	viewport.queue_free()
+	await process_frame
 
 func _test_care_hints() -> void:
 	_expect(CareHints.level_for(0, false) == CareHints.LEVEL_CLUE, "Hints should start at the principle clue")

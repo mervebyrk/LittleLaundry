@@ -2,7 +2,7 @@
 
 ## Tipografi
 
-Arayüz ailesi Nunito Variable'dır. Yuvarlak terminalleri oyunun sakin ve dokunsal tonuna uyar; Latin Extended kapsamı Türkçe karakterleri destekler. Varsayılan metin 15 px, yardımcı metin 12–14 px, bölüm başlıkları 17–18 px ve ana ekran başlıkları 27 px kullanır. Tamamı büyük harf yalnız kısa adım, rozet ve düğme etiketlerinde kullanılır; uzun açıklamalar normal cümle düzeninde kalır.
+Arayüz ailesi, ilk HTML tasarımında da kullanılan Nunito'dur. Latin Extended kapsamı Türkçe karakterleri destekler. Gövde metni 14–15 px, yardımcı metin 12–13 px, o anki işin başlığı 22 px ve karşılama başlığı 30 px kullanır. Düğmeler kısa ve cümle düzenindedir: “Başla”, “Lekeye uygula”, “Sola katla”.
 
 Font dosyası `assets/fonts/Nunito-Variable.ttf`, lisansı `assets/fonts/OFL.txt` altında tutulur.
 
@@ -10,26 +10,42 @@ Değişken fontun varsayılan ağırlığı 200'dür (ExtraLight) ve suluboya ze
 
 Nunito'da ★, ♥, ✓ ve ok karakterleri yoktur; bu simgeler `scripts/ui_icon.gd` ile kodda çizilir. Ürün ikonları `cleaning_products_shelf.png` görselinden, sepet ikonları `laundry_baskets.png` görselinden `AtlasTexture` kırpımıyla alınır.
 
-## Stil
+## Referans ve stil
 
-- Sıcak, el boyaması hikâye kitabı görünümü
-- Yumuşak guaj ve suluboya dokusu, hafif kâğıt grenleri
-- Yuvarlatılmış, dost canlısı şekiller ve kolay okunan silüetler
-- Krem, şeftali, bal rengi ahşap, adaçayı yeşili, pudra pembe ve soluk kot mavisi
-- Görsellere metin gömülmez; etiketler Godot içinde çizilir
+Kaynak `Little Laundry — Tactile Puzzle.html` içindeki Leke formülü, Hazırla, Renklerine ayır, Sırayla yıka, Kurut ve Katla panolarıdır. Oyun sırası `little_laundry_oyun_akisi.docx` ile karşılaştırılmıştır. İlk tuvalin ortak düzeni büyük bir kıyafet/makine sahnesi, üstte az sayıda gösterge ve altta kısa iş yönergesidir.
 
-## Ana ekran ve devam hiyerarşisi
+- Mor mürekkep `#4A3D5C`, koyu mor kontrol `#5B4A6E`, pastel mor duvar, krem araç alanı, açık ahşap zemin ve yeşil ana eylem.
+- Leke bakımı/hazırlık/katlamada sıcak çalışma yüzeyi; kurutmada açık mavi oda tonu.
+- Arka plan `scripts/room_backdrop.gd` ile çizilir. Duvarın hafif noktaları ve sade zemini kıyafetin arkasında kalır; yoğun oda illüstrasyonu oynanış arkasında kullanılmaz.
+- Önceden üretilmiş kıyafet, sepet ve makine görselleri korunur. İlk tasarımdaki düz vektör kıyafetlerin birebir yeniden çizimi bu arayüz revizyonunun parçası değildir.
+- Etiket ve yönergeler resme gömülmez. Dokunma işareti ve yön okları kodda çizilir.
 
-Ana ekran bir vitrin değil, aktif çamaşırhanenin sakin kontrol noktasıdır. Oyuncu uygulamayı açtığında önce ne yaptığı, ne kadar ilerlediği ve sıradaki tek anlamlı eylem görünür. Böylece beş dakikalık yıkama süresinden dönen oyuncu siparişi yeniden öğrenmek zorunda kalmaz.
+## Ekran hiyerarşisi
 
-1. Üst çubukta marka, can ve altın kalıcıdır.
-2. Açılmış ana bölümler yatay gezinmede görünür; kilitli odalar gösterilmez.
-3. Büyük illüstrasyon kartı mevcut aşamaya göre kıyafet, makine veya teslim sepetini kullanır. Başlık ve kısa açıklama bu görselin anlamını söyler.
-4. Sipariş kartı aşama, kalite, genel ilerleme ve varsa kalan yıkama/can süresini tek bakışta özetler.
-5. Tek yeşil ana eylem bağlama göre “İlk siparişe başla”, “Siparişe devam et” veya “Teslim fişini aç” olur.
-6. Oda kısayolları ve sonraki açılma hedefi, ana eylemden sonra kaydırılabilir ikincil içerik olarak yer alır.
+1. Üstte geri, ekran adı, can ve altın bulunur. Küçük noktalar bakım sırasındaki konumu gösterir.
+2. Ortada tek iş nesnesi vardır: kıyafet, makine veya teslim sepeti. Aynı alanın etrafına çok sayıda açıklama kartı eklenmez.
+3. Alttaki sabit araç alanı bir iş başlığı, kısa yönerge ve o adımın araçlarını içerir. Oyuncu ana eylemi bulmak için ekranı kaydırmaz.
+4. Ayrıntılı neden ve doğru yöntem `?` ile açılır. İlk sipariş doğrudan yönlendirir; sonraki siparişlerde açıklama istenebilir. Yardım almak kaliteyi düşürmez.
+5. Atlas, Dolap ve Oda yalnız ana ekrandaki oda bağlantılarından açılır. Bakım sırasında oda menüsü görünmez; geri düğmesi iş kaybetmeden ana ekrana döner.
 
-320–389 px genişlikte oda kartları tek sütuna, 390 px ve üzerinde iki sütuna geçer. Kısa telefonlarda kahraman görseli küçülür; sipariş özeti ile ana eylem ilk ekran yüksekliğinde kalır. Oynanış ekranlarında geri düğmesi ana ekrana döner, “Sipariş” sekmesi aynı iş akışına kaldığı yerden devam eder. Ekran geçişlerinde içerik kısa bir solma animasyonu kullanır; ilerleme ya da sayaçlar sıfırlanmaz.
+Ana ekranda kısa karşılama, büyük illüstrasyon ve “Başla / Devam et / Fişi aç” bulunur. Ayrı kalite kartı, hedef kartı ve tekrar eden oda kartları kaldırılmıştır. Başarılı her dokunuşta ayrıca metin kutusu açılmaz; işin ilerlemesi görünür. Hatalarda kısa süreli geri bildirim gösterilir.
+
+## Adım adım öğretim
+
+- Leke: önce ürünü seç, sonra uygula. İlk üç ürün yan yana görünür; katalog büyüdüğünde raf yatay kayar. Hareket aşamasında ürün rafı kapanır. Bilinen hareket kıyafete veya düğmeye dokunarak yapılır.
+- Hazırlık: cep, kapama ve ters çevirme ayrı ayrı gösterilir; gelecek işlemler aynı anda listelenmez.
+- Ayırma: büyük kıyafetin altında üç resimli sepet vardır. Sürükleme ve sepete dokunma desteklenir.
+- Yıkama: önce sepet, sonra program seçilir. Makine çalışırken geri sayım ve bir sonraki uygun eylem görünür; ek bakım işi ayrı açılır.
+- Kurutma: iki kısa, ikonlu seçenek. İlk gömlek için asma yöntemi açıkça söylenir.
+- Katlama: kıyafet üzerinde tek yön oku ve aynı hareket için dokunma alternatifi.
+- Teslim: kısa kalite/ödeme fişi ve sonraki sipariş düğmesi. Formül açıklaması yardımda kalır.
+- Stok yokluğu: kullanılamayan ürün rafı yerine paket alma ve uygun destek seçenekleri gösterilir. Bağlı olmayan reklam/ödeme sağlayıcılarına ait teknik metinler oyuncuya gösterilmez.
+
+## Uyarlama ve doğrulama
+
+Dikey ekranda sahne ile araç alanı alt alta, yatay ekranda yan yana yerleşir. Küçük telefonlarda illüstrasyon ve boşluklar küçülür; etkileşim alanları korunur. Kısa alanda sahne/oda içeriği kayabilir; araç alanı görünür kalır. Sayaçlar yalnız etiketleri günceller, basılmakta olan düğmeleri her saniye yeniden oluşturmaz.
+
+Kontroller 320×568, 390×844, 768×1024, 844×390 ve 1366×768 boyutlarında gerçek arayüz sınırlarını ölçer. İlk sipariş, ekrandaki düğmeler aracılığıyla leke bakımından ödemeye kadar test edilir. `tools/capture_ui.gd` kayıt dosyasına dokunmadan örnek ekranlar oluşturur; masaüstü pencere sınırından bağımsız gerçek boyutlu Godot görüntüsü alır.
 
 ## Üretilen assetler
 

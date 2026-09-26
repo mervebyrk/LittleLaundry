@@ -18,6 +18,11 @@ func _draw() -> void:
 	var c := size * 0.5
 	var stroke := maxf(1.6, s * 0.13)
 	match kind:
+		"touch":
+			draw_arc(c, s * 0.44, 0.0, TAU, 32, Color("#9c86c4"), 2.0, true)
+			draw_circle(c, s * 0.29, Color("#5b4a6e"))
+			draw_line(c + Vector2(0, 0.28) * s, c + Vector2(0, -0.14) * s, color, s * 0.15, true)
+			draw_circle(c + Vector2(0.06, 0.2) * s, s * 0.15, color)
 		"star":
 			draw_colored_polygon(_star_points(c, s * 0.5, s * 0.21), color)
 		"heart":
