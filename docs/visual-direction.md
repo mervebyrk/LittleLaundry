@@ -18,6 +18,19 @@ Nunito'da ★, ♥, ✓ ve ok karakterleri yoktur; bu simgeler `scripts/ui_icon.
 - Krem, şeftali, bal rengi ahşap, adaçayı yeşili, pudra pembe ve soluk kot mavisi
 - Görsellere metin gömülmez; etiketler Godot içinde çizilir
 
+## Ana ekran ve devam hiyerarşisi
+
+Ana ekran bir vitrin değil, aktif çamaşırhanenin sakin kontrol noktasıdır. Oyuncu uygulamayı açtığında önce ne yaptığı, ne kadar ilerlediği ve sıradaki tek anlamlı eylem görünür. Böylece beş dakikalık yıkama süresinden dönen oyuncu siparişi yeniden öğrenmek zorunda kalmaz.
+
+1. Üst çubukta marka, can ve altın kalıcıdır.
+2. Açılmış ana bölümler yatay gezinmede görünür; kilitli odalar gösterilmez.
+3. Büyük illüstrasyon kartı mevcut aşamaya göre kıyafet, makine veya teslim sepetini kullanır. Başlık ve kısa açıklama bu görselin anlamını söyler.
+4. Sipariş kartı aşama, kalite, genel ilerleme ve varsa kalan yıkama/can süresini tek bakışta özetler.
+5. Tek yeşil ana eylem bağlama göre “İlk siparişe başla”, “Siparişe devam et” veya “Teslim fişini aç” olur.
+6. Oda kısayolları ve sonraki açılma hedefi, ana eylemden sonra kaydırılabilir ikincil içerik olarak yer alır.
+
+320–389 px genişlikte oda kartları tek sütuna, 390 px ve üzerinde iki sütuna geçer. Kısa telefonlarda kahraman görseli küçülür; sipariş özeti ile ana eylem ilk ekran yüksekliğinde kalır. Oynanış ekranlarında geri düğmesi ana ekrana döner, “Sipariş” sekmesi aynı iş akışına kaldığı yerden devam eder. Ekran geçişlerinde içerik kısa bir solma animasyonu kullanır; ilerleme ya da sayaçlar sıfırlanmaz.
+
 ## Üretilen assetler
 
 - `laundry_room_background.png`: Telefon ve tablet oranlarında kırpılabilecek, merkezinde UI için sakin alan bulunan 9:16 çamaşır odası.

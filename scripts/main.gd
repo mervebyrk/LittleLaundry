@@ -73,9 +73,9 @@ const PHASE_TITLES := {
 	"fold": "Katla",
 	"delivery": "Teslim",
 }
-const VIEW_TITLES := {"atlas": "Leke Atlası", "closet": "Temizlik Dolabı", "room": "Çamaşır Odası"}
-const NAV_ORDER: Array[String] = ["game", "atlas", "closet", "room"]
-const NAV_LABELS := {"game": "Sipariş", "atlas": "Atlas", "closet": "Dolap", "room": "Oda"}
+const VIEW_TITLES := {"home": "Little Laundry", "atlas": "Leke Atlası", "closet": "Temizlik Dolabı", "room": "Çamaşır Odası"}
+const NAV_ORDER: Array[String] = ["home", "game", "atlas", "closet", "room"]
+const NAV_LABELS := {"home": "Ana", "game": "Sipariş", "atlas": "Atlas", "closet": "Dolap", "room": "Oda"}
 const GROUP_NAMES := {"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}
 # Source-pixel crops of cleaning_products_shelf.png (1536×1024), one product each.
 const PRODUCT_ICON_REGIONS := {
@@ -111,7 +111,7 @@ var nav_row: HBoxContainer
 var shell_margin: MarginContainer
 var root_layout: VBoxContainer
 var nav_buttons := {}
-var active_view := "game"
+var active_view := "home"
 var feedback_fx
 var monetization
 var runtime_timer: Timer
@@ -191,10 +191,10 @@ func _build_shell() -> void:
 	root_layout.add_child(top_bar)
 	back_button = Button.new()
 	back_button.custom_minimum_size = Vector2(46, 46)
-	back_button.tooltip_text = "Siparişe dön"
+	back_button.tooltip_text = "Ana ekrana dön"
 	_style_button(back_button, PAPER)
 	_center_child(back_button, UiIcon.new("back", INK, 22))
-	back_button.pressed.connect(_set_active_view.bind("game"))
+	back_button.pressed.connect(_set_active_view.bind("home"))
 	top_bar.add_child(back_button)
 	var title_pill := PanelContainer.new()
 	title_pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -296,13 +296,16 @@ func _render() -> void:
 	_clear(content)
 	coins_label.text = str(game.coins)
 	hearts_label.text = "%d/%d" % [game.hearts, EconomyRules.MAX_LIVES]
-	back_button.visible = active_view != "game"
+	back_button.visible = active_view != "home"
 	journey_row.visible = active_view == "game"
+	feedback_panel.visible = active_view != "home"
 	_render_nav()
 	_render_feedback()
 	if active_view != "game":
 		title_label.text = VIEW_TITLES.get(active_view, "Little Laundry")
 		match active_view:
+			"home":
+				_render_home()
 			"atlas":
 				_render_atlas()
 			"closet":
@@ -397,6 +400,8 @@ func _set_active_view(view_id: String) -> void:
 func _finish_view_swap(view_id: String) -> void:
 	active_view = view_id
 	match view_id:
+		"home":
+			game.feedback = "Çamaşırhane hazır. Aktif siparişine istediğin zaman dönebilirsin."
 		"room":
 			game.feedback = "İstasyon kapasitesi aynı anda yapabileceğin işleri artırır."
 		"atlas":
@@ -429,12 +434,221 @@ func _on_feedback_event(success: bool, intensity: String) -> void:
 
 func _on_runtime_tick() -> void:
 	var state_changed: bool = game.refresh_time()
-	if not state_changed and (game.phase == GameState.PHASE_WASH or active_view == "room"):
+	if not state_changed and (game.phase == GameState.PHASE_WASH or active_view == "room" or active_view == "home"):
 		_queue_render()
 
 func _on_monetization_unavailable(message: String) -> void:
 	game.feedback = message
 	_queue_render()
+
+# --- Home / resume ----------------------------------------------------------
+
+func _render_home() -> void:
+	var stain: Dictionary = game.current_stain()
+	var hero := PanelContainer.new()
+	hero.add_theme_stylebox_override("panel", _panel_style(Color("#f3dfbd"), 26, WOOD, 2, 18, 16))
+	content.add_child(hero)
+	var hero_stack := VBoxContainer.new()
+	hero_stack.add_theme_constant_override("separation", 7)
+	hero.add_child(hero_stack)
+	var stage_name := _small_label(ProgressionRules.stage_name(game.completed_orders).to_upper(), 12, GREEN, true)
+	stage_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hero_stack.add_child(stage_name)
+	var greeting := _small_label(_home_headline(), 25, TITLE_BG, true)
+	greeting.add_theme_font_override("font", title_font)
+	greeting.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hero_stack.add_child(greeting)
+	var subtitle := _wrapping_label(_home_subtitle(stain), 14, INK)
+	hero_stack.add_child(subtitle)
+	var hero_art := _texture_rect(_home_art_texture(), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	hero_art.custom_minimum_size = Vector2(0, 150 if get_viewport_rect().size.y < 760.0 else 190)
+	hero_stack.add_child(hero_art)
+
+	var order_card := PanelContainer.new()
+	order_card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, TILE_EDGE, 2, 16, 14))
+	content.add_child(order_card)
+	var order_stack := VBoxContainer.new()
+	order_stack.add_theme_constant_override("separation", 8)
+	order_card.add_child(order_stack)
+	var order_header := HBoxContainer.new()
+	order_header.add_theme_constant_override("separation", 8)
+	order_stack.add_child(order_header)
+	var order_number: int = game.completed_orders if game.phase == GameState.PHASE_DELIVERY and game.last_delivery_accepted else game.completed_orders + 1
+	var order_title := _small_label("SİPARİŞ %02d" % maxi(1, order_number), 13, WOOD, true)
+	order_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	order_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	order_header.add_child(order_title)
+	order_header.add_child(_pill(PHASE_TITLES.get(game.phase, "Sipariş"), HONEY_LIGHT, Color("#8a5a1c"), 12))
+	var status := _wrapping_label(_home_order_status(), 14, INK)
+	order_stack.add_child(status)
+	var progress_row := HBoxContainer.new()
+	progress_row.add_theme_constant_override("separation", 8)
+	order_stack.add_child(progress_row)
+	progress_row.add_child(_progress_bar(_home_order_progress(), GREEN))
+	progress_row.add_child(_small_label("Kalite %d" % game.order_quality, 12, _quality_color(), true))
+	var timing := _home_timing_text()
+	if not timing.is_empty():
+		var timer_row := HBoxContainer.new()
+		timer_row.add_theme_constant_override("separation", 7)
+		order_stack.add_child(timer_row)
+		timer_row.add_child(UiIcon.new("timer", GOLD, 19))
+		var timer_label := _small_label(timing, 13, MUTED, true)
+		timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		timer_row.add_child(timer_label)
+
+	var continue_button := _button(_home_continue_label(), APPLY_GREEN, PAPER)
+	continue_button.custom_minimum_size.y = 58
+	continue_button.add_theme_font_size_override("font_size", 16)
+	continue_button.pressed.connect(_set_active_view.bind("game"))
+	content.add_child(continue_button)
+
+	_render_home_rooms()
+	_render_home_goal()
+
+func _home_headline() -> String:
+	if game.phase == GameState.PHASE_DELIVERY:
+		return "Sipariş teslimata hazır"
+	if _order_is_untouched():
+		return "Sakin bir bakım günü"
+	if game.phase == GameState.PHASE_WASH:
+		return "Makineler çalışıyor"
+	return "Kaldığın yer hazır"
+
+func _home_subtitle(stain: Dictionary) -> String:
+	if _order_is_untouched():
+		return "%s lekeli %s ile başlayacaksın. İlk adım kısa bir açıklamayla açılır." % [stain.name, stain.garment]
+	if game.phase == GameState.PHASE_DELIVERY:
+		return "Kalite fişini incele, kazancını gör ve sonraki müşteriye hazırlan."
+	return "%s siparişinde %s adımından devam edebilirsin." % [stain.name, PHASE_TITLES.get(game.phase, "bakım")]
+
+func _home_order_status() -> String:
+	var garment_total: int = game.active_garments().size()
+	match game.phase:
+		GameState.PHASE_FORMULA:
+			return "Leke bakımı · %d%% temizlendi · %d parçalık sepet" % [game.stain_progress, garment_total]
+		GameState.PHASE_PREPARE:
+			return "Leke çıktı · Giysiyi yıkamaya hazırlama sırası"
+		GameState.PHASE_SORT:
+			return "Renklerine ayırma · %d / %d parça yerleştirildi" % [game.garment_index, garment_total]
+		GameState.PHASE_WASH:
+			return "Yıkama · %d / %d yük başlatıldı" % [game.wash_index, game.active_wash_order().size()]
+		GameState.PHASE_DRY:
+			return "Kurutma · %d / %d parça tamamlandı" % [game.dry_index, garment_total]
+		GameState.PHASE_FOLD:
+			return "Katlama · %d / %d parça tamamlandı" % [game.fold_index, garment_total]
+		GameState.PHASE_DELIVERY:
+			return "Kabul edildi · %d altın kazanç" % game.last_payment if game.last_delivery_accepted else "Kalite kontrolünden dönmüş sepet · Tekrar hazırlanmalı"
+	return "Aktif sipariş"
+
+func _home_order_progress() -> float:
+	var phase_index := maxi(0, PHASE_ORDER.find(game.phase))
+	var phase_fraction := 0.0
+	match game.phase:
+		GameState.PHASE_FORMULA:
+			phase_fraction = game.stain_progress / 100.0
+		GameState.PHASE_SORT:
+			phase_fraction = float(game.garment_index) / maxf(1.0, game.active_garments().size())
+		GameState.PHASE_WASH:
+			phase_fraction = float(game.wash_index) / maxf(1.0, game.active_wash_order().size())
+		GameState.PHASE_DRY:
+			phase_fraction = float(game.dry_index) / maxf(1.0, game.active_garments().size())
+		GameState.PHASE_FOLD:
+			phase_fraction = float(game.fold_index) / maxf(1.0, game.active_garments().size())
+		GameState.PHASE_DELIVERY:
+			phase_fraction = 1.0
+	return clampf((phase_index + phase_fraction) / float(PHASE_ORDER.size()), 0.0, 1.0) * 100.0
+
+func _home_timing_text() -> String:
+	var now := int(Time.get_unix_time_from_system())
+	if game.phase == GameState.PHASE_WASH:
+		var soonest := -1
+		for job in game.wash_queue.jobs_for_order(game.completed_orders):
+			if job.status == "running":
+				var remaining: int = game.wash_queue.remaining_seconds(job, now)
+				soonest = remaining if soonest < 0 else mini(soonest, remaining)
+		if soonest >= 0:
+			return "Sıradaki yük %s sonra hazır" % _format_duration(soonest)
+		return "Başlatılan yükler hazır; sıradaki adıma geçebilirsin"
+	if game.hearts < EconomyRules.MAX_LIVES:
+		return "Sonraki ücretsiz can: %s" % _format_duration(game.seconds_until_next_life(now))
+	return ""
+
+func _home_art_texture() -> Texture2D:
+	match game.phase:
+		GameState.PHASE_WASH:
+			return WASHER_TEXTURE
+		GameState.PHASE_DELIVERY:
+			return DELIVERY_BASKET_TEXTURE
+		GameState.PHASE_SORT:
+			var sorting: Dictionary = game.current_garment()
+			if not sorting.is_empty():
+				return _garment_texture(sorting.name)
+		GameState.PHASE_DRY:
+			var drying: Dictionary = game.current_drying_garment()
+			if not drying.is_empty():
+				return _garment_texture(drying.name)
+		GameState.PHASE_FOLD:
+			var folding: Dictionary = game.current_folding_garment()
+			if not folding.is_empty():
+				return _garment_texture(folding.name)
+	return _stain_garment_texture(game.current_stain())
+
+func _home_continue_label() -> String:
+	if _order_is_untouched():
+		return "İLK SİPARİŞE BAŞLA  ›"
+	if game.phase == GameState.PHASE_DELIVERY:
+		return "TESLİM FİŞİNİ AÇ  ›"
+	return "SİPARİŞE DEVAM ET  ›"
+
+func _order_is_untouched() -> bool:
+	return game.completed_orders == 0 and game.phase == GameState.PHASE_FORMULA and game.stain_progress == 0 and game.stain_step == GameState.STAIN_PRODUCT_ONE
+
+func _render_home_rooms() -> void:
+	var unlocked: Array[String] = []
+	for view_id in ["atlas", "closet", "room"]:
+		if _view_unlocked(view_id):
+			unlocked.append(view_id)
+	if unlocked.is_empty():
+		return
+	var title := _small_label("ÇAMAŞIRHANE ODALARI", 13, GREEN, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	content.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 1 if get_viewport_rect().size.x < 390.0 else 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	content.add_child(grid)
+	var room_copy := {
+		"atlas": ["Leke Atlası", "%d formül kayıtlı" % game.discovered_stains.size(), "hint", SAGE_LIGHT],
+		"closet": ["Temizlik Dolabı", "Ürün stoklarını tamamla", "star", HONEY_LIGHT],
+		"room": ["Çamaşır Odası", "Makineleri ve alanları geliştir", "timer", Color("#dbe8f0")],
+	}
+	for view_id in unlocked:
+		var info: Array = room_copy[view_id]
+		var card := _choice_card(info[0], info[1], info[3], false, UiIcon.new(info[2], TITLE_BG, 24))
+		card.custom_minimum_size.y = 82
+		card.pressed.connect(_set_active_view.bind(view_id))
+		grid.add_child(card)
+
+func _render_home_goal() -> void:
+	var message := ""
+	match game.completed_orders:
+		0:
+			message = "İlk siparişi tamamla: Temizlik Dolabı açılacak."
+		1:
+			message = "Bir sipariş daha tamamla: Çamaşır Odası ve hızlı işler açılacak."
+		2:
+			message = "Ustalığa yaklaş: tam ürün kataloğu ve isteğe bağlı teklifler açılacak."
+		_:
+			message = "Bugünün hedefi: kaliteyi 100'de tutup kusursuz teslimat bonusunu kazan."
+	_render_section_explanation("SIRADAKİ HEDEF", message)
+
+func _quality_color() -> Color:
+	if game.order_quality < EconomyRules.BAD_DELIVERY_THRESHOLD:
+		return RED
+	if game.order_quality < 80:
+		return WOOD
+	return GREEN
 
 # --- Hints -----------------------------------------------------------------
 

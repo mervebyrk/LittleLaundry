@@ -135,7 +135,13 @@ func _test_main_scene_layout() -> void:
 	var viewport_height: float = main.get_viewport_rect().size.y
 	var scroll := main.content.get_parent() as ScrollContainer
 	_expect(main.root_layout.size.y >= viewport_height * 0.8, "Game column should fill the screen height")
-	_expect(scroll.size.y >= 200.0, "Current step content must get visible height")
+	_expect(scroll.size.y >= 200.0, "Current screen content must get visible height")
+	_expect(main.active_view == "home" and not main.back_button.visible, "The app should open on the resumable home screen")
+	_expect(main.content.get_child_count() >= 3, "The home screen should contain a hero, order summary and continue action")
+	main._finish_view_swap("game")
+	for _frame in range(3):
+		await process_frame
+	_expect(main.active_view == "game" and main.back_button.visible and main.journey_row.visible, "Continue should enter gameplay with a visible route back home")
 	main.queue_free()
 
 func _test_care_hints() -> void:
@@ -329,6 +335,7 @@ func _test_side_care_during_wash() -> void:
 	_expect(game.side_tasks_completed == 1 and game.order_quality == 100, "Side care should not change the main order quality")
 
 func _test_progressive_disclosure() -> void:
+	_expect(ProgressionRules.feature_unlocked("home", 0), "The home screen should always be available")
 	_expect(ProgressionRules.feature_unlocked("game", 0), "The core game should be visible from the start")
 	_expect(not ProgressionRules.feature_unlocked("closet", 0), "The closet should stay hidden during the first guided order")
 	_expect(ProgressionRules.feature_unlocked("closet", 1), "The closet should unlock after one completed order")

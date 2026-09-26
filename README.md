@@ -49,6 +49,9 @@ Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/
 
 Her adım tasarım taslağındaki kalıbı izler: başlık hapı, can/altın göstergesi, sipariş ilerleme çubuğu, masadaki büyük kıyafet sahnesi ve tek ana eylem.
 
+- Uygulama, aktif siparişi kaybetmeden özetleyen ana ekranda açılır; aşama, toplam ilerleme, kalite, yıkama/can sayacı ve bağlama göre değişen tek bir “başla/devam et/fişi aç” eylemi aynı kartta görünür
+- Ana ekran yalnızca açılmış odaları gösterir; Atlas, Dolap ve Çamaşır Odası kartları oyuncunun ilerlemesine göre sırayla eklenir ve sıradaki hedef ayrı bir açıklama kartında anlatılır
+- Oynanıştan geri düğmesi her zaman ana ekrana döner; alt gezinmedeki “Sipariş” sekmesi aynı siparişe ve aynı adıma geri götürür
 - Leke formülünde ikonlu ürün tepsisi, ürün seçilince ne işe yaradığını anlatan not ve nasıl yapıldığını açıklayan hareket kartları
 - Her karar için üç kademeli ipucu: önce ilke, sonra daraltılmış ipucu, en son doğru yöntem ve nedeni. Yanlış hamle ya da “Bir ipucu daha” bir kademe ilerletir; ipucu kaliteyi düşürmez
 - İlk sipariş rehberlidir ve doğru seçimi baştan gösterir; Atlas'ta kayıtlı lekelerin formülü de doğrudan görünür
@@ -88,6 +91,12 @@ Godot farklı bir konumdaysa `GODOT=/yol/Godot tools/open_editor.sh` şeklinde b
 
 ```sh
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tools/run_tests.gd
+```
+
+Gerçek render sürücüsüyle 390×844 ana ekran önizlemesi almak için:
+
+```sh
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry-home.png --size=390x844
 ```
 
 ## Sonraki üretim adımları

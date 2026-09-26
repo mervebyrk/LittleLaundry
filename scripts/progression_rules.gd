@@ -16,6 +16,8 @@ static func stage_name(completed_orders: int) -> String:
 
 static func feature_unlocked(feature_id: String, completed_orders: int, discovered_count: int = 0) -> bool:
 	match feature_id:
+		"home":
+			return true
 		"game":
 			return true
 		"atlas":
