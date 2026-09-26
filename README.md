@@ -27,10 +27,16 @@ Meta ilerleme de kullanılabilir durumdadır:
 - Makine çalışırken tamamlanabilen, stok tüketip altın kazandıran sınırlı hızlı leke işleri
 - Altınla açılan makine, askı alanı ve katlama rafı kapasitesi
 - Doğrulanmış mağaza işlemi ve tamamlanmış ödüllü reklam callback'i bekleyen sağlayıcıdan bağımsız gelir katmanı
-- Sipariş başına yalnız bir kez seçilebilen `+1 ürün dozu` veya `+1 can` reklam desteği
+- Mağaza: altın, can ve başlangıç paketlerinin yanında her temizlik ürünü için ayrı raf doldurma paketi (şimdilik test modunda, gerçek ödeme alınmaz)
+- Ürün bitince reklam izleyerek 1 doz alma; günde 3 kez, sonrasında mağazaya yönlendirme
+- Sipariş başına bir kez `+1 can` reklam desteği
+- Yıkama bitince ve canlar dolunca yerel bildirim (şimdilik test modunda, oyuna dönünce gösterilir)
+- Ayarlar: Türkçe/İngilizce dil seçimi, ses efektleri, titreşim ve bildirimler (ilerleme sıfırlama yok)
 - İlk siparişte rehberli üç seçenekten başlayıp dolap, oda, yan işler ve teklifleri sırayla açan kademeli öğretim
 
-Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/economy-and-liveops.md` belgesinde açıklanır.
+Oyunun tüm güncel kuralları ve yapısı `docs/game-rules.md` belgesinde toplanır. Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/economy-and-liveops.md` belgesinde açıklanır.
+
+Geliştirme sürümünde (editörden çalıştırınca) üst çubukta **DEV** düğmesi görünür: altın ekleme, hızlı yıkama, reklam atlama, sınırsız can/ürün, aşamaya atlama ve ilerleme sıfırlama buradadır. Yayın sürümünde bu alan yoktur.
 
 ## Responsive arayüz
 
@@ -95,17 +101,19 @@ Godot farklı bir konumdaysa `GODOT=/yol/Godot tools/open_editor.sh` şeklinde b
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tools/run_tests.gd
 ```
 
-Gerçek render sürücüsüyle kayıt dosyasını değiştirmeden 390×844 ekran önizlemeleri almak için:
+Gerçek render sürücüsüyle kayıt dosyasını değiştirmeden 390×844 ekran önizlemeleri almak için (`--lang=en` İngilizce ekranları verir):
 
 ```sh
 /Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --size=390x844 --screen=home,formula,prepare,sort,program,waiting,dry,fold,delivery
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --lang=en --screen=restock,exhausted,ad,store,purchase,settings
 ```
+
+İngilizce metinler `scripts/locale_en.gd` içindedir; anahtarlar Türkçe kaynak metnin kendisidir. Testler koddaki her `tr()` metninin İngilizce karşılığı olduğunu ve İngilizce ekranlarda Türkçe metin kalmadığını denetler.
 
 ## Sonraki üretim adımları
 
 - Ürün seçim ikonları ve katlama animasyon assetlerini üretmek
 - Kurutma ve katlama animasyonlarını geliştirmek
-- Ses ayarları ve sessize alma seçeneği eklemek
 - Çoklu sipariş kuyruğunu kurutma ve katlama istasyonu kapasitesine bağlamak
-- StoreKit / Play Billing ve ödüllü reklam sağlayıcı adaptörlerini bağlamak
+- Test modundaki mağaza, reklam ve bildirim sistemlerine gerçek eklentileri bağlamak (bkz. `docs/economy-and-liveops.md`)
 - Mobil export profilleri

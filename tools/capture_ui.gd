@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Captures the current main screen for quick visual regression review.
-# Usage: Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --size=390x844
+# Usage: Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --size=390x844 --lang=en
 
 func _initialize() -> void:
 	_capture.call_deferred()
@@ -10,9 +10,12 @@ func _capture() -> void:
 	var output_path := "/tmp/little-laundry-home.png"
 	var capture_size := Vector2i(390, 844)
 	var preview := "home"
+	var language := "tr"
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--output="):
 			output_path = argument.trim_prefix("--output=")
+		elif argument.begins_with("--lang="):
+			language = argument.trim_prefix("--lang=")
 		elif argument.begins_with("--screen="):
 			preview = argument.trim_prefix("--screen=")
 		elif argument.begins_with("--size="):
@@ -24,18 +27,21 @@ func _capture() -> void:
 		var destination := output_path
 		if preview.contains(","):
 			destination = output_path.get_basename() + "-" + screen + ".png"
-		if not await _capture_screen(screen, capture_size, destination):
+		if not await _capture_screen(screen, capture_size, destination, language):
 			quit(1)
 			return
 	quit(0)
 
-func _capture_screen(preview: String, capture_size: Vector2i, output_path: String) -> bool:
+func _capture_screen(preview: String, capture_size: Vector2i, output_path: String, language: String) -> bool:
 	var viewport := SubViewport.new()
 	viewport.size = capture_size
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(viewport)
 	var main: Control = load("res://scenes/Main.tscn").instantiate()
 	main.preview_mode = true
+	main.preview_language = language
+	# Design captures stay clean; the DEV button appears only when capturing the dev area.
+	main.dev_tools_enabled = preview == "dev"
 	viewport.add_child(main)
 	main.runtime_timer.stop()
 	if preview != "home":
@@ -57,10 +63,23 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			if preview == "delivery":
 				main.game.last_delivery_accepted = true
 				main.game.last_payment = 70
-		elif preview in ["closet", "room", "atlas"]:
+		elif preview in ["closet", "room", "atlas", "store", "settings", "dev"]:
 			main.game.completed_orders = 3
 			main.game.discovered_stains.append("coffee")
+			main.game.stock.glycerin = 1
 			main.active_view = preview
+		elif preview in ["restock", "exhausted", "ad", "purchase"]:
+			main.game.stock.glycerin = 0
+			main.game.coins = 0
+			if preview == "exhausted":
+				main.game.product_ad_day = main.EconomyRules.local_day(int(Time.get_unix_time_from_system()))
+				main.game.product_ads_used = main.EconomyRules.PRODUCT_AD_DAILY_LIMIT
+			elif preview == "ad":
+				main._on_rewarded_ad_requested("product_refill:glycerin")
+			elif preview == "purchase":
+				main.game.completed_orders = 3
+				main.active_view = "store"
+				main._on_purchase_requested("shelf_glycerin")
 	main._render()
 	for _frame in range(24):
 		await process_frame

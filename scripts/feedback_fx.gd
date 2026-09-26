@@ -3,6 +3,8 @@ extends Node
 
 const SAMPLE_RATE := 22050
 
+var sound_enabled := true
+var haptics_enabled := true
 var _player: AudioStreamPlayer
 var _success_tone: AudioStreamWAV
 var _error_tone: AudioStreamWAV
@@ -15,10 +17,10 @@ func _ready() -> void:
 	_error_tone = build_tone(190.0, 0.16, 0.20)
 
 func play(success: bool, intensity: String, target: Control, host: Control) -> void:
-	if _player != null:
+	if sound_enabled and _player != null:
 		_player.stream = _success_tone if success else _error_tone
 		_player.play()
-	if OS.has_feature("mobile"):
+	if haptics_enabled and OS.has_feature("mobile"):
 		Input.vibrate_handheld(22 if success else 65)
 	_animate_target(target, success)
 	if intensity == "celebrate":

@@ -11,6 +11,11 @@ const WashQueue = preload("res://scripts/wash_queue.gd")
 const MonetizationService = preload("res://scripts/monetization_service.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
 const CareHints = preload("res://scripts/care_hints.gd")
+const Localization = preload("res://scripts/localization.gd")
+const EnglishMessages = preload("res://scripts/locale_en.gd")
+const AppSettings = preload("res://scripts/app_settings.gd")
+const NotificationService = preload("res://scripts/notification_service.gd")
+const DevTools = preload("res://scripts/dev_tools.gd")
 
 var failures := 0
 
@@ -32,12 +37,18 @@ func _init() -> void:
 	_test_care_hints()
 	_test_staged_order_complexity()
 	_test_learning_wash_boost()
+	_test_daily_product_ads_and_store()
+	_test_localization_and_settings()
+	_test_notification_plan()
+	_test_dev_tools()
 
 func _initialize() -> void:
 	await _test_main_scene_layout()
 	await _test_focused_care_flow()
+	await _test_store_ads_and_settings_ui()
+	await _test_english_screens()
 	if failures == 0:
-		print("PASS: 19 Little Laundry gameplay, economy, timer, teaching and layout checks")
+		print("PASS: 25 Little Laundry gameplay, economy, timer, teaching and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -322,6 +333,9 @@ func _test_meta_progress_and_save_data() -> void:
 	game.order_quality = 84
 	game.garment_index = 2
 	game.support_reward_claimed = true
+	game.product_ad_day = 20000
+	game.product_ads_used = 2
+	game.store_revealed = true
 	var snapshot := SaveData.to_dictionary(game)
 	var restored := GameState.new()
 	SaveData.apply_dictionary(restored, snapshot)
@@ -330,6 +344,7 @@ func _test_meta_progress_and_save_data() -> void:
 	_expect(restored.completed_orders == 5, "Order rotation should round-trip")
 	_expect(restored.phase == GameState.PHASE_SORT and restored.order_quality == 84 and restored.garment_index == 2, "In-progress order should round-trip")
 	_expect(restored.support_reward_claimed, "One-use support reward state should round-trip")
+	_expect(restored.product_ad_day == 20000 and restored.product_ads_used == 2 and restored.store_revealed, "Daily ad refills and store reveal should round-trip")
 	restored.reset()
 	_expect(restored.coins == 80 and restored.stock.salt == 12, "New basket should preserve meta progress")
 
@@ -406,13 +421,16 @@ func _test_monetization_grants() -> void:
 	game.next_life_at = 5000
 	_expect(service.fulfill_rewarded_ad(game, "life_refill", 1000), "Completed rewarded ad should grant one life")
 	_expect(game.hearts == 4, "Rewarded life should respect the five-life cap")
-	_expect(not service.fulfill_rewarded_ad(game, "life_refill", 2000), "Life/product support should be available only once per order")
+	_expect(not service.fulfill_rewarded_ad(game, "life_refill", 2000), "Life support should be available only once per order")
 	var product_game := GameState.new()
 	product_game.stock.glycerin = 0
 	_expect(service.fulfill_rewarded_ad(product_game, "product_refill:glycerin", 1000), "Completed rewarded ad should grant one missing product dose")
-	_expect(product_game.stock.glycerin == 1 and product_game.support_reward_claimed, "Product support should add exactly one dose and consume the order support")
+	_expect(product_game.stock.glycerin == 1 and not product_game.support_reward_claimed, "Product ads should add exactly one dose without using the order's life support")
 	product_game.hearts = 3
-	_expect(not service.fulfill_rewarded_ad(product_game, "life_refill", 2000), "Product and life support should share the same one-use order limit")
+	_expect(service.fulfill_rewarded_ad(product_game, "life_refill", 2000), "Product ads and life support should have separate limits")
+	_expect(service.complete_mock_purchase(product_game, "gold_250"), "Mock store purchases should go through the verified grant path")
+	service.mock_mode = false
+	_expect(not service.complete_mock_purchase(product_game, "gold_250"), "Mock purchases must never grant outside mock mode")
 	service.free()
 
 func _test_side_care_during_wash() -> void:
@@ -479,6 +497,298 @@ func _test_learning_wash_boost() -> void:
 	veteran.run_wash_program("normal", now)
 	var jobs: Array[Dictionary] = veteran.wash_queue.jobs_for_order(3)
 	_expect(jobs.size() == 1 and int(jobs[0].finishes_at) - now == EconomyRules.WASH_DURATION_SECONDS, "Mastery orders should keep the full five-minute wash")
+
+func _test_daily_product_ads_and_store() -> void:
+	var game := GameState.new()
+	var now := 1_000_000
+	for attempt in range(EconomyRules.PRODUCT_AD_DAILY_LIMIT):
+		game.stock.alcohol = 0
+		_expect(game.grant_rewarded_ad("product_refill:alcohol", now + attempt), "Each of the daily product ads should grant one dose")
+		_expect(game.stock.alcohol == 1, "A product ad should add exactly one dose")
+	game.stock.alcohol = 0
+	_expect(game.product_ads_left(now) == 0 and not game.can_claim_rewarded_ad("product_refill:alcohol", now), "A fourth product ad on the same day must be refused")
+	_expect(not game.claim_emergency_dose("alcohol", now), "Free help must share the daily product-ad limit")
+	_expect(game.product_ads_left(now + 86400) == EconomyRules.PRODUCT_AD_DAILY_LIMIT, "Product ad refills should reset the next day")
+	_expect(game.grant_rewarded_ad("product_refill:alcohol", now + 86400), "A new day should allow product ads again")
+	_expect(not game.can_claim_rewarded_ad("product_refill:salt", now + 86400), "Product ads should only refill a product that ran out")
+	game.coins = 0
+	game.stock.talc = 0
+	_expect(game.claim_emergency_dose("talc", now + 86400) and game.product_ads_left(now + 86400) == EconomyRules.PRODUCT_AD_DAILY_LIMIT - 2, "Free help should use one of the daily refills")
+	game.stock.glycerin = 1
+	_expect(game.store_purchasable("shelf_glycerin"), "A shelf that is not full should be sold")
+	_expect(game.grant_verified_purchase("shelf_glycerin", "tx-shelf") and game.stock.glycerin == game.shelf_capacity("glycerin"), "A product shelf purchase should fill that shelf")
+	_expect(not game.store_purchasable("shelf_glycerin"), "A full shelf must not be sold for real money")
+	_expect(not game.store_purchasable("lives_full"), "Life refills must not be sold while lives are full")
+	for store_id in EconomyRules.STORE_PRODUCTS:
+		_expect(not MonetizationService.MOCK_PRICES.get(store_id, {}).is_empty(), "%s needs a placeholder price" % store_id)
+	for product_id in GameState.PRODUCTS:
+		_expect(EconomyRules.STORE_PRODUCTS.has(EconomyRules.shelf_store_id(product_id)), "%s needs its own store item" % product_id)
+	_expect(not game.store_revealed and not ProgressionRules.feature_unlocked("store", 0), "The store should stay hidden early on")
+	game.reveal_store()
+	_expect(game.store_revealed, "Running out of daily ads should be able to reveal the store")
+
+func _test_localization_and_settings() -> void:
+	Localization.set_language("tr")
+	_expect(Localization.text("Başla") == "Başla", "Turkish must not fall back to the English table")
+	Localization.set_language("en")
+	_expect(Localization.text("Başla") == "Start" and Localization.text("Kahve") == "Coffee", "English should translate UI and data text")
+	_expect(CareHints.stain_principle("coffee").begins_with("Dried coffee"), "Hints should be translated when returned")
+	Localization.set_language("tr")
+	var messages: Dictionary = EnglishMessages.MESSAGES
+	var pattern := RegEx.new()
+	pattern.compile("(?:\\btr|\\b_t|translate)\\(\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var specifiers := RegEx.new()
+	specifiers.compile("%[sd%]")
+	for file_name in DirAccess.get_files_at("res://scripts"):
+		if not file_name.ends_with(".gd") or file_name == "locale_en.gd":
+			continue
+		var source := FileAccess.get_file_as_string("res://scripts/" + file_name)
+		for found in pattern.search_all(source):
+			var key := found.get_string(1).replace("\\n", "\n").replace("\\\"", "\"")
+			if key == "Normal":
+				continue
+			_expect(messages.has(key), "%s: missing English text for \"%s\"" % [file_name, key])
+	var data_keys: Array = []
+	for stain in GameState.STAIN_ATLAS:
+		data_keys.append_array([stain.name, stain.garment, stain.warning])
+	for product in GameState.PRODUCTS.values():
+		data_keys.append(product.name)
+	for garment in GameState.GARMENTS:
+		data_keys.append(garment.name)
+	data_keys.append_array(GameState.STAIN_ACTIONS.values())
+	for table in [CareHints.PRODUCT_NOTES, CareHints.ACTION_NOTES, CareHints.ACTION_NAMES]:
+		data_keys.append_array(table.values())
+	for hint in CareHints.STAIN_HINTS.values():
+		data_keys.append(hint.principle)
+		for step in hint.steps:
+			data_keys.append_array([step.clue, step.nudge, step.why])
+	for key in data_keys:
+		_expect(messages.has(key), "Missing English text for data \"%s\"" % key)
+	var all_sources := ""
+	for file_name in DirAccess.get_files_at("res://scripts"):
+		if file_name.ends_with(".gd") and file_name != "locale_en.gd":
+			all_sources += FileAccess.get_file_as_string("res://scripts/" + file_name)
+	for key in messages:
+		_expect(all_sources.contains(key.replace("\n", "\\n")), "Unused English entry should be removed: \"%s\"" % key)
+	for key in messages:
+		var source_specifiers := specifiers.search_all(key).map(func(m): return m.get_string())
+		var english_specifiers := specifiers.search_all(messages[key]).map(func(m): return m.get_string())
+		_expect(source_specifiers == english_specifiers, "Format specifiers must match for \"%s\"" % key)
+	var settings_path := "user://test_settings.cfg"
+	var settings := AppSettings.new()
+	settings.path = settings_path
+	settings.language = "en"
+	settings.sound_enabled = false
+	settings.notifications_enabled = false
+	settings.dev_fast_wash = true
+	_expect(settings.save_to_disk(), "Settings should save")
+	var restored := AppSettings.new()
+	restored.path = settings_path
+	restored.load_from_disk()
+	_expect(restored.language == "en" and not restored.sound_enabled and restored.haptics_enabled and not restored.notifications_enabled, "Settings should round-trip")
+	_expect(restored.dev_fast_wash and not restored.dev_skip_ads, "Developer boosts should round-trip")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
+
+func _test_notification_plan() -> void:
+	var service := NotificationService.new()
+	service.persist = false
+	var game := GameState.new()
+	game.completed_orders = 3
+	game.order_complexity_tier = 2
+	game.phase = GameState.PHASE_WASH
+	game.select_wash_group("white", 1000)
+	game.run_wash_program("normal", 1000)
+	var plan: Array[Dictionary] = service.plan_for(game, 1000)
+	_expect(plan.size() == 1 and plan[0].id == NotificationService.WASH_READY_ID and plan[0].fire_at == 1000 + EconomyRules.WASH_DURATION_SECONDS, "A running wash should plan a machine-free reminder when it ends")
+	game.hearts = 3
+	game.next_life_at = 2000
+	plan = service.plan_for(game, 1000)
+	_expect(plan.size() == 2 and plan[1].fire_at == 2000 + EconomyRules.LIFE_REGEN_SECONDS, "Missing lives should plan a reminder for when all lives are full")
+	service.schedule_for_game(game, 1000)
+	_expect(service.pending.size() == 2, "Leaving the game should schedule every planned reminder")
+	var delivered: Array[String] = []
+	service.delivered.connect(func(title: String, _body: String) -> void: delivered.append(title))
+	_expect(service.deliver_due(1000 + EconomyRules.WASH_DURATION_SECONDS).size() == 1 and delivered.size() == 1, "Only reminders that are due should be shown on return")
+	_expect(service.pending.is_empty(), "Returning to the game should cancel the remaining reminders")
+	service.enabled = false
+	service.schedule_for_game(game, 1000)
+	_expect(service.pending.is_empty(), "Disabled notifications must not be scheduled")
+	service.free()
+
+func _test_dev_tools() -> void:
+	var game := GameState.new()
+	DevTools.add_coins(game, 5000)
+	_expect(game.coins == 5012, "The dev area should add any amount of gold")
+	DevTools.add_coins(game, -99999)
+	_expect(game.coins == 0, "Removing gold must not go below zero")
+	game.hearts = 1
+	DevTools.refill_lives(game)
+	game.stock.glycerin = 0
+	DevTools.fill_all_shelves(game)
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.stock.glycerin == game.shelf_capacity("glycerin"), "Dev refills should restore lives and shelves")
+	game.product_ad_day = EconomyRules.local_day(1000)
+	game.product_ads_used = EconomyRules.PRODUCT_AD_DAILY_LIMIT
+	DevTools.reset_product_ads(game)
+	_expect(game.product_ads_left(1000) == EconomyRules.PRODUCT_AD_DAILY_LIMIT, "Dev should renew daily ad refills")
+	DevTools.apply_boosts(game, true, true, true)
+	game.completed_orders = 3
+	game.order_complexity_tier = 2
+	game.phase = GameState.PHASE_WASH
+	game.select_wash_group("white", 1000)
+	game.run_wash_program("normal", 1000)
+	var job: Dictionary = game.wash_queue.jobs_for_order(3)[0]
+	_expect(int(job.finishes_at) - 1000 == DevTools.FAST_WASH_SECONDS, "Fast wash should shorten newly started loads")
+	DevTools.finish_washes(game, 1001)
+	_expect(game.wash_queue.jobs_for_order(3)[0].status == "ready", "Finishing washes should complete running loads")
+	game.phase = GameState.PHASE_FORMULA
+	game.stain_step = GameState.STAIN_PRODUCT_ONE
+	var stain: Dictionary = game.current_stain()
+	var doses: int = game.stock[stain.product_one]
+	game.toggle_product(stain.product_one)
+	game.apply_formula()
+	_expect(game.stock[stain.product_one] == doses, "Infinite stock should keep doses")
+	var hearts: int = game.hearts
+	game._lose_life(1000)
+	_expect(game.hearts == hearts, "Infinite lives should prevent life loss")
+	DevTools.apply_boosts(game, false, false, false)
+	_expect(game.dev_wash_seconds == 0 and not game.dev_infinite_lives and not game.dev_infinite_stock, "Boosts should switch off")
+	DevTools.jump_to_stage(game, 1)
+	_expect(game.completed_orders == 1 and game.order_complexity_tier == 1 and game.phase == GameState.PHASE_FORMULA, "Jumping to a stage should start an order sized for it")
+	DevTools.discover_all_stains(game)
+	DevTools.max_stations(game)
+	_expect(game.discovered_stains.size() == GameState.STAIN_ATLAS.size() and game.machine_slots == EconomyRules.station_limit("machine"), "Dev should unlock the atlas and stations")
+	DevTools.reset_progress(game)
+	_expect(game.completed_orders == 0 and game.coins == 12 and game.discovered_stains.is_empty() and game.machine_slots == 1, "Dev reset should return to a brand-new game")
+
+func _test_store_ads_and_settings_ui() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	main.active_view = "game"
+	main.game.stock.glycerin = 0
+	main.game.coins = 0
+	main._render()
+	await _settle_ui()
+	for attempt in range(EconomyRules.PRODUCT_AD_DAILY_LIMIT):
+		var ad_button := _find_button(main.task_actions, "Reklam izle")
+		_expect(ad_button != null, "An empty product should offer a rewarded ad (attempt %d)" % (attempt + 1))
+		if ad_button == null:
+			break
+		ad_button.pressed.emit()
+		await _settle_ui()
+		_expect(main.modal_overlay.visible and main.pending_ad_placement == "product_refill:glycerin", "The mock ad should open before any reward")
+		_expect(main.mock_ad_claim.disabled, "The reward must stay locked until the ad ends")
+		main.mock_ad_ready_at = 0
+		main._finish_mock_ad(true)
+		await _settle_ui()
+		_expect(main.game.stock.glycerin == 1, "A finished mock ad should grant one dose")
+		main.game.stock.glycerin = 0
+		main._render()
+		await _settle_ui()
+	_expect(_find_button(main.task_actions, "Reklam izle") == null, "Ads should stop after the daily limit")
+	var store_button := _find_button(main.task_actions, "Mağazaya git")
+	_expect(store_button != null, "After the daily ads the player should be sent to the store")
+	if store_button != null:
+		store_button.pressed.emit()
+		await _settle_view_swap()
+		_expect(main.active_view == "store" and main.store_focus_product == "glycerin", "The store should open focused on the missing product")
+		main.monetization.request_purchase("shelf_glycerin")
+		await _settle_ui()
+		_expect(main.modal_overlay.visible and main.pending_purchase == "shelf_glycerin", "A store item should open the test purchase sheet")
+		main._finish_mock_purchase(true)
+		await _settle_ui()
+		_expect(main.game.stock.glycerin == main.game.shelf_capacity("glycerin"), "Confirming the test purchase should fill the shelf")
+	main.game.stock.salt = 0
+	main._on_rewarded_ad_requested("product_refill:salt")
+	main._finish_mock_ad(true)
+	_expect(main.game.stock.salt == 0, "Closing the mock ad early must not grant a reward")
+	main._set_active_view("settings")
+	await _settle_view_swap()
+	_expect(main.active_view == "settings", "Settings should always be reachable")
+	main._set_setting("sound", false)
+	_expect(not main.feedback_fx.sound_enabled, "The sound toggle should mute feedback sounds")
+	main._set_language("en")
+	await _settle_ui()
+	_expect(main.title_label.text == "Settings", "Switching language should re-render the screen in English")
+	main._set_language("tr")
+	await _settle_ui()
+	_expect(_find_button(main.content, "Sıfırla") == null and _find_button(main.content, "İlerlemeyi") == null, "Settings must not offer a progress reset")
+	_expect(main.dev_button.visible == OS.is_debug_build(), "The DEV button should exist only in debug builds")
+	main._set_active_view("dev")
+	await _settle_view_swap()
+	_expect(main.active_view == "dev" and _find_button(main.content, "+1000") != null, "The dev area should offer gold and boosts")
+	main._set_setting("dev_skip_ads", true)
+	DevTools.reset_product_ads(main.game)
+	main.game.stock.salt = 0
+	main._on_rewarded_ad_requested("product_refill:salt")
+	_expect(main.game.stock.salt == 1 and not main.modal_overlay.visible, "Skip-ads boost should grant the reward without the test ad")
+	main._set_setting("dev_skip_ads", false)
+	main.dev_tools_enabled = false
+	main._set_active_view("home")
+	await _settle_view_swap()
+	main._render()
+	_expect(not main.dev_button.visible and not main._view_unlocked("dev"), "Release builds must hide the dev area")
+	viewport.queue_free()
+
+func _test_english_screens() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	main.preview_language = "en"
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	var turkish := RegEx.new()
+	turkish.compile("[çğıöşüÇĞİÖŞÜ]")
+	main.game.completed_orders = 3
+	main.game.discovered_stains.append("coffee")
+	for view_id in ["home", "atlas", "closet", "room", "store", "settings"]:
+		main.active_view = view_id
+		main._render()
+		await _settle_ui()
+		_expect_english(main, turkish, view_id)
+	main.active_view = "game"
+	for phase in ["formula", "prepare", "sort", "wash", "dry", "fold", "delivery"]:
+		main.game.phase = phase
+		main._render()
+		await _settle_ui()
+		_expect_english(main, turkish, phase)
+	main._on_purchase_requested("shelf_salt")
+	await _settle_ui()
+	_expect_english(main, turkish, "purchase sheet")
+	main._finish_mock_purchase(false)
+	main._on_rewarded_ad_requested("life_refill")
+	await _settle_ui()
+	_expect_english(main, turkish, "mock ad")
+	main._finish_mock_ad(false)
+	viewport.queue_free()
+	Localization.set_language("tr")
+
+func _expect_english(node: Node, turkish: RegEx, screen: String) -> void:
+	if (node is Label or node is Button) and node.is_visible_in_tree() and node.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED:
+		var shown: String = node.atr(node.text)
+		_expect(turkish.search(shown) == null, "%s shows untranslated text in English: %s" % [screen, shown])
+	for child in node.get_children():
+		_expect_english(child, turkish, screen)
+
+func _find_button(node: Node, prefix: String) -> Button:
+	if node is Button and node.text.begins_with(prefix) and not node.disabled:
+		return node
+	for child in node.get_children():
+		var found := _find_button(child, prefix)
+		if found != null:
+			return found
+	return null
+
+func _settle_view_swap() -> void:
+	# View swaps fade out before rendering the new view.
+	for _frame in range(40):
+		await process_frame
 
 func _complete_stain(game) -> void:
 	var stain: Dictionary = game.current_stain()

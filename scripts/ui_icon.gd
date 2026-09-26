@@ -60,6 +60,12 @@ func _draw() -> void:
 			draw_line(c + Vector2(-0.48, 0.04) * s, c + Vector2(0.48, 0.04) * s, color.darkened(0.3), leg_width, true)
 			draw_line(c + Vector2(-0.36, 0.04) * s, c + Vector2(-0.44, 0.38) * s, color.darkened(0.3), leg_width, true)
 			draw_line(c + Vector2(0.36, 0.04) * s, c + Vector2(0.44, 0.38) * s, color.darkened(0.3), leg_width, true)
+		"gear":
+			for tooth in range(8):
+				var angle := TAU * tooth / 8.0
+				draw_line(c + Vector2.from_angle(angle) * s * 0.3, c + Vector2.from_angle(angle) * s * 0.47, color, s * 0.16, true)
+			draw_circle(c, s * 0.33, color)
+			draw_circle(c, s * 0.13, Color("#fffaf0"))
 		"dot":
 			draw_circle(c, s * 0.5, color)
 		"ring":

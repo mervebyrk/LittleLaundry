@@ -18,7 +18,7 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 3. Bir makine üç yükü sırayla yaklaşık 15 dakikada, iki makine yaklaşık 10 dakikada, üç makine yaklaşık 5 dakikada tamamlayabilir.
 4. Makine çalışırken başlangıçta iki hızlı leke işi alınabilir. Her ek askı veya katlama rafı, sipariş sırasında bekletilebilen yan işi bir artırır. Her iş iki ürün dozu tüketir ve tamamlanınca 12 altın verir.
 5. Teslimat kalitesi 60'ın altındaysa sipariş reddedilir, ödeme yapılmaz ve bir can gider. 60 ve üzeri siparişler kaliteyle orantılı ödeme alır; kusursuz sipariş 70 altın verir.
-6. Altınla ürün paketi ve kalıcı istasyon kapasitesi alınır. Acil doz, oyuncunun hem gerekli ürünü hem de satın alma gücü kalmadığında sipariş başına bir kez yumuşak kilidi önler.
+6. Altınla ürün paketi ve kalıcı istasyon kapasitesi alınır. Gerekli ürün bittiğinde günde 3 kez reklamla 1 doz alınabilir; reklam sağlayıcısı yoksa aynı hak ücretsiz yardım olarak verilir. Haklar ertesi gün yenilendiği için stok bitmesi kalıcı kilit oluşturmaz.
 
 ## Başlangıç dengesi
 
@@ -33,25 +33,52 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 
 Makine yükseltmesi gerçek süre avantajı sağlar. Askı ve katlama yükseltmeleri yan müşteri işi kapasitesini hemen büyütür. Tam eşzamanlı sipariş yönetimi için sonraki teknik adım, siparişleri ayrı kimliklerle `leke → yıkama → kurutma → katlama` istasyonları arasında taşıyan kuyruktur.
 
-## Gerçek para ürünleri
+## Gerçek para ürünleri (Mağaza)
 
-Kod yalnızca ürün kimliği ve verilecek içeriği tanır; fiyatı Apple/Google mağazasından almalıdır.
+Kod yalnızca ürün kimliği ve verilecek içeriği tanır; üretimde fiyat Apple/Google mağazasından gelmelidir. Hepsi tüketilebilir (consumable) üründür.
 
 - `gold_250`: 250 altın
 - `gold_700`: 700 altın
-- `lives_full`: canları beşe tamamlar
+- `lives_full`: canları beşe tamamlar (canlar doluyken satılmaz)
 - `starter_bundle`: 300 altın ve beş can
+- `shelf_<ürün>`: o temizlik ürününün rafını doldurur; on ürünün her biri ayrı mağaza ürünüdür (`shelf_lemon`, `shelf_salt`, `shelf_vinegar`, `shelf_baking_soda`, `shelf_talc`, `shelf_liquid_soap`, `shelf_alcohol`, `shelf_gall_soap`, `shelf_glycerin`, `shelf_oxygen_bleach`). Raf doluyken satılmaz.
 
-İstemci, imzasız veya yinelenen işlem kimliğine içerik vermez. Üretimde sunucu tarafı makbuz doğrulaması, restore-purchases akışı, ülkeye göre vergi/fiyat ve iade geri alma süreci eklenmelidir.
+Mağaza üç siparişten sonra ana ekranda açılır. Oyuncu günlük reklam haklarını erken bitirirse "Mağazaya git" düğmesi mağazayı o andan itibaren kalıcı olarak açar ve eksik ürünü en üstte gösterir.
+
+İstemci, imzasız veya yinelenen işlem kimliğine içerik vermez. Üretimde sunucu tarafı makbuz doğrulaması, ülkeye göre vergi/fiyat ve iade geri alma süreci eklenmelidir.
 
 ## Reklam yerleşimleri
 
-Her siparişte aynı destek hakkını paylaşan iki isteğe bağlı ödül seçeneği vardır:
+- **Ürün bitince `+1 doz`:** Gerekli ürünün stoğu sıfırken reklam izleyen oyuncu o üründen 1 doz alır. Bu hak yerel takvim gününde 3 kez kullanılabilir (`PRODUCT_AD_DAILY_LIMIT`) ve gece yarısı yenilenir. Haklar bitince oyuncu mağazaya yönlendirilir; altınla Dolap'tan paket alma seçeneği her zaman görünür kalır, bu yüzden kalıcı kilit oluşmaz.
+- **Eksik can varken `+1 can`:** Sipariş başına bir kez; reklamlar arasında on dakikalık bekleme korunur. Ürün reklamlarıyla ayrı sayılır.
 
-- Gerekli ürünün stoğu sıfırken `+1 doz`
-- Eksik can varken `+1 can`
+Kalan hak sayısı oyuncuya gösterilmez; hak bitince reklam düğmesinin yerini "Mağazaya git" alır. Reklam sağlayıcısı yoksa ürün reklamının yerine "Ücretsiz yardım · 1 doz" gösterilir; aynı günlük 3 hakkı kullanır. Reklam yüklenmez veya yarıda kapanırsa ödül verilmez. Geçiş reklamı ve zorunlu reklam ana döngüye eklenmemelidir.
 
-Oyuncu bu iki seçenekten yalnızca birini bir kez kullanabilir. Yeni sipariş destek hakkını yeniler; ayrıca reklamlar arasında on dakikalık bekleme korunur. Uygun olmayan durumda reklam isteği sağlayıcıya gönderilmez. Geliştirmede test reklam birimleri kullanılmalı; reklam yüklenmez veya yarıda kapanırsa ödül verilmemelidir. Geçiş reklamı ve zorunlu reklam ana döngüye eklenmemelidir.
+## Bildirimler
+
+Oyuncu oyundan çıkarken (uygulama arka plana geçtiğinde veya pencere kapandığında) iki yerel hatırlatma planlanır, oyuna dönünce iptal edilir:
+
+- Yıkama: tüm yükler başladıysa son makine bitince "Çamaşırlar hazır", başlamayan yük varsa ilk makine boşalınca "Makine boşaldı"
+- Canlar: eksik can varsa beş can dolduğunda "Canların doldu"
+
+Oyuncu Ayarlar'da yalnız bildirim almak isteyip istemediğini seçer.
+
+## Test (mock) modu ve gerçek eklentiler
+
+Mağaza, ödüllü reklam ve bildirimler şimdilik test modunda çalışır; editörde uçtan uca denenebilir:
+
+- **Mağaza:** Ürüne dokununca "Test satın alma" penceresi açılır; onaylanınca doğrulanmış satın alma yolu (`fulfill_verified_purchase`) sahte bir işlem kimliğiyle çağrılır. Fiyatlar `monetization_service.gd` içindeki örnek fiyatlardır.
+- **Reklam:** 3 saniyelik "Test reklamı" oynar. Sonuna kadar beklenirse ödül verilir, erken kapatılırsa verilmez. Dev alanındaki "Reklamları atla" bu beklemeyi kaldırır.
+- **Bildirim:** Planlanan hatırlatmalar `user://mock_notifications.json` dosyasında tutulur. Oyuncuya gösterilmez; oyuna dönüldüğünde zamanı gelenler dev alanındaki "Bildirimler (test)" listesine düşer. Konsola `[Mock notification]` satırı yazılır.
+
+Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarının yerine platform geri çağrıları gelir; oyun kuralları değişmez. API'ler eklenti kaynaklarından doğrulanmıştır:
+
+| Sistem | Eklenti | Kullanılacak çağrılar |
+|---|---|---|
+| Android satın alma | `godot-sdk-integrations/godot-google-play-billing` (Godot 4.2+, Gradle build gerekir), singleton `GodotGooglePlayBilling` | `startConnection`, `queryProductDetails(ids, "inapp")`, `purchase(id)`, `consumePurchase(token)`; fiyat `one_time_purchase_offer_details_list[0].formatted_price` |
+| iOS satın alma | `godotengine/godot-ios-plugins` InAppStore, singleton `InAppStore` | `request_product_info({"product_ids": ...})`, `purchase({"product_id": ...})`, `pop_pending_event()`, `finish_transaction(id)`; fiyat `localized_prices` |
+| Ödüllü reklam | `godot-sdk-integrations/godot-admob` (`Admob` düğümü) | `load_rewarded_ad()`, `show_rewarded_ad()`, ödül `rewarded_ad_user_earned_reward` sinyalinden sonra |
+| Yerel bildirim | `godot-sdk-integrations/godot-notification-scheduler`, singleton `NotificationSchedulerPlugin` | Android'de önce kanal oluştur, sonra `schedule({notification_id, channel_id, title, content, delay})`, dönüşte `cancel(id)`; Android 13+ için `request_post_notifications_permission()` |
 
 ## Kademeli öğretim
 
@@ -66,7 +93,7 @@ Arayüzde başlık, açıklama ve düğmeler için Türkçe karakter destekli Nu
 
 ## Üretim kontrol listesi
 
-- Apple StoreKit ve Google Play Billing adaptörlerini ekle; fiyat metnini mağazadan getir.
+- Apple StoreKit ve Google Play Billing adaptörlerini ekle; fiyat metnini mağazadan getir. App Store Connect ve Play Console'da 14 tüketilebilir ürünü aynı kimliklerle tanımla.
 - İşlemleri güvenilir sunucuda doğrula ve işlem kimliği idempotency kaydını cihaz dışına taşı.
 - Ödüllü reklam SDK'sını test kimlikleriyle bağla; ödülü yalnız tamamlanma callback'inden geçir.
 - Çoklu sipariş/istasyon kuyruğunu tamamlayarak askı ve katlama kapasitesine gerçek operasyonel değer ver.

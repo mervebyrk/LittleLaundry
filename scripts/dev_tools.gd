@@ -1,0 +1,77 @@
+class_name LaundryDevTools
+extends RefCounted
+
+# Cheats for the developer area. main.gd only exposes them in debug builds
+# (editor runs and debug exports); release exports never show the area.
+
+const EconomyRules = preload("res://scripts/economy_rules.gd")
+const ProgressionRules = preload("res://scripts/progression_rules.gd")
+const GameState = preload("res://scripts/game_state.gd")
+const SaveData = preload("res://scripts/save_data.gd")
+
+const FAST_WASH_SECONDS := 5
+
+static func add_coins(game, amount: int) -> void:
+	game.coins = maxi(0, game.coins + amount)
+	_done(game, "Geliştirici: %+d altın." % amount)
+
+static func refill_lives(game) -> void:
+	game.hearts = EconomyRules.MAX_LIVES
+	game.next_life_at = 0
+	_done(game, "Geliştirici: canlar doldu.")
+
+static func fill_all_shelves(game) -> void:
+	for product_id in game.PRODUCTS:
+		game.stock[product_id] = game.shelf_capacity(product_id)
+	_done(game, "Geliştirici: tüm raflar doldu.")
+
+static func reset_product_ads(game) -> void:
+	game.product_ads_used = 0
+	game.product_ad_day = -1
+	_done(game, "Geliştirici: günlük reklam hakları yenilendi.")
+
+static func finish_washes(game, now: int) -> void:
+	for job in game.wash_queue.jobs:
+		if job.status == "running":
+			job.finishes_at = now
+	game.refresh_time(now)
+	_done(game, "Geliştirici: çalışan yıkamalar bitti.")
+
+static func max_stations(game) -> void:
+	game.machine_slots = EconomyRules.station_limit("machine")
+	game.drying_slots = EconomyRules.station_limit("drying")
+	game.folding_slots = EconomyRules.station_limit("folding")
+	game.wash_queue.configure(game.machine_slots)
+	_done(game, "Geliştirici: istasyonlar en üst seviyede.")
+
+static func discover_all_stains(game) -> void:
+	for stain in game.STAIN_ATLAS:
+		if not game.discovered_stains.has(stain.id):
+			game.discovered_stains.append(stain.id)
+	_done(game, "Geliştirici: tüm lekeler Atlas'ta.")
+
+# Jumps to a progression stage (0 = first guided order ... 3 = mastery) and
+# starts a fresh order sized for it. The running order is discarded.
+static func jump_to_stage(game, stage: int) -> void:
+	game.completed_orders = clampi(stage, 0, ProgressionRules.STAGE_NAMES.size() - 1)
+	game.wash_queue.jobs.clear()
+	game.last_delivery_accepted = true
+	game.hearts = maxi(1, game.hearts)
+	game.reset()
+	_done(game, "Geliştirici: aşama %s." % ProgressionRules.STAGE_NAMES[game.completed_orders])
+
+# Overwrites every saved field with a brand-new game, as if the save were deleted.
+static func reset_progress(game) -> void:
+	SaveData.apply_dictionary(game, SaveData.to_dictionary(GameState.new()))
+	game.wash_queue.jobs.clear()
+	_done(game, "Geliştirici: ilerleme sıfırlandı; ilk rehberli siparişten başlıyorsun.")
+
+static func apply_boosts(game, fast_wash: bool, infinite_lives: bool, infinite_stock: bool) -> void:
+	game.dev_wash_seconds = FAST_WASH_SECONDS if fast_wash else 0
+	game.dev_infinite_lives = infinite_lives
+	game.dev_infinite_stock = infinite_stock
+
+static func _done(game, message: String) -> void:
+	game.feedback = message
+	game.changed.emit()
+	game.save_requested.emit()

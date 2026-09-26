@@ -183,15 +183,19 @@ const PREP_STEPS := {
 	"flip": {"title": "Ters çevir", "why": "Renk ve baskı iç yüzde kalır, tambur sürtünmesinden korunur."},
 }
 
+# Hint copy is written in Turkish and translated at the point it is returned.
+static func _t(text: String) -> String:
+	return String(TranslationServer.translate(text))
+
 static func level_for(misses: int, revealed: bool) -> int:
 	return LEVEL_REVEAL if revealed else clampi(misses, LEVEL_CLUE, LEVEL_REVEAL)
 
 static func stain_principle(stain_id: String) -> String:
-	return STAIN_HINTS.get(stain_id, {}).get("principle", "")
+	return _t(STAIN_HINTS.get(stain_id, {}).get("principle", ""))
 
 static func stain_step_why(stain_id: String, step: int) -> String:
 	var steps: Array = STAIN_HINTS.get(stain_id, {}).get("steps", [])
-	return steps[step].why if step >= 0 and step < steps.size() else ""
+	return _t(steps[step].why) if step >= 0 and step < steps.size() else ""
 
 static func formula_hint(stain: Dictionary, step: int, level: int, answer_name: String) -> String:
 	var steps: Array = STAIN_HINTS.get(stain.id, {}).get("steps", [])
@@ -201,34 +205,34 @@ static func formula_hint(stain: Dictionary, step: int, level: int, answer_name: 
 	if level >= LEVEL_REVEAL:
 		var is_product := step % 2 == 0
 		if is_product:
-			return "%s seç ve UYGULA'ya bas. %s" % [answer_name, hint.why]
-		return "“%s” hareketini seç. %s" % [answer_name, hint.why]
+			return _t("%s seç ve UYGULA'ya bas. %s") % [answer_name, _t(hint.why)]
+		return _t("“%s” hareketini seç. %s") % [answer_name, _t(hint.why)]
 	if level == LEVEL_NUDGE:
-		return "%s %s" % [hint.clue, hint.nudge]
-	return hint.clue
+		return "%s %s" % [_t(hint.clue), _t(hint.nudge)]
+	return _t(hint.clue)
 
 static func garment_hint(garment_name: String, topic: String, level: int, answer_text: String) -> String:
 	var lines: Array = GARMENT_HINTS.get(garment_name, {}).get(topic, [])
 	if lines.size() < 3:
 		return answer_text
 	if level >= LEVEL_REVEAL:
-		return "%s. %s" % [answer_text, lines[2]]
+		return "%s. %s" % [answer_text, _t(lines[2])]
 	if level == LEVEL_NUDGE:
-		return "%s %s" % [lines[0], lines[1]]
-	return lines[0]
+		return "%s %s" % [_t(lines[0]), _t(lines[1])]
+	return _t(lines[0])
 
 static func wash_hint(group: String, choosing_program: bool, level: int, answer_text: String) -> String:
 	var lines: Array = (WASH_PROGRAM_HINTS if choosing_program else WASH_GROUP_HINTS).get(group, [])
 	if lines.size() < 3:
 		return answer_text
 	if level >= LEVEL_REVEAL:
-		return "%s. %s" % [answer_text, lines[2]]
+		return "%s. %s" % [answer_text, _t(lines[2])]
 	if level == LEVEL_NUDGE:
-		return "%s %s" % [lines[0], lines[1]]
-	return lines[0]
+		return "%s %s" % [_t(lines[0]), _t(lines[1])]
+	return _t(lines[0])
 
 static func fold_tip(garment_name: String) -> String:
-	return GARMENT_HINTS.get(garment_name, {}).get("fold", "Kat izlerini sırayla takip et.")
+	return _t(GARMENT_HINTS.get(garment_name, {}).get("fold", "Kat izlerini sırayla takip et."))
 
 static func prep_steps_for(garment_name: String) -> Array[String]:
 	var steps: Array[String] = ["label", "flip"]

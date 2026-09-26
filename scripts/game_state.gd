@@ -77,7 +77,6 @@ var order_quality := 100
 var order_mistakes := 0
 var last_payment := 0
 var last_delivery_accepted := true
-var emergency_refill_used := false
 var next_life_at := 0
 var machine_slots := 1
 var drying_slots := 2
@@ -85,6 +84,13 @@ var folding_slots := 1
 var processed_transactions: Array[String] = []
 var last_rewarded_ad_at := 0
 var support_reward_claimed := false
+var product_ad_day := -1
+var product_ads_used := 0
+var store_revealed := false
+# Developer boosts (debug builds only, applied from the dev area; never saved with progress).
+var dev_wash_seconds := 0
+var dev_infinite_lives := false
+var dev_infinite_stock := false
 var wash_queue = WashQueue.new()
 var side_task_stain_index := -1
 var side_task_step := STAIN_PRODUCT_ONE
@@ -116,7 +122,10 @@ var selected_wash_group := ""
 var dry_index := 0
 var fold_index := 0
 var fold_step := 0
-var feedback := "Lekeyi incele ve ilk bakım ürününü seç."
+var feedback := ""
+
+func _init() -> void:
+	feedback = tr("Lekeyi incele ve ilk bakım ürününü seç.")
 
 func toggle_product(product_id: String) -> void:
 	if phase != PHASE_FORMULA or not PRODUCTS.has(product_id):
@@ -124,28 +133,28 @@ func toggle_product(product_id: String) -> void:
 	if stain_step != STAIN_PRODUCT_ONE and stain_step != STAIN_PRODUCT_TWO:
 		return
 	selected_product = "" if selected_product == product_id else product_id
-	feedback = "Seçim: " + (PRODUCTS[selected_product].name if not selected_product.is_empty() else "—")
+	feedback = tr("Seçim: %s") % (tr(PRODUCTS[selected_product].name) if not selected_product.is_empty() else "—")
 	changed.emit()
 
 func apply_formula() -> bool:
 	if phase != PHASE_FORMULA or (stain_step != STAIN_PRODUCT_ONE and stain_step != STAIN_PRODUCT_TWO):
 		return false
 	if selected_product.is_empty():
-		feedback = "Önce raftan bir ürün seç."
+		feedback = tr("Önce raftan bir ürün seç.")
 		changed.emit()
 		return false
 	if stock[selected_product] <= 0:
-		feedback = PRODUCTS[selected_product].name + " bitmiş."
+		feedback = tr("%s bitmiş.") % tr(PRODUCTS[selected_product].name)
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
 
-	stock[selected_product] -= 1
+	_use_dose(selected_product)
 	var stain := current_stain()
 	var expected: String = stain.product_one if stain_step == STAIN_PRODUCT_ONE else stain.product_two
 	if selected_product != expected:
 		_penalize_quality(5)
-		feedback = PRODUCTS[selected_product].name + " bu adımda işe yaramadı; bir doz harcandı."
+		feedback = tr("%s bu adımda işe yaramadı; bir doz harcandı.") % tr(PRODUCTS[selected_product].name)
 		selected_product = ""
 		changed.emit()
 		feedback_event.emit(false, "error")
@@ -154,11 +163,11 @@ func apply_formula() -> bool:
 	if stain_step == STAIN_PRODUCT_ONE:
 		stain_step = STAIN_ACTION_ONE
 		stain_progress = 25
-		feedback = "%s uygulandı. Şimdi doğru hareketi yap." % PRODUCTS[expected].name
+		feedback = tr("%s uygulandı. Şimdi doğru hareketi yap.") % tr(PRODUCTS[expected].name)
 	else:
 		stain_step = STAIN_ACTION_TWO
 		stain_progress = 70
-		feedback = "%s uygulandı. Son bakım hareketini yap." % PRODUCTS[expected].name
+		feedback = tr("%s uygulandı. Son bakım hareketini yap.") % tr(PRODUCTS[expected].name)
 	selected_product = ""
 	changed.emit()
 	feedback_event.emit(true, "light")
@@ -172,13 +181,13 @@ func perform_stain_action(action_id: String) -> bool:
 		if action_id != stain.action_one:
 			_penalize_quality(8)
 			stain_progress = maxi(0, stain_progress - 10)
-			feedback = stain.warning
+			feedback = tr(stain.warning)
 			changed.emit()
 			feedback_event.emit(false, "error")
 			return false
 		stain_step = STAIN_PRODUCT_TWO
 		stain_progress = 45
-		feedback = "İlk işlem tamam. Şimdi ikinci ürünü seç."
+		feedback = tr("İlk işlem tamam. Şimdi ikinci ürünü seç.")
 		changed.emit()
 		feedback_event.emit(true, "light")
 		return true
@@ -186,7 +195,7 @@ func perform_stain_action(action_id: String) -> bool:
 		if action_id != stain.action_two:
 			_penalize_quality(8)
 			stain_progress = maxi(50, stain_progress - 10)
-			feedback = stain.warning
+			feedback = tr(stain.warning)
 			changed.emit()
 			feedback_event.emit(false, "error")
 			return false
@@ -195,12 +204,12 @@ func perform_stain_action(action_id: String) -> bool:
 		stain_progress = mini(100, 70 + roundi(30.0 * stain_action_count / repeats))
 		if stain_action_count >= repeats:
 			stain_step = STAIN_COMPLETE
-			feedback = "%s lekesi tamamen çıktı!" % stain.name
+			feedback = tr("%s lekesi tamamen çıktı!") % tr(stain.name)
 			if not discovered_stains.has(stain.id):
 				discovered_stains.append(stain.id)
 				save_requested.emit()
 		else:
-			feedback = "Güzel! Aynı hareketi %d kez daha yap." % (repeats - stain_action_count)
+			feedback = tr("Güzel! Aynı hareketi %d kez daha yap.") % (repeats - stain_action_count)
 		changed.emit()
 		feedback_event.emit(true, "complete" if stain_step == STAIN_COMPLETE else "light")
 		return true
@@ -210,7 +219,7 @@ func continue_from_formula() -> bool:
 	if phase != PHASE_FORMULA or stain_step != STAIN_COMPLETE:
 		return false
 	phase = PHASE_PREPARE
-	feedback = "%s parçasını yıkamadan önce ters çevir." % current_stain().garment
+	feedback = tr("%s parçasını yıkamadan önce ters çevir.") % tr(current_stain().garment)
 	changed.emit()
 	return true
 
@@ -218,7 +227,7 @@ func flip_garment() -> bool:
 	if phase != PHASE_PREPARE:
 		return false
 	phase = PHASE_SORT
-	feedback = GARMENTS[0].name + " hangi sepete ait?"
+	feedback = tr("%s hangi sepete ait?") % tr(GARMENTS[0].name)
 	changed.emit()
 	return true
 
@@ -245,7 +254,7 @@ func sort_current(group: String) -> bool:
 	var garment: Dictionary = garments[garment_index]
 	if garment.group != group:
 		_penalize_quality(12)
-		feedback = "%s bu sepete ait değil. Sipariş kalitesi %d." % [garment.name, order_quality]
+		feedback = tr("%s bu sepete ait değil. Sipariş kalitesi %d.") % [tr(garment.name), order_quality]
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
@@ -254,9 +263,9 @@ func sort_current(group: String) -> bool:
 	garment_index += 1
 	if garment_index >= garments.size():
 		phase = PHASE_WASH
-		feedback = "Yıkamaya en açık renkten başla."
+		feedback = tr("Yıkamaya en açık renkten başla.")
 	else:
-		feedback = garments[garment_index].name + " hangi sepete ait?"
+		feedback = tr("%s hangi sepete ait?") % tr(garments[garment_index].name)
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
@@ -267,18 +276,18 @@ func select_wash_group(group: String, now: int = -1) -> bool:
 		return false
 	var current_time := _resolve_time(now)
 	if wash_queue.available_slots(current_time) <= 0:
-		feedback = "Tüm makineler çalışıyor. Bir yük bitince yenisini başlatabilirsin."
+		feedback = tr("Tüm makineler çalışıyor. Bir yük bitince yenisini başlatabilirsin.")
 		changed.emit()
 		return false
 	var expected := order[wash_index]
 	if group != expected:
 		_penalize_quality(15)
-		feedback = "Renk akmasını önlemek için açıktan koyuya ilerle. Kalite %d." % order_quality
+		feedback = tr("Renk akmasını önlemek için açıktan koyuya ilerle. Kalite %d.") % order_quality
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
 	selected_wash_group = group
-	feedback = "%s yükü seçildi. Kumaşa uygun programı seç." % _group_name(group)
+	feedback = tr("%s yükü seçildi. Kumaşa uygun programı seç.") % _group_name(group)
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
@@ -290,23 +299,26 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 	var expected: String = WASH_PROGRAMS[selected_wash_group]
 	if program != expected:
 		_penalize_quality(18)
-		feedback = "Bu yük %s program istiyor. Kalite %d." % [("Hassas" if expected == "delicate" else "Normal"), order_quality]
+		feedback = tr("Bu yük %s program istiyor. Kalite %d.") % [tr("Hassas") if expected == "delicate" else tr("Normal"), order_quality]
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
-	var duration := ProgressionRules.wash_duration_seconds(completed_orders)
+	var duration := dev_wash_seconds if dev_wash_seconds > 0 else ProgressionRules.wash_duration_seconds(completed_orders)
 	var job := wash_queue.start_job(completed_orders, selected_wash_group, program, current_time, duration)
 	if job.is_empty():
-		feedback = "Boş makine yok. Çalışan yükün süresini odadan takip edebilirsin."
+		feedback = tr("Boş makine yok. Çalışan yükün süresini odadan takip edebilirsin.")
 		changed.emit()
 		return false
 	wash_index += 1
 	selected_wash_group = ""
 	if wash_index == active_wash_order().size():
-		feedback = "Tüm yükler sırada. Son makine bitince kurutmaya geçilecek."
+		feedback = tr("Tüm yükler sırada. Son makine bitince kurutmaya geçilecek.")
 	else:
-		var boost_note := " (öğrenme hızlandırması)" if ProgressionRules.wash_boosted(completed_orders) else ""
-		feedback = "Yük yıkamada · %s%s. Boş makine varsa sıradaki yükü seç." % [ProgressionRules.duration_label(duration), boost_note]
+		var duration_text := ProgressionRules.duration_label(duration)
+		if ProgressionRules.wash_boosted(completed_orders):
+			feedback = tr("Yük yıkamada · %s (öğrenme hızlandırması). Boş makine varsa sıradaki yükü seç.") % duration_text
+		else:
+			feedback = tr("Yük yıkamada · %s. Boş makine varsa sıradaki yükü seç.") % duration_text
 	changed.emit()
 	save_requested.emit()
 	feedback_event.emit(true, "light")
@@ -327,13 +339,13 @@ func side_care_limit() -> int:
 
 func start_side_care(now: int = -1) -> bool:
 	if not can_start_side_care(now):
-		feedback = "Hızlı bakım işi yalnızca bir makine çalışırken ve bakım tezgâhı boşken alınabilir."
+		feedback = tr("Hızlı bakım işi yalnızca bir makine çalışırken ve bakım tezgâhı boşken alınabilir.")
 		changed.emit()
 		return false
 	side_task_stain_index = (completed_orders + side_tasks_completed + 1) % STAIN_ATLAS.size()
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
-	feedback = "%s lekeli ek parça geldi. Makine çalışırken bakımını tamamla." % current_side_stain().name
+	feedback = tr("%s lekeli ek parça geldi. Makine çalışırken bakımını tamamla.") % tr(current_side_stain().name)
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
@@ -383,19 +395,19 @@ func apply_side_product(product_id: String, now: int = -1) -> bool:
 	if side_task_step != STAIN_PRODUCT_ONE and side_task_step != STAIN_PRODUCT_TWO:
 		return false
 	if not PRODUCTS.has(product_id) or stock[product_id] <= 0:
-		feedback = "Bu üründen rafta doz kalmadı. Dolaptan paket alabilirsin."
+		feedback = tr("Bu üründen rafta doz kalmadı. Dolaptan paket alabilirsin.")
 		changed.emit()
 		return false
-	stock[product_id] -= 1
+	_use_dose(product_id)
 	var stain := current_side_stain()
 	var expected: String = stain.product_one if side_task_step == STAIN_PRODUCT_ONE else stain.product_two
 	if product_id != expected:
-		feedback = "Yan işte yanlış ürün kullanıldı; ana sipariş kalitesi etkilenmedi ancak doz harcandı."
+		feedback = tr("Yan işte yanlış ürün kullanıldı; ana sipariş kalitesi etkilenmedi ancak doz harcandı.")
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
 	side_task_step = STAIN_ACTION_ONE if side_task_step == STAIN_PRODUCT_ONE else STAIN_ACTION_TWO
-	feedback = "%s doğru ürün. Şimdi uygun kumaş hareketini seç." % PRODUCTS[product_id].name
+	feedback = tr("%s doğru ürün. Şimdi uygun kumaş hareketini seç.") % tr(PRODUCTS[product_id].name)
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
@@ -406,25 +418,25 @@ func perform_side_action(action_id: String, now: int = -1) -> bool:
 	var stain := current_side_stain()
 	if side_task_step == STAIN_ACTION_ONE:
 		if action_id != stain.action_one:
-			feedback = stain.warning
+			feedback = tr(stain.warning)
 			changed.emit()
 			feedback_event.emit(false, "error")
 			return false
 		side_task_step = STAIN_PRODUCT_TWO
-		feedback = "İlk bakım tamam. İkinci ürünü seç."
+		feedback = tr("İlk bakım tamam. İkinci ürünü seç.")
 		changed.emit()
 		feedback_event.emit(true, "light")
 		return true
 	if side_task_step != STAIN_ACTION_TWO:
 		return false
 	if action_id != stain.action_two:
-		feedback = stain.warning
+		feedback = tr(stain.warning)
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
 	side_task_action_count += 1
 	if side_task_action_count < int(stain.action_repeats):
-		feedback = "Doğru hareket; %d kez daha uygula." % (int(stain.action_repeats) - side_task_action_count)
+		feedback = tr("Doğru hareket; %d kez daha uygula.") % (int(stain.action_repeats) - side_task_action_count)
 		changed.emit()
 		feedback_event.emit(true, "light")
 		return true
@@ -435,7 +447,7 @@ func perform_side_action(action_id: String, now: int = -1) -> bool:
 	side_task_stain_index = -1
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
-	feedback = "Hızlı bakım tamamlandı: +%d altın. Ana sipariş kalitesi değişmedi." % EconomyRules.SIDE_CARE_REWARD
+	feedback = tr("Hızlı bakım tamamlandı: +%d altın. Ana sipariş kalitesi değişmedi.") % EconomyRules.SIDE_CARE_REWARD
 	changed.emit()
 	save_requested.emit()
 	feedback_event.emit(true, "complete")
@@ -447,7 +459,7 @@ func cancel_side_care() -> bool:
 	side_task_stain_index = -1
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
-	feedback = "Hızlı bakım işi bırakıldı. Harcanmış dozlar geri gelmez; ana sipariş etkilenmez."
+	feedback = tr("Hızlı bakım işi bırakıldı. Harcanmış dozlar geri gelmez; ana sipariş etkilenmez.")
 	changed.emit()
 	return true
 
@@ -458,16 +470,16 @@ func dry_current(method: String) -> bool:
 	var garment: Dictionary = garments[dry_index]
 	if method != garment.dry_method:
 		_penalize_quality(10)
-		feedback = "%s için doğru kurutma: %s. Kalite %d." % [garment.name, "Düz ser" if garment.dry_method == "flat" else "İpe as", order_quality]
+		feedback = tr("%s için doğru kurutma: %s. Kalite %d.") % [tr(garment.name), tr("Düz ser") if garment.dry_method == "flat" else tr("İpe as"), order_quality]
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
 	dry_index += 1
 	if dry_index == garments.size():
 		phase = PHASE_FOLD
-		feedback = "Kuruyan parçaları düzgünce katla."
+		feedback = tr("Kuruyan parçaları düzgünce katla.")
 	else:
-		feedback = garments[dry_index].name + " kurumaya hazır."
+		feedback = tr("%s kurumaya hazır.") % tr(garments[dry_index].name)
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
@@ -481,13 +493,13 @@ func fold_current(direction: String) -> bool:
 	var expected: String = sequence[fold_step]
 	if direction != expected:
 		_penalize_quality(5)
-		feedback = "Kat izi yanlış yönde. Sıradaki hareket: %s. Kalite %d." % [_direction_name(expected), order_quality]
+		feedback = tr("Kat izi yanlış yönde. Sıradaki hareket: %s. Kalite %d.") % [_direction_name(expected), order_quality]
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
 	fold_step += 1
 	if fold_step < sequence.size():
-		feedback = "%s: %d / %d kat tamamlandı." % [garment.name, fold_step, sequence.size()]
+		feedback = tr("%s: %d / %d kat tamamlandı.") % [tr(garment.name), fold_step, sequence.size()]
 		changed.emit()
 		feedback_event.emit(true, "light")
 		return true
@@ -500,13 +512,13 @@ func fold_current(direction: String) -> bool:
 		if last_delivery_accepted:
 			coins += last_payment
 			completed_orders += 1
-			feedback = "Sipariş kabul edildi. Kalite %d, kazanç %d altın." % [order_quality, last_payment]
+			feedback = tr("Sipariş kabul edildi. Kalite %d, kazanç %d altın.") % [order_quality, last_payment]
 		else:
 			_lose_life(_resolve_time(-1))
-			feedback = "Sipariş kalite kontrolünden geçmedi. 1 can gitti; sepeti yeniden hazırlayabilirsin."
+			feedback = tr("Sipariş kalite kontrolünden geçmedi. 1 can gitti; sepeti yeniden hazırlayabilirsin.")
 		save_requested.emit()
 	else:
-		feedback = garments[fold_index].name + " sırada."
+		feedback = tr("%s sırada.") % tr(garments[fold_index].name)
 	changed.emit()
 	feedback_event.emit(true, "celebrate" if phase == PHASE_DELIVERY else "complete")
 	return true
@@ -536,37 +548,59 @@ func buy_product(product_id: String) -> bool:
 	var package_doses: int = product.doses
 	var max_doses := package_doses * 2
 	if stock[product_id] + package_doses > max_doses:
-		feedback = "%s rafı zaten dolu." % product.name
+		feedback = tr("%s rafı zaten dolu.") % tr(product.name)
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
 	if coins < product.price:
-		feedback = "%s için yeterli altının yok." % product.name
+		feedback = tr("%s için yeterli altının yok.") % tr(product.name)
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
 	coins -= product.price
 	stock[product_id] += package_doses
-	feedback = "%s alındı: +%d doz." % [product.name, package_doses]
+	feedback = tr("%s alındı: +%d doz.") % [tr(product.name), package_doses]
 	changed.emit()
 	save_requested.emit()
 	feedback_event.emit(true, "complete")
 	return true
 
-func claim_emergency_dose(product_id: String) -> bool:
-	if not PRODUCTS.has(product_id) or emergency_refill_used or stock[product_id] > 0:
+# Fallback when no rewarded-ad provider is available; it shares the daily
+# product-help limit with rewarded ads so the store nudge stays consistent.
+func claim_emergency_dose(product_id: String, now: int = -1) -> bool:
+	var current_time := _resolve_time(now)
+	if not PRODUCTS.has(product_id) or stock[product_id] > 0 or product_ads_left(current_time) <= 0:
 		return false
 	var product: Dictionary = PRODUCTS[product_id]
 	if coins >= int(product.price):
-		feedback = "Altının varken acil doz yerine paketi dolaptan alabilirsin."
+		feedback = tr("Altının varken acil doz yerine paketi dolaptan alabilirsin.")
 		changed.emit()
 		return false
 	stock[product_id] = 1
-	emergency_refill_used = true
-	feedback = "%s için komşu çamaşırhaneden 1 acil doz geldi. Bu siparişte bir kez kullanılabilir." % product.name
+	_use_product_ad(current_time)
+	feedback = tr("%s için komşu çamaşırhaneden 1 doz geldi.") % tr(product.name)
 	changed.emit()
 	save_requested.emit()
 	return true
+
+func product_ads_left(now: int = -1) -> int:
+	if EconomyRules.local_day(_resolve_time(now)) != product_ad_day:
+		return EconomyRules.PRODUCT_AD_DAILY_LIMIT
+	return maxi(0, EconomyRules.PRODUCT_AD_DAILY_LIMIT - product_ads_used)
+
+func _use_product_ad(now: int) -> void:
+	var day := EconomyRules.local_day(now)
+	if day != product_ad_day:
+		product_ad_day = day
+		product_ads_used = 0
+	product_ads_used += 1
+
+# Once the daily ad help is used up the store is revealed early for this player.
+func reveal_store() -> void:
+	if store_revealed:
+		return
+	store_revealed = true
+	save_requested.emit()
 
 func refresh_time(now: int = -1) -> bool:
 	var current_time := _resolve_time(now)
@@ -577,7 +611,7 @@ func refresh_time(now: int = -1) -> bool:
 	if phase == PHASE_WASH and side_task_stain_index < 0 and wash_index == expected_loads and wash_queue.order_is_ready(completed_orders, expected_loads, current_time):
 		wash_queue.clear_order(completed_orders)
 		phase = PHASE_DRY
-		feedback = "Tüm yükler temiz. Parçaları uygun yöntemle kurut."
+		feedback = tr("Tüm yükler temiz. Parçaları uygun yöntemle kurut.")
 		did_change = true
 		feedback_event.emit(true, "complete")
 	if did_change:
@@ -594,11 +628,11 @@ func upgrade_station(station_id: String) -> bool:
 	var current_slots := station_slots(station_id)
 	var cost := EconomyRules.upgrade_cost(station_id, current_slots)
 	if cost < 0:
-		feedback = "Bu istasyon en yüksek kapasitede."
+		feedback = tr("Bu istasyon en yüksek kapasitede.")
 		changed.emit()
 		return false
 	if coins < cost:
-		feedback = "%s yükseltmesi için %d altın daha gerekli." % [_station_name(station_id), cost - coins]
+		feedback = tr("%s yükseltmesi için %d altın daha gerekli.") % [_station_name(station_id), cost - coins]
 		changed.emit()
 		return false
 	coins -= cost
@@ -610,7 +644,7 @@ func upgrade_station(station_id: String) -> bool:
 			drying_slots += 1
 		"folding":
 			folding_slots += 1
-	feedback = "%s kapasitesi %d oldu." % [_station_name(station_id), station_slots(station_id)]
+	feedback = tr("%s kapasitesi %d oldu.") % [_station_name(station_id), station_slots(station_id)]
 	changed.emit()
 	save_requested.emit()
 	feedback_event.emit(true, "complete")
@@ -639,12 +673,36 @@ func grant_verified_purchase(product_id: String, transaction_id: String) -> bool
 			coins += int(product.coins)
 			hearts = int(product.lives)
 			next_life_at = 0
+		"product_shelf":
+			var shelf_product := str(product.product_id)
+			if not PRODUCTS.has(shelf_product):
+				return false
+			stock[shelf_product] = shelf_capacity(shelf_product)
 		_:
 			return false
 	processed_transactions.append(transaction_id)
-	feedback = "Satın alma doğrulandı ve hesabına eklendi."
+	if product.kind == "product_shelf":
+		feedback = tr("%s rafı doldu: %d doz.") % [tr(PRODUCTS[product.product_id].name), stock[product.product_id]]
+	else:
+		feedback = tr("Satın alma tamamlandı ve hesabına eklendi.")
 	changed.emit()
 	save_requested.emit()
+	return true
+
+func shelf_capacity(product_id: String) -> int:
+	return int(PRODUCTS[product_id].doses) * 2
+
+# Real-money items that would have no effect are not sold.
+func store_purchasable(store_id: String) -> bool:
+	if not EconomyRules.STORE_PRODUCTS.has(store_id):
+		return false
+	var product: Dictionary = EconomyRules.STORE_PRODUCTS[store_id]
+	match product.kind:
+		"lives":
+			return hearts < EconomyRules.MAX_LIVES
+		"product_shelf":
+			var product_id := str(product.product_id)
+			return PRODUCTS.has(product_id) and stock[product_id] < shelf_capacity(product_id)
 	return true
 
 func grant_rewarded_ad(placement_id: String, now: int) -> bool:
@@ -655,28 +713,28 @@ func grant_rewarded_ad(placement_id: String, now: int) -> bool:
 		if hearts >= EconomyRules.MAX_LIVES:
 			next_life_at = 0
 		support_reward_claimed = true
+		last_rewarded_ad_at = now
+		feedback = tr("Reklam ödülü: +1 can. Can desteği bu siparişte bir kez kullanılabilir.")
 	elif placement_id.begins_with("product_refill:"):
 		var product_id := placement_id.trim_prefix("product_refill:")
-		var max_doses: int = int(PRODUCTS[product_id].doses) * 2
-		stock[product_id] = mini(max_doses, int(stock[product_id]) + 1)
-		support_reward_claimed = true
+		stock[product_id] = mini(shelf_capacity(product_id), int(stock[product_id]) + 1)
+		_use_product_ad(now)
+		feedback = tr("Reklam ödülü: +1 doz %s.") % tr(PRODUCTS[product_id].name)
 	else:
 		return false
-	last_rewarded_ad_at = now
-	feedback = "İsteğe bağlı reklam ödülü uygulandı. Ürün/can desteği bu siparişte bir kez kullanılabilir."
 	changed.emit()
 	save_requested.emit()
 	return true
 
 func can_claim_rewarded_ad(placement_id: String, now: int = -1) -> bool:
 	var current_time := _resolve_time(now)
-	if support_reward_claimed or current_time - last_rewarded_ad_at < EconomyRules.REWARDED_AD_COOLDOWN_SECONDS:
-		return false
 	if placement_id == "life_refill":
+		if support_reward_claimed or current_time - last_rewarded_ad_at < EconomyRules.REWARDED_AD_COOLDOWN_SECONDS:
+			return false
 		return hearts < EconomyRules.MAX_LIVES
 	if placement_id.begins_with("product_refill:"):
 		var product_id := placement_id.trim_prefix("product_refill:")
-		return PRODUCTS.has(product_id) and stock[product_id] <= 0
+		return PRODUCTS.has(product_id) and stock[product_id] <= 0 and product_ads_left(current_time) > 0
 	return false
 
 func current_garment() -> Dictionary:
@@ -688,7 +746,7 @@ func current_garment() -> Dictionary:
 func reset(now: int = -1) -> bool:
 	refresh_time(now)
 	if hearts <= 0:
-		feedback = "Yeni sipariş için bir can yenilenmesini bekle veya isteğe bağlı ödül kullan."
+		feedback = tr("Yeni sipariş için bir can yenilenmesini bekle veya isteğe bağlı ödül kullan.")
 		changed.emit()
 		return false
 	var starts_new_customer_order := last_delivery_accepted
@@ -697,7 +755,6 @@ func reset(now: int = -1) -> bool:
 	order_mistakes = 0
 	last_payment = 0
 	last_delivery_accepted = true
-	emergency_refill_used = false
 	if starts_new_customer_order:
 		support_reward_claimed = false
 		order_complexity_tier = mini(2, ProgressionRules.stage_for(completed_orders))
@@ -716,7 +773,7 @@ func reset(now: int = -1) -> bool:
 	dry_index = 0
 	fold_index = 0
 	fold_step = 0
-	feedback = "%s lekesini incele ve ilk bakım ürününü seç." % current_stain().name
+	feedback = tr("%s lekesini incele ve ilk bakım ürününü seç.") % tr(current_stain().name)
 	changed.emit()
 	save_requested.emit()
 	return true
@@ -725,8 +782,12 @@ func _penalize_quality(amount: int) -> void:
 	order_quality = maxi(0, order_quality - maxi(0, amount))
 	order_mistakes += 1
 
+func _use_dose(product_id: String) -> void:
+	if not dev_infinite_stock:
+		stock[product_id] -= 1
+
 func _lose_life(now: int) -> void:
-	if hearts <= 0:
+	if hearts <= 0 or dev_infinite_lives:
 		return
 	hearts -= 1
 	if hearts < EconomyRules.MAX_LIVES and next_life_at <= 0:
@@ -753,14 +814,14 @@ func _resolve_time(now: int) -> int:
 	return now if now >= 0 else int(Time.get_unix_time_from_system())
 
 func _station_name(station_id: String) -> String:
-	return {
+	return tr({
 		"machine": "Çamaşır makinesi",
 		"drying": "Askı alanı",
 		"folding": "Katlama rafı",
-	}.get(station_id, station_id)
+	}.get(station_id, station_id))
 
 func _group_name(group: String) -> String:
-	return {"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}.get(group, group)
+	return tr({"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}.get(group, group))
 
 func _direction_name(direction: String) -> String:
-	return {"left": "sola", "right": "sağa", "up": "yukarı", "down": "aşağı"}.get(direction, direction)
+	return tr({"left": "sola", "right": "sağa", "up": "yukarı", "down": "aşağı"}.get(direction, direction))

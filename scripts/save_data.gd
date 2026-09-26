@@ -19,7 +19,6 @@ static func to_dictionary(game) -> Dictionary:
 		"order_mistakes": game.order_mistakes,
 		"last_payment": game.last_payment,
 		"last_delivery_accepted": game.last_delivery_accepted,
-		"emergency_refill_used": game.emergency_refill_used,
 		"stain_progress": game.stain_progress,
 		"stain_step": game.stain_step,
 		"stain_action_count": game.stain_action_count,
@@ -42,6 +41,9 @@ static func to_dictionary(game) -> Dictionary:
 		"processed_transactions": game.processed_transactions.duplicate(),
 		"last_rewarded_ad_at": game.last_rewarded_ad_at,
 		"support_reward_claimed": game.support_reward_claimed,
+		"product_ad_day": game.product_ad_day,
+		"product_ads_used": game.product_ads_used,
+		"store_revealed": game.store_revealed,
 	}
 
 static func apply_dictionary(game, data: Dictionary) -> void:
@@ -58,7 +60,6 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	game.order_mistakes = maxi(0, int(data.get("order_mistakes", game.order_mistakes)))
 	game.last_payment = maxi(0, int(data.get("last_payment", game.last_payment)))
 	game.last_delivery_accepted = bool(data.get("last_delivery_accepted", game.last_delivery_accepted))
-	game.emergency_refill_used = bool(data.get("emergency_refill_used", game.emergency_refill_used))
 	game.stain_progress = clampi(int(data.get("stain_progress", game.stain_progress)), 0, 100)
 	game.stain_step = clampi(int(data.get("stain_step", game.stain_step)), game.STAIN_PRODUCT_ONE, game.STAIN_COMPLETE)
 	game.stain_action_count = maxi(0, int(data.get("stain_action_count", game.stain_action_count)))
@@ -97,6 +98,9 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 				game.processed_transactions.append(clean_id)
 	game.last_rewarded_ad_at = maxi(0, int(data.get("last_rewarded_ad_at", game.last_rewarded_ad_at)))
 	game.support_reward_claimed = bool(data.get("support_reward_claimed", false))
+	game.product_ad_day = int(data.get("product_ad_day", -1))
+	game.product_ads_used = clampi(int(data.get("product_ads_used", 0)), 0, game.EconomyRules.PRODUCT_AD_DAILY_LIMIT)
+	game.store_revealed = bool(data.get("store_revealed", false))
 	var saved_stock: Dictionary = data.get("stock", {})
 	for product_id in game.PRODUCTS:
 		if saved_stock.has(product_id):
