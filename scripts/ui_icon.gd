@@ -18,6 +18,19 @@ func _draw() -> void:
 	var c := size * 0.5
 	var stroke := maxf(1.6, s * 0.13)
 	match kind:
+		"lock":
+			draw_arc(c + Vector2(0, -0.15) * s, s * 0.22, PI, TAU, 20, color, s * 0.09, true)
+			draw_rect(Rect2(c + Vector2(-0.32, -0.12) * s, Vector2(0.64, 0.5) * s), color)
+		"book":
+			draw_rect(Rect2(c + Vector2(-0.4, -0.38) * s, Vector2(0.8, 0.76) * s), color, false, s * 0.08)
+			draw_line(c + Vector2(0, -0.38) * s, c + Vector2(0, 0.38) * s, color, s * 0.08, true)
+		"bottle":
+			draw_rect(Rect2(c + Vector2(-0.25, -0.2) * s, Vector2(0.5, 0.62) * s), color, false, s * 0.08)
+			draw_rect(Rect2(c + Vector2(-0.14, -0.42) * s, Vector2(0.28, 0.22) * s), color)
+		"washer":
+			draw_rect(Rect2(c + Vector2(-0.4, -0.44) * s, Vector2(0.8, 0.88) * s), color, false, s * 0.08)
+			draw_arc(c + Vector2(0, 0.07) * s, s * 0.23, 0, TAU, 24, color, s * 0.07, true)
+			draw_line(c + Vector2(-0.26, -0.27) * s, c + Vector2(-0.05, -0.27) * s, color, s * 0.07)
 		"touch":
 			draw_arc(c, s * 0.44, 0.0, TAU, 32, Color("#9c86c4"), 2.0, true)
 			draw_circle(c, s * 0.29, Color("#5b4a6e"))

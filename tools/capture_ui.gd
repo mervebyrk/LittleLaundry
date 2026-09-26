@@ -21,7 +21,7 @@ func _capture() -> void:
 		elif argument.begins_with("--size="):
 			var dimensions := argument.trim_prefix("--size=").split("x")
 			if dimensions.size() == 2:
-				capture_size = Vector2i(maxi(320, int(dimensions[0])), maxi(568, int(dimensions[1])))
+				capture_size = Vector2i(maxi(320, int(dimensions[0])), maxi(320, int(dimensions[1])))
 	# Render at the requested logical size even when the host desktop is shorter.
 	for screen in preview.split(","):
 		var destination := output_path
@@ -46,7 +46,19 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 	main.runtime_timer.stop()
 	if preview != "home":
 		main.active_view = "game"
-		if preview == "motion-rub":
+		if preview in ["home-unlocked", "home-resume", "home-washing"]:
+			main.active_view = "home"
+			if preview == "home-unlocked":
+				main.game.completed_orders = 3
+				main.game.discovered_stains.append("coffee")
+			elif preview == "home-resume":
+				main.game.phase = "fold"
+				main.game.fold_step = 1
+			elif preview == "home-washing":
+				main.game.phase = "wash"
+				main.game.select_wash_group("white")
+				main.game.run_wash_program("normal")
+		elif preview == "motion-rub":
 			main.game.completed_orders = 3
 			main.game.stain_step = main.GameState.STAIN_ACTION_TWO
 			main.game.stain_progress = 70

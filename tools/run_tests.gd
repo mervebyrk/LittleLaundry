@@ -50,8 +50,9 @@ func _initialize() -> void:
 	await _test_store_ads_and_settings_ui()
 	await _test_english_screens()
 	await _test_care_motion()
+	await _test_home_entry()
 	if failures == 0:
-		print("PASS: 26 Little Laundry gameplay, economy, timer, teaching, layout and motion checks")
+		print("PASS: 27 Little Laundry gameplay, economy, timer, teaching, layout, home and motion checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -223,6 +224,65 @@ func _test_main_scene_layout() -> void:
 	_expect(main.active_view == "game" and main.back_button.visible and main.journey_row.visible, "Continue should enter gameplay with a visible route back home")
 	_expect(not main.nav_row.visible, "Room navigation must not compete with the current care decision")
 	main.queue_free()
+
+func _test_home_entry() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	main.dev_tools_enabled = false
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	await _settle_ui()
+	_expect(main.active_view == "home" and main.current_art == null, "Startup must show a lobby, never an active garment")
+	_expect(main.content.has_node("HomeRoom") and not main.journey_row.visible, "The lobby must show the room without gameplay step indicators")
+	_expect(main.task_actions.get_node("HomeStart").text == "Oynamaya başla", "First entry needs an explicit play action")
+	for view_id in ["atlas", "closet", "room"]:
+		_expect(main.nav_buttons[view_id].visible and main.nav_buttons[view_id].disabled, "Future room %s must be visible but locked" % view_id)
+	main._set_active_view("room")
+	_expect(main.active_view == "home" and not main.view_transitioning, "Locked room must not bypass progression")
+	var before: Dictionary = SaveData.to_dictionary(main.game)
+	main.task_actions.get_node("HomeStart").pressed.emit()
+	await create_timer(0.4).timeout
+	await _settle_ui()
+	_expect(main.active_view == "game" and main.current_art != null, "Play must reveal the real care screen")
+	_expect(main.game.stain_step == before.stain_step and main.game.stock == before.stock, "Entering play must not spend products or advance care")
+	main.game.phase = "fold"
+	main.game.fold_step = 1
+	main.back_button.pressed.emit()
+	await create_timer(0.4).timeout
+	await _settle_ui()
+	_expect(main.current_art == null and main.task_actions.get_node("HomeStart").text == "Devam et", "Returning mid-fold must restore the garment-free resume lobby")
+	main.task_actions.get_node("HomeStart").pressed.emit()
+	await create_timer(0.4).timeout
+	await _settle_ui()
+	_expect(main.game.phase == "fold" and main.game.fold_step == 1, "Resume must preserve the exact fold step")
+	main.active_view = "home"
+	for language in ["tr", "en"]:
+		Localization.set_language(language)
+		for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(768, 1024), Vector2i(844, 390), Vector2i(1366, 768)]:
+			viewport.size = dimensions
+			for orders in [0, 1, 3]:
+				main.game.completed_orders = orders
+				main.game.discovered_stains.clear()
+				if orders > 0:
+					main.game.discovered_stains.append("coffee")
+				main._render()
+				await _settle_ui()
+				for control in [main.task_dock, main.nav_row, main.task_actions.get_node("HomeStart")]:
+					var bounds: Rect2 = control.get_global_rect()
+					_expect(bounds.position.x >= 0 and bounds.position.y >= 0 and bounds.end.x <= dimensions.x + 1 and bounds.end.y <= dimensions.y + 1, "Home controls must fit %s in %s: %s" % [dimensions, language, bounds])
+				var scene_bounds: Rect2 = main.content.get_node("HomeRoom").get_global_rect()
+				var scene_area: Rect2 = main.content.get_parent().get_global_rect()
+				_expect(scene_bounds.position.y >= scene_area.position.y - 1 and scene_bounds.end.y <= scene_area.end.y + 1, "Home illustration must be fully visible without scrolling at %s in %s" % [dimensions, language])
+				_expect(main.nav_buttons.room.disabled == (orders < 2), "Room link must follow unlock progress")
+	main.nav_buttons.closet.pressed.emit()
+	await create_timer(0.4).timeout
+	_expect(main.active_view == "closet", "Unlocked lobby shortcut must open its room")
+	Localization.set_language("tr")
+	viewport.queue_free()
+	await process_frame
 
 func _settle_ui() -> void:
 	var deadline := Time.get_ticks_msec() + 4000

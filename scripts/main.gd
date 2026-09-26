@@ -14,6 +14,7 @@ const NotificationService = preload("res://scripts/notification_service.gd")
 const DevTools = preload("res://scripts/dev_tools.gd")
 const UiIcon = preload("res://scripts/ui_icon.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
+const HomeRoom = preload("res://scripts/home_room.gd")
 const CareMotion = preload("res://scripts/care_motion.gd")
 const FoldCloth = preload("res://scripts/fold_cloth.gd")
 const RubSurface = preload("res://scripts/rub_surface.gd")
@@ -516,14 +517,35 @@ func _clear(container: Node) -> void:
 		child.queue_free()
 
 func _render_nav() -> void:
-	var unlocked_count := 0
 	for view_id in NAV_ORDER:
 		var button: Button = nav_buttons[view_id]
-		button.visible = view_id not in ["home", "game"] and _view_unlocked(view_id)
-		if button.visible:
-			unlocked_count += 1
-		button.custom_minimum_size.y = 44
-	nav_row.visible = active_view == "home" and unlocked_count > 0
+		button.visible = view_id in ["atlas", "closet", "room"]
+		if not button.visible:
+			continue
+		_clear(button)
+		var unlocked := _view_unlocked(view_id)
+		button.disabled = not unlocked
+		button.text = ""
+		button.custom_minimum_size = Vector2(0, 88)
+		button.tooltip_text = tr(VIEW_TITLES[view_id])
+		_style_button(button, PAPER, INK, Color("#d5c3d8"))
+		var stack := VBoxContainer.new()
+		stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		stack.offset_left = 4
+		stack.offset_right = -4
+		stack.alignment = BoxContainer.ALIGNMENT_CENTER
+		stack.add_theme_constant_override("separation", 3)
+		button.add_child(stack)
+		var icon := CenterContainer.new()
+		icon.add_child(UiIcon.new({"atlas": "book", "closet": "bottle", "room": "washer"}[view_id] if unlocked else "lock", TITLE_BG if unlocked else MUTED, 20))
+		stack.add_child(icon)
+		stack.add_child(_small_label(tr({"atlas": "Leke atlası", "closet": "Dolap", "room": "Oda"}[view_id]), 13, INK, true))
+		var note: String = tr({"atlas": "Formüller", "closet": "Ürünler", "room": "Ekipman"}[view_id])
+		if not unlocked:
+			note = tr("İlk keşifte") if view_id == "atlas" else tr("%d sipariş sonra") % ((1 if view_id == "closet" else 2) - game.completed_orders)
+		stack.add_child(_small_label(note, 10, MUTED, false))
+		_ignore_mouse(stack)
+	nav_row.visible = active_view == "home"
 
 func _render_feedback() -> void:
 	var tone := feedback_tone if game.feedback == toned_feedback else "info"
@@ -622,22 +644,35 @@ func _on_monetization_unavailable(message: String) -> void:
 
 func _render_home() -> void:
 	var first := _order_is_untouched()
-	var greeting := _wrapping_label(tr("Biraz özen,\nbiraz huzur.") if first else tr("Hoş geldin."), 30, TITLE_BG)
+	var compact: bool = Responsive.metrics(get_viewport_rect().size).compact_height
+	var greeting := _wrapping_label(tr("Çamaşırhanen"), 24 if compact else 30, TITLE_BG)
 	greeting.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	greeting.add_theme_font_override("font", title_font)
 	content.add_child(greeting)
-	var subtitle := _wrapping_label(tr("Her kıyafet küçük bir bakım hikâyesi.") if first else _home_order_status(), 15, INK)
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(subtitle)
-	var art := _art_layer(DELIVERY_BASKET_TEXTURE if first else _home_art_texture(), _art_height())
-	content.add_child(art)
-	var timing := _home_timing_text()
-	if not timing.is_empty():
-		content.add_child(_small_label(timing, 13, INK, false))
-	_task(tr("İlk kıyafetin seni bekliyor") if first else _home_headline(),
-		tr("Önce kahve lekesini çıkaracağız. Her adımda sana eşlik edeceğiz.") if first else tr("Siparişin kaydedildi. Kaldığın adımdan devam edebilirsin."),
-		tr("Önce lekeyi çıkar, kıyafeti hazırla ve rengine göre ayır. Ardından yıka, kurut ve katla. Her ekranda yalnız o anki işin araçları görünür. Açılan odalara bu ekrandan ulaşabilirsin."))
-	_primary(tr("Başla") if first else (tr("Fişi aç") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et")), _set_active_view.bind("game"))
+	if not compact:
+		var subtitle := _wrapping_label(tr("Biraz özen, biraz huzur."), 14, MUTED)
+		subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(subtitle)
+	var room := HomeRoom.new()
+	room.name = "HomeRoom"
+	room.custom_minimum_size.y = 120 if compact else 290
+	room.washing = game.phase == GameState.PHASE_WASH and not game.wash_queue.jobs_for_order(game.completed_orders).is_empty()
+	content.add_child(room)
+	# One decision before play. No garment, care tools, route dots or tutorial wall.
+	task_actions.add_child(_small_label(tr("Küçük bir molaya hazır mısın?") if first else _home_headline(), 18, TITLE_BG, true))
+	var note := tr("Bir sepetle başla. Her adımı birlikte öğrenelim.") if first else _home_order_status()
+	if game.phase == GameState.PHASE_WASH:
+		note = _home_timing_text()
+	var instruction := _wrapping_label(note, 13, MUTED)
+	instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	task_actions.add_child(instruction)
+	var start := _primary(tr("Oynamaya başla") if first else (tr("Fişi aç") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et")), _set_active_view.bind("game"))
+	start.name = "HomeStart"
+	if _view_unlocked("store"):
+		var shop := _button(tr("Mağaza"), PAPER)
+		shop.custom_minimum_size.y = 44
+		shop.pressed.connect(_set_active_view.bind("store"))
+		task_actions.add_child(shop)
 
 func _home_headline() -> String:
 	if game.phase == GameState.PHASE_DELIVERY:
@@ -676,26 +711,6 @@ func _home_timing_text() -> String:
 	if game.hearts < EconomyRules.MAX_LIVES:
 		return tr("Canların zamanla ücretsiz yenilenir.")
 	return ""
-
-func _home_art_texture() -> Texture2D:
-	match game.phase:
-		GameState.PHASE_WASH:
-			return WASHER_TEXTURE
-		GameState.PHASE_DELIVERY:
-			return DELIVERY_BASKET_TEXTURE
-		GameState.PHASE_SORT:
-			var sorting: Dictionary = game.current_garment()
-			if not sorting.is_empty():
-				return _garment_texture(sorting.name)
-		GameState.PHASE_DRY:
-			var drying: Dictionary = game.current_drying_garment()
-			if not drying.is_empty():
-				return _garment_texture(drying.name)
-		GameState.PHASE_FOLD:
-			var folding: Dictionary = game.current_folding_garment()
-			if not folding.is_empty():
-				return _garment_texture(folding.name)
-	return _stain_garment_texture(game.current_stain())
 
 # The home call to action is rendered directly in the task dock.
 

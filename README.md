@@ -59,8 +59,8 @@ Geliştirme sürümünde (editörden çalıştırınca) üst çubukta **DEV** d�
 
 Her adım ilk HTML tasarımındaki kalıbı izler: küçük üst gösterge, büyük kıyafet sahnesi, kısa yönerge ve o işe ait araçlar. Ana eylem görünür kalır; ayrıntılı açıklamalar `?` ile açılır.
 
-- Ana ekranda kısa karşılama, büyük illüstrasyon ve “Başla / Devam et / Fişi aç” eylemi bulunur
-- Atlas, Dolap ve Çamaşır Odası ilerledikçe yalnız ana ekranda açılır; bakım sırasında oda menüsü gösterilmez
+- Ana ekran kıyafetsiz bir çamaşırhane girişidir: sade oda çizimi ve tek belirgin “Oynamaya başla / Devam et / Fişi aç” eylemi bulunur
+- Atlas, Dolap ve Çamaşır Odası ana ekranda üç küçük bağlantıdır; kilitli alanlar açılma şartını gösterir, bakım sırasında oda menüsü gizlenir
 - Geri düğmesi siparişi kaybetmeden ana ekrana döner; “Devam et” aynı adıma götürür
 - Leke bakımında ürün seçimi ve hareket ayrı gösterilir; hazırlıkta yalnız yapılacak işlem açılır
 - `?` düğmesi doğru yöntemi ve nedenini açıklar. Yardım almak kaliteyi düşürmez
@@ -71,6 +71,8 @@ Her adım ilk HTML tasarımındaki kalıbı izler: küçük üst gösterge, büy
 - Leke çıkınca ve teslimde kısa sonuç görünür; formül ve “neden işe yaradı?” açıklaması yardımda kalır
 
 İpucu metinleri `scripts/care_hints.gd` içindedir. Testler ilk siparişin ekran düğmeleriyle tamamlandığını ve araçların beş farklı ekran boyutunda görünür kaldığını doğrular.
+
+[Yeni giriş ekranı](docs/previews/home-home.png) · [Alanlar açıldıktan sonra](docs/previews/home-home-unlocked.png)
 
 İlk üretilen oyun görselleri `assets/generated/` klasöründedir. Görsel yön ve üretim notları `docs/visual-direction.md` dosyasında tutulur.
 

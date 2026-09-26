@@ -28,7 +28,15 @@ Kaynak `Little Laundry — Tactile Puzzle.html` içindeki Leke formülü, Hazır
 4. Ayrıntılı neden ve doğru yöntem `?` ile açılır. İlk sipariş doğrudan yönlendirir; sonraki siparişlerde açıklama istenebilir. Yardım almak kaliteyi düşürmez.
 5. Atlas, Dolap ve Oda yalnız ana ekrandaki oda bağlantılarından açılır. Bakım sırasında oda menüsü görünmez; geri düğmesi iş kaybetmeden ana ekrana döner.
 
-Ana ekranda kısa karşılama, büyük illüstrasyon ve “Başla / Devam et / Fişi aç” bulunur. Ayrı kalite kartı, hedef kartı ve tekrar eden oda kartları kaldırılmıştır. Başarılı her dokunuşta ayrıca metin kutusu açılmaz; işin ilerlemesi görünür. Hatalarda kısa süreli geri bildirim gösterilir.
+Ana ekran bir giriş alanıdır; ilk açılışta veya kayıtlı oyuna dönüşte kıyafet göstermez. `home_room.gd`, PDF'nin Çamaşır Odası panosundaki yuvarlak pencere, makine ve rafları mevcut mor/krem/ahşap paletle sade bir oda çizimine dönüştürür. Çizim dekoratiftir; üzerine basılabilen gizli alanlar yoktur.
+
+- Tek yeşil ana eylem: “Oynamaya başla / Devam et / Fişi aç”. Kıyafet ve bakım araçları ancak bu düğmeden sonra görünür.
+- Altta üç alan: Leke atlası, Dolap ve Oda. Kilitli alanlarda açılma şartı kısaca yazılır; düğme devre dışıdır. Keşif ve sipariş ilerlemesi mevcut kilitleri açar; giriş ekranı bunları atlatmaz.
+- Mağaza yalnız mevcut açılma koşulu sağlanınca ikincil bağlantı olarak görünür. Ana ekranda stok listesi, bakım araçları, kalite kartları ve uzun öğretici metin bulunmaz.
+- Küçük/yatay ekranlarda ikinci karşılama cümlesi kaldırılır ve oda çizimi küçülür. Ana eylem ve alan bağlantıları sabit kalır; oda çizimi kaydırmadan görünür.
+- Oyuna girip ana ekrana dönmek doz tüketmez, siparişi sıfırlamaz ve katlama adımını değiştirmez.
+
+Başarılı her dokunuşta ayrıca metin kutusu açılmaz; işin ilerlemesi görünür. Hatalarda kısa süreli geri bildirim gösterilir.
 
 ## Adım adım öğretim
 
