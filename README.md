@@ -45,15 +45,44 @@ Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/
 - Doğru/yanlış hamleler için prosedürel ses, panel animasyonu ve mobil haptik
 - Teslim tamamlandığında kod tabanlı konfeti efekti
 
+## Ekranlar ve öğretici ipuçları
+
+Her adım tasarım taslağındaki kalıbı izler: başlık hapı, can/altın göstergesi, sipariş ilerleme çubuğu, masadaki büyük kıyafet sahnesi ve tek ana eylem.
+
+- Leke formülünde ikonlu ürün tepsisi, ürün seçilince ne işe yaradığını anlatan not ve nasıl yapıldığını açıklayan hareket kartları
+- Her karar için üç kademeli ipucu: önce ilke, sonra daraltılmış ipucu, en son doğru yöntem ve nedeni. Yanlış hamle ya da “Bir ipucu daha” bir kademe ilerletir; ipucu kaliteyi düşürmez
+- İlk sipariş rehberlidir ve doğru seçimi baştan gösterir; Atlas'ta kayıtlı lekelerin formülü de doğrudan görünür
+- Sipariş iş yükü de kademelidir: ilkinde 1 parça/1 yük, ikincide 3 parça/2 yük, üçüncüden sonra 5 parça/3 yük
+- Hazırlıkta cep, kapama ve ters çevirme adımları nedenleriyle birlikte tek tek yapılır
+- Leke çıkınca ve teslimde formül ile “neden işe yaradı?” özeti gösterilir
+
+İpucu metinleri `scripts/care_hints.gd` içindedir ve testler ilk kademenin cevabı söylemediğini doğrular.
+
 İlk üretilen oyun görselleri `assets/generated/` klasöründedir. Görsel yön ve üretim notları `docs/visual-direction.md` dosyasında tutulur.
 
 ## Çalıştırma
 
-Godot 4.6 ile `project.godot` dosyasını açın veya:
+Proje OpenGL 3 uyumluluk işleyicisiyle (`gl_compatibility`) çalışır; Metal/Vulkan desteği olmayan eski Mac'lerde de açılır.
+
+Editörde açmak için:
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --path .
+tools/open_editor.sh
 ```
+
+Bu betik şu komutu proje klasörüyle çalıştırır:
+
+```sh
+/Applications/Godot.app/Contents/MacOS/Godot --editor --path /Users/mervebayrak/Documents/GitHub/LittleLaundry --rendering-driver opengl3 --rendering-method gl_compatibility
+```
+
+Oyunu editörsüz doğrudan başlatmak için:
+
+```sh
+tools/run_game.sh
+```
+
+Godot farklı bir konumdaysa `GODOT=/yol/Godot tools/open_editor.sh` şeklinde belirtin.
 
 ## Test
 

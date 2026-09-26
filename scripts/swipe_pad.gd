@@ -11,13 +11,6 @@ var _tracking := false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_MOVE
-	var hint := Label.new()
-	hint.text = "Parmağını ok yönünde sürükle\n←   ↑   →"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 18)
-	hint.add_theme_color_override("font_color", Color("#4c4a43"))
-	add_child(hint)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:

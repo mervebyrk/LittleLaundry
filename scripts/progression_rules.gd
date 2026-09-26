@@ -37,3 +37,11 @@ static func product_choice_count(completed_orders: int) -> int:
 		_:
 			return 10
 
+static func garment_count_for_tier(order_tier: int) -> int:
+	match clampi(order_tier, 0, 2):
+		0:
+			return 1
+		1:
+			return 3
+		_:
+			return 5

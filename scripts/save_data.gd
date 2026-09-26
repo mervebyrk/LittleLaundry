@@ -2,7 +2,7 @@ class_name LaundrySaveData
 extends RefCounted
 
 const SAVE_PATH := "user://little_laundry_save.json"
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 
 static func to_dictionary(game) -> Dictionary:
 	return {
@@ -11,6 +11,7 @@ static func to_dictionary(game) -> Dictionary:
 		"stock": game.stock.duplicate(true),
 		"discovered_stains": game.discovered_stains.duplicate(),
 		"completed_orders": game.completed_orders,
+		"order_complexity_tier": game.order_complexity_tier,
 		"phase": game.phase,
 		"hearts": game.hearts,
 		"next_life_at": game.next_life_at,
@@ -46,6 +47,7 @@ static func to_dictionary(game) -> Dictionary:
 static func apply_dictionary(game, data: Dictionary) -> void:
 	game.coins = maxi(0, int(data.get("coins", game.coins)))
 	game.completed_orders = maxi(0, int(data.get("completed_orders", game.completed_orders)))
+	game.order_complexity_tier = clampi(int(data.get("order_complexity_tier", 2)), 0, 2)
 	var valid_phases := [game.PHASE_FORMULA, game.PHASE_PREPARE, game.PHASE_SORT, game.PHASE_WASH, game.PHASE_DRY, game.PHASE_FOLD, game.PHASE_DELIVERY]
 	var saved_phase := str(data.get("phase", game.phase))
 	if saved_phase in valid_phases:
@@ -62,12 +64,12 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	game.stain_action_count = maxi(0, int(data.get("stain_action_count", game.stain_action_count)))
 	var saved_product := str(data.get("selected_product", ""))
 	game.selected_product = saved_product if saved_product.is_empty() or game.PRODUCTS.has(saved_product) else ""
-	game.garment_index = clampi(int(data.get("garment_index", game.garment_index)), 0, game.GARMENTS.size())
-	game.wash_index = clampi(int(data.get("wash_index", game.wash_index)), 0, game.WASH_ORDER.size())
+	game.garment_index = clampi(int(data.get("garment_index", game.garment_index)), 0, game.active_garments().size())
+	game.wash_index = clampi(int(data.get("wash_index", game.wash_index)), 0, game.active_wash_order().size())
 	var saved_group := str(data.get("selected_wash_group", ""))
-	game.selected_wash_group = saved_group if saved_group.is_empty() or saved_group in game.WASH_ORDER else ""
-	game.dry_index = clampi(int(data.get("dry_index", game.dry_index)), 0, game.GARMENTS.size())
-	game.fold_index = clampi(int(data.get("fold_index", game.fold_index)), 0, game.GARMENTS.size())
+	game.selected_wash_group = saved_group if saved_group.is_empty() or saved_group in game.active_wash_order() else ""
+	game.dry_index = clampi(int(data.get("dry_index", game.dry_index)), 0, game.active_garments().size())
+	game.fold_index = clampi(int(data.get("fold_index", game.fold_index)), 0, game.active_garments().size())
 	game.fold_step = clampi(int(data.get("fold_step", game.fold_step)), 0, 3)
 	game.machine_slots = clampi(int(data.get("machine_slots", game.machine_slots)), 1, game.EconomyRules.station_limit("machine"))
 	game.drying_slots = clampi(int(data.get("drying_slots", game.drying_slots)), 2, game.EconomyRules.station_limit("drying"))

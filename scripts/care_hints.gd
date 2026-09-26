@@ -1,0 +1,239 @@
+class_name LaundryCareHints
+extends RefCounted
+
+# Teaching copy for every care decision. Each decision has three levels:
+# 0 explains the principle, 1 narrows it down, 2 names the answer and why it works.
+
+const LEVEL_CLUE := 0
+const LEVEL_NUDGE := 1
+const LEVEL_REVEAL := 2
+
+const STAIN_HINTS := {
+	"coffee": {
+		"principle": "Kurumuş kahve liflere yapışır. Sıcak su ve ovmak onu kalıcı yapar; önce yumuşat, sonra soğuk suyla kaldır.",
+		"steps": [
+			{"clue": "Kuruyan leke önce yumuşamalı. Lekeyi yeniden çözünür yapan, koyu kıvamlı nemlendirici bir sıvı ara.", "nudge": "Eczanede de satılır; mavi damlalıklı şişede duruyor.", "why": "Kurumuş kahveyi yeniden çözünür hale getirir."},
+			{"clue": "Ürün hemen etki etmez; lekeye işlemesi için ona zaman tanı.", "nudge": "Dokunma, ovma: sadece beklet.", "why": "Beklemek gliserinin lekeye işlemesini sağlar."},
+			{"clue": "Yumuşayan kahveyi soğuk suda köpürtüp kaldıracak nazik bir temizleyici seç.", "nudge": "Köpüren, sıvı bir temizleyici; yeşil pompalı şişe.", "why": "Yumuşamış kahveyi soğuk suda çözer."},
+			{"clue": "Ovmak kahveyi liflerin derinine iter. Lekeyi yukarı doğru kaldır.", "nudge": "Temiz bir bezle bastır, kaldır; tekrarla.", "why": "Lekeyi yaymadan beze aktarır."},
+		],
+	},
+	"wine": {
+		"principle": "Taze şarap hızla yayılır ve renk bırakır. Önce sıvıyı emdir, sonra rengi soğuk suda aç. Ovmak halkayı büyütür.",
+		"steps": [
+			{"clue": "Önce yayılan sıvıyı durdur: onu hızla emen, mutfakta da bulunan bir toz ara.", "nudge": "İri taneli, beyaz bir toz; benekli, ahşap kapaklı kavanozda.", "why": "Şarabı emerek yayılmasını durdurur."},
+			{"clue": "Toz ancak lekenin üstünde kalırsa emebilir.", "nudge": "Tozu lekenin üstüne ser ve bekle; ovma.", "why": "Tuza rengi çekmesi için zaman verir."},
+			{"clue": "Kalan kırmızılığı açmak gerek, ama beyaz bluzu yıpratmadan: klorsuz bir ağartıcı.", "nudge": "Oksijenle çalışır; beyaz, geniş kavanozda.", "why": "Rengi klor kullanmadan açar."},
+			{"clue": "Ağartıcının işlemesi için leke suda kalmalı; sıcak su rengi sabitler.", "nudge": "Soğuk suya batır ve bekle.", "why": "Ağartıcıyı lekenin tamamına ulaştırır."},
+		],
+	},
+	"grass": {
+		"principle": "Çimdeki yeşil pigment alkolde çözünür. Kot dayanıklıdır; ipek ve yünde alkol rengi açar.",
+		"steps": [
+			{"clue": "Yeşil pigmenti çözen, hızla buharlaşan bir sıvı ara.", "nudge": "Damla etiketli, şeffaf şişe; yara temizliğinde de kullanılır.", "why": "Çimin yeşil pigmentini çözer."},
+			{"clue": "Çözülen pigmenti kumaşa yaymadan dışarı almalısın.", "nudge": "Bezle bastır, kaldır.", "why": "Çözülen pigmenti beze aktarır."},
+			{"clue": "Kalan yeşil gölgeyi söken, katı ve güçlü bir leke sabunu ara.", "nudge": "Sarı kalıp sabun.", "why": "Bitkisel izleri liflerden söker."},
+			{"clue": "Kot dayanıklı; sabunu liflere işlemen gerekiyor ama sertçe değil.", "nudge": "Parmak uçlarınla küçük dairelerle çalış.", "why": "Sabunu kot dokusuna işler."},
+		],
+	},
+	"oil": {
+		"principle": "Yağ suyla karışmaz; önce su dökersen kumaşa yayılır. Önce yağı emdir, sonra köpürt.",
+		"steps": [
+			{"clue": "Su kullanma! Önce yağı emen ince bir pudra gerek.", "nudge": "Çiçek desenli pembe tenekede duruyor.", "why": "Yağı kumaştan çeker."},
+			{"clue": "Pudra yağı emmek için zaman ister.", "nudge": "Lekenin üstüne ser ve 15 dakika bekle.", "why": "Pudranın yağı emmesini sağlar."},
+			{"clue": "Kalan yağ kalıntısını ılık suda çözecek bir temizleyici seç.", "nudge": "Köpüren sıvı temizleyici; yeşil pompalı şişe.", "why": "Kalan yağı ılık suda çözer."},
+			{"clue": "Sabunu kalan yağa ulaştırman gerek; pamuk tişört buna dayanır.", "nudge": "Küçük dairelerle, bastırmadan çalış.", "why": "Sabunu yağla buluşturur."},
+		],
+	},
+	"ink": {
+		"principle": "Mürekkep alkolde çözünür. Altına havlu koy ve dıştan içe çalış; ortadan başlarsan leke büyür.",
+		"steps": [
+			{"clue": "Mürekkebi çözebilen, hızla buharlaşan bir sıvı ara.", "nudge": "Damla etiketli şeffaf şişe.", "why": "Mürekkebi çözer."},
+			{"clue": "Çözülen mürekkep yayılmamalı; kenardan merkeze doğru çalış.", "nudge": "Dıştan içe bastır, kaldır.", "why": "Lekeyi büyütmeden küçültür."},
+			{"clue": "Çözülen mürekkebi kumaştan taşıyacak nazik bir temizleyici seç.", "nudge": "Yeşil pompalı şişe.", "why": "Çözünmüş mürekkebi bağlar."},
+			{"clue": "Sabun ve mürekkep kumaştan akıp gitmeli; sıcak su mürekkebi sabitler.", "nudge": "Tersinden soğuk su akıt.", "why": "Mürekkebi kumaştan çıkarır."},
+		],
+	},
+	"mud": {
+		"principle": "Islak çamur ovulursa kumaşa işler. Önce kurusun, kabuğu fırçala, sonra kalan izi çöz.",
+		"steps": [
+			{"clue": "Toprak izine karşı güçlü, katı bir leke sabunu ara.", "nudge": "Sarı kalıp sabun.", "why": "Toprak izini söker."},
+			{"clue": "Çamur ıslakken dokunma; kabuk kuruyunca kolay kalkar.", "nudge": "Önce kurut, sonra kabuğu kaldır.", "why": "Kurumuş çamur liflerden ayrılır."},
+			{"clue": "Kalan izi hafifçe aşındıracak, suyla karışınca koyulaşan bir toz ara.", "nudge": "Mavi karton kutuda.", "why": "Toprak izini yavaşça söker."},
+			{"clue": "Toz tek başına işe yaramaz; suyla birleşip lekeye tutunmalı.", "nudge": "Birkaç damla suyla koyulaştır ve sür.", "why": "Lekenin üstünde kalıp çalışır."},
+		],
+	},
+	"sweat": {
+		"principle": "Ter sarısı yaka ve koltuk altında birikir. Sıcak ütü sarıyı kalıcı yapar; önce çöz, sonra asitle durula.",
+		"steps": [
+			{"clue": "Sarılığı çözen ve kokuyu da alan, suyla karışınca koyulaşan beyaz bir toz.", "nudge": "Mavi karton kutu.", "why": "Ter kalıntısını çözer."},
+			{"clue": "Tozun sarılığa tutunup çalışması gerek.", "nudge": "Suyla koyulaştır, 30 dakika bekle.", "why": "Sarılığın üstünde kalıp onu gevşetir."},
+			{"clue": "Durulama suyuna eklenen hafif bir asit kalan sarılığı açar.", "nudge": "Mantar tıpalı amber şişe.", "why": "Kalan karbonatı ve sarılığı açar."},
+			{"clue": "Asit ve kalıntı kumaştan akıp gitmeli.", "nudge": "Soğuk su akıt.", "why": "Macunu ve sarılığı birlikte alır."},
+		],
+	},
+	"rust": {
+		"principle": "Pas asitle çözülür; güneş ışığı ağartmayı hızlandırır. Limon yalnızca beyaz pamukta güvenlidir.",
+		"steps": [
+			{"clue": "Pası çözen doğal ve güçlü bir meyve asidi ara.", "nudge": "Yarım kesilmiş sarı meyve.", "why": "Asidi pası çözer."},
+			{"clue": "Asit lekeye doğrudan ulaşmalı.", "nudge": "Suyunu lekenin üstüne damlat.", "why": "Asit pas lekesine işler."},
+			{"clue": "Asidi lekenin üstünde tutacak iri taneli bir toz ara.", "nudge": "Benekli, ahşap kapaklı kavanoz.", "why": "Limonu lekede tutar ve hafifçe aşındırır."},
+			{"clue": "Işık asidin ağartmasını hızlandırır.", "nudge": "Pencere önünde bir saat bırak.", "why": "Limonlu pası ağartır."},
+		],
+	},
+}
+
+const PRODUCT_NOTES := {
+	"lemon": "Doğal asit; pası çözer. Yalnız beyaz pamukta.",
+	"salt": "Sıvıyı emer; taze şarap ve pasa.",
+	"vinegar": "Hafif asit; durulamada sarılığı açar.",
+	"baking_soda": "Suyla macun olur; ter ve toprak izini söker.",
+	"talc": "Yağı emer; sudan önce serpilir.",
+	"liquid_soap": "Soğuk ya da ılık suda köpürür; son temizlik.",
+	"alcohol": "Pigment ve mürekkebi çözer. İpek ve yünde kullanılmaz.",
+	"gall_soap": "Toprak ve çim izine güçlü leke sabunu.",
+	"glycerin": "Kurumuş lekeyi yeniden yumuşatır.",
+	"oxygen_bleach": "Klor içermez; beyazı güvenle açar.",
+}
+
+const ACTION_NOTES := {
+	"soften": "Ürünü lekede bırak, işlemesini bekle",
+	"sprinkle": "Tozu lekeye ser, emmesini bekle",
+	"dab": "Temiz bezle bastır, kaldır",
+	"rub": "Parmak ucuyla küçük daireler",
+	"soak": "Soğuk suya batır, beklet",
+	"brush": "Kuruyan kabuğu fırçayla kaldır",
+	"paste": "Tozu birkaç damla suyla karıştır",
+	"rinse": "Tersinden soğuk su akıt",
+	"squeeze": "Limon suyunu lekeye damlat",
+	"sun": "Güneş ışığında ağarmaya bırak",
+	"hot_water": "Lekeye sıcak su dök",
+}
+
+# Sentence-case names; GameState labels are upper case and String.to_lower() mangles Turkish I.
+const ACTION_NAMES := {
+	"soften": "10 dk yumuşat",
+	"sprinkle": "Serp ve beklet",
+	"dab": "Tamponla",
+	"rub": "Hafifçe ov",
+	"soak": "Soğuk suda beklet",
+	"brush": "Kuruyunca fırçala",
+	"paste": "Macun yap",
+	"rinse": "Soğuk suyla durula",
+	"squeeze": "Limon sık",
+	"sun": "Güneşte beklet",
+	"hot_water": "Sıcak su uygula",
+}
+
+const GARMENT_HINTS := {
+	"Beyaz gömlek": {
+		"sort": ["Beyaz pamuk en çok boya kapan kumaştır; yanına tek bir renkli parça bile girmemeli.", "Rengine bak: tamamen beyaz.", "Beyazlar ayrı yıkanırsa grileşmez."],
+		"dry": ["Pamuk gömlek hafif ve dayanıklı; asılınca kırışıkları kendiliğinden açılır.", "Islakken şeklini kaybetmez.", "Pamuk gömlek askıda düzgün kurur."],
+		"fold": "Kolları sırtına katla: önce sol, sonra sağ. Ardından etekten yukarı ikiye katla.",
+	},
+	"İpek bluz": {
+		"sort": ["Pudra pembe açık görünse de bir renktir ve boya verebilir. İpek ayrıca hassastır.", "Ne beyaz ne koyu; hassas olduğu için file torbaya girer.", "İpek olduğu için file torbaya al."],
+		"dry": ["İpek hafiftir, kendi ağırlığıyla sarkmaz; ama güneşte solar.", "Gölgede asılabilir.", "İpek hafiftir; gölgede asarsan solmaz."],
+		"fold": "Bluzu sırtüstü yatır, kolları içe katla; sonra etekten yukarı. İpeği bastırarak katlama.",
+	},
+	"Tişört": {
+		"sort": ["Mercan kırmızısı yeni tişörtler ilk yıkamalarda boya bırakır. Beyazlara girerse onları pembeye boyar.", "Açık ve canlı bir renk.", "Kırmızı tişört beyazları pembeye boyar."],
+		"dry": ["Pamuk tişört hafiftir, askıda şeklini korur.", "Islakken fazla ağırlaşmaz.", "Tişört askıda hızlı ve düzgün kurur."],
+		"fold": "Kolları içe katla: önce sol, sonra sağ. Baskı ortada kalacak şekilde alttan yukarı katla.",
+	},
+	"Yün kazak": {
+		"sort": ["Koyu adaçayı yeşili yoğun boyalıdır; yün de hassas bir kumaştır.", "Koyu tonlar bir arada yıkanır; yün file torbaya girer.", "Yün olduğu için file torbaya al."],
+		"dry": ["Islak yün çok ağırlaşır. Asılırsa kendi ağırlığıyla sarkar ve boyu uzar.", "Şeklini koruması için yatay kurumalı.", "Yün kazak asılırsa uzar; düz serilince formunu korur."],
+		"fold": "Kazağı askıya değil rafa katla: kollar içe, sonra alttan yukarı. Yün askıda omuzdan sarkar.",
+	},
+	"Kot": {
+		"sort": ["İndigo boya kot pantolondan yıllarca akar.", "Koyu mavi; en çok boya veren parça.", "Kotun indigosu açık renkleri boyar."],
+		"dry": ["Kot ağır ama dayanıklı; asıldığında şekli bozulmaz.", "Sağlam, kalın bir kumaş.", "Kot dayanıklıdır; ters asılınca rengi de korunur."],
+		"fold": "Paçaları üst üste getir, sonra iki kez yukarı katla; kot rafta düzgün durur.",
+	},
+}
+
+const WASH_GROUP_HINTS := {
+	"white": ["Hiç boya vermeyen, en çok boya kapan yük hangisi? Onunla başla.", "En açık renkli sepet.", "Temiz makinede önce beyazlar yıkanır."],
+	"colored": ["Beyazlar makinede. Sırada az boya veren orta tonlar var.", "Pembe, mercan ve pastel yük.", "Renkliler koyulardan önce yıkanmalı."],
+	"dark": ["Geriye en çok boya veren yük kaldı.", "Koyu mavi ve koyu yeşil yük.", "En çok boya veren yük en sona kalır."],
+}
+
+const WASH_PROGRAM_HINTS := {
+	"white": ["Bu yükte yalnız pamuk gömlek var. Dayanıklı kumaş güçlü programı kaldırır.", "Yükte hassas parça yok.", "Pamuk dayanıklıdır."],
+	"colored": ["Bu yükte ipek bluz var. Yükte tek bir hassas parça bile olsa program ona göre seçilir.", "İpeği koruyan, düşük devirli program.", "İpek bluz yüksek devirde yıpranır."],
+	"dark": ["Bu yükte yün kazak var. Yün sıcak su ve sert devirde keçeleşir.", "Yünü koruyan program.", "Yün düşük devirde keçeleşmez."],
+}
+
+const PROGRAM_NOTES := {
+	"normal": "Pamuk ve kot · 40° · yüksek devir",
+	"delicate": "İpek ve yün · soğuk · düşük devir",
+}
+
+const DRY_NOTES := {
+	"hang": "Hafif ve dayanıklı kumaşlar",
+	"flat": "Islakken ağırlaşan, esneyen kumaşlar",
+}
+
+const PREP_STEPS := {
+	"pockets": {"title": "Cepleri boşalt", "why": "Cepte unutulan mendil tüm yükü tüy yapar, kalem mürekkep akıtır."},
+	"fasten": {"title": "Düğmeleri kapat", "why": "Açık düğme ve fermuar tamburda diğer kumaşları çizer."},
+	"zip": {"title": "Fermuarı kapat", "why": "Açık fermuar dişleri tamburda diğer kumaşları çizer."},
+	"label": {"title": "Bakım etiketini oku", "why": "Etiketteki sıcaklık ve kurutma işaretleri doğru programı söyler."},
+	"flip": {"title": "Ters çevir", "why": "Renk ve baskı iç yüzde kalır, tambur sürtünmesinden korunur."},
+}
+
+static func level_for(misses: int, revealed: bool) -> int:
+	return LEVEL_REVEAL if revealed else clampi(misses, LEVEL_CLUE, LEVEL_REVEAL)
+
+static func stain_principle(stain_id: String) -> String:
+	return STAIN_HINTS.get(stain_id, {}).get("principle", "")
+
+static func stain_step_why(stain_id: String, step: int) -> String:
+	var steps: Array = STAIN_HINTS.get(stain_id, {}).get("steps", [])
+	return steps[step].why if step >= 0 and step < steps.size() else ""
+
+static func formula_hint(stain: Dictionary, step: int, level: int, answer_name: String) -> String:
+	var steps: Array = STAIN_HINTS.get(stain.id, {}).get("steps", [])
+	if step < 0 or step >= steps.size():
+		return stain_principle(stain.id)
+	var hint: Dictionary = steps[step]
+	if level >= LEVEL_REVEAL:
+		var is_product := step % 2 == 0
+		if is_product:
+			return "%s seç ve UYGULA'ya bas. %s" % [answer_name, hint.why]
+		return "“%s” hareketini seç. %s" % [answer_name, hint.why]
+	if level == LEVEL_NUDGE:
+		return "%s %s" % [hint.clue, hint.nudge]
+	return hint.clue
+
+static func garment_hint(garment_name: String, topic: String, level: int, answer_text: String) -> String:
+	var lines: Array = GARMENT_HINTS.get(garment_name, {}).get(topic, [])
+	if lines.size() < 3:
+		return answer_text
+	if level >= LEVEL_REVEAL:
+		return "%s. %s" % [answer_text, lines[2]]
+	if level == LEVEL_NUDGE:
+		return "%s %s" % [lines[0], lines[1]]
+	return lines[0]
+
+static func wash_hint(group: String, choosing_program: bool, level: int, answer_text: String) -> String:
+	var lines: Array = (WASH_PROGRAM_HINTS if choosing_program else WASH_GROUP_HINTS).get(group, [])
+	if lines.size() < 3:
+		return answer_text
+	if level >= LEVEL_REVEAL:
+		return "%s. %s" % [answer_text, lines[2]]
+	if level == LEVEL_NUDGE:
+		return "%s %s" % [lines[0], lines[1]]
+	return lines[0]
+
+static func fold_tip(garment_name: String) -> String:
+	return GARMENT_HINTS.get(garment_name, {}).get("fold", "Kat izlerini sırayla takip et.")
+
+static func prep_steps_for(garment_name: String) -> Array[String]:
+	var steps: Array[String] = ["label", "flip"]
+	if garment_name.contains("Kot"):
+		steps = ["pockets", "zip", "flip"]
+	elif garment_name.contains("ömlek") or garment_name.contains("bluz"):
+		steps = ["pockets", "fasten", "flip"]
+	return steps

@@ -55,9 +55,9 @@ Oyuncu bu iki seçenekten yalnızca birini bir kez kullanabilir. Yeni sipariş d
 
 ## Kademeli öğretim
 
-- İlk sipariş: yalnız üç ürün seçeneği, doğru adımı söyleyen bağlamsal rehber ve sade adım göstergesi.
-- Bir sipariş sonrası: Temizlik Dolabı ve siparişe kadar karşılaşılan ürünler açılır.
-- İki sipariş sonrası: Çamaşır Odası, kapasite yükseltmeleri ve makine çalışırken hızlı bakım işleri açıklanır.
+- İlk sipariş: tek giysi ve tek beyaz yük; yalnız üç ürün seçeneği, doğru adımı söyleyen bağlamsal rehber ve sade adım göstergesi.
+- Bir sipariş sonrası: üç giysi ve beyaz/renkli iki yük; Temizlik Dolabı ve siparişe kadar karşılaşılan ürünler açılır.
+- İki sipariş sonrası: tam beş giysi ve üç renk yükü; Çamaşır Odası, kapasite yükseltmeleri ve makine çalışırken hızlı bakım işleri açıklanır.
 - Üç sipariş sonrası: isteğe bağlı mağaza/reklam teklifleri ve tam ürün kataloğu gösterilir.
 - Atlas erken aşamada yalnız öğrenilmiş formülleri ve tek bir sonraki gizemi gösterir; bütün leke kataloğunu başlangıçta açmaz.
 

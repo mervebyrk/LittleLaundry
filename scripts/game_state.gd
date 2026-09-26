@@ -108,6 +108,7 @@ var stock := {
 }
 var discovered_stains: Array[String] = []
 var completed_orders := 0
+var order_complexity_tier := 0
 var garment_index := 0
 var sorted := {"white": [], "colored": [], "dark": []}
 var wash_index := 0
@@ -221,10 +222,27 @@ func flip_garment() -> bool:
 	changed.emit()
 	return true
 
+func active_garments() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for index in range(mini(ProgressionRules.garment_count_for_tier(order_complexity_tier), GARMENTS.size())):
+		result.append(GARMENTS[index])
+	return result
+
+func active_wash_order() -> Array[String]:
+	var result: Array[String] = []
+	var garments := active_garments()
+	for group in WASH_ORDER:
+		for garment in garments:
+			if garment.group == group:
+				result.append(group)
+				break
+	return result
+
 func sort_current(group: String) -> bool:
-	if phase != PHASE_SORT or garment_index >= GARMENTS.size():
+	var garments := active_garments()
+	if phase != PHASE_SORT or garment_index >= garments.size():
 		return false
-	var garment: Dictionary = GARMENTS[garment_index]
+	var garment: Dictionary = garments[garment_index]
 	if garment.group != group:
 		_penalize_quality(12)
 		feedback = "%s bu sepete ait değil. Sipariş kalitesi %d." % [garment.name, order_quality]
@@ -234,24 +252,25 @@ func sort_current(group: String) -> bool:
 
 	sorted[group].append(garment.name)
 	garment_index += 1
-	if garment_index >= GARMENTS.size():
+	if garment_index >= garments.size():
 		phase = PHASE_WASH
 		feedback = "Yıkamaya en açık renkten başla."
 	else:
-		feedback = GARMENTS[garment_index].name + " hangi sepete ait?"
+		feedback = garments[garment_index].name + " hangi sepete ait?"
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
 
 func select_wash_group(group: String, now: int = -1) -> bool:
-	if phase != PHASE_WASH or wash_index >= WASH_ORDER.size():
+	var order := active_wash_order()
+	if phase != PHASE_WASH or wash_index >= order.size():
 		return false
 	var current_time := _resolve_time(now)
 	if wash_queue.available_slots(current_time) <= 0:
 		feedback = "Tüm makineler çalışıyor. Bir yük bitince yenisini başlatabilirsin."
 		changed.emit()
 		return false
-	var expected := WASH_ORDER[wash_index]
+	var expected := order[wash_index]
 	if group != expected:
 		_penalize_quality(15)
 		feedback = "Renk akmasını önlemek için açıktan koyuya ilerle. Kalite %d." % order_quality
@@ -282,7 +301,7 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 		return false
 	wash_index += 1
 	selected_wash_group = ""
-	if wash_index == WASH_ORDER.size():
+	if wash_index == active_wash_order().size():
 		feedback = "Tüm yükler sırada. Son makine bitince kurutmaya geçilecek."
 	else:
 		feedback = "Yük 5 dakikalık yıkamaya başladı. Boş makine varsa sıradaki yükü seç."
@@ -431,9 +450,10 @@ func cancel_side_care() -> bool:
 	return true
 
 func dry_current(method: String) -> bool:
-	if phase != PHASE_DRY or dry_index >= GARMENTS.size():
+	var garments := active_garments()
+	if phase != PHASE_DRY or dry_index >= garments.size():
 		return false
-	var garment: Dictionary = GARMENTS[dry_index]
+	var garment: Dictionary = garments[dry_index]
 	if method != garment.dry_method:
 		_penalize_quality(10)
 		feedback = "%s için doğru kurutma: %s. Kalite %d." % [garment.name, "Düz ser" if garment.dry_method == "flat" else "İpe as", order_quality]
@@ -441,19 +461,20 @@ func dry_current(method: String) -> bool:
 		feedback_event.emit(false, "error")
 		return false
 	dry_index += 1
-	if dry_index == GARMENTS.size():
+	if dry_index == garments.size():
 		phase = PHASE_FOLD
 		feedback = "Kuruyan parçaları düzgünce katla."
 	else:
-		feedback = GARMENTS[dry_index].name + " kurumaya hazır."
+		feedback = garments[dry_index].name + " kurumaya hazır."
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
 
 func fold_current(direction: String) -> bool:
-	if phase != PHASE_FOLD or fold_index >= GARMENTS.size():
+	var garments := active_garments()
+	if phase != PHASE_FOLD or fold_index >= garments.size():
 		return false
-	var garment: Dictionary = GARMENTS[fold_index]
+	var garment: Dictionary = garments[fold_index]
 	var sequence: Array = garment.fold
 	var expected: String = sequence[fold_step]
 	if direction != expected:
@@ -470,7 +491,7 @@ func fold_current(direction: String) -> bool:
 		return true
 	fold_index += 1
 	fold_step = 0
-	if fold_index == GARMENTS.size():
+	if fold_index == garments.size():
 		phase = PHASE_DELIVERY
 		last_payment = calculate_payment()
 		last_delivery_accepted = order_quality >= EconomyRules.BAD_DELIVERY_THRESHOLD
@@ -483,20 +504,22 @@ func fold_current(direction: String) -> bool:
 			feedback = "Sipariş kalite kontrolünden geçmedi. 1 can gitti; sepeti yeniden hazırlayabilirsin."
 		save_requested.emit()
 	else:
-		feedback = GARMENTS[fold_index].name + " sırada."
+		feedback = garments[fold_index].name + " sırada."
 	changed.emit()
 	feedback_event.emit(true, "celebrate" if phase == PHASE_DELIVERY else "complete")
 	return true
 
 func current_drying_garment() -> Dictionary:
-	if dry_index >= GARMENTS.size():
+	var garments := active_garments()
+	if dry_index >= garments.size():
 		return {}
-	return GARMENTS[dry_index]
+	return garments[dry_index]
 
 func current_folding_garment() -> Dictionary:
-	if fold_index >= GARMENTS.size():
+	var garments := active_garments()
+	if fold_index >= garments.size():
 		return {}
-	return GARMENTS[fold_index]
+	return garments[fold_index]
 
 func calculate_payment() -> int:
 	return EconomyRules.payment_for_quality(order_quality)
@@ -548,7 +571,8 @@ func refresh_time(now: int = -1) -> bool:
 	var did_change := _refresh_lives(current_time)
 	if wash_queue.refresh(current_time):
 		did_change = true
-	if phase == PHASE_WASH and side_task_stain_index < 0 and wash_index == WASH_ORDER.size() and wash_queue.order_is_ready(completed_orders, WASH_ORDER.size(), current_time):
+	var expected_loads := active_wash_order().size()
+	if phase == PHASE_WASH and side_task_stain_index < 0 and wash_index == expected_loads and wash_queue.order_is_ready(completed_orders, expected_loads, current_time):
 		wash_queue.clear_order(completed_orders)
 		phase = PHASE_DRY
 		feedback = "Tüm yükler temiz. Parçaları uygun yöntemle kurut."
@@ -654,9 +678,10 @@ func can_claim_rewarded_ad(placement_id: String, now: int = -1) -> bool:
 	return false
 
 func current_garment() -> Dictionary:
-	if garment_index >= GARMENTS.size():
+	var garments := active_garments()
+	if garment_index >= garments.size():
 		return {}
-	return GARMENTS[garment_index]
+	return garments[garment_index]
 
 func reset(now: int = -1) -> bool:
 	refresh_time(now)
@@ -673,6 +698,7 @@ func reset(now: int = -1) -> bool:
 	emergency_refill_used = false
 	if starts_new_customer_order:
 		support_reward_claimed = false
+		order_complexity_tier = mini(2, ProgressionRules.stage_for(completed_orders))
 	stain_progress = 0
 	stain_step = STAIN_PRODUCT_ONE
 	stain_action_count = 0

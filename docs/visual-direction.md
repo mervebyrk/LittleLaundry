@@ -6,6 +6,10 @@ Arayüz ailesi Nunito Variable'dır. Yuvarlak terminalleri oyunun sakin ve dokun
 
 Font dosyası `assets/fonts/Nunito-Variable.ttf`, lisansı `assets/fonts/OFL.txt` altında tutulur.
 
+Değişken fontun varsayılan ağırlığı 200'dür (ExtraLight) ve suluboya zemin üzerinde soluk okunur. Arayüz bu yüzden `FontVariation` ile gövde metninde 600, vurgularda 800, başlıklarda 900 ağırlık kullanır.
+
+Nunito'da ★, ♥, ✓ ve ok karakterleri yoktur; bu simgeler `scripts/ui_icon.gd` ile kodda çizilir. Ürün ikonları `cleaning_products_shelf.png` görselinden, sepet ikonları `laundry_baskets.png` görselinden `AtlasTexture` kırpımıyla alınır.
+
 ## Stil
 
 - Sıcak, el boyaması hikâye kitabı görünümü

@@ -10,6 +10,7 @@ const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const MonetizationService = preload("res://scripts/monetization_service.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
+const CareHints = preload("res://scripts/care_hints.gd")
 
 var failures := 0
 
@@ -28,8 +29,13 @@ func _init() -> void:
 	_test_monetization_grants()
 	_test_side_care_during_wash()
 	_test_progressive_disclosure()
+	_test_care_hints()
+	_test_staged_order_complexity()
+
+func _initialize() -> void:
+	await _test_main_scene_layout()
 	if failures == 0:
-		print("PASS: 14 Little Laundry gameplay, economy, timer, teaching and layout checks")
+		print("PASS: 17 Little Laundry gameplay, economy, timer, teaching and layout checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -55,6 +61,7 @@ func _test_formula_and_stock() -> void:
 
 func _test_sort_and_wash_flow() -> void:
 	var game := GameState.new()
+	game.order_complexity_tier = 2
 	_complete_stain(game)
 	_expect(game.continue_from_formula(), "Completed formula should advance")
 	_expect(game.flip_garment(), "Prepare action should advance")
@@ -84,6 +91,7 @@ func _test_sort_and_wash_flow() -> void:
 
 func _test_wrong_actions() -> void:
 	var game := GameState.new()
+	game.order_complexity_tier = 2
 	game.toggle_product("vinegar")
 	_expect(not game.apply_formula(), "Wrong first product must fail")
 	_expect(game.stock.vinegar == 4 and game.stain_progress == 0, "Wrong product should consume one dose without progress")
@@ -115,6 +123,59 @@ func _test_responsive_layouts() -> void:
 	_expect(Responsive.metrics(Vector2(1366, 768)).wide, "Landscape viewport should be detected")
 	_expect(Responsive.metrics(Vector2(320, 568)).compact_height, "Short phone should use compact spacing")
 
+func _test_main_scene_layout() -> void:
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	root.add_child(main)
+	for _frame in range(3):
+		await process_frame
+	if not "content" in main:
+		_expect(false, "Main scene script failed to load")
+		main.queue_free()
+		return
+	var viewport_height: float = main.get_viewport_rect().size.y
+	var scroll := main.content.get_parent() as ScrollContainer
+	_expect(main.root_layout.size.y >= viewport_height * 0.8, "Game column should fill the screen height")
+	_expect(scroll.size.y >= 200.0, "Current step content must get visible height")
+	main.queue_free()
+
+func _test_care_hints() -> void:
+	_expect(CareHints.level_for(0, false) == CareHints.LEVEL_CLUE, "Hints should start at the principle clue")
+	_expect(CareHints.level_for(1, false) == CareHints.LEVEL_NUDGE, "One miss should narrow the hint")
+	_expect(CareHints.level_for(5, false) == CareHints.LEVEL_REVEAL, "Repeated misses should cap at the revealed method")
+	_expect(CareHints.level_for(0, true) == CareHints.LEVEL_REVEAL, "Guided or known steps should show the method")
+	for stain in GameState.STAIN_ATLAS:
+		_expect(not CareHints.stain_principle(stain.id).is_empty(), "%s needs a care principle" % stain.name)
+		var answers: Array[String] = [
+			GameState.PRODUCTS[stain.product_one].name,
+			CareHints.ACTION_NAMES.get(stain.action_one, ""),
+			GameState.PRODUCTS[stain.product_two].name,
+			CareHints.ACTION_NAMES.get(stain.action_two, ""),
+		]
+		for step in range(4):
+			var answer: String = answers[step]
+			_expect(not answer.is_empty(), "%s step %d needs a readable answer name" % [stain.name, step + 1])
+			var clue := CareHints.formula_hint(stain, step, CareHints.LEVEL_CLUE, answer)
+			var nudge := CareHints.formula_hint(stain, step, CareHints.LEVEL_NUDGE, answer)
+			var reveal := CareHints.formula_hint(stain, step, CareHints.LEVEL_REVEAL, answer)
+			_expect(not clue.is_empty() and nudge.length() > clue.length(), "%s step %d needs a clue and a longer nudge" % [stain.name, step + 1])
+			_expect(clue.findn(answer) < 0, "%s step %d clue must teach without naming %s" % [stain.name, step + 1, answer])
+			_expect(reveal.contains(answer), "%s step %d reveal must name %s" % [stain.name, step + 1, answer])
+	for product_id in GameState.PRODUCTS:
+		_expect(CareHints.PRODUCT_NOTES.has(product_id), "%s needs a product note" % product_id)
+	for action_id in GameState.STAIN_ACTIONS:
+		_expect(CareHints.ACTION_NOTES.has(action_id) and CareHints.ACTION_NAMES.has(action_id), "%s needs a how-to note and name" % action_id)
+	for garment in GameState.GARMENTS:
+		var hints: Dictionary = CareHints.GARMENT_HINTS.get(garment.name, {})
+		_expect(hints.get("sort", []).size() == 3 and hints.get("dry", []).size() == 3 and hints.has("fold"), "%s needs sort, dry and fold hints" % garment.name)
+	for group in GameState.WASH_ORDER:
+		_expect(CareHints.WASH_GROUP_HINTS.get(group, []).size() == 3 and CareHints.WASH_PROGRAM_HINTS.get(group, []).size() == 3, "%s load needs order and program hints" % group)
+		_expect(CareHints.PROGRAM_NOTES.has(GameState.WASH_PROGRAMS[group]), "%s program needs a note" % group)
+	for stain in GameState.STAIN_ATLAS:
+		var steps: Array[String] = CareHints.prep_steps_for(stain.garment)
+		_expect(not steps.is_empty() and steps[-1] == "flip", "%s preparation should end by turning it inside out" % stain.garment)
+		for step_id in steps:
+			_expect(CareHints.PREP_STEPS.has(step_id), "Preparation step %s needs copy" % step_id)
+
 func _test_drag_drop_contract() -> void:
 	var basket := BasketTarget.new()
 	basket.group_id = "white"
@@ -124,6 +185,7 @@ func _test_drag_drop_contract() -> void:
 
 func _test_dry_fold_and_swipes() -> void:
 	var game := GameState.new()
+	game.order_complexity_tier = 2
 	game.phase = GameState.PHASE_DRY
 	_expect(not game.dry_current("flat"), "Shirt should not be dried flat")
 	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 90 and game.dry_index == 0, "Wrong drying should reduce quality without advancing")
@@ -152,6 +214,7 @@ func _test_meta_progress_and_save_data() -> void:
 	_expect(not game.buy_product("oxygen_bleach"), "Unaffordable package should be rejected")
 	game.coins = 80
 	game.completed_orders = 5
+	game.order_complexity_tier = 2
 	game.phase = GameState.PHASE_SORT
 	game.order_quality = 84
 	game.garment_index = 2
@@ -211,6 +274,7 @@ func _test_timed_wash_queue_and_upgrades() -> void:
 
 func _test_quality_lives_and_delivery() -> void:
 	var game := GameState.new()
+	game.order_complexity_tier = 2
 	game.phase = GameState.PHASE_FOLD
 	game.fold_index = GameState.GARMENTS.size() - 1
 	game.order_quality = 40
@@ -274,6 +338,20 @@ func _test_progressive_disclosure() -> void:
 	_expect(ProgressionRules.feature_unlocked("offers", 3), "Optional offers should unlock after three completed orders")
 	_expect(ProgressionRules.product_choice_count(0) == 3 and ProgressionRules.product_choice_count(2) == 10, "Product choices should grow from guided to full complexity")
 	_expect(FileAccess.file_exists("res://assets/fonts/Nunito-Variable.ttf"), "The bundled interface font should be available")
+
+func _test_staged_order_complexity() -> void:
+	var game := GameState.new()
+	_expect(game.active_garments().size() == 1 and game.active_wash_order() == ["white"], "The first guided order should contain one garment and one load")
+	game.order_complexity_tier = 1
+	_expect(game.active_garments().size() == 3 and game.active_wash_order() == ["white", "colored"], "The second order should introduce three garments and two loads")
+	game.order_complexity_tier = 2
+	_expect(game.active_garments().size() == 5 and game.active_wash_order() == GameState.WASH_ORDER, "The third order should unlock the full five-garment, three-load workflow")
+	var next_order := GameState.new()
+	next_order.completed_orders = 1
+	_expect(next_order.reset(1000) and next_order.order_complexity_tier == 1, "Starting the second customer order should raise complexity by one tier")
+	var legacy := GameState.new()
+	SaveData.apply_dictionary(legacy, {"version": 4, "completed_orders": 0, "phase": GameState.PHASE_SORT, "garment_index": 3})
+	_expect(legacy.order_complexity_tier == 2 and legacy.garment_index == 3, "Older in-progress saves should retain the full legacy order size")
 
 func _complete_stain(game) -> void:
 	var stain: Dictionary = game.current_stain()
