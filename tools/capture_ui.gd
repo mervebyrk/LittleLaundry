@@ -46,7 +46,17 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 	main.runtime_timer.stop()
 	if preview != "home":
 		main.active_view = "game"
-		if preview == "action":
+		if preview == "motion-rub":
+			main.game.completed_orders = 3
+			main.game.stain_step = main.GameState.STAIN_ACTION_TWO
+			main.game.stain_progress = 70
+			main.game.discovered_stains.append("oil")
+		elif preview in ["motion-fold", "fold-second", "fold-third"]:
+			main.game.phase = "fold"
+			main.game.fold_step = {"motion-fold": 0, "fold-second": 1, "fold-third": 2}[preview]
+		elif preview == "motion-sort":
+			main.game.phase = "sort"
+		elif preview == "action":
 			main.game.toggle_product("glycerin")
 			main.game.apply_formula()
 		elif preview == "empty":
@@ -83,6 +93,16 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 	main._render()
 	for _frame in range(24):
 		await process_frame
+	if preview.begins_with("motion-"):
+		match preview:
+			"motion-rub": main._animate_care("rub")
+			"motion-fold": main._animate_fold("left")
+			"motion-sort": main._animate_sort("white", main.task_actions.get_child(-1).get_child(0))
+		# Sample the actual renderer at a reproducible mid-animation pose.
+		main.care_motion._tween.pause()
+		main.care_motion._advance(0.65)
+		for _frame in range(4):
+			await process_frame
 	print("UI bounds: viewport=", viewport.size, " shell=", main.root_layout.get_global_rect(), " dock=", main.task_dock.get_global_rect())
 	var image := viewport.get_texture().get_image()
 	if image == null:

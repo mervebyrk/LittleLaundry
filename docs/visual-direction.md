@@ -49,6 +49,18 @@ Kontroller 320×568, 390×844, 768×1024, 844×390 ve 1366×768 boyutlarında ge
 
 ## Üretilen assetler
 
+### Oynanış hareketleri
+
+Hareketler ekranın odağındaki kıyafete uygulanır; yeni bilgi panelleri açılmaz. Ürün uygulamasında damlalar, ovalamada küçük daireler çizen bez ve köpük, tamponlamada kısa bastır-kaldır hareketi görünür. Leke opaklığı aynı hareket sırasında yeni temizlik oranına ulaşır. Parmağın kumaş üzerinde izlediği kısa yol da gösterilir; tek sürükleme bir hamledir.
+
+Katlama, kıyafetin kenarını menteşe etrafında çeviren 2D doku parçalarıyla yapılır. Kapanan yüz hafifçe gölgelenir. Bir sonraki adımda önceki katlar korunur; son kat tamamlanınca kıyafet küçülüp raf çizgisine yerleşir. Bu, fizik tabanlı kumaş simülasyonu değildir.
+
+Ayırmada kıyafet yaklaşık 0,45 saniyede doğru sepete gider; yanlış seçimde yerinde kısa bir geri tepme olur. Kurutmada asma ve düz serme ayrı hareketlerdir. Ovalama yaklaşık 0,58 saniye, normal katlama 0,62 saniye, son kat ve yerleştirme 0,9 saniye sürer.
+
+Hareket sırasında ikinci giriş aynı siparişi yeniden işlemez. Model tek kez güncellenip kaydedilir; görsel değişimi animasyon bitince tamamlanır. Yeniden boyutlandırma ve arka plana geçişte hareket güvenle son duruma alınır. Küçük ekran ölçüleri, seri dokunmalar, dokunma/fare emülasyonu ve kat durumunun korunması test edilir.
+
+### Görsel dosyaları
+
 - `laundry_room_background.png`: Telefon ve tablet oranlarında kırpılabilecek, merkezinde UI için sakin alan bulunan 9:16 çamaşır odası.
 - `white_shirt_coffee.png`: Şeffaf zeminli, kurumuş kahve lekeli beyaz gömlek.
 - `laundry_baskets.png`: Beyaz, renkli ve koyu yükleri gösteren üçlü şeffaf hasır sepet seti.
@@ -94,5 +106,5 @@ Teslim sepeti: beyaz gömlek, mercan tişört, pudra bluz, adaçayı kazak ve ko
 ## Sıradaki asset sırası
 
 1. Ürün seçimi için ayrı küçük şişe/kutu ikonları
-2. Katlama yönleri için kumaş kıvrım animasyonları
+2. Mevcut 2D katlamaya kumaşa özgü ek kıvrım ve dikiş detayları
 3. Siparişler arası Çamaşır Odası geliştirme görselleri

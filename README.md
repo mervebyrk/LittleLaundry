@@ -49,6 +49,9 @@ Geliştirme sürümünde (editörden çalıştırınca) üst çubukta **DEV** d�
 - Türkçe karakter destekli Nunito arayüz fontu ve yumuşak oda geçişleri
 - Ayırma ekranında sürükle-bırak ve dokunma ile çalışan hibrit giriş
 - Katlamada sürükleme hareketi ve erişilebilir dokunma alternatifi
+- Ovalamada parmak izi, dolaşan bez/köpük ve kademeli leke solması; tamponlamada bastır-kaldır hareketi
+- Katlamada kumaşın parça parça kapanması, önceki katların korunması ve son katın rafa yerleşmesi
+- Ayırmada kıyafetin doğru sepete uçup küçülmesi; yanlış seçimde kısa geri tepme; kurutmada asma/düz serme hareketi
 - Doğru/yanlış hamleler için prosedürel ses, panel animasyonu ve mobil haptik
 - Teslim tamamlandığında kod tabanlı konfeti efekti
 
@@ -110,10 +113,25 @@ Gerçek render sürücüsüyle kayıt dosyasını değiştirmeden 390×844 ekran
 
 İngilizce metinler `scripts/locale_en.gd` içindedir; anahtarlar Türkçe kaynak metnin kendisidir. Testler koddaki her `tr()` metninin İngilizce karşılığı olduğunu ve İngilizce ekranlarda Türkçe metin kalmadığını denetler.
 
+## İşlem animasyonları
+
+[Ovalama önizlemesi](docs/previews/rubbing.gif) · [Katlama ve rafa yerleştirme](docs/previews/folding.gif) · [Sepete düzenleme](docs/previews/sorting.gif)
+
+Animasyonlar mevcut kıyafet dokularından Godot içinde üretilir. `scripts/fold_cloth.gd` kıyafeti doku parçalarına ayırarak katlar; her katın şekli sonraki adımda korunur. `scripts/rub_surface.gd` parmak/fare hareketini gösterir ve her bırakışta tek işlem sayar. `scripts/care_motion.gd` aynı hareket sürerken tekrar işlem yapılmasını engeller. Oyun ilerlemesi hareket başında kaydedilir; ekran döndürülür veya uygulama arka plana alınırsa animasyon kayıtlı son duruma geçer.
+
+Gerçek oyun animasyonunun karelerini ve macOS'ta GIF önizlemesini üretmek için:
+
+```sh
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_motion.gd -- --motion=fold --output=/tmp/laundry-fold-frames
+swift tools/make_motion_gif.swift /tmp/laundry-fold-frames /tmp/laundry-fold.gif
+```
+
+`--motion=rub` ve `--motion=sort` da desteklenir. Önizleme araçları oyuncunun kaydını değiştirmez.
+
 ## Sonraki üretim adımları
 
-- Ürün seçim ikonları ve katlama animasyon assetlerini üretmek
-- Kurutma ve katlama animasyonlarını geliştirmek
+- Ürün seçim ikonlarını ayrı şeffaf görsellerle geliştirmek
+- Kumaşa özgü ek sesler ve dokunsal geri bildirimleri zenginleştirmek
 - Çoklu sipariş kuyruğunu kurutma ve katlama istasyonu kapasitesine bağlamak
 - Test modundaki mağaza, reklam ve bildirim sistemlerine gerçek eklentileri bağlamak (bkz. `docs/economy-and-liveops.md`)
 - Mobil export profilleri

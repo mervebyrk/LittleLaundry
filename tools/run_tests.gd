@@ -16,6 +16,8 @@ const EnglishMessages = preload("res://scripts/locale_en.gd")
 const AppSettings = preload("res://scripts/app_settings.gd")
 const NotificationService = preload("res://scripts/notification_service.gd")
 const DevTools = preload("res://scripts/dev_tools.gd")
+const FoldCloth = preload("res://scripts/fold_cloth.gd")
+const RubSurface = preload("res://scripts/rub_surface.gd")
 
 var failures := 0
 
@@ -47,8 +49,9 @@ func _initialize() -> void:
 	await _test_focused_care_flow()
 	await _test_store_ads_and_settings_ui()
 	await _test_english_screens()
+	await _test_care_motion()
 	if failures == 0:
-		print("PASS: 25 Little Laundry gameplay, economy, timer, teaching and layout checks")
+		print("PASS: 26 Little Laundry gameplay, economy, timer, teaching, layout and motion checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -58,6 +61,68 @@ func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		failures += 1
 		push_error(message)
+
+func _test_care_motion() -> void:
+	var cloth := FoldCloth.new()
+	cloth.sequence = ["left", "right", "up"]
+	var previous_area := 1.0
+	for count in range(4):
+		var pieces: Array[Dictionary] = cloth.pieces_after(count)
+		var bounds: Rect2 = pieces[0].rect
+		for piece in pieces:
+			bounds = bounds.merge(piece.rect)
+			var uv: Rect2 = piece.uv
+			_expect(uv.position.x >= -0.001 and uv.position.y >= -0.001 and uv.end.x <= 1.001 and uv.end.y <= 1.001, "Fold patches must sample only their own garment texture")
+		_expect(bounds.get_area() <= previous_area, "Each completed fold should preserve a smaller folded garment")
+		previous_area = bounds.get_area()
+	_expect(previous_area < 0.3, "Three folds must visibly compact the garment")
+	cloth.free()
+	var surface := RubSurface.new()
+	var gestures := [0]
+	surface.activated.connect(func() -> void: gestures[0] += 1)
+	surface._begin(Vector2(20, 20), 0)
+	surface._begin(Vector2(20, 20), -1)
+	surface._finish(-1)
+	surface._finish(0)
+	surface._finish(0)
+	_expect(gestures[0] == 1, "A touch plus emulated mouse release must complete only one rubbing stroke")
+	surface.free()
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	root.add_child(main)
+	main.runtime_timer.stop()
+	main.active_view = "game"
+	main._render()
+	await _settle_ui()
+	main.game.toggle_product("glycerin")
+	await _settle_ui()
+	var stock_before: int = main.game.stock.glycerin
+	main._animate_product()
+	main._animate_product()
+	_expect(main.care_motion.busy and main.game.stock.glycerin == stock_before - 1, "Fast apply taps must consume exactly one dose during animation")
+	_expect(SaveData.to_dictionary(main.game).stain_step == GameState.STAIN_ACTION_ONE, "Progress must already be saveable while the movement is playing")
+	main.care_motion.cancel()
+	await _settle_ui()
+	main.game.phase = GameState.PHASE_SORT
+	main.game.order_complexity_tier = 2
+	main._render()
+	await _settle_ui()
+	var basket: Control = main.task_actions.get_child(-1).get_child(0)
+	main._animate_sort("white", basket)
+	main._animate_sort("white", basket)
+	_expect(main.game.garment_index == 1, "Repeated basket taps must not move the next garment during the same flight")
+	await _settle_ui()
+	main.game.phase = GameState.PHASE_FOLD
+	main._render()
+	await _settle_ui()
+	main._animate_fold("left")
+	main._animate_fold("left")
+	_expect(main.game.fold_step == 1 and main.game.order_quality == 100, "Duplicate fold input must neither skip a fold nor punish the player")
+	main._apply_responsive_layout()
+	await _settle_ui()
+	_expect(not main.care_motion.busy and main.current_art.completed_folds == 1, "Resizing must settle the animation into the committed folded state")
+	main.queue_free()
+	await process_frame
 
 func _test_formula_and_stock() -> void:
 	var game := GameState.new()
@@ -160,6 +225,14 @@ func _test_main_scene_layout() -> void:
 	main.queue_free()
 
 func _settle_ui() -> void:
+	var deadline := Time.get_ticks_msec() + 4000
+	while Time.get_ticks_msec() < deadline:
+		var moving := false
+		for motion in get_nodes_in_group("care_motion"):
+			moving = moving or motion.busy
+		if not moving:
+			break
+		await process_frame
 	for _frame in range(8):
 		await process_frame
 
