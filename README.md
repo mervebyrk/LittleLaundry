@@ -53,7 +53,7 @@ Godot 4.6 ile `project.godot` dosyasını açın veya:
 
 ## Sonraki adımlar
 
-- Temizlik ürünü, leke katmanı ve teslim assetlerini üretmek
+- Ürün seçim ikonları, leke katmanları ve teslim assetlerini üretmek
 - Kurutma ve katlama animasyonlarını geliştirmek
 - Ses ayarları ve sessize alma seçeneği eklemek
 - Çamaşır Odası geliştirmeleri

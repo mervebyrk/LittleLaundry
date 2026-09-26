@@ -21,6 +21,7 @@
 - `clean_white_shirt.png`: Kahve lekeli gömleğin temizlenmiş, şeffaf zeminli oyun karşılığı.
 - `drying_rack.png`: Kurutma aşaması için ahşap raf, ip, mandal ve katlı havlu vignette'i.
 - `folding_table.png`: Katlama aşaması için üzerinde yön çizgileri bulunan ahşap masa vignette'i.
+- `cleaning_products_shelf.png`: On bakım ürününü iki rafta, metinsiz ambalajlarla gösteren Temizlik Dolabı vignette'i.
 
 Tüm görseller yerleşik `imagegen` aracıyla, mevcut konsept panosu yalnızca stil ve palet referansı olarak kullanılarak üretildi. Kompozisyonlar özgündür.
 
@@ -40,8 +41,10 @@ Temiz gömlek: kahveli gömleğin silüet ve perspektifini koruyan, lekesiz ve �
 
 Kurutma ve katlama vignette'leri: sıcak bal rengi ahşap, yumuşak guaj dokusu, yatay mobil oyun kartı kompozisyonu; rafın ipi kıyafet yerleşimi için boş, masanın yüzeyi kat izlerini göstermek için sade tutulur.
 
+Temizlik Dolabı: iki katlı ahşap rafta limon, tuz, sirke, karbonat, talk, sıvı sabun, alkol, safra sabunu, gliserin ve oksijenli ağartıcı; marka ve okunabilir etiket olmadan renk ve kap biçimiyle ayrıştırılır.
+
 ## Sıradaki asset sırası
 
-1. On temizlik ürünü için tutarlı küçük şişe/kutu seti
-2. Kahve dışındaki yedi leke katmanı
+1. Kahve dışındaki yedi leke katmanı
+2. Ürün seçimi için ayrı küçük şişe/kutu ikonları
 3. Teslim fişi ve sipariş paketi görselleri

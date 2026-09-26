@@ -18,6 +18,7 @@ const BASKETS_TEXTURE = preload("res://assets/generated/laundry_baskets.png")
 const WASHER_TEXTURE = preload("res://assets/generated/washing_machine.png")
 const DRYING_RACK_TEXTURE = preload("res://assets/generated/drying_rack.png")
 const FOLDING_TABLE_TEXTURE = preload("res://assets/generated/folding_table.png")
+const CLEANING_PRODUCTS_TEXTURE = preload("res://assets/generated/cleaning_products_shelf.png")
 
 const CREAM := Color("#f7ecd8")
 const PAPER := Color("#fffaf0")
@@ -247,6 +248,7 @@ func _render_atlas() -> void:
 func _render_closet() -> void:
 	step_label.text = "TEMİZLİK DOLABI"
 	_title("Ürün stokları", "Paket al; formül adımları birer doz harcar.")
+	_scene_art(CLEANING_PRODUCTS_TEXTURE, 170)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
@@ -594,7 +596,10 @@ func _garment_card(title_text: String, garment_color: Color, badge: String, badg
 
 func _scene_art(texture: Texture2D, minimum_height: float) -> void:
 	var frame := PanelContainer.new()
-	frame.custom_minimum_size = Vector2(0, minimum_height)
+	var available_width := maxf(260.0, root_layout.custom_minimum_size.x)
+	var frame_width := minf(420.0, available_width)
+	frame.custom_minimum_size = Vector2(frame_width, maxf(minimum_height, frame_width / 1.5))
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	frame.clip_contents = true
 	frame.add_theme_stylebox_override("panel", _panel_style(Color("#ead2b0"), 18, Color("#c18a5b"), 2))
 	content.add_child(frame)
