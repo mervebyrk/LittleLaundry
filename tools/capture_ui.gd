@@ -90,6 +90,21 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			main.game.discovered_stains.append("coffee")
 			main.game.stock.glycerin = 1
 			main.active_view = preview
+		elif preview in ["expert", "book", "receipt", "program2"]:
+			# A later, unguided order: no highlighted answers, several stains.
+			main.game.completed_orders = 15
+			main.game.discovered_stains.append("coffee")
+			main.game.set_order(["silk_blouse", "white_shirt", "tshirt", "jeans", "wool_sweater", "white_shirt"], [{"id": "ink", "variant": "silk", "piece": 0}, {"id": "wine", "variant": "set", "piece": 1}])
+			if preview == "book":
+				main._render()
+				main._open_book_page()
+			elif preview == "receipt":
+				main.game.piece_quality.assign([100, 72, 100, 90, 100, 100])
+				main.game.phase = "delivery"
+				main.game.last_payment = main.game.calculate_payment()
+			elif preview == "program2":
+				main.game.phase = "wash"
+				main.game.select_wash_group("white")
 		elif preview in ["restock", "exhausted", "ad", "purchase"]:
 			main.game.stock.glycerin = 0
 			main.game.coins = 0

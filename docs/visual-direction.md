@@ -26,12 +26,12 @@ Kaynak `Little Laundry — Tactile Puzzle.html` içindeki Leke formülü, Hazır
 2. Ortada tek iş nesnesi vardır: kıyafet, makine veya teslim sepeti. Aynı alanın etrafına çok sayıda açıklama kartı eklenmez.
 3. Alttaki sabit araç alanı bir iş başlığı, kısa yönerge ve o adımın araçlarını içerir. Oyuncu ana eylemi bulmak için ekranı kaydırmaz.
 4. Ayrıntılı neden ve doğru yöntem `?` ile açılır. İlk sipariş doğrudan yönlendirir; sonraki siparişlerde açıklama istenebilir. Yardım almak kaliteyi düşürmez.
-5. Atlas, Dolap ve Oda yalnız ana ekrandaki oda bağlantılarından açılır. Bakım sırasında oda menüsü görünmez; geri düğmesi iş kaybetmeden ana ekrana döner.
+5. Leke Kitabı, Dolap ve Oda ana ekrandaki oda bağlantılarından açılır; Leke Kitabı ayrıca leke ekranında kıyafetin sağ üst köşesindeki kitap düğmesiyle açılır. Bakım sırasında oda menüsü görünmez; geri düğmesi iş kaybetmeden ana ekrana döner.
 
 Ana ekran bir giriş alanıdır; ilk açılışta veya kayıtlı oyuna dönüşte kıyafet göstermez. `home_room.gd`, PDF'nin Çamaşır Odası panosundaki yuvarlak pencere, makine ve rafları mevcut mor/krem/ahşap paletle sade bir oda çizimine dönüştürür. Çizim dekoratiftir; üzerine basılabilen gizli alanlar yoktur.
 
 - Tek yeşil ana eylem: “Oynamaya başla / Devam et / Fişi aç”. Kıyafet ve bakım araçları ancak bu düğmeden sonra görünür.
-- Altta üç alan: Leke atlası, Dolap ve Oda. Kilitli alanlarda açılma şartı kısaca yazılır; düğme devre dışıdır. Keşif ve sipariş ilerlemesi mevcut kilitleri açar; giriş ekranı bunları atlatmaz.
+- Altta üç alan: Leke kitabı, Dolap ve Oda. Kilitli alanlarda açılma şartı kısaca yazılır; düğme devre dışıdır. Keşif ve sipariş ilerlemesi mevcut kilitleri açar; giriş ekranı bunları atlatmaz.
 - Mağaza yalnız mevcut açılma koşulu sağlanınca ikincil bağlantı olarak görünür. Ana ekranda stok listesi, bakım araçları, kalite kartları ve uzun öğretici metin bulunmaz.
 - Küçük/yatay ekranlarda ikinci karşılama cümlesi kaldırılır ve oda çizimi küçülür. Ana eylem ve alan bağlantıları sabit kalır; oda çizimi kaydırmadan görünür.
 - Oyuna girip ana ekrana dönmek doz tüketmez, siparişi sıfırlamaz ve katlama adımını değiştirmez.

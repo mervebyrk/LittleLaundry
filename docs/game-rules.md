@@ -6,63 +6,85 @@ Tasarımın ilk hâli `little_laundry_oyun_akisi.docx` belgesindedir. O belgede 
 
 ## 1. Oyunun özü
 
-Oyuncu küçük bir çamaşırhane işletir. Her sipariş bir lekeli kıyafetle başlar: leke doğru ürün ve hareketlerle çıkarılır, parçalar hazırlanır, renklerine ayrılır, sırayla yıkanır, kurutulur, katlanır ve teslim edilir. Hatalar canı değil **sipariş kalitesini** düşürür. Kazanılan altınla ürün ve istasyon alınır.
+Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir sepet kıyafet gelir; içlerinden bazıları lekelidir. Lekeler doğru ürün ve hareketlerle çıkarılır, lekeli parçalar hazırlanır, sonra bütün sepet renklerine ayrılır, sırayla yıkanır, kurutulur, katlanır ve teslim edilir. Her parçanın kendi **temizlik yüzdesi** vardır; hatalar o parçanın yüzdesini ve ücretini düşürür. Teslimat hiçbir zaman geri çevrilmez. Kazanılan altınla ürün ve istasyon alınır.
 
 ## 2. Sipariş akışı
 
 | # | Adım | Oyuncu ne yapar | Hata sonucu |
 |---|---|---|---|
-| 1 | Leke formülü | 1. ürünü seçip uygular, 1. hareketi yapar, 2. ürünü uygular, 2. hareketi (gerekirse birkaç kez) yapar | Yanlış ürün: −5 kalite ve 1 doz boşa gider. Yanlış hareket: −8 kalite |
-| 2 | Hazırla | Cepleri boşaltır, düğme/fermuarı kapatır ya da etiketi okur, sonra ters çevirir | Hata yok |
-| 3 | Renklerine ayır | Her parçayı Beyazlar / Renkliler / Koyular sepetine koyar (sürükle veya dokun) | Yanlış sepet: −12 kalite |
-| 4 | Sırayla yıka | Sepetleri açıktan koyuya seçer ve programı seçer | Yanlış sıra: −15. Yanlış program: −18 |
-| 5 | Kurut | Parçayı ipe asar ya da düz serer (yalnız yün kazak düz serilir) | −10 kalite |
-| 6 | Katla | Kıyafet üzerinde ok yönünde kaydırır ya da düğmeye dokunur | Yanlış yön: −5 kalite |
-| 7 | Teslim | Fişi görür, yeni siparişe geçer | — |
+| 1 | Leke formülü | Her lekeli parça için 1. ürünü uygular, 1. hareketi yapar, 2. ürünü uygular, 2. hareketi (gerekirse birkaç kez) yapar. Taze kahve gibi tek adımlı lekelerde yalnız 2. ürün ve hareket vardır | Yanlış ürün: o parça −5 ve 1 doz boşa gider. Yanlış hareket: −8. Sıcak su: −12. İpek/yünde alkol ya da limon: −15 ve **1 can** |
+| 2 | Hazırla | Lekesi çıkan parçanın ceplerini boşaltır, düğme/fermuarını kapatır ya da etiketini okur, sonra ters çevirir. Başka lekeli parça varsa sıra ona geçer | Hata yok |
+| 3 | Renklerine ayır | Her parçayı Beyazlar / Renkliler / Koyular sepetine koyar (sürükle veya dokun) | Yanlış sepet: o parça −12 |
+| 4 | Sırayla yıka | Sepetleri açıktan koyuya seçer ve yükün içeriğine uygun programı seçer | Yanlış sıra: sırası gelen yükteki parçalar −15. Yanlış program: o yükteki parçalar −18 |
+| 5 | Kurut | Parçayı ipe asar ya da düz serer (yalnız yün kazak düz serilir) | O parça −10 |
+| 6 | Katla | Kıyafet üzerinde ok yönünde kaydırır ya da düğmeye dokunur | O parça −5 |
+| 7 | Teslim | Parça parça fişi görür, yeni siparişe geçer | — |
 
-- Her ürün uygulaması 1 doz harcar; hareketler doz harcamaz. Kahvede son hareket 3 kez, çim, yağ ve çamurda 2 kez tekrarlanır.
-- Yıkama programı sepete göre sabittir: Beyazlar **Normal**, Renkliler ve Koyular **Hassas** (`WASH_PROGRAMS`).
-- `?` düğmesi yöntemi ve nedenini açıklar. **Yardım almak kaliteyi düşürmez.** Aynı kararda her hata ipucunu bir kademe netleştirir (ipucu → yönlendirme → cevap).
+- Ceza miktarları `economy_rules.gd` içindeki `PENALTY_*` sabitleridir.
+- Her ürün uygulaması 1 doz harcar; hareketler doz harcamaz.
+- **Yıkama programı yükün içeriğine bağlıdır:** yükte tek bir hassas parça (ipek bluz, yün kazak) varsa **Hassas**, yoksa **Normal**. Aynı "Renkliler" yükü bir siparişte Normal, başka bir siparişte Hassas isteyebilir.
+- `?` düğmesi yöntemi ve nedenini açıklar. **Yardım almak ücreti düşürmez.** Aynı kararda her hata ipucunu bir kademe netleştirir (ipucu → yönlendirme → cevap).
 
-## 3. Kalite, ödeme ve can
+## 3. Yüzde, ödeme ve can
 
-- Her sipariş 100 kaliteyle başlar.
-- **Teslimde kalite 60'ın altındaysa** (`BAD_DELIVERY_THRESHOLD`) sipariş reddedilir: ödeme yok, 1 can gider, aynı sipariş baştan hazırlanır ve dozlar yeniden harcanır.
-- **Ödeme:** `60 × kalite / 100` (yuvarlanır). Kusursuz (100) siparişe +10 bahşiş eklenir, yani en fazla 70 altın.
+- Siparişteki her parça %100 ile başlar; hatalar yalnız ilgili parçanın yüzdesini düşürür.
+- **Sipariş temizliği**, parçaların yüzdelerinin ortalamasıdır.
+- **Teslimat her zaman kabul edilir; "yeniden yıka" yoktur.**
+- **Ödeme parça başınadır:** lekeli parça 30 altın, temiz parça 10 altın (`STAINED_PIECE_PRICE`, `CLEAN_PIECE_PRICE`). Tam temizlenen (%100) parça tam ücret alır; diğerleri ücretinin yüzdesi kadar alır (örneğin %72 → 30 altının %72'si = 22 altın).
+- **Sipariş temizliği %20'nin altındaysa** (`MIN_PAID_ORDER_PERCENT`) siparişin tamamı 0 altın getirir.
+- Örnek: 6 parçalık, 2 lekeli kusursuz sipariş 2 × 30 + 4 × 10 = 100 altın getirir.
 - **Can:** en fazla 5. Eksikse her 30 dakikada 1 can ücretsiz yenilenir. Can 0 iken yeni sipariş başlamaz.
-- Can yalnız reddedilen teslimatta gider; ekrandaki yanlış dokunuşlar can götürmez.
+- **Can yalnız kumaş hasarında gider:** ipek ya da yünde alkol veya limon kullanmak rengi açar ve 1 can götürür. Diğer hatalar can götürmez.
 
-## 4. Aşamalar ve kademeli öğretim
+## 4. Aşamalar ve zorluk
 
-Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`).
+Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`). İlk üç aşama oyunu öğretir, sonraki üçü zorluğu artırır.
 
-| Aşama | Tamamlanan sipariş | Parça / yük | Ürün seçeneği | Yük başına yıkama | Açılanlar |
-|---|---|---|---|---|---|
-| İlk Gün · Rehberli | 0 | 1 / 1 | 3 | 15 sn | Leke çözülünce Atlas |
-| Temel Bakım | 1 | 3 / 2 | 6 | 45 sn | Temizlik Dolabı |
-| Çamaşırhane Yönetimi | 2 | 5 / 3 | 10 | 90 sn | Çamaşır Odası, hızlı bakım işleri |
-| Ustalık | 3+ | 5 / 3 | 10 | 5 dk | Mağaza, can reklamı teklifi, tüm ürün kataloğu |
+| Aşama | Tamamlanan sipariş | Parça | Lekeli parça | Ürün seçeneği | Hareket seçeneği | Yük başına yıkama | Yeni olan |
+|---|---|---|---|---|---|---|---|
+| İlk Gün · Rehberli | 0 | 1 | 1 | 3 | 3 | 15 sn | Cevaplar baştan gösterilir |
+| Temel Bakım | 1 | 3 | 1 | 6 | 3 | 45 sn | Temizlik Dolabı |
+| Çamaşırhane Yönetimi | 2 | 5 | 1 | 10 | 3 | 90 sn | Çamaşır Odası, hızlı bakım işleri |
+| Keşif | 3–7 | 5 | 1 | 10 | 3 | 5 dk | Her siparişte yeni bir leke; Mağaza |
+| Usta | 8–14 | 5 | 1–2 | 10 | 4 | 5 dk | Kumaş varyantları (ipekte mürekkep, yünde yağ), taze kahve; ipek/yünde alkol ve limon tuzak olarak çıkar |
+| Uzman | 15+ | 6 | 2–3 | 10 | 4 | 5 dk | Sabitlenmiş şarap; "sıcak su uygula" tuzak hareketi |
 
-- **İlk sipariş rehberlidir:** doğru ürün ve hareket baştan gösterilir. Atlas'a kaydedilmiş lekelerde de cevap doğrudan görünür.
+- **Rehber yalnız ilk siparişte:** doğru ürün ve hareket yalnız ilk siparişte baştan gösterilir. Sonrasında cevap otomatik gelmez; sıkışan oyuncu Leke Kitabı'na bakar (bölüm 5).
 - **Öğrenme hızlandırması:** ilk üç siparişte makine hızlandırılmış çalışır ve ekranda "normalde 5 dk" etiketi görünür (`LEARNING_WASH_SECONDS`).
-- **Leke sırası:** her sipariş sıradaki lekeyle gelir: kahve, kırmızı şarap, çim, yağ, mürekkep, çamur, ter sarısı, pas; sonra başa döner.
+- **Yanlış seçenekler:** raftaki diğer ürünler ve hareketler rastgele değil, aynı türden seçilir (başka tozlar, başka temizleyiciler, diğer formüllerdeki hareketler). Doğru şıkkın yeri her siparişte değişir, bu yüzden yer ezberlenemez.
+- **Yumuşak uyarlama:** oyuncu arka arkaya iki siparişi %60'ın altında teslim ederse (`ASSIST_BELOW_PERCENT`) sonraki siparişte daha az ürün (−3) ve 3 hareket seçeneği gelir, yönlendirme bir hata erken çıkar. Oyuncuya gösterilmez; iyi bir siparişten sonra kapanır.
 
-## 5. Yıkama ve makineler
+### Sipariş üretici
+
+- İlk üç sipariş sabittir: kahve (beyaz gömlek), kırmızı şarap (3 parça), çim (kot, 5 parça).
+- Keşif aşamasında her sipariş, henüz görülmemiş bir sonraki lekeyi getirir: yağ, mürekkep, çamur, ter sarısı, pas.
+- Sonrasında lekeler, **en az temizlenenler daha sık gelecek** şekilde seçilir. Bir lekenin aşamasına uygun ama henüz görülmemiş bir varyantı varsa önce o gelir.
+- Lekeli parça, lekenin gerektirdiği kıyafet olarak sepette yer alır. Kalan parçalar 5 kıyafet türünden rastgele seçilir; aynı türden birden fazla parça olabilir. Sepet sırası karışır.
+- Her siparişin bir tohumu (seed) vardır ve kayda yazılır. Aynı tohum her zaman aynı sepeti ve aynı şık sıralarını üretir; oyuna dönünce sipariş değişmez (`order_generator.gd`).
+
+## 5. Leke Kitabı
+
+- Lekelerin çıkarma sırlarını tutar. Oyuncu bir lekeyle (varyantıyla birlikte) karşılaştığı an o lekenin sayfası açılır; hiç görülmemiş lekeler "Kapalı sayfa" olarak durur.
+- Bir sayfada şunlar yer alır: lekenin varyantları ve kıyafeti, neden işe yarar, formül (ürün → hareket → ürün → hareket) ve dikkat notu. Temizlenen lekelerde "Temizlendi ×N" damgası görünür.
+- **Sıkışınca:** leke ekranında kıyafetin sağ üst köşesindeki kitap düğmesi, öndeki lekenin sayfasını doğrudan açar. Kitaba bakmak ücreti ya da yüzdeyi düşürmez.
+- Ana ekrandaki "Leke kitabı" kutucuğu ilk leke temizlenince açılır; bakım ekranındaki kitap düğmesi ilk siparişten itibaren çalışır.
+
+## 6. Yıkama ve makineler
 
 - Bir yük 5 dakika yıkanır (`WASH_DURATION_SECONDS`). Öğrenme aşamalarındaki kısa süreler bölüm 4'te.
 - Süre gerçek zaman damgasıyla tutulur; oyun kapalıyken de ilerler.
 - Başta 1 makine vardır, yükler sırayla yıkanır. Ek makineler yükleri aynı anda yıkar.
 - Tüm yükler bitince oyun kendiliğinden kurutmaya geçer.
 
-## 6. Hızlı bakım (yan işler)
+## 7. Hızlı bakım (yan işler)
 
 - Çamaşırhane Yönetimi aşamasından itibaren açılır ve yalnız bir makine çalışırken alınabilir.
-- Başka bir müşterinin lekeli parçası aynı iki ürün + iki hareket kuralıyla temizlenir. Doz harcar; tamamlanınca **+12 altın** verir.
-- Yanlış seçim ana siparişin kalitesini etkilemez, yalnız doz harcar.
+- **Pratik içindir:** yalnız daha önce temizlenmiş lekeler gelir; yeni leke yan işte tanıtılmaz. Tamamlanan yan iş, o lekenin temizlik sayısına eklenir.
+- Aynı iki ürün + iki hareket kuralıyla temizlenir. Doz harcar; tamamlanınca **+12 altın** verir. Yanlış seçim ana siparişi etkilemez, yalnız doz harcar.
 - Sipariş başına kapasite: `max(2, askı + katlama rafı − 1)`. Başlangıçta 2'dir, her yeni askı ya da raf +1 ekler.
 - Açık bir yan iş varken yıkama bitse de kurutmaya geçilmez; yan iş bitirilmeli ya da bırakılmalıdır.
 
-## 7. Ekonomi
+## 8. Ekonomi
 
 Oyuncu 12 altın ve her üründen 1 paketle başlar. Bir üründen rafta **en fazla 2 paket** bulunur.
 
@@ -85,7 +107,7 @@ Oyuncu 12 altın ve her üründen 1 paketle başlar. Bir üründen rafta **en fa
 | Askı alanı | 2 → 6 | 120, 220, 360, 520 | Siparişte +1 hızlı bakım işi |
 | Katlama rafı | 1 → 4 | 180, 360, 700 | Siparişte +1 hızlı bakım işi |
 
-## 8. Ürün bitince
+## 9. Ürün bitince
 
 Gerekli ürün bittiğinde oyuncuya şu seçenekler sırayla sunulur:
 
@@ -97,17 +119,17 @@ Gerekli ürün bittiğinde oyuncuya şu seçenekler sırayla sunulur:
 - Reklam sağlayıcısı olmayan bir sürümde reklam düğmesinin yerine, altın yetmiyorsa "Ücretsiz yardım · 1 doz" çıkar. Aynı günlük 3 hakkı kullanır.
 - Haklar ertesi gün yenilendiği için stok bitmesi kalıcı kilit oluşturmaz.
 
-## 9. Reklamlar
+## 10. Reklamlar
 
 | Reklam | Ne zaman görünür | Ödül | Sınır |
 |---|---|---|---|
 | Ürün reklamı | Gerekli ürünün stoğu 0 iken leke ekranında | 1 doz | Günde 3 |
-| Can reklamı | Eksik can varken teslim ekranında; Ustalık aşamasında Odada da | +1 can | Sipariş başına 1, iki can reklamı arasında 10 dk |
+| Can reklamı | Eksik can varken teslim ekranında; Keşif aşamasından itibaren Odada da | +1 can | Sipariş başına 1, iki can reklamı arasında 10 dk |
 
 - Ödül yalnız reklam sonuna kadar izlenirse verilir; erken kapatılırsa verilmez.
 - Zorunlu ya da geçiş reklamı yoktur.
 
-## 10. Mağaza (gerçek para)
+## 11. Mağaza (gerçek para)
 
 Tüm mağaza ürünleri tüketilebilir (consumable) ürünlerdir.
 
@@ -119,18 +141,18 @@ Tüm mağaza ürünleri tüketilebilir (consumable) ürünlerdir.
 | `starter_bundle` | 300 altın + 5 can | — |
 | `shelf_<ürün>` (10 adet) | O ürünün rafını tamamen doldurur | Raf zaten doluyken |
 
-- Mağaza Ustalık aşamasında (3 tamamlanmış sipariş) ana ekranda açılır. Daha önce açılabilmesinin tek yolu bölüm 8'deki yönlendirmedir.
-- Mağaza bölümleri: Temizlik ürünleri (oyuncunun karşılaştığı ürünler; Ustalık aşamasında hepsi), Altın, Can ve paketler.
+- Mağaza Keşif aşamasında (3 tamamlanmış sipariş) ana ekranda açılır. Daha önce açılabilmesinin tek yolu bölüm 9'daki yönlendirmedir.
+- Mağaza bölümleri: Temizlik ürünleri (oyuncunun karşılaştığı ürünler; Keşif aşamasından itibaren hepsi), Altın, Can ve paketler.
 - Fiyatlar şimdilik yer tutucudur (`MOCK_PRICES`). Gerçek fiyatlar App Store / Google Play'den gelecek.
 
-## 11. Bildirimler
+## 12. Bildirimler
 
 - Oyuncu oyundan çıkarken iki hatırlatma planlanır, oyuna dönünce iptal edilir:
   - **Yıkama:** tüm yükler başlatıldıysa son makine bitince "Çamaşırlar hazır"; başlatılmamış yük varsa ilk makine boşalınca "Makine boşaldı".
   - **Canlar:** eksik can varsa 5 can dolduğunda "Canların doldu".
 - Oyuncu yalnız **bildirim almak isteyip istemediğini** seçer (Ayarlar → Bildirimler → Bildirim al). Başka bildirim ayarı ya da açıklaması gösterilmez.
 
-## 12. Ayarlar
+## 13. Ayarlar
 
 - **Dil:** Türkçe / English. İlk açılışta cihaz dili Türkçeyse Türkçe, değilse İngilizce seçilir.
 - **Ses efektleri** ve **Titreşim:** açık/kapalı.
@@ -138,7 +160,7 @@ Tüm mağaza ürünleri tüketilebilir (consumable) ürünlerdir.
 - İlerleme sıfırlama **yoktur**.
 - Ayarlar ilerlemeden ayrı bir dosyada tutulur (`user://settings.cfg`).
 
-## 13. Dil desteği
+## 14. Dil desteği
 
 - Kaynak dil Türkçedir: koddaki her görünür metin Türkçe yazılır ve `tr("...")` içine alınır.
 - İngilizce karşılıklar `scripts/locale_en.gd` içindedir; anahtar Türkçe metnin kendisidir.
@@ -150,7 +172,7 @@ Tüm mağaza ürünleri tüketilebilir (consumable) ürünlerdir.
   - İngilizce ekranlarda Türkçe metin kalmıyor.
 - Geliştirici alanı çevrilmez, yalnız Türkçedir.
 
-## 14. Geliştirici alanı (dev)
+## 15. Geliştirici alanı (dev)
 
 Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üst çubukta **DEV** düğmesi görünür. Yayın (release) sürümünde düğme ve alan hiç yoktur (`OS.is_debug_build()`).
 
@@ -158,8 +180,8 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 |---|---|
 | Altın | +100 / +1000 / +10000 ya da istenen miktar (eksi değer altın düşer) |
 | Güçlendirmeler | **Hızlı yıkama** (yeni başlayan her yük 5 sn), **Reklamları atla** (test reklamı beklenmeden ödül), **Sınırsız can**, **Ürünler bitmez** |
-| Hızlı işlemler | Canları doldur, Tüm rafları doldur, Yıkamayı bitir, Reklam haklarını yenile, İstasyonlar en üstte, Tüm lekeleri aç |
-| Aşamaya atla | Seçilen aşamada yeni sipariş başlatır (açık sipariş silinir). Öğrenme hızlandırmasını ve açılan alanları denemek için |
+| Hızlı işlemler | Canları doldur, Tüm rafları doldur, Yıkamayı bitir, Reklam haklarını yenile, İstasyonlar en üstte, Tüm lekeleri aç (Leke Kitabı'nın bütün sayfaları) |
+| Aşamaya atla | Altı aşamadan birinde (İlk Gün … Uzman) yeni sipariş başlatır; açık sipariş silinir. Öğrenmeyi, zorluk kademelerini ve açılan alanları denemek için |
 | Durum | Tamamlanan sipariş, aşama, bugünkü reklam hakkı, mağazanın açık olup olmadığı |
 | Bildirimler (test) | Bekleyen ve gösterilmiş test bildirimleri; "Şimdi planla" düğmesi oyundan çıkmayı taklit eder |
 | Kayıt | İlerlemeyi sıfırla (iki kez dokunarak onaylanır) |
@@ -167,27 +189,29 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 - Güçlendirmeler bu cihazda saklanır, oyuncu kaydına yazılmaz.
 - "Siparişe dön" düğmesi doğrudan açık siparişe götürür.
 
-## 15. Kayıt dosyaları
+## 16. Kayıt dosyaları
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar, açık sipariş, istasyonlar, reklam hakkı, işlenmiş satın almalar |
+| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar, açık sipariş (sepet, lekeli parçalar, parça yüzdeleri, tohum), Leke Kitabı sayfaları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim ve dev güçlendirmeleri |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 
 macOS'ta `user://` klasörü: `~/Library/Application Support/Godot/app_userdata/Little Laundry/`.
 
-## 16. Test modu (mock) ve gerçek entegrasyon
+## 17. Test modu (mock) ve gerçek entegrasyon
 
 Mağaza, ödüllü reklam ve bildirimler şimdilik **test modunda** çalışır: satın alma onay penceresi gerçek ödeme almaz, reklam 3 saniyelik örnektir, bildirimler telefona düşmez. Oyun kuralları gerçek sağlayıcılar bağlandığında değişmez. Hangi eklentinin hangi çağrıyla bağlanacağı `docs/economy-and-liveops.md` belgesindedir.
 
-## 17. Kod haritası
+## 18. Kod haritası
 
 | Dosya | Sorumluluk |
 |---|---|
-| `scripts/game_state.gd` | Sipariş akışı, kalite, stok, can, reklam hakları, satın alma ödülleri |
+| `scripts/game_state.gd` | Sipariş akışı, parça yüzdeleri, ödeme, stok, can, yanlış seçenekler, reklam hakları, satın alma ödülleri |
+| `scripts/stain_catalog.gd` | Kıyafet türleri, lekeler ve varyantları, kumaş kuralları |
+| `scripts/order_generator.gd` | Tohumlu sipariş üretici |
 | `scripts/economy_rules.gd` | Ekonomi sabitleri, mağaza kataloğu, günlük reklam sınırı |
-| `scripts/progression_rules.gd` | Aşamalar, açılan alanlar, öğrenme yıkama süreleri |
+| `scripts/progression_rules.gd` | Aşama basamakları, zorluk ayarları, açılan alanlar, öğrenme yıkama süreleri |
 | `scripts/wash_queue.gd` | Zaman damgalı makine işleri |
 | `scripts/care_hints.gd` | Öğretici ipucu metinleri |
 | `scripts/monetization_service.gd` | Mağaza ve reklam (test modu + gerçek sağlayıcı bağlantı noktası) |
@@ -199,10 +223,9 @@ Mağaza, ödüllü reklam ve bildirimler şimdilik **test modunda** çalışır:
 | `scripts/main.gd` | Tüm ekranlar ve arayüz |
 | `tools/run_tests.gd` | Otomatik testler |
 
-## 18. Tasarım belgesinde olup henüz kodda olmayanlar
+## 19. Tasarım belgesinde olup henüz kodda olmayanlar
 
-- Parça başına ödeme (temiz 10, leke tamamen çıktı 20, izi kaldı 15, çıkmadı 10). Şu an ödeme yalnız kaliteye bağlı ve sipariş büyüklüğünden bağımsız.
-- Kısmi leke sonucu (%50–99 iz kalır) ve "Tekrar yıka" ekranı.
-- Tutmayan karışımlar (sirke + karbonat, sıcak su + kahve/şarap) ve kumaş kısıtları (ipek/yünde alkol veya limon).
-- Hassas parçalar için file torba, Leke çekmecesi (raf sınırını 3 pakete çıkarır), Hisset ekranı, Bakım Defteri.
-- Lekeli parça sipariş sepetinde yer almıyor; ayrılan ve yıkanan parçalar her zaman aynı 5 kıyafet.
+- Kısmi leke sonucu (%50–99 iz kalır): leke şu an her zaman tamamen çıkarılarak ilerlenir; parça yüzdesi yalnız hatalarla düşer.
+- Tutmayan karışımlar (sirke + karbonat birbirini nötrler). Mevcut formüllerde bu hatayı doğal olarak üreten bir durum yok; yeni formüllerle birlikte eklenmeli.
+- Hassas parçalar için file torba, Leke çekmecesi (raf sınırını 3 pakete çıkarır), Hisset ekranı.
+- Özel müşteri istekleri (ör. "kalite en az %90") ve ustalık yıldızları planlandı ama uygulanmadı; ödeme yalnız parça yüzdesine bağlı.

@@ -83,6 +83,41 @@ const STAIN_HINTS := {
 	},
 }
 
+# Variant formulas (stain_catalog.gd "hint"). Missing steps fall back to the
+# base stain's steps, which match the steps a variant shares with it.
+const VARIANT_HINTS := {
+	"coffee_fresh": {
+		"principle": "Taze kahve henüz liflere yapışmadı; yumuşatmaya gerek yok. Soğuk suyla köpürtüp bastırarak kaldırman yeter.",
+	},
+	"wine_set": {
+		"principle": "Sıcak su şarabı liflere kilitlemiş. Tuz artık emecek sıvı bulamaz; önce gliserinle yumuşat, sonra rengi soğuk suda aç.",
+		"steps": [
+			{"clue": "Sabitlenmiş leke önce yeniden çözünmeli. Kurumuş lekeleri yumuşatan koyu kıvamlı sıvıyı hatırla.", "nudge": "Mavi damlalıklı şişe; kahvede de işe yaramıştı.", "why": "Sabitlenmiş şarabı yeniden çözünür yapar."},
+			{"clue": "Gliserinin liflere işlemesi için zaman gerekir.", "nudge": "Dokunma, sadece beklet.", "why": "Gliserin lekeyi gevşetir."},
+			{"clue": "Kalan kırmızılığı açmak gerek, ama beyaz bluzu yıpratmadan: klorsuz bir ağartıcı.", "nudge": "Oksijenle çalışır; beyaz, geniş kavanozda.", "why": "Rengi klor kullanmadan açar."},
+			{"clue": "Ağartıcının işlemesi için leke suda kalmalı; sıcak su rengi sabitler.", "nudge": "Soğuk suya batır ve bekle.", "why": "Ağartıcıyı lekenin tamamına ulaştırır."},
+		],
+	},
+	"ink_silk": {
+		"principle": "İpek alkolde rengini kaybeder. Mürekkebi gliserinle nazikçe gevşet, sonra soğuk suyla al.",
+		"steps": [
+			{"clue": "İpekte sert çözücü kullanamazsın. Mürekkebi nazikçe gevşeten koyu kıvamlı bir sıvı ara.", "nudge": "Mavi damlalıklı şişe.", "why": "Mürekkebi ipeğe zarar vermeden gevşetir."},
+			{"clue": "Gevşeyen mürekkep yayılmamalı; ovmadan çalış.", "nudge": "Temiz bezle bastır, kaldır.", "why": "Mürekkebi ipeği yıpratmadan beze alır."},
+			{"clue": "Çözülen mürekkebi kumaştan taşıyacak nazik bir temizleyici seç.", "nudge": "Yeşil pompalı şişe.", "why": "Çözünmüş mürekkebi bağlar."},
+			{"clue": "Sabun ve mürekkep kumaştan akıp gitmeli; sıcak su mürekkebi sabitler.", "nudge": "Tersinden soğuk su akıt.", "why": "Mürekkebi kumaştan çıkarır."},
+		],
+	},
+	"oil_wool": {
+		"principle": "Yünde de önce yağı emdir. Ama ovarsan yün keçeleşir; sabunu bastırıp kaldırarak çalış.",
+		"steps": [
+			{"clue": "Su kullanma! Önce yağı emen ince bir pudra gerek.", "nudge": "Çiçek desenli pembe tenekede duruyor.", "why": "Yağı kumaştan çeker."},
+			{"clue": "Pudra yağı emmek için zaman ister.", "nudge": "Lekenin üstüne ser ve 15 dakika bekle.", "why": "Pudranın yağı emmesini sağlar."},
+			{"clue": "Kalan yağı çözecek nazik bir temizleyici seç; yün sıcağı sevmez.", "nudge": "Köpüren sıvı temizleyici; yeşil pompalı şişe.", "why": "Kalan yağı yünü yıpratmadan çözer."},
+			{"clue": "Yünü ovarsan lifleri birbirine geçer ve keçeleşir.", "nudge": "Bezle bastır, kaldır.", "why": "Sabunu yağa ulaştırır, yünü korur."},
+		],
+	},
+}
+
 const PRODUCT_NOTES := {
 	"lemon": "Doğal asit; pası çözer. Yalnız beyaz pamukta.",
 	"salt": "Sıvıyı emer; taze şarap ve pasa.",
@@ -159,11 +194,9 @@ const WASH_GROUP_HINTS := {
 	"dark": ["Geriye en çok boya veren yük kaldı.", "Koyu mavi ve koyu yeşil yük.", "En çok boya veren yük en sona kalır."],
 }
 
-const WASH_PROGRAM_HINTS := {
-	"white": ["Bu yükte yalnız pamuk gömlek var. Dayanıklı kumaş güçlü programı kaldırır.", "Yükte hassas parça yok.", "Pamuk dayanıklıdır."],
-	"colored": ["Bu yükte ipek bluz var. Yükte tek bir hassas parça bile olsa program ona göre seçilir.", "İpeği koruyan, düşük devirli program.", "İpek bluz yüksek devirde yıpranır."],
-	"dark": ["Bu yükte yün kazak var. Yün sıcak su ve sert devirde keçeleşir.", "Yünü koruyan program.", "Yün düşük devirde keçeleşmez."],
-}
+# Program hints follow what is actually in the load, not the basket color.
+const DELICATE_LOAD_HINTS := ["Bu yükte %s var. Yükte tek bir hassas parça bile olsa program ona göre seçilir.", "Hassas kumaşı koruyan, düşük devirli program.", "Hassas parça yüksek devirde yıpranır."]
+const STURDY_LOAD_HINTS := ["Bu yükteki parçaların hepsi dayanıklı pamuk ya da kot.", "Yükte hassas parça yok.", "Dayanıklı kumaş normal programı kaldırır."]
 
 const PROGRAM_NOTES := {
 	"normal": "Pamuk ve kot · 40° · yüksek devir",
@@ -193,14 +226,27 @@ static func level_for(misses: int, revealed: bool) -> int:
 static func stain_principle(stain_id: String) -> String:
 	return _t(STAIN_HINTS.get(stain_id, {}).get("principle", ""))
 
-static func stain_step_why(stain_id: String, step: int) -> String:
-	var steps: Array = STAIN_HINTS.get(stain_id, {}).get("steps", [])
+# Principle for a stain variant (a stain_catalog.gd variant dictionary).
+static func principle_for(stain: Dictionary) -> String:
+	var variant_hint: Dictionary = VARIANT_HINTS.get(stain.get("hint", ""), {})
+	if variant_hint.has("principle"):
+		return _t(variant_hint.principle)
+	return stain_principle(stain.id)
+
+static func steps_for(stain: Dictionary) -> Array:
+	var variant_hint: Dictionary = VARIANT_HINTS.get(stain.get("hint", ""), {})
+	if variant_hint.has("steps"):
+		return variant_hint.steps
+	return STAIN_HINTS.get(stain.id, {}).get("steps", [])
+
+static func stain_step_why(stain: Dictionary, step: int) -> String:
+	var steps := steps_for(stain)
 	return _t(steps[step].why) if step >= 0 and step < steps.size() else ""
 
 static func formula_hint(stain: Dictionary, step: int, level: int, answer_name: String) -> String:
-	var steps: Array = STAIN_HINTS.get(stain.id, {}).get("steps", [])
+	var steps := steps_for(stain)
 	if step < 0 or step >= steps.size():
-		return stain_principle(stain.id)
+		return principle_for(stain)
 	var hint: Dictionary = steps[step]
 	if level >= LEVEL_REVEAL:
 		var is_product := step % 2 == 0
@@ -221,8 +267,8 @@ static func garment_hint(garment_name: String, topic: String, level: int, answer
 		return "%s %s" % [_t(lines[0]), _t(lines[1])]
 	return _t(lines[0])
 
-static func wash_hint(group: String, choosing_program: bool, level: int, answer_text: String) -> String:
-	var lines: Array = (WASH_PROGRAM_HINTS if choosing_program else WASH_GROUP_HINTS).get(group, [])
+static func wash_hint(group: String, level: int, answer_text: String) -> String:
+	var lines: Array = WASH_GROUP_HINTS.get(group, [])
 	if lines.size() < 3:
 		return answer_text
 	if level >= LEVEL_REVEAL:
@@ -230,6 +276,21 @@ static func wash_hint(group: String, choosing_program: bool, level: int, answer_
 	if level == LEVEL_NUDGE:
 		return "%s %s" % [_t(lines[0]), _t(lines[1])]
 	return _t(lines[0])
+
+static func program_hint(delicate_names: Array, level: int, answer_text: String) -> String:
+	var lines: Array = STURDY_LOAD_HINTS
+	var first := _t(STURDY_LOAD_HINTS[0])
+	if not delicate_names.is_empty():
+		lines = DELICATE_LOAD_HINTS
+		var names: Array[String] = []
+		for garment_name in delicate_names:
+			names.append(_t(garment_name))
+		first = _t(DELICATE_LOAD_HINTS[0]) % ", ".join(names)
+	if level >= LEVEL_REVEAL:
+		return "%s. %s" % [answer_text, _t(lines[2])]
+	if level == LEVEL_NUDGE:
+		return "%s %s" % [first, _t(lines[1])]
+	return first
 
 static func fold_tip(garment_name: String) -> String:
 	return _t(GARMENT_HINTS.get(garment_name, {}).get("fold", "Kat izlerini sırayla takip et."))

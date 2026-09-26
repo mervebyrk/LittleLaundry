@@ -16,6 +16,8 @@ const EnglishMessages = preload("res://scripts/locale_en.gd")
 const AppSettings = preload("res://scripts/app_settings.gd")
 const NotificationService = preload("res://scripts/notification_service.gd")
 const DevTools = preload("res://scripts/dev_tools.gd")
+const StainCatalog = preload("res://scripts/stain_catalog.gd")
+const OrderGenerator = preload("res://scripts/order_generator.gd")
 const FoldCloth = preload("res://scripts/fold_cloth.gd")
 const RubSurface = preload("res://scripts/rub_surface.gd")
 
@@ -43,16 +45,18 @@ func _init() -> void:
 	_test_localization_and_settings()
 	_test_notification_plan()
 	_test_dev_tools()
+	_test_orders_and_difficulty()
 
 func _initialize() -> void:
 	await _test_main_scene_layout()
 	await _test_focused_care_flow()
 	await _test_store_ads_and_settings_ui()
 	await _test_english_screens()
+	await _test_stain_book_ui()
 	await _test_care_motion()
 	await _test_home_entry()
 	if failures == 0:
-		print("PASS: 27 Little Laundry gameplay, economy, timer, teaching, layout, home and motion checks")
+		print("PASS: 29 Little Laundry gameplay, economy, timer, teaching, layout, home and motion checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -105,7 +109,7 @@ func _test_care_motion() -> void:
 	main.care_motion.cancel()
 	await _settle_ui()
 	main.game.phase = GameState.PHASE_SORT
-	main.game.order_complexity_tier = 2
+	_full_basket(main.game)
 	main._render()
 	await _settle_ui()
 	var basket: Control = main.task_actions.get_child(-1).get_child(0)
@@ -140,7 +144,7 @@ func _test_formula_and_stock() -> void:
 
 func _test_sort_and_wash_flow() -> void:
 	var game := GameState.new()
-	game.order_complexity_tier = 2
+	_full_basket(game)
 	_complete_stain(game)
 	_expect(game.continue_from_formula(), "Completed formula should advance")
 	_expect(game.flip_garment(), "Prepare action should advance")
@@ -152,7 +156,7 @@ func _test_sort_and_wash_flow() -> void:
 	var now := 1000
 	for group in GameState.WASH_ORDER:
 		_expect(game.select_wash_group(group, now), "Correct wash order should be accepted")
-		_expect(game.run_wash_program(GameState.WASH_PROGRAMS[group], now), "Matching wash program should run")
+		_expect(game.run_wash_program(game.load_program(group), now), "Matching wash program should run")
 	_expect(game.phase == GameState.PHASE_WASH, "Loads should remain in timed washing before five minutes")
 	game.refresh_time(now + EconomyRules.WASH_DURATION_SECONDS)
 	_expect(game.phase == GameState.PHASE_DRY, "All loads should reach drying")
@@ -165,12 +169,12 @@ func _test_sort_and_wash_flow() -> void:
 		for direction in garment.fold:
 			_expect(game.fold_current(direction), "Correct fold direction should be accepted")
 	_expect(game.phase == GameState.PHASE_DELIVERY, "Folding all garments should reach delivery")
-	_expect(game.coins == 82, "Perfect delivery should add 60 coins and a 10 coin quality tip")
+	_expect(game.coins == 12 + EconomyRules.STAINED_PIECE_PRICE + 4 * EconomyRules.CLEAN_PIECE_PRICE, "A perfect basket should pay full price for every piece")
 	_expect(game.completed_orders == 1, "Delivery should advance the order rotation")
 
 func _test_wrong_actions() -> void:
 	var game := GameState.new()
-	game.order_complexity_tier = 2
+	_full_basket(game)
 	game.toggle_product("vinegar")
 	_expect(not game.apply_formula(), "Wrong first product must fail")
 	_expect(game.stock.vinegar == 4 and game.stain_progress == 0, "Wrong product should consume one dose without progress")
@@ -182,14 +186,14 @@ func _test_wrong_actions() -> void:
 	game.continue_from_formula()
 	game.flip_garment()
 	_expect(not game.sort_current("dark"), "Wrong basket must reject garment")
-	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 75 and game.garment_index == 0, "Wrong basket should reduce quality without spending a life")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.piece_quality[0] == 75 and game.order_quality == 95 and game.garment_index == 0, "Care mistakes should lower only that piece's percent without spending a life")
 	for garment in GameState.GARMENTS:
 		game.sort_current(garment.group)
 	_expect(not game.select_wash_group("dark", 1000), "Dark load should not wash before lighter loads")
-	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 60, "Wrong wash order should reduce quality")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.piece_quality[0] == 60 and game.order_quality == 92, "A wrong wash order should lower the pieces of the load it put at risk")
 	game.select_wash_group("white", 1000)
 	_expect(not game.run_wash_program("delicate", 1000), "Wrong program should be rejected")
-	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 42 and game.wash_index == 0, "Wrong program should reduce quality without starting a wash")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.piece_quality[0] == 42 and game.order_quality == 88 and game.wash_index == 0, "A wrong program should lower the load's pieces without starting a wash")
 
 func _test_responsive_layouts() -> void:
 	var viewports := [Vector2(320, 568), Vector2(390, 844), Vector2(768, 1024), Vector2(1366, 768)]
@@ -390,15 +394,15 @@ func _test_care_hints() -> void:
 	_expect(CareHints.level_for(1, false) == CareHints.LEVEL_NUDGE, "One miss should narrow the hint")
 	_expect(CareHints.level_for(5, false) == CareHints.LEVEL_REVEAL, "Repeated misses should cap at the revealed method")
 	_expect(CareHints.level_for(0, true) == CareHints.LEVEL_REVEAL, "Guided or known steps should show the method")
-	for stain in GameState.STAIN_ATLAS:
-		_expect(not CareHints.stain_principle(stain.id).is_empty(), "%s needs a care principle" % stain.name)
+	for stain in _all_variants():
+		_expect(not CareHints.principle_for(stain).is_empty(), "%s needs a care principle" % stain.name)
 		var answers: Array[String] = [
-			GameState.PRODUCTS[stain.product_one].name,
+			GameState.PRODUCTS[stain.product_one].name if not stain.product_one.is_empty() else "",
 			CareHints.ACTION_NAMES.get(stain.action_one, ""),
 			GameState.PRODUCTS[stain.product_two].name,
 			CareHints.ACTION_NAMES.get(stain.action_two, ""),
 		]
-		for step in range(4):
+		for step in range(0 if not stain.product_one.is_empty() else 2, 4):
 			var answer: String = answers[step]
 			_expect(not answer.is_empty(), "%s step %d needs a readable answer name" % [stain.name, step + 1])
 			var clue := CareHints.formula_hint(stain, step, CareHints.LEVEL_CLUE, answer)
@@ -415,9 +419,11 @@ func _test_care_hints() -> void:
 		var hints: Dictionary = CareHints.GARMENT_HINTS.get(garment.name, {})
 		_expect(hints.get("sort", []).size() == 3 and hints.get("dry", []).size() == 3 and hints.has("fold"), "%s needs sort, dry and fold hints" % garment.name)
 	for group in GameState.WASH_ORDER:
-		_expect(CareHints.WASH_GROUP_HINTS.get(group, []).size() == 3 and CareHints.WASH_PROGRAM_HINTS.get(group, []).size() == 3, "%s load needs order and program hints" % group)
-		_expect(CareHints.PROGRAM_NOTES.has(GameState.WASH_PROGRAMS[group]), "%s program needs a note" % group)
-	for stain in GameState.STAIN_ATLAS:
+		_expect(CareHints.WASH_GROUP_HINTS.get(group, []).size() == 3, "%s load needs order hints" % group)
+	_expect(CareHints.program_hint(["İpek bluz"], CareHints.LEVEL_CLUE, "Hassas").contains("İpek bluz"), "A delicate load hint should name its delicate pieces")
+	_expect(not CareHints.program_hint([], CareHints.LEVEL_CLUE, "Normal").is_empty(), "A sturdy load needs a hint too")
+	_expect(CareHints.PROGRAM_NOTES.has("normal") and CareHints.PROGRAM_NOTES.has("delicate"), "Both programs need notes")
+	for stain in _all_variants():
 		var steps: Array[String] = CareHints.prep_steps_for(stain.garment)
 		_expect(not steps.is_empty() and steps[-1] == "flip", "%s preparation should end by turning it inside out" % stain.garment)
 		for step_id in steps:
@@ -432,15 +438,15 @@ func _test_drag_drop_contract() -> void:
 
 func _test_dry_fold_and_swipes() -> void:
 	var game := GameState.new()
-	game.order_complexity_tier = 2
+	_full_basket(game)
 	game.phase = GameState.PHASE_DRY
 	_expect(not game.dry_current("flat"), "Shirt should not be dried flat")
-	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 90 and game.dry_index == 0, "Wrong drying should reduce quality without advancing")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.piece_quality[0] == 90 and game.dry_index == 0, "Wrong drying should lower that piece without advancing")
 	for garment in GameState.GARMENTS:
 		_expect(game.dry_current(garment.dry_method), "Care label drying method should work")
 	_expect(game.phase == GameState.PHASE_FOLD, "Drying should advance to folding")
 	_expect(not game.fold_current("down"), "Wrong fold direction should be rejected")
-	_expect(game.hearts == EconomyRules.MAX_LIVES and game.order_quality == 85 and game.fold_step == 0, "Wrong fold should reduce quality without advancing")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.piece_quality[0] == 85 and game.fold_step == 0, "Wrong fold should lower that piece without advancing")
 	_expect(SwipePad.direction_for_delta(Vector2(-60, 5)) == "left", "Horizontal swipe should resolve left")
 	_expect(SwipePad.direction_for_delta(Vector2(3, -60)) == "up", "Vertical swipe should resolve up")
 	_expect(SwipePad.direction_for_delta(Vector2(10, 5)).is_empty(), "Short movement should not count as a swipe")
@@ -461,10 +467,13 @@ func _test_meta_progress_and_save_data() -> void:
 	_expect(not game.buy_product("oxygen_bleach"), "Unaffordable package should be rejected")
 	game.coins = 80
 	game.completed_orders = 5
-	game.order_complexity_tier = 2
+	game.set_order(["white_shirt", "silk_blouse", "jeans", "tshirt", "wool_sweater"], [{"id": "ink", "variant": "silk", "piece": 1}, {"id": "mud", "variant": "denim", "piece": 2}])
+	game.stain_index = 1
+	game.piece_quality.assign([60, 100, 100, 100, 60])
 	game.phase = GameState.PHASE_SORT
-	game.order_quality = 84
 	game.garment_index = 2
+	game.stain_clean_counts = {"coffee": 3}
+	game.recent_order_percents.assign([55, 40])
 	game.support_reward_claimed = true
 	game.product_ad_day = 20000
 	game.product_ads_used = 2
@@ -475,16 +484,18 @@ func _test_meta_progress_and_save_data() -> void:
 	_expect(restored.coins == 80 and restored.stock.salt == 12, "Saved economy should round-trip")
 	_expect(restored.discovered_stains.has("coffee"), "Atlas discoveries should round-trip")
 	_expect(restored.completed_orders == 5, "Order rotation should round-trip")
-	_expect(restored.phase == GameState.PHASE_SORT and restored.order_quality == 84 and restored.garment_index == 2, "In-progress order should round-trip")
+	_expect(restored.phase == GameState.PHASE_SORT and restored.order_percent() == 84 and restored.piece_quality[0] == 60 and restored.garment_index == 2, "In-progress order should round-trip")
+	_expect(restored.order_garments == game.order_garments and restored.order_stains == game.order_stains and restored.stain_index == 1, "The basket and its stained pieces should round-trip")
+	_expect(restored.seen_stains.has("ink:silk") and restored.stain_clean_counts.get("coffee") == 3 and restored.recent_order_percents == [55, 40], "Stain book pages, clean counts and recent results should round-trip")
 	_expect(restored.support_reward_claimed, "One-use support reward state should round-trip")
 	_expect(restored.product_ad_day == 20000 and restored.product_ads_used == 2 and restored.store_revealed, "Daily ad refills and store reveal should round-trip")
 	restored.reset()
 	_expect(restored.coins == 80 and restored.stock.salt == 12, "New basket should preserve meta progress")
 
 func _test_all_stain_formulas() -> void:
-	for index in range(GameState.STAIN_ATLAS.size()):
+	for variant in _all_variants():
 		var game := GameState.new()
-		game.completed_orders = index
+		game.set_order([variant.garment_type], [{"id": variant.id, "variant": variant.variant, "piece": 0}])
 		var stain: Dictionary = game.current_stain()
 		_complete_stain(game)
 		_expect(game.stain_step == GameState.STAIN_COMPLETE, "%s formula should complete" % stain.name)
@@ -524,20 +535,27 @@ func _test_timed_wash_queue_and_upgrades() -> void:
 	_expect(game.side_care_limit() == 4, "A purchased folding shelf should add one staged side-care job")
 
 func _test_quality_lives_and_delivery() -> void:
+	var poor := GameState.new()
+	_full_basket(poor)
+	poor.piece_quality.assign([10, 20, 10, 20, 30])
+	_fold_last_piece(poor)
+	_expect(poor.phase == GameState.PHASE_DELIVERY and poor.last_delivery_accepted and poor.completed_orders == 1, "Every delivery should be accepted; there is no rewash")
+	_expect(poor.last_payment == 0 and poor.coins == 12 and poor.hearts == EconomyRules.MAX_LIVES, "An order below 20 percent pays nothing and costs no life")
+	var partial := GameState.new()
+	_full_basket(partial)
+	partial.piece_quality.assign([100, 50, 100, 100, 100])
+	_fold_last_piece(partial)
+	_expect(partial.last_payment == 30 + 5 + 30, "Fully cleaned pieces pay full price and the rest pay their percent")
+	_expect(partial.receipt().size() == 5 and partial.receipt()[0].stained and partial.receipt()[1].payment == 5, "The receipt should list every piece with its pay")
+	var silk := GameState.new()
+	silk.set_order(["silk_blouse"], [{"id": "ink", "variant": "silk", "piece": 0}])
+	silk.toggle_product("alcohol")
+	_expect(not silk.apply_formula(), "Alcohol must not be accepted on silk")
+	_expect(silk.hearts == EconomyRules.MAX_LIVES - 1 and silk.piece_quality[0] == 100 - EconomyRules.PENALTY_FABRIC_DAMAGE and silk.stock.alcohol == 3, "Fabric damage costs a life, the piece's percent and the dose")
+	silk.toggle_product("vinegar")
+	silk.apply_formula()
+	_expect(silk.hearts == EconomyRules.MAX_LIVES - 1, "Ordinary wrong products must not cost a life")
 	var game := GameState.new()
-	game.order_complexity_tier = 2
-	game.phase = GameState.PHASE_FOLD
-	game.fold_index = GameState.GARMENTS.size() - 1
-	game.order_quality = 40
-	var garment: Dictionary = game.current_folding_garment()
-	for direction in garment.fold:
-		game.fold_current(direction)
-	_expect(not game.last_delivery_accepted and game.last_payment == 0, "Low-quality delivery should be rejected without payment")
-	_expect(game.hearts == 4 and game.completed_orders == 0, "A rejected delivery should consume exactly one life")
-	game.support_reward_claimed = true
-	_expect(game.reset(2000), "A player with remaining lives should retry the same order")
-	_expect(game.hearts == 4 and game.order_quality == 100, "Retry should preserve lives and reset order quality")
-	_expect(game.support_reward_claimed, "Retrying a rejected basket must not renew its one-use ad support")
 	game.hearts = 0
 	game.next_life_at = 2100
 	_expect(not game.reset(2050), "Zero lives should temporarily block a new order")
@@ -597,16 +615,15 @@ func _test_progressive_disclosure() -> void:
 func _test_staged_order_complexity() -> void:
 	var game := GameState.new()
 	_expect(game.active_garments().size() == 1 and game.active_wash_order() == ["white"], "The first guided order should contain one garment and one load")
-	game.order_complexity_tier = 1
+	game.completed_orders = 1
+	game.reset(1000)
 	_expect(game.active_garments().size() == 3 and game.active_wash_order() == ["white", "colored"], "The second order should introduce three garments and two loads")
-	game.order_complexity_tier = 2
-	_expect(game.active_garments().size() == 5 and game.active_wash_order() == GameState.WASH_ORDER, "The third order should unlock the full five-garment, three-load workflow")
-	var next_order := GameState.new()
-	next_order.completed_orders = 1
-	_expect(next_order.reset(1000) and next_order.order_complexity_tier == 1, "Starting the second customer order should raise complexity by one tier")
+	game.completed_orders = 2
+	game.reset(1000)
+	_expect(game.active_garments().size() == 5 and game.active_wash_order() == GameState.WASH_ORDER and game.current_stain().id == "grass", "The third order should unlock the full five-garment, three-load workflow")
 	var legacy := GameState.new()
 	SaveData.apply_dictionary(legacy, {"version": 4, "completed_orders": 0, "phase": GameState.PHASE_SORT, "garment_index": 3})
-	_expect(legacy.order_complexity_tier == 2 and legacy.garment_index == 3, "Older in-progress saves should retain the full legacy order size")
+	_expect(legacy.active_garments().size() == 5 and legacy.garment_index == 3, "Older in-progress saves should retain the full legacy order size")
 
 func _test_learning_wash_boost() -> void:
 	_expect(ProgressionRules.wash_duration_seconds(0) == 15 and ProgressionRules.wash_duration_seconds(1) == 45 and ProgressionRules.wash_duration_seconds(2) == 90, "Learning orders should use short, gradually longer washes")
@@ -624,7 +641,7 @@ func _test_learning_wash_boost() -> void:
 	_expect(game.phase == GameState.PHASE_DRY, "The first guided wash should finish in fifteen seconds")
 	var veteran := GameState.new()
 	veteran.completed_orders = 3
-	veteran.order_complexity_tier = 2
+	_full_basket(veteran)
 	veteran.phase = GameState.PHASE_WASH
 	veteran.select_wash_group("white", now)
 	veteran.run_wash_program("normal", now)
@@ -662,9 +679,9 @@ func _test_daily_product_ads_and_store() -> void:
 
 func _test_localization_and_settings() -> void:
 	Localization.set_language("tr")
-	_expect(Localization.text("Başla") == "Başla", "Turkish must not fall back to the English table")
+	_expect(Localization.text("Oynamaya başla") == "Oynamaya başla", "Turkish must not fall back to the English table")
 	Localization.set_language("en")
-	_expect(Localization.text("Başla") == "Start" and Localization.text("Kahve") == "Coffee", "English should translate UI and data text")
+	_expect(Localization.text("Oynamaya başla") == "Start playing" and Localization.text("Kahve") == "Coffee", "English should translate UI and data text")
 	_expect(CareHints.stain_principle("coffee").begins_with("Dried coffee"), "Hints should be translated when returned")
 	Localization.set_language("tr")
 	var messages: Dictionary = EnglishMessages.MESSAGES
@@ -682,8 +699,8 @@ func _test_localization_and_settings() -> void:
 				continue
 			_expect(messages.has(key), "%s: missing English text for \"%s\"" % [file_name, key])
 	var data_keys: Array = []
-	for stain in GameState.STAIN_ATLAS:
-		data_keys.append_array([stain.name, stain.garment, stain.warning])
+	for stain in _all_variants():
+		data_keys.append_array([stain.name, stain.garment, stain.warning, stain.variant_label, CareHints.principle_for(stain)])
 	for product in GameState.PRODUCTS.values():
 		data_keys.append(product.name)
 	for garment in GameState.GARMENTS:
@@ -691,10 +708,12 @@ func _test_localization_and_settings() -> void:
 	data_keys.append_array(GameState.STAIN_ACTIONS.values())
 	for table in [CareHints.PRODUCT_NOTES, CareHints.ACTION_NOTES, CareHints.ACTION_NAMES]:
 		data_keys.append_array(table.values())
-	for hint in CareHints.STAIN_HINTS.values():
+	for hint in CareHints.STAIN_HINTS.values() + CareHints.VARIANT_HINTS.values():
 		data_keys.append(hint.principle)
-		for step in hint.steps:
+		for step in hint.get("steps", []):
 			data_keys.append_array([step.clue, step.nudge, step.why])
+	data_keys.append_array(CareHints.DELICATE_LOAD_HINTS + CareHints.STURDY_LOAD_HINTS)
+	data_keys.append_array(ProgressionRules.STAGE_NAMES)
 	for key in data_keys:
 		_expect(messages.has(key), "Missing English text for data \"%s\"" % key)
 	var all_sources := ""
@@ -727,7 +746,7 @@ func _test_notification_plan() -> void:
 	service.persist = false
 	var game := GameState.new()
 	game.completed_orders = 3
-	game.order_complexity_tier = 2
+	_full_basket(game)
 	game.phase = GameState.PHASE_WASH
 	game.select_wash_group("white", 1000)
 	game.run_wash_program("normal", 1000)
@@ -765,7 +784,7 @@ func _test_dev_tools() -> void:
 	_expect(game.product_ads_left(1000) == EconomyRules.PRODUCT_AD_DAILY_LIMIT, "Dev should renew daily ad refills")
 	DevTools.apply_boosts(game, true, true, true)
 	game.completed_orders = 3
-	game.order_complexity_tier = 2
+	_full_basket(game)
 	game.phase = GameState.PHASE_WASH
 	game.select_wash_group("white", 1000)
 	game.run_wash_program("normal", 1000)
@@ -786,7 +805,9 @@ func _test_dev_tools() -> void:
 	DevTools.apply_boosts(game, false, false, false)
 	_expect(game.dev_wash_seconds == 0 and not game.dev_infinite_lives and not game.dev_infinite_stock, "Boosts should switch off")
 	DevTools.jump_to_stage(game, 1)
-	_expect(game.completed_orders == 1 and game.order_complexity_tier == 1 and game.phase == GameState.PHASE_FORMULA, "Jumping to a stage should start an order sized for it")
+	_expect(game.completed_orders == 1 and game.active_garments().size() == 3 and game.phase == GameState.PHASE_FORMULA, "Jumping to a stage should start an order sized for it")
+	DevTools.jump_to_stage(game, ProgressionRules.STAGE_UZMAN)
+	_expect(game.completed_orders == 15 and game.active_garments().size() == 6 and game.order_stains.size() >= 2, "Jumping to Uzman should start a six-piece order with several stains")
 	DevTools.discover_all_stains(game)
 	DevTools.max_stations(game)
 	_expect(game.discovered_stains.size() == GameState.STAIN_ATLAS.size() and game.machine_slots == EconomyRules.station_limit("machine"), "Dev should unlock the atlas and stations")
@@ -922,6 +943,129 @@ func _settle_view_swap() -> void:
 	# View swaps fade out before rendering the new view.
 	for _frame in range(40):
 		await process_frame
+
+func _test_orders_and_difficulty() -> void:
+	_expect(ProgressionRules.stage_for(2) == 2 and ProgressionRules.stage_for(3) == ProgressionRules.STAGE_KESIF and ProgressionRules.stage_for(8) == ProgressionRules.STAGE_USTA and ProgressionRules.stage_for(20) == ProgressionRules.STAGE_UZMAN, "The ladder should run from onboarding to Uzman")
+	var seen: Array = ["coffee:dried", "wine:fresh", "grass:denim"]
+	var first := OrderGenerator.generate(3, 42, seen, {})
+	_expect(first == OrderGenerator.generate(3, 42, seen, {}), "The same seed should build the same order")
+	_expect(first.stains.size() == 1 and first.stains[0].id == "oil", "Keşif should introduce the next unseen stain")
+	for seed in range(30):
+		var order := OrderGenerator.generate(15, seed, ["coffee:dried", "wine:fresh", "grass:denim", "oil:cotton", "ink:cotton", "mud:denim", "sweat:cotton", "rust:cotton"], {})
+		_expect(order.garments.size() == 6 and order.stains.size() >= 2 and order.stains.size() <= 3, "Uzman orders should hold six pieces and two or three stains")
+		for entry in order.stains:
+			var variant: Dictionary = StainCatalog.variant(entry.id, entry.variant)
+			_expect(order.garments[entry.piece] == variant.garment_type, "A stained piece must be in the basket as the garment its stain needs")
+	var favored := 0
+	for seed in range(60):
+		var order := OrderGenerator.generate(8, seed, ["coffee:dried", "wine:fresh", "grass:denim", "oil:cotton", "ink:cotton", "mud:denim", "sweat:cotton", "rust:cotton"], {"coffee": 20, "wine": 20, "grass": 20, "oil": 20, "ink": 20, "mud": 20, "sweat": 20})
+		for entry in order.stains:
+			if entry.id == "rust":
+				favored += 1
+	_expect(favored > 30, "Stains cleaned the fewest times should come back most often")
+	var game := GameState.new()
+	game.completed_orders = 8
+	game.set_order(["silk_blouse", "white_shirt", "jeans", "tshirt", "wool_sweater"], [{"id": "ink", "variant": "silk", "piece": 0}, {"id": "mud", "variant": "denim", "piece": 2}])
+	var products: Array[String] = game.formula_product_options()
+	_expect(products.size() == 10 and products.has("glycerin") and products == game.formula_product_options(), "Product choices should be complete and stable for the same order")
+	var actions: Array[String] = game.formula_action_options()
+	_expect(actions.size() == 4 and not actions.has("hot_water"), "Usta should offer four moves without the hot-water trap")
+	game.completed_orders = 15
+	_expect(game.formula_action_options().size() == 4, "Uzman should keep four move choices")
+	game.completed_orders = 1
+	game.set_order(["silk_blouse"], [{"id": "ink", "variant": "silk", "piece": 0}])
+	_expect(game.formula_product_options().size() == 6, "Temel Bakım should show six products")
+	game.completed_orders = 8
+	_expect(game.product_options_for(game.current_stain(), GameState.STAIN_PRODUCT_ONE, 3, true, 1).has("alcohol"), "From Usta on, harsh products should tempt the player on silk")
+	var multi := GameState.new()
+	multi.set_order(["white_shirt", "jeans", "tshirt"], [{"id": "coffee", "variant": "fresh", "piece": 0}, {"id": "mud", "variant": "denim", "piece": 1}])
+	_expect(multi.stain_step == GameState.STAIN_PRODUCT_TWO, "A one-step stain should start at its only product")
+	_complete_stain(multi)
+	multi.continue_from_formula()
+	_expect(multi.flip_garment() and multi.phase == GameState.PHASE_FORMULA and multi.current_stain().id == "mud", "After preparing one stained piece the next stain should come to the table")
+	_complete_stain(multi)
+	multi.continue_from_formula()
+	_expect(multi.flip_garment() and multi.phase == GameState.PHASE_SORT, "The last stained piece should lead to sorting")
+	_expect(multi.seen_stains.has("coffee:fresh") and multi.seen_stains.has("mud:denim") and multi.stain_clean_counts.get("mud") == 1, "Every stain met should open its book page and count its clean")
+	var hot := GameState.new()
+	hot.set_order(["white_shirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+	hot.toggle_product("glycerin")
+	hot.apply_formula()
+	hot.perform_stain_action("hot_water")
+	_expect(hot.piece_quality[0] == 100 - EconomyRules.PENALTY_HOT_WATER, "Hot water should cost more than an ordinary wrong move")
+	var struggling := GameState.new()
+	struggling.completed_orders = 8
+	struggling.recent_order_percents.assign([40, 55])
+	struggling.reset(1000)
+	_expect(struggling.order_assist and struggling.formula_action_options().size() == 3, "Two weak orders in a row should quietly ease the next order")
+	struggling.recent_order_percents.assign([40, 90])
+	struggling.reset(1000)
+	_expect(not struggling.order_assist, "A good order should switch the help off again")
+	var mixed := GameState.new()
+	mixed.set_order(["white_shirt", "tshirt", "silk_blouse"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+	_expect(mixed.load_program("colored") == "delicate", "A load with silk needs the delicate program")
+	mixed.set_order(["white_shirt", "tshirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+	_expect(mixed.load_program("colored") == "normal", "A colored load without delicate pieces takes the normal program")
+
+func _test_stain_book_ui() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	main.game.completed_orders = 4
+	main.game.reset(1000)
+	main.active_view = "game"
+	main._render()
+	await _settle_ui()
+	_expect(not _has_recommended_tile(main.task_actions), "After the guided order, answers must not be highlighted up front")
+	main._open_book_page()
+	await _settle_ui()
+	var stain: Dictionary = main.game.current_stain()
+	_expect(main.modal_overlay.visible and _has_text(main.modal_stack, main.tr(stain.name)), "The book should open on the current stain's page")
+	main.modal_overlay.hide()
+	main.game.discovered_stains.append("coffee")
+	main.active_view = "atlas"
+	main._render()
+	await _settle_ui()
+	_expect(_has_text(main.content, main.tr("Kapalı sayfa · Bu lekeyle karşılaşınca açılır.")), "Stains never met should stay as closed pages")
+	viewport.queue_free()
+
+func _has_text(node: Node, text: String) -> bool:
+	if (node is Label or node is Button) and node.text.contains(text):
+		return true
+	for child in node.get_children():
+		if _has_text(child, text):
+			return true
+	return false
+
+func _has_recommended_tile(node: Node) -> bool:
+	if node is Button and node.has_theme_stylebox_override("normal"):
+		var style := node.get_theme_stylebox("normal") as StyleBoxFlat
+		if style != null and style.border_color == Color("#5f9678") and style.border_width_left == 4:
+			return true
+	for child in node.get_children():
+		if _has_recommended_tile(child):
+			return true
+	return false
+
+func _all_variants() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for stain in StainCatalog.STAINS:
+		for option in stain.variants:
+			result.append(StainCatalog.variant(stain.id, option.id))
+	return result
+
+func _full_basket(game) -> void:
+	game.set_order(StainCatalog.garment_ids(), [{"id": "coffee", "variant": "dried", "piece": 0}])
+
+func _fold_last_piece(game) -> void:
+	game.phase = GameState.PHASE_FOLD
+	game.fold_index = game.active_garments().size() - 1
+	for direction in game.current_folding_garment().fold:
+		game.fold_current(direction)
 
 func _complete_stain(game) -> void:
 	var stain: Dictionary = game.current_stain()

@@ -4,9 +4,23 @@ extends RefCounted
 const MAX_LIVES := 5
 const LIFE_REGEN_SECONDS := 30 * 60
 const WASH_DURATION_SECONDS := 5 * 60
-const BAD_DELIVERY_THRESHOLD := 60
-const BASE_ORDER_PAYMENT := 60
-const PERFECT_ORDER_BONUS := 10
+# Every delivery is accepted. Each piece pays its price times its care percent;
+# an order whose average percent is below MIN_PAID_ORDER_PERCENT pays nothing.
+const STAINED_PIECE_PRICE := 30
+const CLEAN_PIECE_PRICE := 10
+const MIN_PAID_ORDER_PERCENT := 20
+# Care mistakes lower the percent of the piece they happen to.
+const PENALTY_WRONG_PRODUCT := 5
+const PENALTY_WRONG_MOVE := 8
+const PENALTY_HOT_WATER := 12
+const PENALTY_FABRIC_DAMAGE := 15
+const PENALTY_WRONG_BASKET := 12
+const PENALTY_WASH_ORDER := 15
+const PENALTY_WRONG_PROGRAM := 18
+const PENALTY_WRONG_DRYING := 10
+const PENALTY_WRONG_FOLD := 5
+# Two orders in a row below this quietly ease the next order.
+const ASSIST_BELOW_PERCENT := 60
 const REWARDED_AD_COOLDOWN_SECONDS := 10 * 60
 # A product that runs out can be refilled with one dose per rewarded ad, this
 # many times per local calendar day; after that the player is sent to the store.
@@ -51,14 +65,27 @@ static func local_day(unix_time: int) -> int:
 	var bias_minutes := int(Time.get_time_zone_from_system().get("bias", 0))
 	return floori((unix_time + bias_minutes * 60) / 86400.0)
 
-static func payment_for_quality(quality: int) -> int:
-	var safe_quality := clampi(quality, 0, 100)
-	if safe_quality < BAD_DELIVERY_THRESHOLD:
+static func piece_price(stained: bool) -> int:
+	return STAINED_PIECE_PRICE if stained else CLEAN_PIECE_PRICE
+
+static func piece_payment(price: int, percent: int) -> int:
+	return roundi(price * clampi(percent, 0, 100) / 100.0)
+
+static func average_percent(percents: Array) -> int:
+	if percents.is_empty():
+		return 100
+	var total := 0
+	for percent in percents:
+		total += int(percent)
+	return roundi(float(total) / percents.size())
+
+static func order_payment(prices: Array, percents: Array) -> int:
+	if average_percent(percents) < MIN_PAID_ORDER_PERCENT:
 		return 0
-	var payment := roundi(BASE_ORDER_PAYMENT * safe_quality / 100.0)
-	if safe_quality == 100:
-		payment += PERFECT_ORDER_BONUS
-	return payment
+	var total := 0
+	for index in range(mini(prices.size(), percents.size())):
+		total += piece_payment(int(prices[index]), int(percents[index]))
+	return total
 
 static func upgrade_cost(station_id: String, current_slots: int) -> int:
 	if not STATION_UPGRADE_COSTS.has(station_id):

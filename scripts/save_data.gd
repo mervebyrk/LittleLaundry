@@ -1,8 +1,10 @@
 class_name LaundrySaveData
 extends RefCounted
 
+const StainCatalog = preload("res://scripts/stain_catalog.gd")
+
 const SAVE_PATH := "user://little_laundry_save.json"
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
 
 static func to_dictionary(game) -> Dictionary:
 	return {
@@ -11,7 +13,15 @@ static func to_dictionary(game) -> Dictionary:
 		"stock": game.stock.duplicate(true),
 		"discovered_stains": game.discovered_stains.duplicate(),
 		"completed_orders": game.completed_orders,
-		"order_complexity_tier": game.order_complexity_tier,
+		"order_seed": game.order_seed,
+		"order_garments": game.order_garments.duplicate(),
+		"order_stains": game.order_stains.duplicate(true),
+		"stain_index": game.stain_index,
+		"piece_quality": game.piece_quality.duplicate(),
+		"order_assist": game.order_assist,
+		"seen_stains": game.seen_stains.duplicate(),
+		"stain_clean_counts": game.stain_clean_counts.duplicate(),
+		"recent_order_percents": game.recent_order_percents.duplicate(),
 		"phase": game.phase,
 		"hearts": game.hearts,
 		"next_life_at": game.next_life_at,
@@ -49,14 +59,13 @@ static func to_dictionary(game) -> Dictionary:
 static func apply_dictionary(game, data: Dictionary) -> void:
 	game.coins = maxi(0, int(data.get("coins", game.coins)))
 	game.completed_orders = maxi(0, int(data.get("completed_orders", game.completed_orders)))
-	game.order_complexity_tier = clampi(int(data.get("order_complexity_tier", 2)), 0, 2)
+	_apply_order(game, data)
 	var valid_phases := [game.PHASE_FORMULA, game.PHASE_PREPARE, game.PHASE_SORT, game.PHASE_WASH, game.PHASE_DRY, game.PHASE_FOLD, game.PHASE_DELIVERY]
 	var saved_phase := str(data.get("phase", game.phase))
 	if saved_phase in valid_phases:
 		game.phase = saved_phase
 	game.hearts = clampi(int(data.get("hearts", game.hearts)), 0, game.EconomyRules.MAX_LIVES)
 	game.next_life_at = maxi(0, int(data.get("next_life_at", game.next_life_at)))
-	game.order_quality = clampi(int(data.get("order_quality", game.order_quality)), 0, 100)
 	game.order_mistakes = maxi(0, int(data.get("order_mistakes", game.order_mistakes)))
 	game.last_payment = maxi(0, int(data.get("last_payment", game.last_payment)))
 	game.last_delivery_accepted = bool(data.get("last_delivery_accepted", game.last_delivery_accepted))
@@ -111,7 +120,66 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	for stain_id in saved_stains:
 		if _is_known_stain(game, str(stain_id)) and not game.discovered_stains.has(str(stain_id)):
 			game.discovered_stains.append(str(stain_id))
+	_apply_stain_memory(game, data)
 	game.refresh_time()
+
+# Restores the basket. Saves from before per-piece orders are rebuilt from
+# their size tier and the old one-stain rotation.
+static func _apply_order(game, data: Dictionary) -> void:
+	var garments: Array = []
+	for value in data.get("order_garments", []):
+		if not StainCatalog.garment(str(value)).is_empty():
+			garments.append(str(value))
+	var stains: Array = []
+	for value in data.get("order_stains", []):
+		if value is Dictionary and StainCatalog.has_variant(str(value.get("id", "")), str(value.get("variant", ""))):
+			var piece := int(value.get("piece", -1))
+			if piece >= 0 and piece < garments.size():
+				stains.append({"id": str(value.id), "variant": str(value.variant), "piece": piece})
+	if garments.is_empty() or stains.is_empty():
+		var tier := clampi(int(data.get("order_complexity_tier", 2)), 0, 2)
+		garments = StainCatalog.garment_ids().slice(0, [1, 3, 5][tier])
+		var legacy_id: String = StainCatalog.STAINS[game.completed_orders % StainCatalog.STAINS.size()].id
+		var legacy_variant := StainCatalog.default_variant(legacy_id)
+		var legacy_piece := maxi(0, garments.find(StainCatalog.variant(legacy_id, legacy_variant).garment_type))
+		stains = [{"id": legacy_id, "variant": legacy_variant, "piece": legacy_piece}]
+	game.order_seed = int(data.get("order_seed", game.order_seed))
+	game.set_order(garments, stains)
+	game.stain_index = clampi(int(data.get("stain_index", 0)), 0, stains.size() - 1)
+	var legacy_quality := clampi(int(data.get("order_quality", 100)), 0, 100)
+	var saved_quality: Array = data.get("piece_quality", [])
+	for index in range(game.piece_quality.size()):
+		game.piece_quality[index] = clampi(int(saved_quality[index]), 0, 100) if index < saved_quality.size() else legacy_quality
+	game.order_quality = game.order_percent()
+	game.order_assist = bool(data.get("order_assist", false))
+
+static func _apply_stain_memory(game, data: Dictionary) -> void:
+	game.seen_stains.clear()
+	for value in data.get("seen_stains", []):
+		var parts := str(value).split(":")
+		if parts.size() == 2 and StainCatalog.has_variant(parts[0], parts[1]) and not game.seen_stains.has(str(value)):
+			game.seen_stains.append(str(value))
+	# Older saves only remember cleaned stains; the current stain is always met.
+	var met: Array = game.discovered_stains.duplicate()
+	for stain_id in met:
+		if not game.seen_stain_ids().has(stain_id):
+			game.seen_stains.append(StainCatalog.variant_key(stain_id, StainCatalog.default_variant(stain_id)))
+	var current: Dictionary = game.current_stain()
+	var current_key := StainCatalog.variant_key(current.id, current.variant)
+	if not game.seen_stains.has(current_key):
+		game.seen_stains.append(current_key)
+	game.stain_clean_counts.clear()
+	var saved_counts: Variant = data.get("stain_clean_counts", {})
+	if saved_counts is Dictionary:
+		for stain_id in saved_counts:
+			if _is_known_stain(game, str(stain_id)):
+				game.stain_clean_counts[str(stain_id)] = maxi(0, int(saved_counts[stain_id]))
+	for stain_id in game.discovered_stains:
+		if not game.stain_clean_counts.has(stain_id):
+			game.stain_clean_counts[stain_id] = 1
+	game.recent_order_percents.clear()
+	for value in data.get("recent_order_percents", []):
+		game.recent_order_percents.append(clampi(int(value), 0, 100))
 
 static func save_to_disk(game) -> bool:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)

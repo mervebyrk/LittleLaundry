@@ -14,15 +14,15 @@ Mevcut prototip şu akışı baştan sona oynatır:
 6. Yönlü sürükleme hareketleriyle kuruyan parçaları katlama
 7. Parça bazlı teslim fişi ve ödeme
 
-Yanlış karışımlar doz harcar; bakım hataları sipariş kalitesini düşürür. Yalnızca kalite kontrolünden geçmeyen teslimat bir can götürür. Oyun kuralları `little_laundry_oyun_akisi.docx` belgesindeki güncel tasarımdan alınmıştır.
+Her parçanın kendi temizlik yüzdesi vardır; bakım hataları o parçanın yüzdesini ve ücretini düşürür. Teslimat geri çevrilmez: tam temizlenen parça tam ücret alır, diğerleri yüzdesi kadar alır, %20'nin altındaki sipariş ödeme almaz. Can yalnız ipek ya da yünde alkol veya limon kullanılınca gider. Oyun kuralları `little_laundry_oyun_akisi.docx` belgesindeki güncel tasarımdan alınmıştır.
 
 Meta ilerleme de kullanılabilir durumdadır:
 
-- Çözülen lekelerin formüllerini saklayan Leke Atlası
-- Teslimden sonra kahve, şarap, çim, yağ, mürekkep, çamur, ter sarısı ve pas arasında ilerleyen sipariş rotasyonu
+- Karşılaşılan lekelerin çıkarma sırlarını tutan, bakım ekranından da açılabilen Leke Kitabı
+- Tohumlu sipariş üretici: Keşif'te her siparişte yeni leke, sonra en az temizlenen lekeler; taze/kurumuş/sabitlenmiş ve kumaşa göre değişen leke varyantları
 - On ürünün paket fiyatı, doz miktarı ve iki paketlik raf sınırıyla Temizlik Dolabı
 - Altın, ürün stokları ve keşfedilmiş lekeler için yerel JSON kayıt sistemi
-- Beş can, ücretsiz zamanlı can yenileme ve düşük kaliteli siparişi yeniden hazırlama
+- Beş can ve ücretsiz zamanlı can yenileme; can yalnız kumaş hasarında gider
 - Uygulama kapalıyken de ilerleyen beş dakikalık, zaman damgalı makine işleri
 - Makine çalışırken tamamlanabilen, stok tüketip altın kazandıran sınırlı hızlı leke işleri
 - Altınla açılan makine, askı alanı ve katlama rafı kapasitesi
@@ -60,12 +60,12 @@ Geliştirme sürümünde (editörden çalıştırınca) üst çubukta **DEV** d�
 Her adım ilk HTML tasarımındaki kalıbı izler: küçük üst gösterge, büyük kıyafet sahnesi, kısa yönerge ve o işe ait araçlar. Ana eylem görünür kalır; ayrıntılı açıklamalar `?` ile açılır.
 
 - Ana ekran kıyafetsiz bir çamaşırhane girişidir: sade oda çizimi ve tek belirgin “Oynamaya başla / Devam et / Fişi aç” eylemi bulunur
-- Atlas, Dolap ve Çamaşır Odası ana ekranda üç küçük bağlantıdır; kilitli alanlar açılma şartını gösterir, bakım sırasında oda menüsü gizlenir
+- Leke Kitabı, Dolap ve Çamaşır Odası ana ekranda üç küçük bağlantıdır; kilitli alanlar açılma şartını gösterir, bakım sırasında oda menüsü gizlenir
 - Geri düğmesi siparişi kaybetmeden ana ekrana döner; “Devam et” aynı adıma götürür
 - Leke bakımında ürün seçimi ve hareket ayrı gösterilir; hazırlıkta yalnız yapılacak işlem açılır
 - `?` düğmesi doğru yöntemi ve nedenini açıklar. Yardım almak kaliteyi düşürmez
-- İlk sipariş rehberlidir ve doğru seçimi baştan gösterir; Atlas'ta kayıtlı lekelerin formülü de doğrudan görünür
-- Sipariş iş yükü de kademelidir: ilkinde 1 parça/1 yük, ikincide 3 parça/2 yük, üçüncüden sonra 5 parça/3 yük
+- Yalnız ilk sipariş rehberlidir ve doğru seçimi baştan gösterir; sonrasında sıkışan oyuncu Leke Kitabı'na bakar
+- Sipariş iş yükü kademelidir: 1 → 3 → 5 parça; Keşif, Usta ve Uzman aşamalarında 1'den 3'e kadar lekeli parça, kumaş tuzakları ve yükün içeriğine göre değişen yıkama programı (ayrıntılar `docs/game-rules.md`)
 - Öğrenme siparişlerinde makine hızlandırılmış çalışır: yük başına 15 sn, 45 sn ve 90 sn; dördüncü siparişten itibaren normal 5 dakika
 - Hazırlıkta cep, kapama ve ters çevirme adımları nedenleriyle birlikte tek tek yapılır
 - Leke çıkınca ve teslimde kısa sonuç görünür; formül ve “neden işe yaradı?” açıklaması yardımda kalır

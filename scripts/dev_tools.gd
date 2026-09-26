@@ -48,17 +48,22 @@ static func discover_all_stains(game) -> void:
 	for stain in game.STAIN_ATLAS:
 		if not game.discovered_stains.has(stain.id):
 			game.discovered_stains.append(stain.id)
-	_done(game, "Geliştirici: tüm lekeler Atlas'ta.")
+		game.stain_clean_counts[stain.id] = maxi(1, int(game.stain_clean_counts.get(stain.id, 0)))
+		for option in stain.variants:
+			var key: String = "%s:%s" % [stain.id, option.id]
+			if not game.seen_stains.has(key):
+				game.seen_stains.append(key)
+	_done(game, "Geliştirici: Leke Kitabı'nın tüm sayfaları açık.")
 
-# Jumps to a progression stage (0 = first guided order ... 3 = mastery) and
-# starts a fresh order sized for it. The running order is discarded.
+# Jumps to a stage on the progression ladder (0 = first guided order,
+# 5 = Uzman) and starts a fresh order for it. The running order is discarded.
 static func jump_to_stage(game, stage: int) -> void:
-	game.completed_orders = clampi(stage, 0, ProgressionRules.STAGE_NAMES.size() - 1)
+	game.completed_orders = ProgressionRules.STAGE_STARTS[clampi(stage, 0, ProgressionRules.STAGE_STARTS.size() - 1)]
 	game.wash_queue.jobs.clear()
 	game.last_delivery_accepted = true
 	game.hearts = maxi(1, game.hearts)
 	game.reset()
-	_done(game, "Geliştirici: aşama %s." % ProgressionRules.STAGE_NAMES[game.completed_orders])
+	_done(game, "Geliştirici: aşama %s." % ProgressionRules.STAGE_NAMES[ProgressionRules.stage_for(game.completed_orders)])
 
 # Overwrites every saved field with a brand-new game, as if the save were deleted.
 static func reset_progress(game) -> void:

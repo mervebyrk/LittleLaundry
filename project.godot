@@ -23,12 +23,12 @@ window/size/window_height_override=844
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[internationalization]
+
+locale/fallback="tr"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.965, 0.941, 0.886, 1)
-
-[internationalization]
-
-locale/fallback="tr"

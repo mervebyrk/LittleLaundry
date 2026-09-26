@@ -4,8 +4,8 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 
 ## Tasarım ilkeleri
 
-- Oyun yanlış dokunuşu canla cezalandırmaz. Hatalar sipariş kalitesini düşürür; yalnızca kalite kontrolünden geçmeyen teslimat bir can götürür.
-- Bekleme süresi tek başına baskı aracı değildir. Makine çalışırken yan leke işleri, dolap ve atlas kullanılabilir.
+- Oyun yanlış dokunuşu canla cezalandırmaz. Hatalar yalnız ilgili parçanın yüzdesini ve ücretini düşürür; can yalnız kumaş hasarında (ipek/yünde alkol ya da limon) gider.
+- Bekleme süresi tek başına baskı aracı değildir. Makine çalışırken yan leke işleri, dolap ve Leke Kitabı kullanılabilir.
 - Ödül, fiyat ve süre işlemden önce görünür. Sahte indirim, geri sayımlı baskı, zorunlu reklam ve yanlışlıkla satın alma alanı yoktur.
 - Satın alınan sanal para zaman aşımına uğramaz. Gerçek para karşılığı yalnızca platform mağazasının yerelleştirilmiş fiyatı gösterilir.
 - Reklam ödülü yalnızca reklam sağlayıcısının tamamlanma callback'i sonrasında verilir; UI doğrudan ödül veremez.
@@ -17,7 +17,7 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 2. Her yük gerçek zaman damgasıyla beş dakika yıkanır. Uygulama kapanıp açılsa da kalan süre kayıtlı bitiş zamanından hesaplanır. İlk üç öğrenme siparişinde makine hızlandırılmış çalışır (bkz. Kademeli öğretim).
 3. Bir makine üç yükü sırayla yaklaşık 15 dakikada, iki makine yaklaşık 10 dakikada, üç makine yaklaşık 5 dakikada tamamlayabilir.
 4. Makine çalışırken başlangıçta iki hızlı leke işi alınabilir. Her ek askı veya katlama rafı, sipariş sırasında bekletilebilen yan işi bir artırır. Her iş iki ürün dozu tüketir ve tamamlanınca 12 altın verir.
-5. Teslimat kalitesi 60'ın altındaysa sipariş reddedilir, ödeme yapılmaz ve bir can gider. 60 ve üzeri siparişler kaliteyle orantılı ödeme alır; kusursuz sipariş 70 altın verir.
+5. Teslimat her zaman kabul edilir. Lekeli parça 30, temiz parça 10 altındır; her parça yüzdesi kadar öder, tam temizlenen parça tam ücret alır. Siparişin ortalama temizliği %20'nin altındaysa ödeme yapılmaz. 5 parçalık, 1 lekeli kusursuz sipariş 70; 6 parçalık, 2 lekeli kusursuz sipariş 100 altın getirir.
 6. Altınla ürün paketi ve kalıcı istasyon kapasitesi alınır. Gerekli ürün bittiğinde günde 3 kez reklamla 1 doz alınabilir; reklam sağlayıcısı yoksa aynı hak ücretsiz yardım olarak verilir. Haklar ertesi gün yenilendiği için stok bitmesi kalıcı kilit oluşturmaz.
 
 ## Başlangıç dengesi
@@ -29,7 +29,7 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 | Askı alanı | 2 | 6 | 120 / 220 / 360 / 520 altın |
 | Katlama rafı | 1 | 4 | 180 / 360 / 700 altın |
 | Hızlı bakım | Sipariş başına 2 | Sipariş başına 9 | Her askı/raf +1 kapasite; iş başına +12 altın, 2 doz tüketir |
-| Ana sipariş | kaliteye bağlı | 70 altın | 60 altı reddedilir |
+| Sipariş ödemesi | parça yüzdesine bağlı | lekeli parça 30, temiz parça 10 | Ortalama %20 altında 0 |
 
 Makine yükseltmesi gerçek süre avantajı sağlar. Askı ve katlama yükseltmeleri yan müşteri işi kapasitesini hemen büyütür. Tam eşzamanlı sipariş yönetimi için sonraki teknik adım, siparişleri ayrı kimliklerle `leke → yıkama → kurutma → katlama` istasyonları arasında taşıyan kuyruktur.
 
@@ -87,7 +87,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 - İki sipariş sonrası: tam beş giysi ve üç renk yükü; Çamaşır Odası, kapasite yükseltmeleri ve makine çalışırken hızlı bakım işleri açıklanır.
 - Üç sipariş sonrası: isteğe bağlı mağaza/reklam teklifleri ve tam ürün kataloğu gösterilir.
 - Öğrenme hızlandırması: yıkama yük başına ilk siparişte 15 sn, ikincide 45 sn, üçüncüde 90 sn sürer ve ekranda “normalde 5 dk” etiketi görünür. Oyuncu gerçek geri sayımı görür ama beklemekten sıkılmaz; dördüncü siparişten itibaren tam beş dakikalık yıkama başlar.
-- Atlas erken aşamada yalnız öğrenilmiş formülleri ve tek bir sonraki gizemi gösterir; bütün leke kataloğunu başlangıçta açmaz.
+- Leke Kitabı yalnız karşılaşılan lekelerin sayfalarını açar; diğerleri kapalı sayfa olarak durur. Öğretimden sonraki zorluk kademeleri `docs/game-rules.md` belgesindedir.
 
 Arayüzde başlık, açıklama ve düğmeler için Türkçe karakter destekli Nunito değişken fontu kullanılır. Oda sekmeleri kısa bir solma geçişiyle değişir; açılmamış odaların sekmeleri gösterilmez.
 
