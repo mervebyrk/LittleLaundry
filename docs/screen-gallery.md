@@ -30,7 +30,7 @@ Aşağıdaki yeni görüntüler ekipmanlar satın alınmış, istasyon kapasitel
 | Alan | Yeni önizleme |
 | --- | --- |
 | Lamba, çekmece ve minderli bakım masası | [Bakım alanı](previews/stations-station-care.png) |
-| Üç makine; ikisi çalışıyor, biri boş | [Yıkama alanı](previews/stations-station-wash.png) |
+| Sabit makine ve kalan süreleri görünen iki kiralık makine; ikisi çalışıyor, biri boş | [Yıkama alanı](previews/stations-station-wash.png) |
 | Altı askı yeri ve tamamlanan parçalar | [Kurutma alanı](previews/stations-station-dry.png) |
 | Dört raf gözü ve katlama masası | [Katlama alanı](previews/stations-station-fold.png) |
 

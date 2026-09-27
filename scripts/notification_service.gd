@@ -43,7 +43,9 @@ func plan_for(game, now: int) -> Array[Dictionary]:
 			if game.wash_index >= game.active_wash_order().size():
 				plan.append({"id": WASH_READY_ID, "title": tr("Çamaşırlar hazır"), "body": tr("Yıkama bitti. Parçaları kurutmaya geçebilirsin."), "fire_at": finish_times.max()})
 			else:
-				plan.append({"id": WASH_READY_ID, "title": tr("Makine boşaldı"), "body": tr("Sıradaki sepeti yıkamaya başlatabilirsin."), "fire_at": finish_times.min()})
+				var frees_at: int = game.wash_queue.frees_up_at(now)
+				if frees_at > 0:
+					plan.append({"id": WASH_READY_ID, "title": tr("Makine boşaldı"), "body": tr("Sıradaki sepeti yıkamaya başlatabilirsin."), "fire_at": frees_at})
 	if game.hearts < EconomyRules.MAX_LIVES and game.next_life_at > now:
 		var full_at: int = game.next_life_at + (EconomyRules.MAX_LIVES - game.hearts - 1) * EconomyRules.LIFE_REGEN_SECONDS
 		plan.append({"id": LIVES_FULL_ID, "title": tr("Canların doldu"), "body": tr("Beş canın hazır; yeni bir siparişe başlayabilirsin."), "fire_at": full_at})

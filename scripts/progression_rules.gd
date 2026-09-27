@@ -23,7 +23,7 @@ const STAGE_PIECES := [1, 3, 5, 5, 5, 6]
 const STAGE_STAINED := [[1, 1], [1, 1], [1, 1], [1, 1], [1, 2], [2, 3]]
 
 # Learning orders run on a boosted machine: the player still sees a real
-# countdown, but waits grow gradually before the full five-minute wash.
+# countdown, but waits grow gradually before the full wash.
 const LEARNING_WASH_SECONDS := [15, 45, 90]
 
 static func stage_for(completed_orders: int) -> int:

@@ -99,18 +99,13 @@ func _draw_machine() -> void:
 		draw_circle(center + Vector2.from_angle(angle) * radius * 0.3, radius * 0.22, Color("#dfb6a4"), true, -1, true)
 
 static func machine_assignments(jobs: Array[Dictionary], count: int) -> Array[Dictionary]:
-	# Replay load starts so completing machine 1 never moves machine 2's load.
-	var ends: Array[int] = []
+	# Each machine shows the newest load it took, so completing machine 1 never
+	# moves machine 2's load.
 	var result: Array[Dictionary] = []
 	for _index in range(count):
-		ends.append(0)
 		result.append({})
-	var ordered := jobs.duplicate()
-	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.id) < int(b.id))
-	for job in ordered:
-		for index in range(count):
-			if ends[index] <= int(job.started_at):
-				result[index] = job
-				ends[index] = int(job.finishes_at)
-				break
+	for job in jobs:
+		var index := int(job.get("machine", 0))
+		if index < count and (result[index].is_empty() or int(job.id) > int(result[index].id)):
+			result[index] = job
 	return result

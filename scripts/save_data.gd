@@ -45,7 +45,6 @@ static func to_dictionary(game) -> Dictionary:
 		"dry_index": game.dry_index,
 		"fold_index": game.fold_index,
 		"fold_step": game.fold_step,
-		"machine_slots": game.machine_slots,
 		"drying_slots": game.drying_slots,
 		"folding_slots": game.folding_slots,
 		"wash_queue": game.wash_queue.to_dictionary(),
@@ -86,14 +85,11 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	game.dry_index = clampi(int(data.get("dry_index", game.dry_index)), 0, game.active_garments().size())
 	game.fold_index = clampi(int(data.get("fold_index", game.fold_index)), 0, game.active_garments().size())
 	game.fold_step = clampi(int(data.get("fold_step", game.fold_step)), 0, 3)
-	game.machine_slots = clampi(int(data.get("machine_slots", game.machine_slots)), 1, game.EconomyRules.station_limit("machine"))
 	game.drying_slots = clampi(int(data.get("drying_slots", game.drying_slots)), 2, game.EconomyRules.station_limit("drying"))
 	game.folding_slots = clampi(int(data.get("folding_slots", game.folding_slots)), 1, game.EconomyRules.station_limit("folding"))
-	game.wash_queue.configure(game.machine_slots)
 	var saved_queue: Variant = data.get("wash_queue", {})
 	if saved_queue is Dictionary:
 		game.wash_queue.apply_dictionary(saved_queue)
-		game.wash_queue.configure(game.machine_slots)
 	game.side_task_stain_index = clampi(int(data.get("side_task_stain_index", -1)), -1, game.STAIN_ATLAS.size() - 1)
 	game.side_task_step = clampi(int(data.get("side_task_step", game.STAIN_PRODUCT_ONE)), game.STAIN_PRODUCT_ONE, game.STAIN_ACTION_TWO)
 	game.side_task_action_count = maxi(0, int(data.get("side_task_action_count", 0)))

@@ -5,6 +5,7 @@ const Responsive = preload("res://scripts/responsive_layout.gd")
 const SaveData = preload("res://scripts/save_data.gd")
 const FeedbackFX = preload("res://scripts/feedback_fx.gd")
 const EconomyRules = preload("res://scripts/economy_rules.gd")
+const WashQueue = preload("res://scripts/wash_queue.gd")
 const MonetizationService = preload("res://scripts/monetization_service.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
 const CareHints = preload("res://scripts/care_hints.gd")
@@ -1121,7 +1122,7 @@ func _render_wash() -> void:
 			var group_name: String = tr(GROUP_NAMES[game.selected_wash_group])
 			var instruction: String = tr("%s · Her yük %s yıkanır.") % [group_name, duration]
 			if ProgressionRules.wash_boosted(game.completed_orders):
-				instruction = tr("%s · Öğrenme hızlandırması: %s (normalde 5 dk).") % [group_name, duration]
+				instruction = tr("%s · Öğrenme hızlandırması: %s (normalde %s).") % [group_name, duration, _full_wash_label()]
 			if _is_guided():
 				instruction = tr("Bu pamuklu yük için Normal seç. Hızlandırılmış süre: %s.") % duration
 			_task(tr("Yıkama programını seç"), instruction, CareHints.program_hint(game.delicate_names_in(game.selected_wash_group), CareHints.LEVEL_REVEAL, tr("Hassas") if program == "delicate" else tr("Normal")))
@@ -1140,13 +1141,31 @@ func _render_wash() -> void:
 			return
 		if ProgressionRules.wash_boosted(game.completed_orders):
 			var boosted := ProgressionRules.duration_label(ProgressionRules.wash_duration_seconds(game.completed_orders))
-			_task(tr("Yıkanıyor…"), tr("Öğrenme hızlandırması açık: yük %s içinde biter.") % boosted, tr("İlk siparişlerde makine hızlandırılmış çalışır; bu yük %s sürer. Öğrenme bitince her yük 5 dakika yıkanır ve süre oyun kapalıyken de ilerler. Yıkama tamamlanınca sıradaki sepeti seçersin; tüm sepetler bitince kurutmaya geçilir.") % boosted)
+			_task(tr("Yıkanıyor…"), tr("Öğrenme hızlandırması açık: yük %s içinde biter.") % boosted, tr("İlk siparişlerde makine hızlandırılmış çalışır; bu yük %s sürer. Öğrenme bitince her yük %s yıkanır ve süre oyun kapalıyken de ilerler. Yıkama tamamlanınca sıradaki sepeti seçersin; tüm sepetler bitince kurutmaya geçilir.") % [boosted, _full_wash_label()])
 		else:
-			_task(tr("Yıkanıyor…"), tr("Bu sırada mola verebilirsin. Süre, oyun kapalıyken de ilerler."), tr("Her yük 5 dakika sürer. Yıkama tamamlanınca sıradaki sepeti seçersin; tüm sepetler bitince kurutmaya geçilir."))
+			_task(tr("Yıkanıyor…"), tr("Bu sırada mola verebilirsin. Süre, oyun kapalıyken de ilerler."), tr("Her yük %s sürer. Yıkama tamamlanınca sıradaki sepeti seçersin; tüm sepetler bitince kurutmaya geçilir.") % _full_wash_label())
 		if ProgressionRules.feature_unlocked("side_care", game.completed_orders) and (game.can_start_side_care(now) or not game.current_side_stain().is_empty()):
 			_primary(tr("Beklerken leke işi yap"), _toggle_side_care)
 		else:
 			_primary(tr("Çamaşırhaneye dön"), _set_active_view.bind("home"))
+		if game.wash_index < wash_order.size():
+			_machine_rental_offer(now)
+
+func _full_wash_label() -> String:
+	return ProgressionRules.duration_label(EconomyRules.WASH_DURATION_SECONDS)
+
+# Loads are waiting and every usable machine is busy: the next machine can be
+# rented for a short while. The room sells every rental and its extensions.
+func _machine_rental_offer(now: int) -> void:
+	if not ProgressionRules.feature_unlocked("room", game.completed_orders) or ProgressionRules.wash_boosted(game.completed_orders):
+		return
+	var slot: int = game.wash_queue.free_rental_slot(now)
+	if slot < 0 or game.coins < EconomyRules.MACHINE_RENTAL_PRICE:
+		return
+	var rent := _button(tr("%d. makineyi kirala · %d dk · %d altın") % [game.rented_machine_number(slot), roundi(EconomyRules.MACHINE_RENTAL_SECONDS / 60.0), EconomyRules.MACHINE_RENTAL_PRICE], HONEY_LIGHT)
+	rent.name = "RentMachine"
+	rent.pressed.connect(game.rent_machine.bind(slot))
+	task_actions.add_child(rent)
 
 func _toggle_side_care() -> void:
 	side_care_open = not side_care_open
@@ -1157,8 +1176,9 @@ func _render_machine_area(jobs: Array[Dictionary], now: int) -> void:
 	machines.name = "MachineArea"
 	machines.add_theme_constant_override("separation", 8)
 	content.add_child(machines)
-	var assignments: Array[Dictionary] = StationArea.machine_assignments(jobs, game.machine_slots)
-	for index in range(game.machine_slots):
+	var visible: Array[int] = game.wash_queue.visible_machines(now)
+	var assignments: Array[Dictionary] = StationArea.machine_assignments(jobs, WashQueue.MACHINES)
+	for index in visible:
 		var job: Dictionary = assignments[index]
 		var busy: bool = not job.is_empty() and job.status == "running" and int(job.finishes_at) > now
 		var column := VBoxContainer.new()
@@ -1167,7 +1187,7 @@ func _render_machine_area(jobs: Array[Dictionary], now: int) -> void:
 		var art := StationArea.new()
 		art.kind = "machine"
 		art.running = busy
-		art.custom_minimum_size.y = maxf(78, minf(_art_height() - 58, (content.size.x / game.machine_slots - 8) * 1.2))
+		art.custom_minimum_size.y = maxf(78, minf(_art_height() - 58, (content.size.x / visible.size() - 8) * 1.2))
 		column.add_child(art)
 		column.add_child(_small_label(tr("Makine %d") % (index + 1), 12, INK, true))
 		var state := tr("Boş") if job.is_empty() else tr(GROUP_NAMES.get(job.group, ""))
@@ -1176,6 +1196,20 @@ func _render_machine_area(jobs: Array[Dictionary], now: int) -> void:
 		column.add_child(status)
 		if busy:
 			countdowns.append({"label": status, "ends_at": int(job.finishes_at), "prefix": ""})
+		if WashQueue.is_rented_machine(index):
+			var rental := _rental_pill(WashQueue.rental_slot(index), now)
+			rental.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			column.add_child(rental)
+
+# A rented machine's time left; after the rental ends it only finishes its load.
+func _rental_pill(slot: int, now: int) -> PanelContainer:
+	if not game.wash_queue.rental_active(slot, now):
+		return _pill(tr("Kiralık · son yük"), HONEY_LIGHT, Color("#8a5a1c"), 11)
+	var prefix := tr("Kiralık") + " · "
+	var ends_at: int = game.wash_queue.rental_ends_at[slot]
+	var pill := _pill(prefix + _format_duration(ends_at - now), HONEY_LIGHT, Color("#8a5a1c"), 11)
+	countdowns.append({"label": pill.get_child(0), "ends_at": ends_at, "prefix": prefix})
+	return pill
 
 func _wash_timer(order_jobs: Array[Dictionary], now: int) -> void:
 	var summary := tr("%d / %d yük başlatıldı") % [game.wash_index, game.active_wash_order().size()]
@@ -1185,7 +1219,7 @@ func _wash_timer(order_jobs: Array[Dictionary], now: int) -> void:
 		if job.status != "running":
 			continue
 		if ProgressionRules.wash_boosted(game.completed_orders):
-			var boost := _pill(tr("Öğrenme hızlandırması · normalde 5 dk"), HONEY_LIGHT, Color("#8a5a1c"), 12)
+			var boost := _pill(tr("Öğrenme hızlandırması · normalde %s") % _full_wash_label(), HONEY_LIGHT, Color("#8a5a1c"), 12)
 			boost.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			content.add_child(boost)
 		break
@@ -1559,43 +1593,80 @@ func _render_room() -> void:
 	if room_tab == "equipment":
 		_render_equipment()
 		return
+	_render_machine_rental()
 	var station_data := {
-		"machine": ["Çamaşır makinesi", "Aynı anda bir yük daha yıka.", WASHER_TEXTURE],
 		"drying": ["Askı alanı", "Beklerken bir ek bakım işi al.", preload("res://assets/reference/drying.svg")],
 		"folding": ["Katlama rafı", "Beklerken bir ek bakım işi al.", preload("res://assets/reference/folding.svg")],
 	}
-	for station_id in ["machine", "drying", "folding"]:
+	for station_id in ["drying", "folding"]:
 		var info: Array = station_data[station_id]
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, Color("#d5c3d8"), 1, 14, 12))
-		content.add_child(card)
-		var stack := VBoxContainer.new()
-		stack.add_theme_constant_override("separation", 8)
-		card.add_child(stack)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		stack.add_child(row)
-		var art := _texture_rect(info[2], TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-		art.custom_minimum_size = Vector2(64, 64)
-		row.add_child(art)
-		var copy := VBoxContainer.new()
-		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(copy)
-		var title := _wrapping_label(tr(info[0]), 16, INK)
-		title.add_theme_font_override("font", bold_font)
-		copy.add_child(title)
-		copy.add_child(_wrapping_label(tr("%d açık · %s") % [game.station_slots(station_id), tr(info[1])], 13, MUTED))
 		var cost := EconomyRules.upgrade_cost(station_id, game.station_slots(station_id))
 		var upgrade := _button(tr("Tümü açıldı") if cost < 0 else tr("Alan aç · %d altın") % cost, HONEY_LIGHT)
 		upgrade.disabled = cost < 0 or game.coins < cost
 		upgrade.pressed.connect(game.upgrade_station.bind(station_id))
-		stack.add_child(upgrade)
+		_station_card(tr(info[0]), info[2], [_wrapping_label(tr("%d açık · %s") % [game.station_slots(station_id), tr(info[1])], 13, MUTED)], upgrade)
 	if not ProgressionRules.feature_unlocked("offers", game.completed_orders):
 		return
 	if monetization.rewarded_ads_available and game.can_claim_rewarded_ad("life_refill"):
 		var life_ad := _button(tr("Reklam izle · +1 can"), CARD)
 		life_ad.pressed.connect(monetization.request_rewarded_ad.bind("life_refill"))
 		content.add_child(life_ad)
+
+# One machine is owned; each of the others is rented on its own for a short
+# while and can be rented again or extended as often as the player likes.
+func _render_machine_rental() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	var minutes := roundi(EconomyRules.MACHINE_RENTAL_SECONDS / 60.0)
+	var rows := VBoxContainer.new()
+	rows.name = "MachineRentals"
+	rows.add_theme_constant_override("separation", 8)
+	for slot in range(EconomyRules.RENTED_MACHINES):
+		var renting: bool = game.wash_queue.rental_active(slot, now)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		rows.add_child(row)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_child(info)
+		var machine_name := _small_label(tr("Makine %d") % game.rented_machine_number(slot), 14, INK, true)
+		machine_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		info.add_child(machine_name)
+		var state := _rental_pill(slot, now) if renting else _pill(tr("Kiralık değil"), CARD, MUTED, 11)
+		state.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		info.add_child(state)
+		var label := tr("Uzat · +%d dk · %d altın") if renting else tr("Kirala · %d dk · %d altın")
+		var rent := _button(label % [minutes, EconomyRules.MACHINE_RENTAL_PRICE], HONEY_LIGHT)
+		rent.name = "RentMachine%d" % game.rented_machine_number(slot)
+		rent.disabled = not game.can_rent_machine(slot, now) or game.coins < EconomyRules.MACHINE_RENTAL_PRICE
+		rent.pressed.connect(game.rent_machine.bind(slot))
+		row.add_child(rent)
+	var summary := tr("Makine 1 senin. Diğer %d makineyi %d dakikalığına ayrı ayrı kirala; her biri aynı anda bir yük daha yıkar.") % [EconomyRules.RENTED_MACHINES, minutes]
+	_station_card(tr("Çamaşır makineleri"), WASHER_TEXTURE, [_wrapping_label(summary, 13, MUTED)], rows)
+
+# A room card: art, a bold title with its details beside it, and one action.
+func _station_card(title_text: String, texture: Texture2D, details: Array, action: Control) -> void:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, Color("#d5c3d8"), 1, 14, 12))
+	content.add_child(card)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 8)
+	card.add_child(stack)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	stack.add_child(row)
+	var art := _texture_rect(texture, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	art.custom_minimum_size = Vector2(64, 64)
+	row.add_child(art)
+	var copy := VBoxContainer.new()
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(copy)
+	var title := _wrapping_label(title_text, 16, INK)
+	title.add_theme_font_override("font", bold_font)
+	copy.add_child(title)
+	for detail in details:
+		copy.add_child(detail)
+	stack.add_child(action)
 
 func _set_room_tab(tab: String) -> void:
 	room_tab = tab
@@ -2070,7 +2141,7 @@ func _render_dev() -> void:
 		["Tüm rafları doldur", func() -> void: DevTools.fill_all_shelves(game)],
 		["Yıkamayı bitir", func() -> void: DevTools.finish_washes(game, int(Time.get_unix_time_from_system()))],
 		["Reklam haklarını yenile", func() -> void: DevTools.reset_product_ads(game)],
-		["İstasyon + ekipman", func() -> void: DevTools.max_stations(game)],
+		["İstasyon + ekipman", func() -> void: DevTools.max_stations(game, int(Time.get_unix_time_from_system()))],
 		["Kitabı tamamen aç", func() -> void: DevTools.discover_all_stains(game)],
 	]
 	for entry in quick:

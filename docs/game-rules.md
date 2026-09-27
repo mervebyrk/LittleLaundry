@@ -46,12 +46,12 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 | İlk Gün · Rehberli | 0 | 1 | 1 | 3 | 3 | 15 sn | Cevaplar baştan gösterilir |
 | Temel Bakım | 1 | 3 | 1 | 6 | 3 | 45 sn | Temizlik Dolabı |
 | Çamaşırhane Yönetimi | 2 | 5 | 1 | 10 | 3 | 90 sn | Çamaşır Odası, hızlı bakım işleri |
-| Keşif | 3–7 | 5 | 1 | 10 | 3 | 5 dk | Her siparişte yeni bir leke; Mağaza |
-| Usta | 8–14 | 5 | 1–2 | 10 | 4 | 5 dk | Kumaş varyantları (ipekte mürekkep, yünde yağ), taze kahve; ipek/yünde alkol ve limon tuzak olarak çıkar |
-| Uzman | 15+ | 6 | 2–3 | 10 | 4 | 5 dk | Sabitlenmiş şarap; "sıcak su uygula" tuzak hareketi |
+| Keşif | 3–7 | 5 | 1 | 10 | 3 | 3 dk | Her siparişte yeni bir leke; Mağaza |
+| Usta | 8–14 | 5 | 1–2 | 10 | 4 | 3 dk | Kumaş varyantları (ipekte mürekkep, yünde yağ), taze kahve; ipek/yünde alkol ve limon tuzak olarak çıkar |
+| Uzman | 15+ | 6 | 2–3 | 10 | 4 | 3 dk | Sabitlenmiş şarap; "sıcak su uygula" tuzak hareketi |
 
 - **Rehber yalnız ilk siparişte:** doğru ürün ve hareket yalnız ilk siparişte baştan gösterilir. Sonrasında cevap otomatik gelmez; sıkışan oyuncu Leke Kitabı'na bakar (bölüm 5).
-- **Öğrenme hızlandırması:** ilk üç siparişte makine hızlandırılmış çalışır ve ekranda "normalde 5 dk" etiketi görünür (`LEARNING_WASH_SECONDS`).
+- **Öğrenme hızlandırması:** ilk üç siparişte makine hızlandırılmış çalışır ve ekranda "normalde 3 dk" etiketi görünür (`LEARNING_WASH_SECONDS`).
 - **Yanlış seçenekler:** raftaki diğer ürünler ve hareketler rastgele değil, aynı türden seçilir (başka tozlar, başka temizleyiciler, diğer formüllerdeki hareketler). Doğru şıkkın yeri her siparişte değişir, bu yüzden yer ezberlenemez.
 - **Yumuşak uyarlama:** oyuncu arka arkaya iki siparişi %60'ın altında teslim ederse (`ASSIST_BELOW_PERCENT`) sonraki siparişte daha az ürün (−3) ve 3 hareket seçeneği gelir, yönlendirme bir hata erken çıkar. Oyuncuya gösterilmez; iyi bir siparişten sonra kapanır.
 
@@ -76,9 +76,13 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 
 ## 6. Yıkama ve makineler
 
-- Bir yük 5 dakika yıkanır (`WASH_DURATION_SECONDS`). Öğrenme aşamalarındaki kısa süreler bölüm 4'te.
+- Bir yük 3 dakika yıkanır (`WASH_DURATION_SECONDS`). Öğrenme aşamalarındaki kısa süreler bölüm 4'te.
 - Süre gerçek zaman damgasıyla tutulur; oyun kapalıyken de ilerler.
-- Başta 1 makine vardır, yükler sırayla yıkanır. Ek makineler yükleri aynı anda yıkar.
+- Çamaşırhanede 3 makine vardır: **Makine 1 oyuncunundur**, Makine 2 ve Makine 3 **kiralanır** (`OWNED_MACHINES`, `RENTED_MACHINES`). Her kiralık makine ayrı ayrı 40 altına 30 dakika açılır (`MACHINE_RENTAL_PRICE`, `MACHINE_RENTAL_SECONDS`) ve kendi süresiyle çalışır.
+- Üç yük tek makinede yaklaşık 9, iki makinede yaklaşık 6, üç makinede yaklaşık 3 dakikada biter.
+- Kiralama tekrar tekrar alınır: süre bitince yeniden kiralanır, sürerken aynı bedelle +30 dakika uzatılır. Her makinenin kalan süresi en fazla 60 dakika olabilir (`MACHINE_RENTAL_MAX_SECONDS`).
+- Kiralama yıkama sırasında biterse içindeki yük yine tamamlanır; makine o yük bitince kaybolur ve diğer makineleri engellemez. Süre bitince oyuncuya "Makine N kirası doldu" notu gösterilir.
+- Yıkama ekranında yalnız kullanılabilen ya da içinde yük bitmekte olan makineler görünür, kiralık olanların altında kalan süre yazar ("Kiralık · 29:59"). Keşif aşamasından itibaren tüm açık makineler doluyken ve bekleyen yük varken sıradaki makine için "N. makineyi kirala" düğmesi çıkar (altın yetiyorsa). Çamaşır Odası'nda her kiralık makinenin kendi "Kirala" / "Uzat" düğmesi vardır.
 - Tüm yükler bitince oyun kendiliğinden kurutmaya geçer.
 - Makinenin altında **yük sırası** görünür: her yük için "sırada", "seçildi", kalan süre ya da "bitti". Birden fazla makinede her çalışan yükün sayacı ayrı görünür.
 - Yükler bittiği hâlde açık bir yan iş varsa ekran "Yıkama bitti" der ve oyuncuyu yan işi bitirmeye ya da bırakmaya yönlendirir.
@@ -110,9 +114,10 @@ Oyuncu 12 altın ve her üründen 1 paketle başlar. Bir üründen rafta **en fa
 
 | İstasyon | Başlangıç → üst sınır | Yükseltme bedeli (altın) | Etkisi |
 |---|---|---|---|
-| Çamaşır makinesi | 1 → 3 | 300, 900 | Aynı anda bir yük daha |
 | Askı alanı | 2 → 6 | 120, 220, 360, 520 | Siparişte +1 hızlı bakım işi |
 | Katlama rafı | 1 → 4 | 180, 360, 700 | Siparişte +1 hızlı bakım işi |
+
+Çamaşır makinesi kalıcı olarak satılmaz: Makine 1 sabittir, Makine 2 ve 3 ayrı ayrı 30 dakikalığına 40 altına kiralanır (bölüm 6).
 
 Çamaşır Odası'nda tek seferlik **ekipman** de satılır (`EQUIPMENT`):
 
@@ -165,7 +170,7 @@ Tüm mağaza ürünleri tüketilebilir (consumable) ürünlerdir.
 ## 12. Bildirimler
 
 - Oyuncu oyundan çıkarken iki hatırlatma planlanır, oyuna dönünce iptal edilir:
-  - **Yıkama:** tüm yükler başlatıldıysa son makine bitince "Çamaşırlar hazır"; başlatılmamış yük varsa ilk makine boşalınca "Makine boşaldı".
+  - **Yıkama:** tüm yükler başlatıldıysa son makine bitince "Çamaşırlar hazır"; başlatılmamış yük varsa yük alabilecek ilk makine boşalınca "Makine boşaldı" (süresi biten kiralık makine sayılmaz).
   - **Canlar:** eksik can varsa 5 can dolduğunda "Canların doldu".
 - Oyuncu yalnız **bildirim almak isteyip istemediğini** seçer (Ayarlar → Bildirimler → Bildirim al). Başka bildirim ayarı ya da açıklaması gösterilmez.
 

@@ -9,7 +9,7 @@ Mevcut prototip şu akışı baştan sona oynatır:
 1. Lekeli parçanın kumaşını dokunuş ipuçlarından tanıma (Hisset), ardından sekiz farklı leke ve varyantları için ürün ve kumaş hareketlerini doğru sırayla uygulama
 2. Kıyafeti yıkamaya hazırlamak için ters çevirme
 3. Beş parçayı Beyazlar, Renkliler ve Koyular sepetlerine ayırma
-4. Sepetleri açıktan koyuya seçip yükün içeriğine uygun Normal veya Hassas programda beş dakikalık yıkama
+4. Sepetleri açıktan koyuya seçip yükün içeriğine uygun Normal veya Hassas programda üç dakikalık yıkama
 5. Kumaşa göre güneşte, gölgede ya da düz sererek kurutma
 6. Yönlü sürükleme hareketleriyle kuruyan parçaları katlama
 7. Müşteri adıyla parça bazlı teslim fişi ve ödeme
@@ -23,9 +23,9 @@ Meta ilerleme de kullanılabilir durumdadır:
 - On ürünün paket fiyatı, doz miktarı ve iki paketlik raf sınırıyla Temizlik Dolabı
 - Altın, ürün stokları ve keşfedilmiş lekeler için yerel JSON kayıt sistemi
 - Beş can ve ücretsiz zamanlı can yenileme; can yalnız kumaş hasarında gider
-- Uygulama kapalıyken de ilerleyen beş dakikalık, zaman damgalı makine işleri
+- Uygulama kapalıyken de ilerleyen üç dakikalık, zaman damgalı makine işleri
 - Makine çalışırken tamamlanabilen, stok tüketip altın kazandıran sınırlı hızlı leke işleri
-- Altınla açılan makine, askı alanı ve katlama rafı kapasitesi; Leke çekmecesi, Büyüteçli lamba ve Kedi minderi ekipmanları
+- Bir sabit makine ve altınla ayrı ayrı 30 dakikalığına kiralanan, tekrar kiralanıp uzatılabilen iki makine; altınla açılan askı alanı ve katlama rafı kapasitesi; Leke çekmecesi, Büyüteçli lamba ve Kedi minderi ekipmanları
 - Oynarken görülen bakım masası, satın alınan ekipmanlar, yük/süre göstergeli makineler ve kapasiteye bağlı askı/raf alanları
 - Doğrulanmış mağaza işlemi ve tamamlanmış ödüllü reklam callback'i bekleyen sağlayıcıdan bağımsız gelir katmanı
 - Mağaza: altın, can ve başlangıç paketlerinin yanında her temizlik ürünü için ayrı raf doldurma paketi (şimdilik test modunda, gerçek ödeme alınmaz)
@@ -69,7 +69,7 @@ Her adım ilk HTML tasarımındaki kalıbı izler: küçük üst gösterge, büy
 - `?` düğmesi doğru yöntemi ve nedenini açıklar. Yardım almak kaliteyi düşürmez
 - Yalnız ilk sipariş rehberlidir ve doğru seçimi baştan gösterir; sonrasında sıkışan oyuncu Leke Kitabı'na bakar
 - Sipariş iş yükü kademelidir: 1 → 3 → 5 parça; Keşif, Usta ve Uzman aşamalarında 1'den 3'e kadar lekeli parça, kumaş tuzakları ve yükün içeriğine göre değişen yıkama programı (ayrıntılar `docs/game-rules.md`)
-- Öğrenme siparişlerinde makine hızlandırılmış çalışır: yük başına 15 sn, 45 sn ve 90 sn; dördüncü siparişten itibaren normal 5 dakika
+- Öğrenme siparişlerinde makine hızlandırılmış çalışır: yük başına 15 sn, 45 sn ve 90 sn; dördüncü siparişten itibaren normal 3 dakika
 - Hazırlıkta cep, kapama ve ters çevirme adımları nedenleriyle birlikte tek tek yapılır
 - Leke çıkınca ve teslimde kısa sonuç görünür; formül ve “neden işe yaradı?” açıklaması yardımda kalır
 

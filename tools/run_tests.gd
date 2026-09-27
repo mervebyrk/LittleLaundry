@@ -74,12 +74,13 @@ func _expect(condition: bool, message: String) -> void:
 
 func _test_live_stations() -> void:
 	var queue := WashQueue.new()
-	queue.configure(3)
+	queue.rent_machine(0, EconomyRules.MACHINE_RENTAL_SECONDS, 100)
+	queue.rent_machine(1, EconomyRules.MACHINE_RENTAL_SECONDS, 100)
 	queue.start_job(3, "white", "normal", 100, 300)
 	queue.start_job(3, "colored", "normal", 120, 300)
 	queue.start_job(3, "dark", "normal", 401, 300)
 	var snapshot := queue.to_dictionary()
-	var assignments := StationArea.machine_assignments(queue.jobs, 3)
+	var assignments := StationArea.machine_assignments(queue.jobs, WashQueue.MACHINES)
 	_expect(assignments[0].group == "dark" and assignments[1].group == "colored" and assignments[2].is_empty(), "Finished machines may take another load without moving another machine's clothes")
 	_expect(queue.to_dictionary() == snapshot, "Machine scenery must not mutate the queue")
 	var viewport := SubViewport.new()
@@ -108,7 +109,8 @@ func _test_live_stations() -> void:
 		await _settle_ui()
 		_expect(main.game.lamp_used and main.game.phase == GameState.PHASE_FORMULA and not is_instance_valid(main.active_station.lamp_target), "The visible lamp must read the label only once per order")
 	for upgraded in [false, true]:
-		main.game.machine_slots = 3 if upgraded else 1
+		for slot in range(EconomyRules.RENTED_MACHINES):
+			main.game.wash_queue.rental_ends_at[slot] = int(Time.get_unix_time_from_system()) + EconomyRules.MACHINE_RENTAL_SECONDS if upgraded else 0
 		main.game.drying_slots = 6 if upgraded else 2
 		main.game.folding_slots = 4 if upgraded else 1
 		for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(768, 1024), Vector2i(844, 390), Vector2i(1366, 768)]:
@@ -125,7 +127,7 @@ func _test_live_stations() -> void:
 				_expect(bounds.end.x <= dimensions.x + 1 and bounds.end.y <= dimensions.y + 1, "Station layout must fit %s" % dimensions)
 				if phase == GameState.PHASE_WASH:
 					var machines: Node = main.content.find_child("MachineArea", true, false)
-					_expect(machines != null and machines.get_child_count() == main.game.machine_slots, "Only owned machines should be visible")
+					_expect(machines != null and machines.get_child_count() == main.game.machine_count(), "Only owned and rented machines should be visible")
 				else:
 					var station: Control = main.active_station
 					_expect(station != null and station.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Scenery must not intercept cloth gestures")
@@ -226,13 +228,16 @@ func _test_sort_and_wash_flow() -> void:
 	for garment in GameState.GARMENTS:
 		_expect(game.sort_current(garment.group), "Correct basket should accept garment")
 	_expect(game.phase == GameState.PHASE_WASH, "Sorting all garments should reach washing")
-	game.machine_slots = 3
-	game.wash_queue.configure(3)
 	var now := 1000
+	game.coins += EconomyRules.MACHINE_RENTAL_PRICE
+	_expect(game.rent_machine(-1, now) and game.machine_count(now) == 2 and game.coins == 12, "Gold should rent a second machine")
 	for group in GameState.WASH_ORDER:
+		if game.wash_queue.available_slots(now) == 0:
+			now += EconomyRules.WASH_DURATION_SECONDS
 		_expect(game.select_wash_group(group, now), "Correct wash order should be accepted")
 		_expect(game.run_wash_program(game.load_program(group), now), "Matching wash program should run")
-	_expect(game.phase == GameState.PHASE_WASH, "Loads should remain in timed washing before five minutes")
+	_expect(now == 1000 + EconomyRules.WASH_DURATION_SECONDS, "Two machines should wash three loads in two rounds")
+	_expect(game.phase == GameState.PHASE_WASH, "Loads should remain in timed washing until the last load finishes")
 	game.refresh_time(now + EconomyRules.WASH_DURATION_SECONDS)
 	_expect(game.phase == GameState.PHASE_DRY, "All loads should reach drying")
 	for _garment in GameState.GARMENTS:
@@ -604,21 +609,79 @@ func _test_feedback_assets() -> void:
 
 func _test_timed_wash_queue_and_upgrades() -> void:
 	var queue := WashQueue.new()
-	queue.configure(1)
 	var first := queue.start_job(0, "white", "normal", 1000)
 	_expect(not first.is_empty(), "An empty machine should accept a wash job")
 	_expect(queue.start_job(0, "colored", "delicate", 1000).is_empty(), "A single busy machine should reject another job")
-	_expect(not queue.order_is_ready(0, 1, 1299), "A wash must not finish before five minutes")
-	_expect(queue.order_is_ready(0, 1, 1300), "A wash should finish after five minutes")
+	_expect(EconomyRules.WASH_DURATION_SECONDS == 180, "A load washes for three minutes")
+	_expect(not queue.order_is_ready(0, 1, 1179), "A wash must not finish before three minutes")
+	_expect(queue.order_is_ready(0, 1, 1180), "A wash should finish after three minutes")
 	var game := GameState.new()
 	game.coins = 1200
-	_expect(game.upgrade_station("machine"), "Coins should buy a second machine")
-	_expect(game.machine_slots == 2 and game.coins == 900, "Machine upgrade should spend its configured cost")
+	_expect(not game.upgrade_station("machine") and game.coins == 1200, "The second machine is rented, never bought for good")
 	_expect(game.upgrade_station("drying"), "Coins should buy another drying slot")
 	_expect(game.drying_slots == 3, "Drying capacity should increase")
 	_expect(game.side_care_limit() == 3, "A purchased hanger should add one staged side-care job")
 	_expect(game.upgrade_station("folding"), "Coins should buy another folding shelf")
 	_expect(game.side_care_limit() == 4, "A purchased folding shelf should add one staged side-care job")
+	_test_machine_rental()
+
+# One machine is owned; the other two are rented one by one for a short while,
+# can be rented again or extended as often as the player likes, and never
+# strand a load.
+func _test_machine_rental() -> void:
+	var price := EconomyRules.MACHINE_RENTAL_PRICE
+	var rental := EconomyRules.MACHINE_RENTAL_SECONDS
+	var wash := EconomyRules.WASH_DURATION_SECONDS
+	var game := GameState.new()
+	# Loading a save refreshes timers with the real clock, so start from it.
+	var now := int(Time.get_unix_time_from_system())
+	_expect(WashQueue.MACHINES == 3 and game.machine_count(now) == 1, "A new laundry owns one of its three machines")
+	game.coins = price - 1
+	_expect(not game.rent_machine(-1, now) and game.coins == price - 1 and game.machine_count(now) == 1, "Renting needs enough gold")
+	game.coins = price * 10
+	_expect(game.rent_machine(-1, now) and game.coins == price * 9 and game.machine_count(now) == 2 and game.machine_rental_seconds_left(0, now) == rental, "Gold should rent machine 2 for its configured time")
+	_expect(game.rent_machine(-1, now + 60) and game.coins == price * 8 and game.machine_count(now) == 3 and game.machine_rental_seconds_left(1, now + 60) == rental, "Gold should rent machine 3 on its own timer")
+	_expect(not game.can_rent_machine(-1, now) and not game.rent_machine(-1, now) and game.coins == price * 8, "There is no fourth machine to rent")
+	_expect(game.rent_machine(0, now) and game.machine_rental_seconds_left(0, now) == rental * 2 and game.coins == price * 7, "A running rental can be extended")
+	_expect(EconomyRules.MACHINE_RENTAL_MAX_SECONDS == rental * 2 and not game.can_rent_machine(0, now) and not game.rent_machine(0, now) and game.coins == price * 7, "Extensions stop at the maximum time left")
+	_expect(not game.can_rent_machine(1, now) and game.can_rent_machine(1, now + 60) and game.can_rent_machine(0, now + rental), "Each machine's extension follows its own time left")
+	var saved := SaveData.to_dictionary(game)
+	var restored := GameState.new()
+	SaveData.apply_dictionary(restored, saved)
+	_expect(restored.machine_count(now) == 3 and restored.machine_rental_seconds_left(0, now) == rental * 2 and restored.machine_rental_seconds_left(1, now) == rental + 60, "Rentals should survive saving and loading")
+	# All three loads wash at once; machine 3's rental ends while they run.
+	var ends := now + 60 + rental
+	var start := ends - wash + 10
+	game.completed_orders = 3
+	_full_basket(game)
+	game.phase = GameState.PHASE_WASH
+	for group in GameState.WASH_ORDER:
+		game.select_wash_group(group, start)
+		game.run_wash_program(game.load_program(group), start)
+	var jobs: Array[Dictionary] = game.wash_queue.jobs_for_order(3)
+	_expect(jobs.size() == 3 and WashQueue.machine_of(jobs[0]) == 0 and WashQueue.machine_of(jobs[1]) == 1 and WashQueue.machine_of(jobs[2]) == 2, "Three machines wash all three loads at once, owned machine first")
+	game.feedback = ""
+	game.refresh_time(ends)
+	_expect(game.machine_count(ends) == 2 and game.wash_queue.rental_ends_at[1] == 0 and game.wash_queue.rental_active(0, ends) and game.feedback.contains("3"), "An ended rental removes only its own machine and tells the player")
+	_expect(game.wash_queue.running_count(ends) == 3 and game.wash_queue.visible_machines(ends).size() == 3, "A rented machine still finishes the load inside it")
+	game.refresh_time(start + wash)
+	_expect(game.phase == GameState.PHASE_DRY, "Three machines finish the whole order in one wash round")
+	_expect(game.rent_machine(-1, start + wash) and game.machine_count(start + wash) == 3 and game.machine_rental_seconds_left(1, start + wash) == rental, "An ended rental can be rented again")
+	# Only machine 3 is rented; its rental ends before its load does.
+	var queue := WashQueue.new()
+	queue.rent_machine(1, 100, 0)
+	queue.start_job(0, "white", "normal", 0, 200)
+	queue.start_job(0, "colored", "normal", 10, 150)
+	_expect(WashQueue.machine_of(queue.jobs[1]) == 2 and queue.visible_machines(20) == [0, 2], "With only machine 3 rented, machines 1 and 3 are shown")
+	_expect(queue.frees_up_at(20) == 200, "A load in a rental that ends first must not promise a free machine")
+	_expect(queue.visible_machines(170) == [0], "A rented machine leaves once its last load is done")
+	# Machine 2's rental ends while its load runs and the owned machine is free.
+	queue = WashQueue.new()
+	queue.rent_machine(0, 100, 0)
+	queue.start_job(0, "white", "normal", 0, 50)
+	queue.start_job(0, "colored", "normal", 0, 180)
+	_expect(queue.machine_count(120) == 1 and queue.visible_machines(120) == [0, 1], "An ended rental still shows its machine until the load inside finishes")
+	_expect(not queue.start_job(0, "dark", "normal", 120, 180).is_empty() and WashQueue.machine_of(queue.jobs[2]) == 0, "A leftover load in a rented machine must not block the owned machine")
 
 func _test_quality_lives_and_delivery() -> void:
 	var poor := GameState.new()
@@ -733,7 +796,7 @@ func _test_learning_wash_boost() -> void:
 	veteran.select_wash_group("white", now)
 	veteran.run_wash_program("normal", now)
 	var jobs: Array[Dictionary] = veteran.wash_queue.jobs_for_order(3)
-	_expect(jobs.size() == 1 and int(jobs[0].finishes_at) - now == EconomyRules.WASH_DURATION_SECONDS, "Mastery orders should keep the full five-minute wash")
+	_expect(jobs.size() == 1 and int(jobs[0].finishes_at) - now == EconomyRules.WASH_DURATION_SECONDS, "Mastery orders should keep the full wash time")
 
 func _test_daily_product_ads_and_store() -> void:
 	var game := GameState.new()
@@ -896,10 +959,10 @@ func _test_dev_tools() -> void:
 	DevTools.jump_to_stage(game, ProgressionRules.STAGE_UZMAN)
 	_expect(game.completed_orders == 15 and game.active_garments().size() == 6 and game.order_stains.size() >= 2, "Jumping to Uzman should start a six-piece order with several stains")
 	DevTools.discover_all_stains(game)
-	DevTools.max_stations(game)
-	_expect(game.discovered_stains.size() == GameState.STAIN_ATLAS.size() and game.machine_slots == EconomyRules.station_limit("machine"), "Dev should unlock the atlas and stations")
+	DevTools.max_stations(game, 1000)
+	_expect(game.discovered_stains.size() == GameState.STAIN_ATLAS.size() and game.machine_count(1000) == 3, "Dev should unlock the atlas and stations")
 	DevTools.reset_progress(game)
-	_expect(game.completed_orders == 0 and game.coins == 12 and game.discovered_stains.is_empty() and game.machine_slots == 1, "Dev reset should return to a brand-new game")
+	_expect(game.completed_orders == 0 and game.coins == 12 and game.discovered_stains.is_empty() and game.machine_count(1000) == 1, "Dev reset should return to a brand-new game")
 
 func _test_store_ads_and_settings_ui() -> void:
 	var viewport := SubViewport.new()

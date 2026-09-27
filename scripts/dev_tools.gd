@@ -37,15 +37,15 @@ static func finish_washes(game, now: int) -> void:
 	game.refresh_time(now)
 	_done(game, "Geliştirici: çalışan yıkamalar bitti.")
 
-static func max_stations(game) -> void:
-	game.machine_slots = EconomyRules.station_limit("machine")
+static func max_stations(game, now: int) -> void:
+	for slot in range(EconomyRules.RENTED_MACHINES):
+		game.wash_queue.rental_ends_at[slot] = now + EconomyRules.MACHINE_RENTAL_MAX_SECONDS
 	game.drying_slots = EconomyRules.station_limit("drying")
 	game.folding_slots = EconomyRules.station_limit("folding")
-	game.wash_queue.configure(game.machine_slots)
 	for equipment_id in EconomyRules.EQUIPMENT:
 		if not game.equipment.has(equipment_id):
 			game.equipment.append(equipment_id)
-	_done(game, "Geliştirici: istasyonlar en üst seviyede, tüm ekipman odada.")
+	_done(game, "Geliştirici: kiralık makineler %d dk açık, istasyonlar en üst seviyede, tüm ekipman odada." % roundi(EconomyRules.MACHINE_RENTAL_MAX_SECONDS / 60.0))
 
 static func discover_all_stains(game) -> void:
 	for stain in game.STAIN_ATLAS:

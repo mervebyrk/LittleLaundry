@@ -52,10 +52,10 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			main.game.completed_orders = 3
 			main.game.set_order(["white_shirt", "silk_blouse", "tshirt", "jeans", "wool_sweater"], [{"id": "coffee", "variant": "dried", "piece": 0}])
 			main.game.equipment.assign(["magnifier_lamp", "stain_drawer", "cat_cushion"])
-			main.game.machine_slots = 3
+			for slot in range(main.game.EconomyRules.RENTED_MACHINES):
+				main.game.wash_queue.rent_machine(slot, main.game.EconomyRules.MACHINE_RENTAL_SECONDS * (slot + 1), int(Time.get_unix_time_from_system()))
 			main.game.drying_slots = 6
 			main.game.folding_slots = 4
-			main.game.wash_queue.configure(3)
 			match preview:
 				"station-care": main.game.phase = "feel"
 				"station-dry":
@@ -108,6 +108,17 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			if preview == "delivery":
 				main.game.last_delivery_accepted = true
 				main.game.last_payment = 70
+		elif preview in ["rent-offer", "room-rented"]:
+			main.game.completed_orders = 3
+			main.game.coins = 120
+			main.game.set_order(["white_shirt", "silk_blouse", "tshirt", "jeans", "wool_sweater"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+			if preview == "rent-offer":
+				main.game.phase = "wash"
+				main.game.select_wash_group("white")
+				main.game.run_wash_program("normal")
+			else:
+				main.active_view = "room"
+				main.game.wash_queue.rent_machine(0, main.game.EconomyRules.MACHINE_RENTAL_SECONDS, int(Time.get_unix_time_from_system()))
 		elif preview in ["closet", "room", "atlas", "store", "settings", "dev", "product-detail", "stain-detail"]:
 			main.game.completed_orders = 3
 			main.game.discovered_stains.append("coffee")
@@ -156,8 +167,7 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 				main.game.phase = "dry"
 			elif preview == "queue":
 				main.game.phase = "wash"
-				main.game.machine_slots = 2
-				main.game.wash_queue.configure(2)
+				main.game.wash_queue.rent_machine(0, main.game.EconomyRules.MACHINE_RENTAL_SECONDS, int(Time.get_unix_time_from_system()))
 				for group in ["white", "colored"]:
 					main.game.select_wash_group(group)
 					main.game.run_wash_program(main.game.load_program(group))

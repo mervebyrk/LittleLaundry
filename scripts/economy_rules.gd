@@ -3,7 +3,7 @@ extends RefCounted
 
 const MAX_LIVES := 5
 const LIFE_REGEN_SECONDS := 30 * 60
-const WASH_DURATION_SECONDS := 5 * 60
+const WASH_DURATION_SECONDS := 3 * 60
 # Every delivery is accepted. Each piece pays its price times its care percent;
 # an order whose average percent is below MIN_PAID_ORDER_PERCENT pays nothing.
 const STAINED_PIECE_PRICE := 30
@@ -40,14 +40,22 @@ const EQUIPMENT := {
 const SHELF_PACKS := 2
 const SHELF_PACKS_WITH_DRAWER := 3
 
+# The laundry owns one washing machine; two more are rented with gold, each on
+# its own for a short while. A rental can be bought again every time it runs
+# out, or extended while it runs until MACHINE_RENTAL_MAX_SECONDS are left. A
+# load already inside a rented machine always finishes after the rental ends.
+const OWNED_MACHINES := 1
+const RENTED_MACHINES := 2
+const MACHINE_RENTAL_PRICE := 40
+const MACHINE_RENTAL_SECONDS := 30 * 60
+const MACHINE_RENTAL_MAX_SECONDS := 60 * 60
+
 const STATION_LIMITS := {
-	"machine": 3,
 	"drying": 6,
 	"folding": 4,
 }
 
 const STATION_UPGRADE_COSTS := {
-	"machine": [300, 900],
 	"drying": [120, 220, 360, 520],
 	"folding": [180, 360, 700],
 }

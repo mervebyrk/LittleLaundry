@@ -14,24 +14,24 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 ## Uygulanan oyun döngüsü
 
 1. Oyuncu lekeyi çıkarır, giysileri ayırır ve kalite puanını korur.
-2. Her yük gerçek zaman damgasıyla beş dakika yıkanır. Uygulama kapanıp açılsa da kalan süre kayıtlı bitiş zamanından hesaplanır. İlk üç öğrenme siparişinde makine hızlandırılmış çalışır (bkz. Kademeli öğretim).
-3. Bir makine üç yükü sırayla yaklaşık 15 dakikada, iki makine yaklaşık 10 dakikada, üç makine yaklaşık 5 dakikada tamamlayabilir.
+2. Her yük gerçek zaman damgasıyla üç dakika yıkanır. Uygulama kapanıp açılsa da kalan süre kayıtlı bitiş zamanından hesaplanır. İlk üç öğrenme siparişinde makine hızlandırılmış çalışır (bkz. Kademeli öğretim).
+3. Çamaşırhanede 3 makine vardır: Makine 1 oyuncunundur, Makine 2 ve 3 her biri ayrı ayrı 40 altına 30 dakikalığına kiralanır. Üç yük tek makinede yaklaşık 9, iki makinede yaklaşık 6, üç makinede yaklaşık 3 dakikada biter. Her kiralama süre bitince yeniden alınır, sürerken +30 dakika uzatılır (makine başına kalan süre en fazla 60 dakika). Süre biterken makinedeki yük yine tamamlanır.
 4. Makine çalışırken başlangıçta iki hızlı leke işi alınabilir. Her ek askı veya katlama rafı, sipariş sırasında bekletilebilen yan işi bir artırır. Her iş iki ürün dozu tüketir ve tamamlanınca 12 altın verir.
 5. Teslimat her zaman kabul edilir. Lekeli parça 30, temiz parça 10 altındır; her parça yüzdesi kadar öder, tam temizlenen parça tam ücret alır. Siparişin ortalama temizliği %20'nin altındaysa ödeme yapılmaz. 5 parçalık, 1 lekeli kusursuz sipariş 70; 6 parçalık, 2 lekeli kusursuz sipariş 100 altın getirir.
-6. Altınla ürün paketi ve kalıcı istasyon kapasitesi alınır. Gerekli ürün bittiğinde günde 3 kez reklamla 1 doz alınabilir; reklam sağlayıcısı yoksa aynı hak ücretsiz yardım olarak verilir. Haklar ertesi gün yenilendiği için stok bitmesi kalıcı kilit oluşturmaz.
+6. Altınla ürün paketi, kalıcı askı/raf kapasitesi ve süreli kiralık makineler alınır. Gerekli ürün bittiğinde günde 3 kez reklamla 1 doz alınabilir; reklam sağlayıcısı yoksa aynı hak ücretsiz yardım olarak verilir. Haklar ertesi gün yenilendiği için stok bitmesi kalıcı kilit oluşturmaz.
 
 ## Başlangıç dengesi
 
 | Sistem | Başlangıç | Üst sınır | Bedel / sonuç |
 |---|---:|---:|---|
 | Can | 5 | 5 | Kötü teslimatta -1, 30 dakikada +1 |
-| Makine | 1 | 3 | 300, ardından 900 altın |
+| Makine | 1 sabit | 3 (2 kiralık) | Her kiralık makine 30 dk için 40 altın; ayrı ayrı tekrar kiralanır, en fazla 60 dk kalana kadar uzatılır |
 | Askı alanı | 2 | 6 | 120 / 220 / 360 / 520 altın |
 | Katlama rafı | 1 | 4 | 180 / 360 / 700 altın |
 | Hızlı bakım | Sipariş başına 2 | Sipariş başına 9 | Her askı/raf +1 kapasite; iş başına +12 altın, 2 doz tüketir |
 | Sipariş ödemesi | parça yüzdesine bağlı | lekeli parça 30, temiz parça 10 | Ortalama %20 altında 0 |
 
-Makine yükseltmesi gerçek süre avantajı sağlar. Askı ve katlama yükseltmeleri yan müşteri işi kapasitesini hemen büyütür. Tam eşzamanlı sipariş yönetimi için sonraki teknik adım, siparişleri ayrı kimliklerle `leke → yıkama → kurutma → katlama` istasyonları arasında taşıyan kuyruktur.
+Kiralık makineler gerçek süre avantajı sağlar ve süreli oldukları için altının tekrar tekrar harcandığı ana noktadır. İkinci makine 30 dakikada yaklaşık bir sipariş fazladan bitirir, yani kira kendini öder ama zorunlu değildir; üçüncü makine kazancı daha azdır ve acele eden oyuncu içindir. Askı ve katlama yükseltmeleri yan müşteri işi kapasitesini hemen büyütür. Tam eşzamanlı sipariş yönetimi için sonraki teknik adım, siparişleri ayrı kimliklerle `leke → yıkama → kurutma → katlama` istasyonları arasında taşıyan kuyruktur.
 
 ## Gerçek para ürünleri (Mağaza)
 
@@ -58,7 +58,7 @@ Kalan hak sayısı oyuncuya gösterilmez; hak bitince reklam düğmesinin yerini
 
 Oyuncu oyundan çıkarken (uygulama arka plana geçtiğinde veya pencere kapandığında) iki yerel hatırlatma planlanır, oyuna dönünce iptal edilir:
 
-- Yıkama: tüm yükler başladıysa son makine bitince "Çamaşırlar hazır", başlamayan yük varsa ilk makine boşalınca "Makine boşaldı"
+- Yıkama: tüm yükler başladıysa son makine bitince "Çamaşırlar hazır", başlamayan yük varsa yük alabilecek ilk makine boşalınca "Makine boşaldı" (süresi biten kiralık makine sayılmaz)
 - Canlar: eksik can varsa beş can dolduğunda "Canların doldu"
 
 Oyuncu Ayarlar'da yalnız bildirim almak isteyip istemediğini seçer.
@@ -86,7 +86,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 - Bir sipariş sonrası: üç giysi ve beyaz/renkli iki yük; Temizlik Dolabı ve siparişe kadar karşılaşılan ürünler açılır.
 - İki sipariş sonrası: tam beş giysi ve üç renk yükü; Çamaşır Odası, kapasite yükseltmeleri ve makine çalışırken hızlı bakım işleri açıklanır.
 - Üç sipariş sonrası: isteğe bağlı mağaza/reklam teklifleri ve tam ürün kataloğu gösterilir.
-- Öğrenme hızlandırması: yıkama yük başına ilk siparişte 15 sn, ikincide 45 sn, üçüncüde 90 sn sürer ve ekranda “normalde 5 dk” etiketi görünür. Oyuncu gerçek geri sayımı görür ama beklemekten sıkılmaz; dördüncü siparişten itibaren tam beş dakikalık yıkama başlar.
+- Öğrenme hızlandırması: yıkama yük başına ilk siparişte 15 sn, ikincide 45 sn, üçüncüde 90 sn sürer ve ekranda “normalde 3 dk” etiketi görünür. Oyuncu gerçek geri sayımı görür ama beklemekten sıkılmaz; dördüncü siparişten itibaren tam üç dakikalık yıkama başlar.
 - Leke Kitabı yalnız karşılaşılan lekelerin sayfalarını açar; diğerleri kapalı sayfa olarak durur. Öğretimden sonraki zorluk kademeleri `docs/game-rules.md` belgesindedir.
 
 Arayüzde başlık, açıklama ve düğmeler için Türkçe karakter destekli Nunito değişken fontu kullanılır. Oda sekmeleri kısa bir solma geçişiyle değişir; açılmamış odaların sekmeleri gösterilmez.
@@ -98,5 +98,5 @@ Arayüzde başlık, açıklama ve düğmeler için Türkçe karakter destekli Nu
 - Ödüllü reklam SDK'sını test kimlikleriyle bağla; ödülü yalnız tamamlanma callback'inden geçir.
 - Çoklu sipariş/istasyon kuyruğunu tamamlayarak askı ve katlama kapasitesine gerçek operasyonel değer ver.
 - Ekonomi telemetrisinde yalnız toplu ve gerekli olayları ölç: sipariş kalitesi, kazanılan/harcanan altın, stok tıkanması, yükseltmeye ulaşma süresi ve reklamın isteğe bağlı başlatılması.
-- İlk makineye ulaşma, ürün stoksuzluğu ve can tükenmesi oranlarını test et; zorluk ayarını harcama baskısıyla değil anlaşılabilir geri bildirimle düzelt.
+- İlk makine kiralamasına ulaşma ve kiralamayı tekrarlama oranı, ürün stoksuzluğu ve can tükenmesi oranlarını test et; zorluk ayarını harcama baskısıyla değil anlaşılabilir geri bildirimle düzelt.
 - Çocuk kategorisi hedefleniyorsa reklam/IAP alanlarını ebeveyn kapısının arkasına al ve kullanılan SDK'ların yaş uygunluğunu ayrıca doğrula.

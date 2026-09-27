@@ -65,7 +65,6 @@ var order_mistakes := 0
 var last_payment := 0
 var last_delivery_accepted := true
 var next_life_at := 0
-var machine_slots := 1
 var drying_slots := 2
 var folding_slots := 1
 var processed_transactions: Array[String] = []
@@ -795,6 +794,11 @@ func refresh_time(now: int = -1) -> bool:
 	var did_change := _refresh_lives(current_time)
 	if wash_queue.refresh(current_time):
 		did_change = true
+	for slot in range(wash_queue.rental_ends_at.size()):
+		if wash_queue.rental_ends_at[slot] > 0 and not wash_queue.rental_active(slot, current_time):
+			wash_queue.rental_ends_at[slot] = 0
+			feedback = tr("Makine %d kirası doldu. İçindeki yük yine de biter; istersen yeniden kiralayabilirsin.") % rented_machine_number(slot)
+			did_change = true
 	var expected_loads := active_wash_order().size()
 	if phase == PHASE_WASH and side_task_stain_index < 0 and wash_index == expected_loads and wash_queue.order_is_ready(completed_orders, expected_loads, current_time):
 		wash_queue.clear_order(completed_orders)
@@ -825,9 +829,6 @@ func upgrade_station(station_id: String) -> bool:
 		return false
 	coins -= cost
 	match station_id:
-		"machine":
-			machine_slots += 1
-			wash_queue.configure(machine_slots)
 		"drying":
 			drying_slots += 1
 		"folding":
@@ -840,10 +841,60 @@ func upgrade_station(station_id: String) -> bool:
 
 func station_slots(station_id: String) -> int:
 	return {
-		"machine": machine_slots,
 		"drying": drying_slots,
 		"folding": folding_slots,
 	}.get(station_id, 0)
+
+func machine_count(now: int = -1) -> int:
+	return wash_queue.machine_count(_resolve_time(now))
+
+func machine_rental_seconds_left(slot: int, now: int = -1) -> int:
+	return wash_queue.rental_seconds_left(slot, _resolve_time(now))
+
+# The machine number players see for a rental slot ("Makine 2", "Makine 3").
+func rented_machine_number(slot: int) -> int:
+	return EconomyRules.OWNED_MACHINES + slot + 1
+
+# Each rented machine runs on its own: it can be rented again once it runs out,
+# or extended while it runs as long as its time left stays within
+# MACHINE_RENTAL_MAX_SECONDS. Slot -1 asks for any machine that is not rented.
+func can_rent_machine(slot: int = -1, now: int = -1) -> bool:
+	var current_time := _resolve_time(now)
+	if slot < 0:
+		return wash_queue.free_rental_slot(current_time) >= 0
+	if slot >= EconomyRules.RENTED_MACHINES:
+		return false
+	return machine_rental_seconds_left(slot, current_time) + EconomyRules.MACHINE_RENTAL_SECONDS <= EconomyRules.MACHINE_RENTAL_MAX_SECONDS
+
+func rent_machine(slot: int = -1, now: int = -1) -> bool:
+	var current_time := _resolve_time(now)
+	if slot < 0:
+		slot = wash_queue.free_rental_slot(current_time)
+		if slot < 0:
+			feedback = tr("Tüm makineler kiralık. Sürelerini Çamaşır Odası'ndan uzatabilirsin.")
+			changed.emit()
+			return false
+	if not can_rent_machine(slot, current_time):
+		feedback = tr("Bu makine zaten uzun süre senin. Süre azalınca yeniden uzatabilirsin.")
+		changed.emit()
+		return false
+	if coins < EconomyRules.MACHINE_RENTAL_PRICE:
+		feedback = tr("Makine kiralamak için %d altın daha gerekli.") % (EconomyRules.MACHINE_RENTAL_PRICE - coins)
+		changed.emit()
+		feedback_event.emit(false, "error")
+		return false
+	var extending := wash_queue.rental_active(slot, current_time)
+	coins -= EconomyRules.MACHINE_RENTAL_PRICE
+	wash_queue.rent_machine(slot, EconomyRules.MACHINE_RENTAL_SECONDS, current_time)
+	var minutes := roundi(machine_rental_seconds_left(slot, current_time) / 60.0)
+	if extending:
+		feedback = tr("Makine %d kirası uzadı: %d dk kaldı.") % [rented_machine_number(slot), minutes]
+	else:
+		feedback = tr("Makine %d geldi: %d dk boyunca bir yükü daha aynı anda yıkayabilirsin.") % [rented_machine_number(slot), minutes]
+	changed.emit()
+	save_requested.emit()
+	feedback_event.emit(true, "complete")
+	return true
 
 func grant_verified_purchase(product_id: String, transaction_id: String) -> bool:
 	if transaction_id.is_empty() or processed_transactions.has(transaction_id):
@@ -1056,7 +1107,6 @@ func _resolve_time(now: int) -> int:
 
 func _station_name(station_id: String) -> String:
 	return tr({
-		"machine": "Çamaşır makinesi",
 		"drying": "Askı alanı",
 		"folding": "Katlama rafı",
 	}.get(station_id, station_id))
