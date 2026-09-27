@@ -12,11 +12,11 @@ Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir müşteri bir se
 
 | # | Adım | Oyuncu ne yapar | Hata sonucu |
 |---|---|---|---|
-| 0 | Hisset | Lekeli parçaya dokunur; üç dokunuş ipucu görünür (ör. kaygan · serin · ışıltılı). İpuçlarına göre kumaşı seçer: Pamuk, İpek, Yün, Kot kumaşı. Büyüteçli lamba varsa siparişte bir kez etiketi okuyup tahminsiz geçebilir | Yanlış kumaş: o parça −5, tekrar dener |
-| 1 | Leke formülü | Her lekeli parça için 1. ürünü uygular, 1. hareketi yapar, 2. ürünü uygular, 2. hareketi (gerekirse birkaç kez) yapar. Taze kahve gibi tek adımlı lekelerde yalnız 2. ürün ve hareket vardır | Yanlış ürün: o parça −5 ve 1 doz boşa gider. Yanlış hareket: −8. Sıcak su: −12. İpek/yünde alkol ya da limon: −15 ve **1 can** |
+| 0 | Hisset | Lekeli parça kumaşını söylemeyen adıyla gelir (Gömlek, Bluz, Tişört, Kazak, Pantolon). Oyuncu kıyafetin üstünde hareketle test yapar (Sık, Su damlat, Avuçla, Işığa tut; bkz. "Kumaş testleri"), sonra kumaşı seçer: Pamuk, İpek, Yün, Kot kumaşı. Test yapmadan seçemez. Büyüteçli lamba varsa siparişte bir kez etiketi okuyup testsiz geçebilir | Yanlış kumaş: o parça −5. İlk üç siparişte tekrar dener; Keşif'ten itibaren seçim doğrulanmaz, leke yanlış kumaşa göre bakılır |
+| 1 | Leke formülü | Her lekeli parça için 1. ürünü uygular, 1. hareketi yapar, 2. ürünü uygular, 2. hareketi (gerekirse birkaç kez) yapar. Taze kahve gibi tek adımlı lekelerde yalnız 2. ürün ve hareket vardır | Yanlış ürün: o parça −5 ve 1 doz boşa gider. Yanlış hareket: −8. Sıcak su: −12 ve **1 can**. İpek/yünde alkol ya da limon: −15 ve **1 can** |
 | 2 | Hazırla | Lekesi çıkan parçanın ceplerini boşaltır, düğme/fermuarını kapatır ya da etiketini okur, sonra ters çevirir. Başka lekeli parça varsa sıra ona geçer (Hisset'ten başlar) | Hata yok |
 | 3 | Renklerine ayır | Her parçayı Beyazlar / Renkliler / Koyular sepetine koyar (sürükle veya dokun) | Yanlış sepet: o parça −12 |
-| 4 | Sırayla yıka | Sepetleri açıktan koyuya seçer ve yükün içeriğine uygun programı seçer | Yanlış sıra: sırası gelen yükteki parçalar −15. Yanlış program: o yükteki parçalar −18 |
+| 4 | Sırayla yıka | Sepetleri açıktan koyuya seçer ve yükün içeriğine uygun programı seçer | Yanlış sıra: sırası gelen yükteki parçalar −15. Yanlış program: o yükteki parçalar −18; hassas yükü Normal programda yıkamak ayrıca **1 can** |
 | 5 | Kurut | Parçayı **Güneşte as**, **Gölgede as** ya da **Düz ser**: beyaz pamuk güneşte; ipek, renkli tişört ve kot gölgede (renk solmasın); yün kazak düz | O parça −10 |
 | 6 | Katla | Kıyafet üzerinde ok yönünde kaydırır ya da düğmeye dokunur | O parça −5 |
 | 7 | Teslim | Müşterinin adı ve parça parça fişi görür (her parçanın durumu, yüzdesi, ücreti; tam ücret ve eksik), yeni siparişe geçer | — |
@@ -26,6 +26,23 @@ Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir müşteri bir se
 - **Yıkama programı yükün içeriğine bağlıdır:** yükte tek bir hassas parça (ipek bluz, yün kazak) varsa **Hassas**, yoksa **Normal**. Aynı "Renkliler" yükü bir siparişte Normal, başka bir siparişte Hassas isteyebilir.
 - `?` düğmesi yöntemi ve nedenini açıklar. **Yardım almak ücreti düşürmez.** Aynı kararda her hata ipucunu bir kademe netleştirir (ipucu → yönlendirme → cevap).
 
+### Kumaş testleri
+
+Her test kıyafetin üstünde yapılan bir harekettir; hareket sürerken kumaş gerçek davranışını gösterir (parmaklar ince kumaşta neredeyse birleşir, damla emilir ya da boncuklanır, avuç ısınır ya da serinler, ışık parlar ya da mat kalır). Parmak erken kaldırılırsa sonuç açılmaz (`fabric_probe.gd`, `FABRICS`).
+
+| Test | Hareket | Pamuk | İpek | Yün | Kot kumaşı |
+|---|---|---|---|---|---|
+| Sık | basılı tut | ince | ince | kalın | kalın |
+| Su damlat | basılı tut | emer | boncuklanır | boncuklanır | emer |
+| Avuçla | biraz daha uzun basılı tut | ılık | serin | sıcak | ılık |
+| Işığa tut | kıyafetin üstünde kaydır | mat | parlak | mat | mat |
+
+- Sık ve Su damlat kumaşları ikiye ikiye ayırır: ikisi birlikte her kumaşı kesin söyler, biri tek başına söylemez. Avuçla ve Işığa tut yalnız ipeği ya da yünü tek başına ayırır.
+- **İlk üç siparişte** (öğrenme) seçim hemen doğrulanır: yanlışsa o parça −5 ve tekrar denenir.
+- **Keşif'ten itibaren** seçim yalnız not edilir (`fabric_guess_checked`). Yanlış kumaş o parçayı sessizce −5 düşürür ve leke ekranı o kumaşa göre konuşur: `?` yardımı, kitap düğmesi ve cevap işaretleri seçilen kumaşın formülünü gösterir; rafta ve hareketlerde hem o formülün hem gerçeğin şıkkı bulunur. Örnek: ipek bluzu pamuk sanan oyuncuya mürekkep için pamuk formülü (alkol) gösterilir; alkol ipeğin rengini açar, −15 ve 1 can.
+- Lekede yapılan ilk hata gerçek kumaşı açar ("Kumaş aslında İpek çıktı."); yardım o andan sonra gerçeğe göre konuşur. Teslim fişinde yanlış tahmin "kumaş İpek, sen Pamuk dedin" diye yazar.
+- Kumaş yalnız bazı lekelerde formülü değiştirir (mürekkep: pamuk/ipek, yağ: pamuk/yün). Diğer lekelerde yanlış tahmin yalnız −5'tir.
+
 ## 3. Yüzde, ödeme ve can
 
 - Siparişteki her parça %100 ile başlar; hatalar yalnız ilgili parçanın yüzdesini düşürür.
@@ -34,8 +51,13 @@ Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir müşteri bir se
 - **Ödeme parça başınadır:** lekeli parça 30 altın, temiz parça 10 altın (`STAINED_PIECE_PRICE`, `CLEAN_PIECE_PRICE`). Tam temizlenen (%100) parça tam ücret alır; diğerleri ücretinin yüzdesi kadar alır (örneğin %72 → 30 altının %72'si = 22 altın).
 - **Sipariş temizliği %20'nin altındaysa** (`MIN_PAID_ORDER_PERCENT`) siparişin tamamı 0 altın getirir.
 - Örnek: 6 parçalık, 2 lekeli kusursuz sipariş 2 × 30 + 4 × 10 = 100 altın getirir.
-- **Can:** en fazla 5. Eksikse her 30 dakikada 1 can ücretsiz yenilenir. Can 0 iken yeni sipariş başlamaz.
-- **Can yalnız kumaş hasarında gider:** ipek ya da yünde alkol veya limon kullanmak rengi açar ve 1 can götürür. Diğer hatalar can götürmez.
+- **Can:** en fazla 5. Eksikse her 30 dakikada 1 can ücretsiz yenilenir. Can 0 iken yeni sipariş başlamaz; açık sipariş bitirilebilir.
+- **Can yalnız kıyafet gerçekten bozulunca ya da sipariş kaybedilince gider**, her olayda 1 can:
+  - ipek ya da yünde alkol veya limon (renk açılır),
+  - hassas parça içeren yükü Normal programda yıkamak (ipek ve yün yıpranır; tersi, sağlam yükü Hassas programda yıkamak yalnız yüzde düşürür),
+  - sıcak suyla lekeyi sabitlemek,
+  - siparişi %20'nin altında teslim etmek (ödeme de alınmaz).
+- Bir siparişte en fazla **2 can** gider (`MAX_LIVES_LOST_PER_ORDER`). Diğer hatalar (yanlış ürün, hareket, sepet, kurutma, katlama, yanlış kumaş tahmini) yalnız parçanın yüzdesini düşürür. Teslim fişinde o siparişte kaybedilen can yazar.
 
 ## 4. Aşamalar ve zorluk
 
@@ -51,6 +73,7 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 | Uzman | 15+ | 6 | 2–3 | 10 | 4 | 3 dk | Sabitlenmiş şarap; "sıcak su uygula" tuzak hareketi |
 
 - **Rehber yalnız ilk siparişte:** doğru ürün ve hareket yalnız ilk siparişte baştan gösterilir. Sonrasında cevap otomatik gelmez; sıkışan oyuncu Leke Kitabı'na bakar (bölüm 5).
+- **Kumaş seçimi:** ilk üç siparişte hemen doğrulanır; Keşif'ten itibaren yalnız not edilir (bkz. "Kumaş testleri").
 - **Öğrenme hızlandırması:** ilk üç siparişte makine hızlandırılmış çalışır ve ekranda "normalde 3 dk" etiketi görünür (`LEARNING_WASH_SECONDS`).
 - **Yanlış seçenekler:** raftaki diğer ürünler ve hareketler rastgele değil, aynı türden seçilir (başka tozlar, başka temizleyiciler, diğer formüllerdeki hareketler). Doğru şıkkın yeri her siparişte değişir, bu yüzden yer ezberlenemez.
 - **Yumuşak uyarlama:** oyuncu arka arkaya iki siparişi %60'ın altında teslim ederse (`ASSIST_BELOW_PERCENT`) sonraki siparişte daha az ürün (−3) ve 3 hareket seçeneği gelir, yönlendirme bir hata erken çıkar. Oyuncuya gösterilmez; iyi bir siparişten sonra kapanır.
@@ -72,7 +95,7 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 - Kitabın üç sekmesi vardır:
   - **Lekeler:** yukarıdaki leke sayfaları.
   - **Bakım Defteri:** kıyafet türü başına bir kart (Beyaz pamuk, İpek, Renkli pamuk, Yün, Kot). Bir kart, o türden bir parça **%100** teslim edilince açılır; yıkama, bakım ve kurutma kuralını ve sık yapılan hatayı tutar. Yeni açılan kart teslim fişinde yazılır (`CARE_CARDS`).
-  - **Tuzaklar:** oyunun gerçekten cezalandırdığı hatalar ve bedelleri (kumaş hasarı, sıcak su, ovmak, yanlış yıkama sırası, yanlış program, renkliyi güneşte kurutmak; `TRAPS`).
+  - **Tuzaklar:** oyunun gerçekten cezalandırdığı hatalar ve bedelleri (kumaş hasarı, sıcak su, ovmak, yanlış yıkama sırası, yanlış program, renkliyi güneşte kurutmak, kumaşı yanlış tanımak, çok kötü teslim; `TRAPS`). Can götürenler ayrıca belirtilir.
 
 ## 6. Yıkama ve makineler
 
@@ -215,7 +238,7 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar, açık sipariş (sepet, lekeli parçalar, parça yüzdeleri, tohum), müşteri, Leke Kitabı sayfaları, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
+| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum), müşteri, Leke Kitabı sayfaları, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim ve dev güçlendirmeleri |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 
@@ -236,6 +259,7 @@ Mağaza, ödüllü reklam ve bildirimler şimdilik **test modunda** çalışır:
 | `scripts/progression_rules.gd` | Aşama basamakları, zorluk ayarları, açılan alanlar, öğrenme yıkama süreleri |
 | `scripts/wash_queue.gd` | Zaman damgalı makine işleri |
 | `scripts/care_hints.gd` | Öğretici ipucu metinleri |
+| `scripts/fabric_probe.gd` | Hisset testlerinin kıyafet üstündeki hareket yüzeyi |
 | `scripts/monetization_service.gd` | Mağaza ve reklam (test modu + gerçek sağlayıcı bağlantı noktası) |
 | `scripts/notification_service.gd` | Bildirim planlama (test modu) |
 | `scripts/app_settings.gd` | Ayarlar dosyası |

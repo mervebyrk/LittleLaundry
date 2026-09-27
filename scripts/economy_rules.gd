@@ -3,6 +3,11 @@ extends RefCounted
 
 const MAX_LIVES := 5
 const LIFE_REGEN_SECONDS := 30 * 60
+# A life goes only when a garment is truly ruined or an order is lost: alcohol
+# or lemon on silk/wool, a delicate load on the normal program, hot water that
+# sets a stain, or a delivery below MIN_PAID_ORDER_PERCENT. Every other mistake
+# only lowers the piece's percent. At most this many lives go per order.
+const MAX_LIVES_LOST_PER_ORDER := 2
 const WASH_DURATION_SECONDS := 3 * 60
 # Every delivery is accepted. Each piece pays its price times its care percent;
 # an order whose average percent is below MIN_PAID_ORDER_PERCENT pays nothing.

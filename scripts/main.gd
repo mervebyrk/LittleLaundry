@@ -21,6 +21,7 @@ const StationArea = preload("res://scripts/station_area.gd")
 const CareMotion = preload("res://scripts/care_motion.gd")
 const FoldCloth = preload("res://scripts/fold_cloth.gd")
 const RubSurface = preload("res://scripts/rub_surface.gd")
+const FabricProbe = preload("res://scripts/fabric_probe.gd")
 const UI_FONT = preload("res://assets/fonts/Nunito-Variable.ttf")
 const DragSource = preload("res://scripts/draggable_garment.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
@@ -90,6 +91,12 @@ const STORE_SECTIONS := [
 	["Can ve paketler", ["lives_full", "starter_bundle"]],
 ]
 const MOCK_AD_SECONDS := 3
+const FEEL_TEST_GESTURES := {
+	"pinch": "Kıyafete basılı tut: parmakların kumaşı sıkar.",
+	"water": "Kıyafete basılı tut: bir damla su düşer.",
+	"palm": "Kıyafete biraz daha uzun basılı tut: avucun kumaşı hisseder.",
+	"light": "Parmağını kıyafetin üstünde kaydır: ışık kumaşta gezinir.",
+}
 const GROUP_NAMES := {"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}
 
 var game
@@ -144,7 +151,8 @@ var selected_book_stain := ""
 var selected_closet_product := ""
 var selected_care_card := ""
 var room_tab := "stations"
-var feel_touched := false
+# Hisset test the player picked and is about to do on the garment.
+var feel_test := ""
 # The developer area exists only in debug builds (editor runs, debug exports).
 @export var dev_tools_enabled := true
 var dev_button: Button
@@ -731,7 +739,7 @@ func _sync_hint_state() -> void:
 	if key != hint_key:
 		hint_key = key
 		hint_misses = 0
-		feel_touched = false
+		feel_test = ""
 	if game.phase != GameState.PHASE_PREPARE:
 		prep_done.clear()
 
@@ -744,6 +752,9 @@ func _hint_level(revealed: bool) -> int:
 
 func _render_formula() -> void:
 	var stain: Dictionary = game.current_stain()
+	# Hints, answer marks and the book follow the fabric the player named; a
+	# wrong guess shows the wrong fabric's formula until a mistake reveals it.
+	var believed: Dictionary = game.believed_stain()
 	# Only the guided first order shows answers up front; afterwards the stain
 	# book is where a stuck player looks.
 	var revealed: bool = _is_guided()
@@ -751,23 +762,28 @@ func _render_formula() -> void:
 	var show_answer := level >= CareHints.LEVEL_REVEAL
 	var picking: bool = game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]
 	var complete: bool = game.stain_step == GameState.STAIN_COMPLETE
-	var answer := _formula_answer_name(stain, game.stain_step)
+	var answer := _formula_answer_name(believed, game.stain_step)
 	var art := _art_layer(_stain_garment_texture(stain), _art_height(), _stain_overlay_texture(stain.id), 1.0 - game.stain_progress / 100.0)
 	current_art = art
 	current_texture = _stain_garment_texture(stain)
-	var action: String = stain.action_one if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_two
+	var action: String = believed.action_one if game.stain_step == GameState.STAIN_ACTION_ONE else believed.action_two
 	_stage([], art)
 	_add_book_button(art)
-	var heading := tr(stain.garment) + " · " + tr(stain.name)
+	var heading := tr(stain.garment_kind) + " · " + tr(stain.name)
 	if game.order_stains.size() > 1:
 		heading = tr("Leke %d / %d") % [game.stain_index + 1, game.order_stains.size()] + " · " + heading
 	content.add_child(_small_label(heading, 14, INK, false))
+	var noted: String = game.noted_fabric()
+	if not noted.is_empty():
+		var fabric_pill := _pill(tr("Kumaş: %s") % tr(StainCatalog.FABRICS[noted].name), CARD, INK, 12)
+		fabric_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		content.add_child(fabric_pill)
 	_progress_row(game.stain_progress)
 	if complete:
 		_render_formula_complete(stain)
 		return
-	var instruction := CareHints.formula_hint(stain, game.stain_step, level, answer)
-	var explanation := CareHints.formula_hint(stain, game.stain_step, CareHints.LEVEL_REVEAL, answer)
+	var instruction := CareHints.formula_hint(believed, game.stain_step, level, answer)
+	var explanation := CareHints.formula_hint(believed, game.stain_step, CareHints.LEVEL_REVEAL, answer)
 	if picking:
 		var needed: String = stain.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else stain.product_two
 		if game.stock[needed] <= 0:
@@ -780,7 +796,7 @@ func _render_formula() -> void:
 			task_title = tr("Lekeye uygula")
 			short_instruction = tr("Seçilen: %s") % tr(GameState.PRODUCTS[game.selected_product].name)
 		_task(task_title, short_instruction, explanation + "\n\n" + tr("Şişeye dokun, ardından Uygula düğmesine bas. Bir uygulama bir doz harcar."))
-		_product_tray(needed, show_answer)
+		_product_tray(believed.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else believed.product_two, show_answer)
 	else:
 		_task(tr("Şimdi lekeyle ilgilen"), tr(CareHints.ACTION_NOTES.get(action, "")) if show_answer else tr("Bir hareket seç. Yardım için ? düğmesine dokun."), explanation + "\n\n" + tr("Hareket düğmesine dokun. Tekrar gerekiyorsa kalan sayı düğmede görünür."))
 		_action_choices(action, 1 if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_repeats, show_answer)
@@ -1330,13 +1346,17 @@ func _render_delivery() -> void:
 	rows.add_child(customer)
 	for row in receipt_rows:
 		var status: String = tr("%s lekesi çıktı") % tr(row.stain) if row.stained else tr("Temiz geldi")
-		if row.percent < 100:
+		if not row.wrong_guess.is_empty():
+			status += " · " + tr("kumaş %s, sen %s dedin") % [tr(row.fabric), tr(row.wrong_guess)]
+		elif row.percent < 100:
 			status += " · " + tr("bakım hatası")
 		rows.add_child(_receipt_piece_row(tr(row.name), status, tr("%%%d · %d / %d altın") % [row.percent, row.payment, row.price], GREEN if row.percent >= 100 else INK))
 	var full: int = game.full_price()
 	rows.add_child(_receipt_row(tr("Sipariş temizliği"), "%%%d" % game.order_percent(), INK))
 	rows.add_child(_receipt_row(tr("Tam ücret · eksik"), tr("%d · -%d altın") % [full, full - game.last_payment], MUTED))
 	rows.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN if game.last_payment > 0 else RED))
+	if game.order_lives_lost > 0:
+		rows.add_child(_receipt_row(tr("Kaybedilen can"), str(game.order_lives_lost), RED))
 	if not game.new_care_cards.is_empty():
 		var titles: Array[String] = []
 		for garment_id in game.new_care_cards:
@@ -1487,7 +1507,7 @@ func _add_book_button(art: Control) -> void:
 
 # Reading the book is free: it never lowers a piece's percent.
 func _open_book_page() -> void:
-	var stain: Dictionary = game.current_stain()
+	var stain: Dictionary = game.believed_stain()
 	_open_modal(tr("LEKE KİTABI"))
 	modal_stack.add_child(_book_page(stain.id, stain.variant))
 	var close := _button(tr("Kitabı kapat"), APPLY_GREEN, Color.WHITE)
@@ -1677,33 +1697,50 @@ func _set_room_tab(tab: String) -> void:
 
 # Hisset: touching the garment reveals three touch cues; the player then names
 # the fabric. The magnifier lamp can read the care label once per order.
+# Hisset: pick a test, do its gesture on the garment, read how the cloth
+# answers, then name the fabric. The garment is named without its fabric.
 func _render_feel() -> void:
 	var stain: Dictionary = game.current_stain()
 	var art := _art_layer(_stain_garment_texture(stain), _art_height(), _stain_overlay_texture(stain.id), 1.0)
 	current_art = art
 	current_texture = _stain_garment_texture(stain)
 	_stage([], art)
-	var heading := tr("Kumaşı hisset")
+	var heading := tr("Kumaşı hisset") + " · " + tr(stain.garment_kind)
 	if game.order_stains.size() > 1:
 		heading = tr("Leke %d / %d") % [game.stain_index + 1, game.order_stains.size()] + " · " + heading
 	content.add_child(_small_label(heading, 14, INK, false))
-	var cues := HBoxContainer.new()
-	cues.alignment = BoxContainer.ALIGNMENT_CENTER
-	cues.add_theme_constant_override("separation", 6)
-	content.add_child(cues)
-	for cue in StainCatalog.FABRICS[stain.fabric].cues:
-		cues.add_child(_pill(tr(cue) if feel_touched else "?", SAGE_LIGHT if feel_touched else CARD, GREEN if feel_touched else MUTED, 13))
-	if not feel_touched:
-		_make_tappable(art, _touch_fabric)
+	var guided := _is_guided()
+	var tested: bool = not game.fabric_tests.is_empty()
+	var tests := GridContainer.new()
+	tests.columns = 4
+	tests.add_theme_constant_override("h_separation", 6)
+	content.add_child(tests)
+	for test_id in StainCatalog.FABRIC_TESTS:
+		# The guided first order points at the first test.
+		var nudge: bool = guided and not tested and feel_test.is_empty() and test_id == StainCatalog.FABRIC_TESTS[0]
+		tests.add_child(_feel_test_button(test_id, nudge))
+	if not feel_test.is_empty():
+		var probe := FabricProbe.new()
+		probe.test_id = feel_test
+		probe.fabric_trait = game.fabric_trait(feel_test)
+		probe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		probe.performed.connect(_on_fabric_tested)
+		art.add_child(probe)
 		_add_touch_cue(art)
-	var revealed := _hint_level(_is_guided()) >= CareHints.LEVEL_REVEAL
-	_task(tr("Kumaşı hisset"),
-		tr("Bu dokunuş hangi kumaşın?") if feel_touched else tr("Kıyafete dokun, sonra dokunuşa göre kumaşı seç."),
-		tr("Pamuk yumuşak, mat ve nefes alır. İpek kaygan, serin ve ışıltılıdır. Yün tüylü, sıcak ve esnektir. Kot kumaşı kalın, sert ve çapraz dokuludur.") + "\n\n" + tr("Kumaşı bilmek bakımı belirler: ipek ve yünde alkol ya da limon kullanılmaz."))
+	var instruction := tr("Bir test seç, sonra hareketi kıyafetin üstünde yap.")
+	if not feel_test.is_empty():
+		instruction = tr(FEEL_TEST_GESTURES[feel_test])
+	elif tested:
+		instruction = tr("Bulduklarına göre kumaşı seç. Emin değilsen bir test daha yap.")
+	var explanation := tr("Sık: pamuk ve ipek ince, yün ve kot kalındır. Su damlat: pamuk ve kot suyu emer; ipek ve yünde damla boncuklanır. Avuçla: ipek serin, yün sıcak, pamuk ve kot ılıktır. Işığa tut: ipek parlar, diğerleri mattır.") + "\n\n" + tr("Kumaşı bilmek bakımı belirler: ipek ve yünde alkol ya da limon kullanılmaz.")
+	if not ProgressionRules.fabric_guess_checked(game.completed_orders):
+		explanation += "\n\n" + tr("Seçimin hemen doğrulanmaz: lekeye seçtiğin kumaşa göre bakarsın. Yanlış kumaş, yanlış formül demektir.")
+	_task(tr("Kumaşı hisset"), instruction, explanation)
 	if game.can_use_lamp():
 		var lamp := _button(tr("Büyüteçli lamba · etiketi oku"), HONEY_LIGHT)
 		lamp.pressed.connect(game.use_lamp)
 		task_actions.add_child(lamp)
+	var revealed := _hint_level(guided) >= CareHints.LEVEL_REVEAL
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
@@ -1712,16 +1749,48 @@ func _render_feel() -> void:
 	for fabric_id in game.fabric_options():
 		var option := _button(tr(StainCatalog.FABRICS[fabric_id].name), CARD)
 		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if revealed and fabric_id == stain.fabric:
+		if revealed and tested and fabric_id == stain.fabric:
 			_style_button(option, CARD, INK, APPLY_GREEN)
-		option.disabled = not feel_touched
+		option.disabled = not tested
 		option.pressed.connect(game.identify_fabric.bind(fabric_id))
 		grid.add_child(option)
 
-func _touch_fabric() -> void:
-	feel_touched = true
-	feedback_fx.play(true, "light", feedback_panel, self)
+# One Hisset test: its name, then "?" or how the cloth answered.
+func _feel_test_button(test_id: String, nudge: bool) -> Button:
+	var done: bool = game.fabric_tests.has(test_id)
+	var button := Button.new()
+	button.name = "FeelTest_" + test_id
+	button.custom_minimum_size = Vector2(0, 58)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var border := Color.TRANSPARENT
+	if feel_test == test_id:
+		border = GOLD
+	elif nudge:
+		border = APPLY_GREEN
+	_style_button(button, SAGE_LIGHT if done else CARD, INK, border)
+	button.custom_minimum_size.y = 58
+	var stack := VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 0)
+	stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	button.add_child(stack)
+	var title := _small_label(tr(StainCatalog.FABRIC_TEST_NAMES[test_id]), 12, INK, true)
+	title.clip_text = true
+	stack.add_child(title)
+	stack.add_child(_small_label(tr(game.fabric_trait(test_id)) if done else "?", 13, GREEN if done else MUTED, done))
+	_ignore_mouse(stack)
+	button.pressed.connect(_select_feel_test.bind(test_id))
+	return button
+
+func _select_feel_test(test_id: String) -> void:
+	if game.fabric_tests.has(test_id):
+		return
+	feel_test = "" if feel_test == test_id else test_id
 	_queue_render()
+
+func _on_fabric_tested(test_id: String) -> void:
+	feel_test = ""
+	game.perform_fabric_test(test_id)
 
 # A tall choice with the icon above its label, so three fit side by side on phones.
 func _icon_choice(title_text: String, icon_kind: String, color: Color) -> Button:
@@ -1881,8 +1950,10 @@ func _select_care_card(garment_id: String) -> void:
 	_queue_render()
 
 func _render_traps() -> void:
-	_lead(tr("Bu hatalar parçanın değerini düşürür; kumaş hasarı can da götürür."))
+	_lead(tr("Bu hatalar parçanın değerini düşürür. Kıyafeti bozan hatalar ve çok kötü teslim can da götürür; bir siparişte en fazla %d can gider.") % EconomyRules.MAX_LIVES_LOST_PER_ORDER)
 	var penalties := {
+		"fabric_guess": EconomyRules.PENALTY_WRONG_FABRIC,
+		"delivery": EconomyRules.MIN_PAID_ORDER_PERCENT,
 		"fabric": EconomyRules.PENALTY_FABRIC_DAMAGE,
 		"hot_water": EconomyRules.PENALTY_HOT_WATER,
 		"move": EconomyRules.PENALTY_WRONG_MOVE,

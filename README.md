@@ -6,7 +6,7 @@ Little Laundry, çamaşır bakımını küçük dokunsal bulmacalara dönüştü
 
 Mevcut prototip şu akışı baştan sona oynatır:
 
-1. Lekeli parçanın kumaşını dokunuş ipuçlarından tanıma (Hisset), ardından sekiz farklı leke ve varyantları için ürün ve kumaş hareketlerini doğru sırayla uygulama
+1. Lekeli parçanın kumaşını kıyafetin üstünde yapılan dört dokunsal testle (sık, su damlat, avuçla, ışığa tut) tanıma (Hisset; Keşif'ten itibaren seçim doğrulanmaz, leke seçilen kumaşa göre bakılır), ardından sekiz farklı leke ve varyantları için ürün ve kumaş hareketlerini doğru sırayla uygulama
 2. Kıyafeti yıkamaya hazırlamak için ters çevirme
 3. Beş parçayı Beyazlar, Renkliler ve Koyular sepetlerine ayırma
 4. Sepetleri açıktan koyuya seçip yükün içeriğine uygun Normal veya Hassas programda üç dakikalık yıkama
@@ -14,7 +14,7 @@ Mevcut prototip şu akışı baştan sona oynatır:
 6. Yönlü sürükleme hareketleriyle kuruyan parçaları katlama
 7. Müşteri adıyla parça bazlı teslim fişi ve ödeme
 
-Her parçanın kendi temizlik yüzdesi vardır; bakım hataları o parçanın yüzdesini ve ücretini düşürür. Teslimat geri çevrilmez: tam temizlenen parça tam ücret alır, diğerleri yüzdesi kadar alır, %20'nin altındaki sipariş ödeme almaz. Can yalnız ipek ya da yünde alkol veya limon kullanılınca gider. Oyun kuralları `little_laundry_oyun_akisi.docx` belgesindeki güncel tasarımdan alınmıştır.
+Her parçanın kendi temizlik yüzdesi vardır; bakım hataları o parçanın yüzdesini ve ücretini düşürür. Teslimat geri çevrilmez: tam temizlenen parça tam ücret alır, diğerleri yüzdesi kadar alır, %20'nin altındaki sipariş ödeme almaz. Can yalnız kıyafeti bozan hatalarda (ipek/yünde alkol ya da limon, hassas yükü Normal programda yıkamak, sıcak suyla lekeyi sabitlemek) ve %20'nin altındaki teslimde gider; bir siparişte en fazla 2 can gider. Oyun kuralları `little_laundry_oyun_akisi.docx` belgesindeki güncel tasarımdan alınmıştır.
 
 Meta ilerleme de kullanılabilir durumdadır:
 
@@ -22,7 +22,7 @@ Meta ilerleme de kullanılabilir durumdadır:
 - Tohumlu sipariş üretici: Keşif'te her siparişte yeni leke, sonra en az temizlenen lekeler; taze/kurumuş/sabitlenmiş ve kumaşa göre değişen leke varyantları
 - On ürünün paket fiyatı, doz miktarı ve iki paketlik raf sınırıyla Temizlik Dolabı
 - Altın, ürün stokları ve keşfedilmiş lekeler için yerel JSON kayıt sistemi
-- Beş can ve ücretsiz zamanlı can yenileme; can yalnız kumaş hasarında gider
+- Beş can ve ücretsiz zamanlı can yenileme; can yalnız kıyafet hasarında ve çok kötü teslimde gider (siparişte en fazla 2)
 - Uygulama kapalıyken de ilerleyen üç dakikalık, zaman damgalı makine işleri
 - Makine çalışırken tamamlanabilen, stok tüketip altın kazandıran sınırlı hızlı leke işleri
 - Bir sabit makine ve altınla ayrı ayrı 30 dakikalığına kiralanan, tekrar kiralanıp uzatılabilen iki makine; altınla açılan askı alanı ve katlama rafı kapasitesi; Leke çekmecesi, Büyüteçli lamba ve Kedi minderi ekipmanları

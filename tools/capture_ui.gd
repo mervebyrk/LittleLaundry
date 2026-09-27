@@ -134,7 +134,9 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			main.game.phase = "feel"
 			if preview == "feel2":
 				main._render()
-				main._touch_fabric()
+				main._on_fabric_tested("pinch")
+				main._on_fabric_tested("water")
+				main.feel_test = "palm"
 		elif preview in ["cards", "traps", "equipment", "care-detail"]:
 			main.game.completed_orders = 3
 			main.game.discovered_stains.append("coffee")

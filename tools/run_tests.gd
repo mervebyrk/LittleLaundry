@@ -5,6 +5,7 @@ const Responsive = preload("res://scripts/responsive_layout.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
 const SwipePad = preload("res://scripts/swipe_pad.gd")
 const SaveData = preload("res://scripts/save_data.gd")
+const FabricProbe = preload("res://scripts/fabric_probe.gd")
 const FeedbackFX = preload("res://scripts/feedback_fx.gd")
 const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
@@ -393,11 +394,17 @@ func _test_focused_care_flow() -> void:
 	main._render()
 	await _settle_ui()
 	var cotton := _find_any_button(main.task_actions, "Pamuk")
-	_expect(cotton != null and cotton.disabled, "Fabric choices should wait until the garment is touched")
-	main._touch_fabric()
+	_expect(cotton != null and cotton.disabled, "Fabric choices should wait until the garment is tested")
+	var pinch: Button = main.content.find_child("FeelTest_pinch", true, false)
+	_expect(pinch != null, "Hisset should offer its tests under the garment")
+	if pinch != null:
+		pinch.pressed.emit()
+	await _settle_ui()
+	_expect(main.feel_test == "pinch" and main.current_art.find_children("*", "", true, false).any(func(node: Node) -> bool: return node is FabricProbe), "Picking a test should put its gesture surface on the garment")
+	main._on_fabric_tested("pinch")
 	await _settle_ui()
 	cotton = _find_any_button(main.task_actions, "Pamuk")
-	_expect(cotton != null and not cotton.disabled, "Touching the garment should reveal the cues and enable the choices")
+	_expect(cotton != null and not cotton.disabled and main.game.fabric_tests == ["pinch"], "A finished test should reveal its trait and enable the choices")
 	cotton.pressed.emit()
 	await _settle_ui()
 	_expect(main.game.phase == GameState.PHASE_FORMULA, "Naming the right fabric should open the stain formula")
@@ -689,7 +696,7 @@ func _test_quality_lives_and_delivery() -> void:
 	poor.piece_quality.assign([10, 20, 10, 20, 30])
 	_fold_last_piece(poor)
 	_expect(poor.phase == GameState.PHASE_DELIVERY and poor.last_delivery_accepted and poor.completed_orders == 1, "Every delivery should be accepted; there is no rewash")
-	_expect(poor.last_payment == 0 and poor.coins == 12 and poor.hearts == EconomyRules.MAX_LIVES, "An order below 20 percent pays nothing and costs no life")
+	_expect(poor.last_payment == 0 and poor.coins == 12 and poor.hearts == EconomyRules.MAX_LIVES - 1, "An order below 20 percent pays nothing and costs a life")
 	var partial := GameState.new()
 	_full_basket(partial)
 	partial.piece_quality.assign([100, 50, 100, 100, 100])
@@ -711,6 +718,35 @@ func _test_quality_lives_and_delivery() -> void:
 	_expect(not game.reset(2050), "Zero lives should temporarily block a new order")
 	game.refresh_time(2100)
 	_expect(game.hearts == 1, "A life should regenerate for free when its timer completes")
+	_test_life_rules()
+
+# A life goes only for a ruined garment or a lost order, at most
+# MAX_LIVES_LOST_PER_ORDER per order.
+func _test_life_rules() -> void:
+	var game := GameState.new()
+	game.completed_orders = 3
+	_full_basket(game)
+	game.phase = GameState.PHASE_WASH
+	game.select_wash_group("white", 1000)
+	_expect(not game.run_wash_program("delicate", 1000) and game.hearts == EconomyRules.MAX_LIVES, "The delicate program on a sturdy load costs percent, not a life")
+	game.run_wash_program("normal", 1000)
+	var later := 1000 + EconomyRules.WASH_DURATION_SECONDS
+	game.select_wash_group("colored", later)
+	_expect(not game.run_wash_program("normal", later) and game.hearts == EconomyRules.MAX_LIVES - 1 and game.order_lives_lost == 1, "The normal program on a delicate load wears it out and costs a life")
+	var hot := GameState.new()
+	hot.set_order(["white_shirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+	_feel(hot)
+	hot.toggle_product("glycerin")
+	hot.apply_formula()
+	hot.perform_stain_action("hot_water")
+	_expect(hot.hearts == EconomyRules.MAX_LIVES - 1, "Hot water that sets a stain costs a life")
+	hot.perform_stain_action("hot_water")
+	_expect(hot.hearts == EconomyRules.MAX_LIVES - 2 and hot.order_lives_lost == EconomyRules.MAX_LIVES_LOST_PER_ORDER, "A second ruin in the same order costs a second life")
+	hot.perform_stain_action("hot_water")
+	_expect(hot.hearts == EconomyRules.MAX_LIVES - 2 and not hot.feedback.contains(tr("1 can gitti.")), "An order never costs more than its life cap")
+	hot.phase = GameState.PHASE_DELIVERY
+	hot.reset(1000)
+	_expect(hot.order_lives_lost == 0, "A new order starts with a fresh life cap")
 
 func _test_monetization_grants() -> void:
 	var game := GameState.new()
@@ -1153,7 +1189,7 @@ func _test_orders_and_difficulty() -> void:
 	hot.toggle_product("glycerin")
 	hot.apply_formula()
 	hot.perform_stain_action("hot_water")
-	_expect(hot.piece_quality[0] == 100 - EconomyRules.PENALTY_HOT_WATER, "Hot water should cost more than an ordinary wrong move")
+	_expect(hot.piece_quality[0] == 100 - EconomyRules.PENALTY_HOT_WATER and hot.hearts == EconomyRules.MAX_LIVES - 1, "Hot water should cost more than an ordinary wrong move, and a life")
 	var struggling := GameState.new()
 	struggling.completed_orders = 8
 	struggling.recent_order_percents.assign([40, 55])
@@ -1286,14 +1322,71 @@ func _fold_last_piece(game) -> void:
 
 func _feel(game) -> void:
 	if game.phase == GameState.PHASE_FEEL:
+		game.perform_fabric_test("pinch")
 		game.identify_fabric(game.current_stain().fabric)
 
+# Pinch and water split the four fabrics two by two, so together they always
+# name the fabric; one of them alone never does.
+func _test_fabric_traits() -> void:
+	var signatures := {}
+	for fabric_id in StainCatalog.FABRIC_ORDER:
+		var traits: Dictionary = StainCatalog.FABRICS[fabric_id].traits
+		_expect(traits.size() == StainCatalog.FABRIC_TESTS.size(), "%s should answer every Hisset test" % fabric_id)
+		signatures[traits.pinch + "|" + traits.water] = fabric_id
+	_expect(signatures.size() == StainCatalog.FABRIC_ORDER.size(), "Pinch and water together should name every fabric")
+	for test_id in ["pinch", "water"]:
+		var answers := {}
+		for fabric_id in StainCatalog.FABRIC_ORDER:
+			answers[StainCatalog.FABRICS[fabric_id].traits[test_id]] = true
+		_expect(answers.size() == 2, "%s alone should leave two fabrics open" % test_id)
+
+# From Keşif on the guess is only noted: the stain is treated as the named
+# fabric, so a wrong guess really leads to the wrong formula.
+func _test_blind_fabric_guess() -> void:
+	var game := GameState.new()
+	game.completed_orders = 3
+	game.set_order(["silk_blouse", "white_shirt"], [{"id": "ink", "variant": "silk", "piece": 0}])
+	game.perform_fabric_test("pinch")
+	_expect(game.identify_fabric("cotton") and game.phase == GameState.PHASE_FORMULA, "From Keşif on a fabric guess is noted, not checked")
+	_expect(game.piece_quality[0] == 100 - EconomyRules.PENALTY_WRONG_FABRIC and game.fabric_guess() == "cotton" and game.noted_fabric() == "cotton", "A wrong guess still costs the piece a little")
+	_expect(game.believed_stain().variant == "cotton" and game.current_stain().variant == "silk", "Hints should follow the named fabric while the rules keep the real one")
+	_expect(game.formula_product_options().has("alcohol") and game.formula_product_options().has("glycerin"), "The named fabric's product and the real one should both be on offer")
+	var saved := SaveData.to_dictionary(game)
+	var restored := GameState.new()
+	SaveData.apply_dictionary(restored, saved)
+	_expect(restored.fabric_guess() == "cotton" and restored.fabric_tests == ["pinch"], "The guess and the tests should survive saving")
+	game.toggle_product("alcohol")
+	_expect(not game.apply_formula() and game.hearts == EconomyRules.MAX_LIVES - 1, "Treating silk as cotton with alcohol ruins it and costs a life")
+	_expect(game.noted_fabric() == "silk" and game.believed_stain().variant == "silk", "A care mistake should reveal the real fabric")
+	_expect(game.receipt()[0].wrong_guess == "Pamuk" and game.receipt()[0].fabric == "İpek", "The receipt should show the real fabric next to a wrong guess")
+	var wool := GameState.new()
+	wool.completed_orders = 3
+	wool.set_order(["wool_sweater"], [{"id": "oil", "variant": "wool", "piece": 0}])
+	wool.perform_fabric_test("light")
+	wool.identify_fabric("cotton")
+	wool.toggle_product("talc")
+	wool.apply_formula()
+	wool.perform_stain_action("sprinkle")
+	wool.toggle_product("liquid_soap")
+	wool.apply_formula()
+	_expect(wool.stain_step == GameState.STAIN_ACTION_TWO and wool.formula_action_options().has("rub") and wool.formula_action_options().has("dab"), "The named fabric's move should be on offer next to the real one")
+	var right := GameState.new()
+	right.completed_orders = 3
+	right.set_order(["silk_blouse"], [{"id": "ink", "variant": "silk", "piece": 0}])
+	right.perform_fabric_test("water")
+	right.identify_fabric("silk")
+	_expect(right.piece_quality[0] == 100 and right.believed_stain().variant == "silk" and right.receipt()[0].wrong_guess == "", "A right guess costs nothing and hides nothing")
+
 func _test_feel_cards_and_equipment() -> void:
+	_test_fabric_traits()
+	_test_blind_fabric_guess()
 	var game := GameState.new()
 	game.set_order(["silk_blouse", "white_shirt"], [{"id": "ink", "variant": "silk", "piece": 0}])
 	var options: Array[String] = game.fabric_options()
 	_expect(options.size() == 4 and options.has("silk") and options == game.fabric_options(), "Hisset should offer the four fabrics in a stable order")
-	_expect(not game.identify_fabric("cotton") and game.phase == GameState.PHASE_FEEL and game.piece_quality[0] == 100 - EconomyRules.PENALTY_WRONG_FABRIC, "A wrong fabric guess should lower that piece and keep feeling")
+	_expect(not game.identify_fabric("silk") and game.phase == GameState.PHASE_FEEL and game.piece_quality[0] == 100, "The fabric can only be named after a test")
+	_expect(game.perform_fabric_test("water") and not game.perform_fabric_test("water") and game.fabric_trait("water") == "boncuklanır", "A test reveals the real fabric's trait once")
+	_expect(not game.identify_fabric("cotton") and game.phase == GameState.PHASE_FEEL and game.piece_quality[0] == 100 - EconomyRules.PENALTY_WRONG_FABRIC, "A wrong fabric guess in a learning order should lower that piece and keep feeling")
 	_expect(not game.can_use_lamp(), "The lamp needs to be bought first")
 	game.coins = 1000
 	_expect(game.buy_equipment("magnifier_lamp") and not game.buy_equipment("magnifier_lamp"), "Equipment is bought once")

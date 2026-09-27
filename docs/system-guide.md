@@ -23,7 +23,7 @@ flowchart LR
     S -.-> H
 ```
 
-**Tasarım ilkeleri** (kodda korunur): yanlış dokunuş can götürmez (can yalnız kumaş hasarında gider); bekleme tek başına baskı aracı değildir, makine çalışırken yapılacak iş vardır; ödül, fiyat ve süre işlemden önce görünür; reklam ödülü yalnız tamamlanma callback'inden sonra verilir.
+**Tasarım ilkeleri** (kodda korunur): sıradan hata can götürmez (can yalnız kıyafeti bozan hatalarda ve çok kötü teslimde gider, siparişte en fazla 2); bekleme tek başına baskı aracı değildir, makine çalışırken yapılacak iş vardır; ödül, fiyat ve süre işlemden önce görünür; reklam ödülü yalnız tamamlanma callback'inden sonra verilir.
 
 ## 2. Sipariş durum makinesi
 
@@ -32,7 +32,7 @@ Bütün sipariş, `game_state.gd` içindeki tek bir `phase` alanıyla yürür. A
 ```mermaid
 stateDiagram-v2
     [*] --> feel
-    feel --> formula: identify_fabric (doğru kumaş)
+    feel --> formula: identify_fabric · kumaş seçildi (ilk 3 siparişte yalnız doğrusu)
     formula --> prepare: continue_from_formula (leke çıktı)
     prepare --> feel: flip_garment · başka lekeli parça var
     prepare --> sort: flip_garment · son lekeli parça
@@ -45,11 +45,11 @@ stateDiagram-v2
 
 | Aşama (`phase`) | Oyuncu ne yapar | Çağrılan fonksiyon | Hata bedeli (o parçaya) |
 |---|---|---|---|
-| `feel` Hisset | Dokunup kumaşı seçer; lamba varsa etiketi okur | `identify_fabric`, `use_lamp` | −5 |
-| `formula` Leke Formülü | Ürün → hareket → ürün → hareket (gerekirse tekrarlı) | `apply_formula`, `perform_stain_action` | Yanlış ürün −5 ve 1 doz, yanlış hareket −8, sıcak su −12, ipek/yünde alkol-limon −15 ve **1 can** |
+| `feel` Hisset | Kıyafette en az bir test yapar (Sık, Su damlat, Avuçla, Işığa tut), kumaşı seçer; lamba varsa etiketi okur | `perform_fabric_test`, `identify_fabric`, `use_lamp` | −5 (Keşif'ten itibaren doğrulanmaz) |
+| `formula` Leke Formülü | Ürün → hareket → ürün → hareket (gerekirse tekrarlı) | `apply_formula`, `perform_stain_action` | Yanlış ürün −5 ve 1 doz, yanlış hareket −8, sıcak su −12 ve **1 can**, ipek/yünde alkol-limon −15 ve **1 can** |
 | `prepare` Hazırla | Cep, kapama, etiket, ters çevirme | `flip_garment` | — |
 | `sort` Renklerine Ayır | Parçayı Beyaz / Renkli / Koyu sepete koyar | `sort_current` | −12 |
-| `wash` Sırayla Yıka | Açıktan koyuya yük seçer, programı seçer | `select_wash_group`, `run_wash_program` | Yanlış sıra −15, yanlış program −18 (yükteki tüm parçalara) |
+| `wash` Sırayla Yıka | Açıktan koyuya yük seçer, programı seçer | `select_wash_group`, `run_wash_program` | Yanlış sıra −15, yanlış program −18 (yükteki tüm parçalara); hassas yükü Normal programda yıkamak ayrıca **1 can** |
 | `dry` Kurut | Güneşte / gölgede / düz | `dry_current` | −10 |
 | `fold` Katla | Ok yönünde kaydırır | `fold_current` | −5 |
 | `delivery` Teslim | Fişi görür, yeni sipariş alır | `reset` | — |
@@ -58,11 +58,39 @@ stateDiagram-v2
 
 **Yıkama programı** yükün içeriğine bağlıdır: yükte tek bir hassas parça (ipek, yün) varsa Hassas, yoksa Normal (`load_program`).
 
+### Hisset: kumaş testleri ve not edilen kumaş
+
+Lekeli parça kumaşını söylemeyen adıyla gelir (Gömlek, Bluz, Tişört, Kazak, Pantolon). Oyuncu bir test seçer ve hareketi kıyafetin üstünde yapar (`fabric_probe.gd`); hareket sürerken kumaş gerçek davranışını gösterir, bitince özellik açılır.
+
+| Test | Hareket | Pamuk | İpek | Yün | Kot kumaşı |
+|---|---|---|---|---|---|
+| Sık | basılı tut | ince | ince | kalın | kalın |
+| Su damlat | basılı tut | emer | boncuklanır | boncuklanır | emer |
+| Avuçla | biraz daha uzun basılı tut | ılık | serin | sıcak | ılık |
+| Işığa tut | kaydır | mat | parlak | mat | mat |
+
+Sık ve Su damlat birlikte her kumaşı kesin söyler, biri tek başına söylemez.
+
+```mermaid
+flowchart LR
+    T[Test yap<br/>perform_fabric_test] --> S{Kumaşı seç<br/>identify_fabric}
+    S -- "ilk 3 sipariş" --> L[Doğrulanır<br/>yanlışsa −5, tekrar]
+    L --> F1[Leke Formülü<br/>gerçek kumaşa göre]
+    S -- "Keşif ve sonrası" --> N[Yalnız not edilir<br/>yanlışsa sessizce −5]
+    N --> F2[Leke Formülü<br/>yardım ve kitap nota göre]
+    F2 -- "ilk hata" --> R[Gerçek kumaş açılır<br/>revealed]
+```
+
+- Not edilen kumaş `order_stains[i].guess` alanındadır. `believed_stain()` o kumaşın varyantını verir; leke ekranındaki `?` yardımı, kitap düğmesi ve cevap işaretleri onu izler, kurallar ise gerçek lekeyi kontrol eder. Rafta ve hareketlerde iki formülün şıkkı da bulunur.
+- Örnek: ipek bluzu pamuk sanan oyuncuya mürekkep için pamuk formülü (alkol) gösterilir. Alkol ipeğin rengini açar: −15 ve 1 can. Lekede yapılan ilk hata gerçek kumaşı açar ("Kumaş aslında İpek çıktı."), teslim fişi "kumaş İpek, sen Pamuk dedin" yazar.
+- Kumaş yalnız mürekkep (pamuk/ipek) ve yağ (pamuk/yün) lekelerinde formülü değiştirir; diğerlerinde yanlış tahmin yalnız −5'tir.
+
 ## 3. Yüzde, ödeme ve can
 
 - Her parça %100 başlar, cezalar yalnız o parçayı düşürür. Sipariş temizliği parçaların ortalamasıdır.
 - Ödeme parça başınadır: lekeli 30, temiz 10 altın, yüzdesi kadar. Ortalama %20'nin altındaysa sipariş 0 öder.
 - Can en fazla 5'tir, eksikse 30 dakikada bir ücretsiz dolar. Can 0 iken yeni sipariş başlamaz.
+- Can yalnız kıyafet gerçekten bozulunca ya da sipariş kaybedilince gider, her olayda 1: ipek/yünde alkol ya da limon, hassas yükü Normal programda yıkamak, sıcak suyla lekeyi sabitlemek, siparişi %20'nin altında teslim etmek. Bir siparişte en fazla 2 can gider (`MAX_LIVES_LOST_PER_ORDER`, `order_lives_lost`); diğer hatalar yalnız yüzdeyi düşürür.
 - Arka arkaya iki sipariş %60'ın altında kalırsa sonraki siparişte seçenekler sessizce azalır (`order_assist`).
 
 ## 4. Yıkama ve makineler
@@ -257,7 +285,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | İlerleme: altın, stok, canlar, açık sipariş (tohum, parçalar, yüzdeler), aşama bilgisi, kitap ve kartlar, istasyonlar, ekipman, yıkama kuyruğu ve makine kiraları, reklam hakları, işlenmiş satın almalar |
+| `user://little_laundry_save.json` | İlerleme: altın, stok, canlar ve o siparişte kaybedilen can, açık sipariş (tohum, parçalar, yüzdeler, kumaş testleri ve tahminleri), aşama bilgisi, kitap ve kartlar, istasyonlar, ekipman, yıkama kuyruğu ve makine kiraları, reklam hakları, işlenmiş satın almalar |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim, dev güçlendirmeleri |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 
@@ -280,6 +308,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 | `scripts/dev_tools.gd` | Servis | Geliştirici alanı işlemleri (yalnız debug) |
 | `scripts/main.gd` | Arayüz | Tüm ekranlar, render, girdiler, test satın alma/reklam pencereleri, yaşam döngüsü |
 | `scripts/station_area.gd` | Arayüz | Canlı istasyon sahnesi (bakım masası, makineler, askı, raf); yalnız çizer |
+| `scripts/fabric_probe.gd` | Arayüz | Hisset testlerinin kıyafet üstündeki hareket yüzeyi; hareket sürerken kumaşın tepkisini çizer |
 | `scripts/care_motion.gd`, `scripts/care_motion_view.gd` | Arayüz | Ürün, hareket, sıralama, kurutma ve katlama animasyonları |
 | `scripts/rub_surface.gd`, `scripts/fold_cloth.gd`, `scripts/swipe_pad.gd` | Arayüz | Ovma yüzeyi, katlanan kumaş, kaydırma alanı |
 | `scripts/draggable_garment.gd`, `scripts/drop_basket.gd` | Arayüz | Sürükle-bırak ile sepete ayırma |
@@ -295,6 +324,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 |---|---|---|
 | Fiyat, süre, ceza, kira bedeli | `economy_rules.gd` | `docs/game-rules.md` tablolarını güncelle; testleri çalıştır |
 | Aşama, zorluk, açılma zamanı | `progression_rules.gd` | Öğrenme akışını dev alanındaki "Aşamaya atla" ile dene |
+| Kumaş özelliği ya da yeni test | `stain_catalog.gd` (`FABRICS`, `FABRIC_TESTS`), `fabric_probe.gd` çizimi | Sık ve Su damlat birlikte her kumaşı ayırmalı (`_test_fabric_traits`); İngilizce metinler |
 | Yeni görünür metin | Kodda Türkçe `tr("...")` | İngilizcesini `locale_en.gd`'ye ekle; `%s`/`%d` sırası aynı kalsın. Eksik ya da kullanılmayan girdi testte hata verir |
 | Yeni leke veya varyant | `stain_catalog.gd`, `care_hints.gd` | İngilizce metinler, `assets/reference` çizimi ve `main.gd` içindeki leke görseli eşlemesi |
 | Yeni mağaza ürünü | `economy_rules.gd` (`STORE_PRODUCTS`), `monetization_service.gd` (`MOCK_PRICES`) | `game_state.grant_verified_purchase` içinde türünü işle; App Store / Play Console'da aynı kimlik |

@@ -4,7 +4,7 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 
 ## Tasarım ilkeleri
 
-- Oyun yanlış dokunuşu canla cezalandırmaz. Hatalar yalnız ilgili parçanın yüzdesini ve ücretini düşürür; can yalnız kumaş hasarında (ipek/yünde alkol ya da limon) gider.
+- Oyun sıradan yanlış dokunuşu canla cezalandırmaz; bu hatalar yalnız ilgili parçanın yüzdesini ve ücretini düşürür. Can yalnız kıyafeti gerçekten bozan hatalarda (ipek/yünde alkol ya da limon, hassas yükü Normal programda yıkamak, sıcak suyla lekeyi sabitlemek) ve %20'nin altındaki teslimde gider. Bir siparişte en fazla 2 can gider, böylece tek bir kötü sipariş canları bitirmez.
 - Bekleme süresi tek başına baskı aracı değildir. Makine çalışırken yan leke işleri, dolap ve Leke Kitabı kullanılabilir.
 - Ödül, fiyat ve süre işlemden önce görünür. Sahte indirim, geri sayımlı baskı, zorunlu reklam ve yanlışlıkla satın alma alanı yoktur.
 - Satın alınan sanal para zaman aşımına uğramaz. Gerçek para karşılığı yalnızca platform mağazasının yerelleştirilmiş fiyatı gösterilir.
@@ -24,7 +24,7 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 
 | Sistem | Başlangıç | Üst sınır | Bedel / sonuç |
 |---|---:|---:|---|
-| Can | 5 | 5 | Kötü teslimatta -1, 30 dakikada +1 |
+| Can | 5 | 5 | Kıyafet hasarında ya da %20 altı teslimde -1 (siparişte en fazla 2), 30 dakikada +1 |
 | Makine | 1 sabit | 3 (2 kiralık) | Her kiralık makine 30 dk için 40 altın; ayrı ayrı tekrar kiralanır, en fazla 60 dk kalana kadar uzatılır |
 | Askı alanı | 2 | 6 | 120 / 220 / 360 / 520 altın |
 | Katlama rafı | 1 | 4 | 180 / 360 / 700 altın |
@@ -85,7 +85,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 - İlk sipariş: tek giysi ve tek beyaz yük; yalnız üç ürün seçeneği, doğru adımı söyleyen bağlamsal rehber ve sade adım göstergesi.
 - Bir sipariş sonrası: üç giysi ve beyaz/renkli iki yük; Temizlik Dolabı ve siparişe kadar karşılaşılan ürünler açılır.
 - İki sipariş sonrası: tam beş giysi ve üç renk yükü; Çamaşır Odası, kapasite yükseltmeleri ve makine çalışırken hızlı bakım işleri açıklanır.
-- Üç sipariş sonrası: isteğe bağlı mağaza/reklam teklifleri ve tam ürün kataloğu gösterilir.
+- Üç sipariş sonrası: isteğe bağlı mağaza/reklam teklifleri ve tam ürün kataloğu gösterilir. Hisset'te kumaş seçimi artık hemen doğrulanmaz; leke oyuncunun seçtiği kumaşa göre bakılır.
 - Öğrenme hızlandırması: yıkama yük başına ilk siparişte 15 sn, ikincide 45 sn, üçüncüde 90 sn sürer ve ekranda “normalde 3 dk” etiketi görünür. Oyuncu gerçek geri sayımı görür ama beklemekten sıkılmaz; dördüncü siparişten itibaren tam üç dakikalık yıkama başlar.
 - Leke Kitabı yalnız karşılaşılan lekelerin sayfalarını açar; diğerleri kapalı sayfa olarak durur. Öğretimden sonraki zorluk kademeleri `docs/game-rules.md` belgesindedir.
 

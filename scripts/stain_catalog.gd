@@ -4,13 +4,15 @@ extends RefCounted
 # Garments and stains an order can be built from. Every text here is Turkish
 # source text; the UI translates it when shown.
 
-# Garment names double as art and hint keys (main.gd, care_hints.gd).
+# Garment names double as art and hint keys (main.gd, care_hints.gd). "kind"
+# names the garment without its fabric, for the care steps before the fabric
+# is known.
 const GARMENTS: Array[Dictionary] = [
-	{"id": "white_shirt", "name": "Beyaz gömlek", "group": "white", "fabric": "cotton", "delicate": false, "dry_method": "sun", "fold": ["left", "right", "up"], "color": Color("#eee9df")},
-	{"id": "silk_blouse", "name": "İpek bluz", "group": "colored", "fabric": "silk", "delicate": true, "dry_method": "shade", "fold": ["left", "right", "up"], "color": Color("#d98f8b")},
-	{"id": "tshirt", "name": "Tişört", "group": "colored", "fabric": "cotton", "delicate": false, "dry_method": "shade", "fold": ["left", "right", "up"], "color": Color("#d66b58")},
-	{"id": "wool_sweater", "name": "Yün kazak", "group": "dark", "fabric": "wool", "delicate": true, "dry_method": "flat", "fold": ["left", "right", "up"], "color": Color("#60705a")},
-	{"id": "jeans", "name": "Kot", "group": "dark", "fabric": "denim", "delicate": false, "dry_method": "shade", "fold": ["right", "up", "up"], "color": Color("#587a9b")},
+	{"id": "white_shirt", "name": "Beyaz gömlek", "kind": "Gömlek", "group": "white", "fabric": "cotton", "delicate": false, "dry_method": "sun", "fold": ["left", "right", "up"], "color": Color("#eee9df")},
+	{"id": "silk_blouse", "name": "İpek bluz", "kind": "Bluz", "group": "colored", "fabric": "silk", "delicate": true, "dry_method": "shade", "fold": ["left", "right", "up"], "color": Color("#d98f8b")},
+	{"id": "tshirt", "name": "Tişört", "kind": "Tişört", "group": "colored", "fabric": "cotton", "delicate": false, "dry_method": "shade", "fold": ["left", "right", "up"], "color": Color("#d66b58")},
+	{"id": "wool_sweater", "name": "Yün kazak", "kind": "Kazak", "group": "dark", "fabric": "wool", "delicate": true, "dry_method": "flat", "fold": ["left", "right", "up"], "color": Color("#60705a")},
+	{"id": "jeans", "name": "Kot", "kind": "Pantolon", "group": "dark", "fabric": "denim", "delicate": false, "dry_method": "shade", "fold": ["right", "up", "up"], "color": Color("#587a9b")},
 ]
 
 # Drying spots: white cotton bleaches in the sun, colors and silk fade there,
@@ -18,13 +20,17 @@ const GARMENTS: Array[Dictionary] = [
 const DRY_METHODS: Array[String] = ["sun", "shade", "flat"]
 const DRY_NAMES := {"sun": "Güneşte as", "shade": "Gölgede as", "flat": "Düz ser"}
 
-# Touch cues for the Hisset step: the player names the fabric from them.
+# Hisset: each test is a gesture on the garment and reveals one trait. Pinch
+# and water each split the four fabrics two by two, so together they always
+# name the fabric; palm and light single out only silk or wool.
 const FABRIC_ORDER: Array[String] = ["cotton", "silk", "wool", "denim"]
+const FABRIC_TESTS: Array[String] = ["pinch", "water", "palm", "light"]
+const FABRIC_TEST_NAMES := {"pinch": "Sık", "water": "Su damlat", "palm": "Avuçla", "light": "Işığa tut"}
 const FABRICS := {
-	"cotton": {"name": "Pamuk", "cues": ["yumuşak", "mat", "nefes alır"]},
-	"silk": {"name": "İpek", "cues": ["kaygan", "serin", "ışıltılı"]},
-	"wool": {"name": "Yün", "cues": ["tüylü", "sıcak", "esnek"]},
-	"denim": {"name": "Kot kumaşı", "cues": ["kalın", "sert", "çapraz dokulu"]},
+	"cotton": {"name": "Pamuk", "traits": {"pinch": "ince", "water": "emer", "palm": "ılık", "light": "mat"}},
+	"silk": {"name": "İpek", "traits": {"pinch": "ince", "water": "boncuklanır", "palm": "serin", "light": "parlak"}},
+	"wool": {"name": "Yün", "traits": {"pinch": "kalın", "water": "boncuklanır", "palm": "sıcak", "light": "mat"}},
+	"denim": {"name": "Kot kumaşı", "traits": {"pinch": "kalın", "water": "emer", "palm": "ılık", "light": "mat"}},
 }
 
 # Care notebook: one card per garment type, opened by delivering it spotless.
@@ -39,11 +45,13 @@ const CARE_CARDS := {
 # Traps the rules actually punish (penalty keys point at economy_rules.gd).
 const TRAPS: Array[Dictionary] = [
 	{"title": "Alkol ya da limon + ipek/yün", "result": "Renk açılır: parça -%d ve 1 can gider.", "penalty": "fabric"},
-	{"title": "Sıcak su + leke", "result": "Leke liflere kilitlenir: parça -%d.", "penalty": "hot_water"},
+	{"title": "Sıcak su + leke", "result": "Leke liflere kilitlenir: parça -%d ve 1 can gider.", "penalty": "hot_water"},
 	{"title": "Yünü ya da ıslak çamuru ovmak", "result": "Yün keçeleşir, çamur kumaşa işler: parça -%d.", "penalty": "move"},
 	{"title": "Koyuyu açık renkten önce yıkamak", "result": "Boya akar: sırası gelen yükteki parçalar -%d.", "penalty": "wash_order"},
-	{"title": "Hassas parçayı normal programda yıkamak", "result": "İpek ve yün yıpranır: o yükteki parçalar -%d.", "penalty": "program"},
+	{"title": "Hassas parçayı normal programda yıkamak", "result": "İpek ve yün yıpranır: o yükteki parçalar -%d ve 1 can gider.", "penalty": "program"},
 	{"title": "Renkliyi güneşte kurutmak", "result": "Renk solar: parça -%d.", "penalty": "drying"},
+	{"title": "Kumaşı yanlış tanımak", "result": "Leke yanlış kumaşın formülüyle bakılır: parça -%d, ipek ya da yünde alkol ve limon can da götürür.", "penalty": "fabric_guess"},
+	{"title": "Çok kötü teslim", "result": "Sipariş %%%d temizliğin altında kalırsa ödeme alınmaz ve 1 can gider.", "penalty": "delivery"},
 ]
 
 # Who brings the basket (shown on the delivery receipt).
@@ -141,6 +149,7 @@ static func variant(stain_id: String, variant_id: String) -> Dictionary:
 		"variant_label": chosen.label,
 		"garment_type": chosen.garment,
 		"garment": worn_by.name,
+		"garment_kind": worn_by.kind,
 		"fabric": worn_by.fabric,
 		"product_one": chosen.product_one,
 		"action_one": chosen.action_one,
@@ -154,6 +163,14 @@ static func variant(stain_id: String, variant_id: String) -> Dictionary:
 
 static func variant_key(stain_id: String, variant_id: String) -> String:
 	return "%s:%s" % [stain_id, variant_id]
+
+# The variant of a stain that is worn by the given fabric, or "" when the stain
+# never comes on that fabric (coffee and wine only differ by age, for example).
+static func variant_for_fabric(stain_id: String, fabric: String) -> String:
+	for option in stain(stain_id).get("variants", []):
+		if garment(option.garment).fabric == fabric:
+			return option.id
+	return ""
 
 static func damages_fabric(product_id: String, fabric: String) -> bool:
 	return product_id in HARSH_PRODUCTS and fabric in SENSITIVE_FABRICS

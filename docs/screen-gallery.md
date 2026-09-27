@@ -4,7 +4,7 @@ HTML/PDF'nin sade vektör dili; mor mürekkep, krem kartlar, ahşap zemin ve ye�
 
 | Alan | Önizleme |
 | --- | --- |
-| Kumaşı tanıma | [Hisset](previews/design-feel.png) |
+| Kumaşı dokunsal testlerle tanıma | [Hisset](previews/design-feel.png) |
 | Leke ve ürün seçimi | [Leke formülü](previews/design-formula.png) |
 | Renge göre ayırma | [Sepetler](previews/design-sort.png) |
 | Yıkama programı | [Makine](previews/design-program.png) |

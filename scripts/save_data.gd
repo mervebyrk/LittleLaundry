@@ -37,6 +37,8 @@ static func to_dictionary(game) -> Dictionary:
 		"stain_progress": game.stain_progress,
 		"stain_step": game.stain_step,
 		"stain_action_count": game.stain_action_count,
+		"fabric_tests": game.fabric_tests.duplicate(),
+		"order_lives_lost": game.order_lives_lost,
 		"selected_product": game.selected_product,
 		"garment_index": game.garment_index,
 		"sorted": game.sorted.duplicate(true),
@@ -76,6 +78,13 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	game.stain_progress = clampi(int(data.get("stain_progress", game.stain_progress)), 0, 100)
 	game.stain_step = clampi(int(data.get("stain_step", game.stain_step)), game.STAIN_PRODUCT_ONE, game.STAIN_COMPLETE)
 	game.stain_action_count = maxi(0, int(data.get("stain_action_count", game.stain_action_count)))
+	game.fabric_tests.clear()
+	var saved_tests: Variant = data.get("fabric_tests", [])
+	if saved_tests is Array:
+		for test_id in saved_tests:
+			if StainCatalog.FABRIC_TEST_NAMES.has(str(test_id)) and not game.fabric_tests.has(str(test_id)):
+				game.fabric_tests.append(str(test_id))
+	game.order_lives_lost = clampi(int(data.get("order_lives_lost", 0)), 0, game.EconomyRules.MAX_LIVES_LOST_PER_ORDER)
 	var saved_product := str(data.get("selected_product", ""))
 	game.selected_product = saved_product if saved_product.is_empty() or game.PRODUCTS.has(saved_product) else ""
 	game.garment_index = clampi(int(data.get("garment_index", game.garment_index)), 0, game.active_garments().size())
@@ -140,7 +149,8 @@ static func _apply_order(game, data: Dictionary) -> void:
 		if value is Dictionary and StainCatalog.has_variant(str(value.get("id", "")), str(value.get("variant", ""))):
 			var piece := int(value.get("piece", -1))
 			if piece >= 0 and piece < garments.size():
-				stains.append({"id": str(value.id), "variant": str(value.variant), "piece": piece})
+				var guess := str(value.get("guess", ""))
+				stains.append({"id": str(value.id), "variant": str(value.variant), "piece": piece, "guess": guess if StainCatalog.FABRICS.has(guess) else "", "revealed": bool(value.get("revealed", false))})
 	if garments.is_empty() or stains.is_empty():
 		var tier := clampi(int(data.get("order_complexity_tier", 2)), 0, 2)
 		garments = StainCatalog.garment_ids().slice(0, [1, 3, 5][tier])
