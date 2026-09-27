@@ -49,6 +49,7 @@ func _init() -> void:
 	_test_dev_tools()
 	_test_orders_and_difficulty()
 	_test_feel_cards_and_equipment()
+	_test_wash_queries_do_not_finish_loads()
 
 func _initialize() -> void:
 	await _test_main_scene_layout()
@@ -63,8 +64,9 @@ func _initialize() -> void:
 	await _test_live_stations()
 	await _test_new_stain_recipe()
 	await _test_told_life_rules()
+	await _test_sheets_fit_small_screens()
 	if failures == 0:
-		print("PASS: 35 Little Laundry gameplay, economy, timer, teaching, recipe film, life rules, layout, home, motion, reference-design and station checks")
+		print("PASS: 37 Little Laundry gameplay, economy, timer, teaching, recipe film, life rules, layout, home, motion, reference-design and station checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -1083,6 +1085,19 @@ func _test_store_ads_and_settings_ui() -> void:
 	await _settle_ui()
 	_expect(_find_button(main.content, "Sıfırla") == null and _find_button(main.content, "İlerlemeyi") == null, "Settings must not offer a progress reset")
 	_expect(main.dev_button.visible == OS.is_debug_build(), "The DEV button should exist only in debug builds")
+	_expect(main.dev_button.get_parent() == main, "The DEV button floats outside the top bar, so screens look the same without it")
+	if OS.is_debug_build():
+		main._set_active_view("dev")
+		await _settle_view_swap()
+		var hide_dev: Button = main.content.find_child("HideDevButton", true, false)
+		_expect(hide_dev != null, "The developer area can hide its own button")
+		if hide_dev != null:
+			hide_dev.pressed.emit()
+			await _settle_view_swap()
+			_expect(main.settings.dev_button_hidden and not main.dev_button.visible, "A hidden DEV button stays hidden")
+		main._set_setting("dev_button", true)
+		await _settle_ui()
+		_expect(not main.settings.dev_button_hidden and main.dev_button.visible, "Settings can bring the DEV button back")
 	main._set_active_view("dev")
 	await _settle_view_swap()
 	_expect(main.active_view == "dev" and _find_button(main.content, "+1000") != null, "The dev area should offer gold and boosts")
@@ -1253,6 +1268,73 @@ func _test_stain_book_ui() -> void:
 	await _settle_ui()
 	_expect(_has_text(main.content, main.tr("Henüz tanışmadın · İlk karşılaşmada açılır.")), "Stains never met should stay as closed pages")
 	viewport.queue_free()
+
+# Asking the queue about machines must never finish a load on the side: only
+# refresh() may, so GameState.refresh_time notices it and the screen redraws.
+# (A background/focus-out right after a load finished used to leave the wash
+# screen stuck on "Yıkanıyor…" while a machine was free.)
+func _test_wash_queries_do_not_finish_loads() -> void:
+	var queue := WashQueue.new()
+	queue.start_job(3, "white", "normal", 1000, 180)
+	_expect(queue.available_slots(1200) == 1 and queue.running_count(1200) == 0 and queue.frees_up_at(1200) == 0 and queue.visible_machines(1200) == [0], "A finished load frees its machine for every query")
+	_expect(queue.jobs[0].status == "running", "Queries must not change a load's state")
+	_expect(queue.refresh(1200) and queue.jobs[0].status == "ready", "Only refresh() finishes a load")
+	var game := GameState.new()
+	game.completed_orders = 3
+	game.set_order(["white_shirt", "tshirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+	game.phase = GameState.PHASE_WASH
+	game.select_wash_group("white", 1000)
+	game.run_wash_program("normal", 1000)
+	var service := NotificationService.new()
+	service.persist = false
+	service.plan_for(game, 1000 + EconomyRules.WASH_DURATION_SECONDS + 5)
+	_expect(game.refresh_time(1000 + EconomyRules.WASH_DURATION_SECONDS + 5), "Planning reminders on the way out must leave the finished load for refresh_time to announce")
+	_expect(game.select_wash_group("colored", 1000 + EconomyRules.WASH_DURATION_SECONDS + 6), "The next basket can go into the freed machine")
+	service.free()
+
+# Long help, the ad sheet and an imperfect receipt must fit small phones and
+# landscape screens; buttons are never cut off.
+func _test_sheets_fit_small_screens() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	main.auto_demo = false
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	main.active_view = "game"
+	for dimensions in [Vector2i(320, 568), Vector2i(844, 390), Vector2i(390, 844)]:
+		viewport.size = dimensions
+		var screen := Rect2(Vector2.ZERO, Vector2(dimensions)).grow(1)
+		main.game.set_order(["white_shirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+		main.game.phase = GameState.PHASE_FEEL
+		main._render()
+		await _settle_ui()
+		main._show_help()
+		for _frame in range(6):
+			await process_frame
+		var close := _find_button(main.help_overlay, "Anladım")
+		_expect(screen.encloses(main.help_card.get_global_rect()) and close != null and screen.encloses(close.get_global_rect()), "Hisset help must fit %s with its close button on screen (card %s)" % [dimensions, main.help_card.get_global_rect()])
+		main.help_overlay.hide()
+		main.game.hearts = 3
+		main._on_rewarded_ad_requested("life_refill")
+		for _frame in range(6):
+			await process_frame
+		var card: Control = main.modal_scroll.get_parent()
+		var skip := _find_any_button(main.modal_stack, main.tr("Kapat · ödülsüz"))
+		_expect(screen.encloses(card.get_global_rect()) and skip != null and screen.encloses(skip.get_global_rect()), "The ad sheet must fit %s with its close button reachable" % dimensions)
+		main._finish_mock_ad(false)
+		main.game.set_order(["white_shirt", "silk_blouse", "tshirt", "jeans", "wool_sweater"], [{"id": "coffee", "variant": "dried", "piece": 0}, {"id": "ink", "variant": "silk", "piece": 1}])
+		main.game.order_stains[1]["guess"] = "cotton"
+		main.game.piece_quality.assign([72, 81, 100, 90, 100])
+		main.game.phase = GameState.PHASE_DELIVERY
+		main.game.last_payment = main.game.calculate_payment()
+		main._render()
+		await _settle_ui()
+		_expect(main.root_layout.get_global_rect().end.x <= dimensions.x + 1, "An imperfect receipt must not push the page past %s (%s)" % [dimensions, main.root_layout.get_global_rect()])
+	viewport.queue_free()
+	await process_frame
 
 # A wrong product or drying spot costs a life, but only after the player has
 # been told: the order in which the rule is announced only warns.

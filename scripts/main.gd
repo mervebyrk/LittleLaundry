@@ -124,6 +124,8 @@ var task_dock: PanelContainer
 var task_actions: VBoxContainer
 var help_button: Button
 var help_overlay: Control
+var help_card: PanelContainer
+var help_scroll: ScrollContainer
 var help_text: Label
 var current_help := ""
 var last_screen_key := ""
@@ -288,13 +290,6 @@ func _build_shell() -> void:
 	_center_child(settings_button, UiIcon.new("gear", INK, 22))
 	settings_button.pressed.connect(_set_active_view.bind("settings"))
 	top_bar.add_child(settings_button)
-	dev_button = _button("DEV", HONEY_LIGHT)
-	dev_button.custom_minimum_size = Vector2(48, 44)
-	dev_button.add_theme_font_size_override("font_size", 11)
-	dev_button.tooltip_text = "Geliştirici alanı"
-	dev_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	dev_button.pressed.connect(_set_active_view.bind("dev"))
-	top_bar.add_child(dev_button)
 
 	journey_row = HBoxContainer.new()
 	journey_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -348,9 +343,38 @@ func _build_shell() -> void:
 		nav_button.pressed.connect(_set_active_view.bind(view_id))
 		nav_row.add_child(nav_button)
 		nav_buttons[view_id] = nav_button
+	_build_dev_button()
 	_build_help_overlay()
 	_build_modal_overlay()
 	_build_demo_overlay()
+
+# The developer entry floats on the right edge, outside the game layout, so the
+# screens look the same with or without it. It exists only in debug builds and
+# can be hidden from the developer area (and shown again from Settings).
+func _build_dev_button() -> void:
+	dev_button = _button("DEV", HONEY_LIGHT)
+	dev_button.name = "DevButton"
+	dev_button.custom_minimum_size = Vector2(30, 44)
+	dev_button.add_theme_font_size_override("font_size", 10)
+	dev_button.tooltip_text = "Geliştirici alanı"
+	dev_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	dev_button.modulate.a = 0.85
+	# A slim tab: small padding, rounded only on the screen side, growing leftwards.
+	var edge := HONEY_LIGHT.darkened(0.2)
+	for state in ["normal", "hover", "pressed"]:
+		var tab := _panel_style(HONEY_LIGHT.darkened(0.06 if state == "pressed" else 0.0), 10, edge, 1, 3, 4)
+		tab.corner_radius_top_right = 0
+		tab.corner_radius_bottom_right = 0
+		dev_button.add_theme_stylebox_override(state, tab)
+	dev_button.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	dev_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	dev_button.grow_vertical = Control.GROW_DIRECTION_BOTH
+	dev_button.offset_left = -30
+	dev_button.offset_right = 0
+	dev_button.offset_top = -22
+	dev_button.offset_bottom = 22
+	dev_button.pressed.connect(_set_active_view.bind("dev"))
+	add_child(dev_button)
 
 func _build_help_overlay() -> void:
 	help_overlay = Control.new()
@@ -360,23 +384,22 @@ func _build_help_overlay() -> void:
 	shade.color = Color(0.18, 0.12, 0.23, 0.48)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	help_overlay.add_child(shade)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 24)
-	help_overlay.add_child(margin)
-	var center := VBoxContainer.new()
-	center.alignment = BoxContainer.ALIGNMENT_CENTER
-	margin.add_child(center)
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 24, Color("#d5c3d8"), 2, 20, 20))
-	center.add_child(card)
+	# A readable column on wide screens; long help scrolls so the close button stays on screen.
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	help_overlay.add_child(center)
+	help_card = PanelContainer.new()
+	help_card.add_theme_stylebox_override("panel", _panel_style(PAPER, 24, Color("#d5c3d8"), 2, 20, 20))
+	center.add_child(help_card)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 16)
-	card.add_child(stack)
+	help_card.add_child(stack)
 	stack.add_child(_small_label("Küçük bir ipucu", 22, TITLE_BG, true))
+	help_scroll = ScrollContainer.new()
+	help_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	stack.add_child(help_scroll)
 	help_text = _wrapping_label("", 16, INK)
-	stack.add_child(help_text)
+	help_scroll.add_child(help_text)
 	var close := _button("Anladım, devam et", APPLY_GREEN, Color.WHITE)
 	close.pressed.connect(func() -> void: help_overlay.hide())
 	stack.add_child(close)
@@ -386,7 +409,28 @@ func _show_help() -> void:
 	if care_motion.busy:
 		return
 	help_text.text = current_help if not current_help.is_empty() else tr("Kıyafete bak ve alttaki yönergeyi izle. Her seferinde tek bir adım yaparsın.")
+	help_scroll.scroll_vertical = 0
+	_layout_help()
 	help_overlay.show()
+
+# The card starts at the tallest size that fits and shrinks to its text once
+# the text has wrapped; it stays hidden for that one frame.
+func _layout_help() -> void:
+	var viewport_size := get_viewport_rect().size
+	help_card.custom_minimum_size.x = minf(viewport_size.x - 48.0, 520.0)
+	help_scroll.custom_minimum_size.y = _help_max_height()
+	help_overlay.modulate.a = 0.0
+	_fit_help.call_deferred()
+
+func _help_max_height() -> float:
+	# Screen margins, card padding, title, close button and gaps.
+	return maxf(80.0, get_viewport_rect().size.y - 210.0)
+
+func _fit_help() -> void:
+	await get_tree().process_frame
+	if help_overlay.visible:
+		help_scroll.custom_minimum_size.y = minf(_help_max_height(), help_text.get_combined_minimum_size().y)
+	help_overlay.modulate.a = 1.0
 
 func _task(title: String, instruction: String, explanation := "") -> void:
 	current_help = explanation if not explanation.is_empty() else instruction
@@ -450,6 +494,10 @@ func _apply_responsive_layout() -> void:
 	task_actions.add_theme_constant_override("separation", 6 if layout.compact_height else 10)
 	if demo_overlay != null and demo_overlay.visible:
 		_layout_demo()
+	if help_overlay != null and help_overlay.visible:
+		_layout_help()
+	if modal_overlay != null and modal_overlay.visible:
+		_fit_modal_to_screen()
 	if is_node_ready():
 		_queue_render()
 
@@ -497,7 +545,7 @@ func _render() -> void:
 	back_button.visible = active_view != "home"
 	back_button.tooltip_text = tr("Çamaşırhaneye dön")
 	settings_button.visible = active_view == "home"
-	dev_button.visible = dev_tools_enabled and active_view != "dev"
+	dev_button.visible = dev_tools_enabled and active_view != "dev" and not settings.dev_button_hidden
 	if active_view != "dev":
 		dev_reset_armed = false
 	journey_row.visible = active_view == "game"
@@ -1442,7 +1490,7 @@ func _maybe_rule_notice() -> void:
 	var body_text := tr("Lekeye yaramayan ürün kumaşı yıpratır. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış ürün 1 can götürür.")
 	var tip_text := tr("Emin değilsen önce Leke Kitabı'na bak; bakmak ücretsiz.")
 	if rule == "drying":
-		body_text = tr("Yanlış yerde kuruyan kıyafet bozulur: renkliler güneşte solar, yün asılınca uzar. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış kurutma 1 can götürür.")
+		body_text = tr("Yanlış yerde kuruyan kıyafet bozulur: renkliler güneşte solar, yün asılınca uzar, beyaz gömlek güneş görmezse sararır. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış kurutma 1 can götürür.")
 		tip_text = tr("Kararsız kalırsan ? düğmesine dokun.")
 	var title := _wrapping_label(title_text, 21, INK)
 	title.name = "RuleNoticeTitle"
@@ -1795,7 +1843,7 @@ func _add_demo_button(art: Control) -> void:
 # Reading the book is free: it never lowers a piece's percent.
 func _open_book_page() -> void:
 	var stain: Dictionary = game.current_stain()
-	_open_modal(tr("LEKE KİTABI"), true)
+	_open_modal(tr("LEKE KİTABI"))
 	modal_stack.add_child(_book_page(stain.id, stain.variant, Responsive.metrics(get_viewport_rect().size).compact_height))
 	var close := _button(tr("Kitabı kapat"), APPLY_GREEN, Color.WHITE)
 	close.pressed.connect(func() -> void: modal_overlay.hide())
@@ -2135,13 +2183,12 @@ func _receipt_piece_row(title_text: String, status: String, value: String, value
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	copy.add_theme_constant_override("separation", 0)
 	row.add_child(copy)
-	var name_label := _small_label(title_text, 14, INK, false)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	copy.add_child(name_label)
-	var status_label := _small_label(status, 11, MUTED, false)
-	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	copy.add_child(status_label)
-	row.add_child(_small_label(value, 13, value_color, true))
+	# The name and status wrap so a long status never pushes the page past a small screen.
+	copy.add_child(_wrapping_label(title_text, 14, INK))
+	copy.add_child(_wrapping_label(status, 11, MUTED))
+	var price := _small_label(value, 13, value_color, true)
+	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(price)
 	return row
 
 # Names of the stains whose (met) formulas use this product.
@@ -2374,6 +2421,14 @@ func _render_settings() -> void:
 	content.add_child(_toggle_row(tr("Titreşim"), tr("Telefonlarda hafif dokunsal geri bildirim."), settings.haptics_enabled, "haptics"))
 	content.add_child(_section_title(tr("Bildirimler")))
 	content.add_child(_toggle_row(tr("Bildirim al"), tr("Yıkama bittiğinde ve canların dolduğunda."), settings.notifications_enabled, "notifications"))
+	if dev_tools_enabled:
+		# Developer copy stays Turkish and is kept out of the translation table.
+		var dev_title := _section_title("Geliştirici")
+		dev_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		content.add_child(dev_title)
+		var dev_row := _toggle_row("DEV düğmesi", "Yalnız geliştirme sürümünde görünür; sağ kenardaki sekmeyi gösterir.", not settings.dev_button_hidden, "dev_button")
+		_keep_untranslated(dev_row)
+		content.add_child(dev_row)
 
 # A panel (not a button card) so long notes grow the row instead of overflowing it.
 func _toggle_row(title_text: String, note_text: String, enabled: bool, setting_id: String) -> PanelContainer:
@@ -2419,6 +2474,8 @@ func _set_setting(setting_id: String, enabled: bool) -> void:
 			settings.dev_infinite_lives = enabled
 		"dev_infinite_stock":
 			settings.dev_infinite_stock = enabled
+		"dev_button":
+			settings.dev_button_hidden = not enabled
 	_apply_dev_boosts()
 	_save_settings()
 	_queue_render()
@@ -2460,6 +2517,11 @@ func _render_dev() -> void:
 	var back := _button("Siparişe dön", CARD)
 	back.pressed.connect(_set_active_view.bind("game"))
 	panel.add_child(back)
+	var hide_button := _button("DEV düğmesini gizle", CARD)
+	hide_button.name = "HideDevButton"
+	hide_button.pressed.connect(_hide_dev_button)
+	panel.add_child(hide_button)
+	panel.add_child(_wrapping_label("Geri açmak için: Ayarlar → Geliştirici → DEV düğmesi.", 12, MUTED))
 
 	panel.add_child(_section_title("Altın · şu an %d" % game.coins))
 	var coin_row := HBoxContainer.new()
@@ -2511,6 +2573,7 @@ func _render_dev() -> void:
 	for entry in quick:
 		var action := _button(entry[0], CARD)
 		action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		action.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		action.add_theme_font_size_override("font_size", 13)
 		action.pressed.connect(entry[1])
 		actions.add_child(action)
@@ -2527,6 +2590,7 @@ func _render_dev() -> void:
 		var selected := stage == current_stage
 		var option := _button(ProgressionRules.STAGE_NAMES[stage], APPLY_GREEN if selected else PAPER, Color.WHITE if selected else INK)
 		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		option.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		option.add_theme_font_size_override("font_size", 12)
 		option.pressed.connect(func() -> void: DevTools.jump_to_stage(game, stage))
 		stages.add_child(option)
@@ -2554,6 +2618,16 @@ func _render_dev() -> void:
 	var reset := _button("Emin misin? Tekrar dokun: ilerleme silinir" if dev_reset_armed else "İlerlemeyi sıfırla", ERROR_LIGHT if dev_reset_armed else CARD)
 	reset.pressed.connect(_dev_reset_progress)
 	panel.add_child(reset)
+
+func _hide_dev_button() -> void:
+	settings.dev_button_hidden = true
+	_save_settings()
+	_set_active_view("home")
+
+func _keep_untranslated(node: Node) -> void:
+	node.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	for child in node.get_children():
+		_keep_untranslated(child)
 
 func _dev_add_custom_coins() -> void:
 	if dev_coin_input == null or not dev_coin_input.text.strip_edges().is_valid_int():
@@ -2592,7 +2666,6 @@ func _build_modal_overlay() -> void:
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 24, Color("#d5c3d8"), 2, 20, 20))
 	center.add_child(card)
-	# Short sheets size to their content; a book page fills the height and scrolls.
 	modal_scroll = ScrollContainer.new()
 	modal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	card.add_child(modal_scroll)
@@ -2602,23 +2675,31 @@ func _build_modal_overlay() -> void:
 	modal_scroll.add_child(modal_stack)
 	modal_overlay.hide()
 
-func _open_modal(caption: String, fill_height := false) -> void:
+func _open_modal(caption: String) -> void:
 	_clear(modal_stack)
 	help_overlay.hide()
 	modal_scroll.scroll_vertical = 0
-	modal_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if fill_height else ScrollContainer.SCROLL_MODE_DISABLED
-	modal_scroll.custom_minimum_size.y = maxf(160.0, get_viewport_rect().size.y - 88.0) if fill_height else 0.0
 	modal_stack.add_child(_small_label(caption, 13, MUTED, true))
 	modal_overlay.show()
-	if fill_height:
-		_fit_modal.call_deferred()
+	_fit_modal_to_screen()
 
-# A tall sheet shrinks back to its content once its text has wrapped.
+# Every sheet starts at the tallest size that fits and shrinks to its content
+# once the text has wrapped (hidden for that one frame); a sheet taller than
+# the screen scrolls, so its buttons are never cut off.
+func _fit_modal_to_screen() -> void:
+	modal_scroll.custom_minimum_size.y = _modal_max_height()
+	modal_overlay.modulate.a = 0.0
+	_fit_modal.call_deferred()
+
+func _modal_max_height() -> float:
+	# Screen margins and card padding.
+	return maxf(120.0, get_viewport_rect().size.y - 88.0)
+
 func _fit_modal() -> void:
 	await get_tree().process_frame
-	if not modal_overlay.visible or modal_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED:
-		return
-	modal_scroll.custom_minimum_size.y = minf(modal_scroll.custom_minimum_size.y, modal_stack.get_combined_minimum_size().y)
+	if modal_overlay.visible:
+		modal_scroll.custom_minimum_size.y = minf(_modal_max_height(), modal_stack.get_combined_minimum_size().y)
+	modal_overlay.modulate.a = 1.0
 
 # --- Recipe film -------------------------------------------------------------
 
@@ -2790,7 +2871,7 @@ func _on_rewarded_ad_requested(placement_id: String) -> void:
 		return
 	mock_ad_ready_at = Time.get_ticks_msec() + MOCK_AD_SECONDS * 1000
 	_open_modal(tr("TEST REKLAMI"))
-	modal_stack.add_child(_art_layer(WASHER_TEXTURE, 150.0))
+	modal_stack.add_child(_art_layer(WASHER_TEXTURE, clampf(get_viewport_rect().size.y * 0.2, 64.0, 150.0)))
 	mock_ad_label = _small_label("", 22, TITLE_BG, true)
 	modal_stack.add_child(mock_ad_label)
 	mock_ad_claim = _button(tr("Ödülü al"), APPLY_GREEN, Color.WHITE)

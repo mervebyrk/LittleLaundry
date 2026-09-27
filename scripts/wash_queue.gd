@@ -21,6 +21,10 @@ func _clear_rentals() -> void:
 	for _slot in range(EconomyRules.RENTED_MACHINES):
 		rental_ends_at.append(0)
 
+# The only place a job changes state. Queries below never call it: they read
+# the finish time instead, so GameState.refresh_time is always the one that
+# sees a load finish and redraws the screen (a query flipping a job to "ready"
+# on the side left the wash screen waiting on a free machine).
 func refresh(now: int) -> bool:
 	var changed := false
 	for job in jobs:
@@ -54,6 +58,10 @@ static func is_rented_machine(index: int) -> bool:
 static func machine_of(job: Dictionary) -> int:
 	return int(job.get("machine", 0))
 
+# A load is running until its finish time, whether or not refresh() has run yet.
+static func is_running(job: Dictionary, now: int) -> bool:
+	return job.status == "running" and now < int(job.finishes_at)
+
 # Owned machines always take loads; a rented one only while its rental runs.
 func machine_usable(index: int, now: int) -> bool:
 	return not is_rented_machine(index) or rental_active(rental_slot(index), now)
@@ -68,39 +76,35 @@ func machine_count(now: int) -> int:
 
 # Machine indices to draw: a rented machine stays until the load inside it finishes.
 func visible_machines(now: int) -> Array[int]:
-	refresh(now)
 	var result: Array[int] = []
 	for index in range(MACHINES):
-		if machine_usable(index, now) or _machine_busy(index):
+		if machine_usable(index, now) or _machine_busy(index, now):
 			result.append(index)
 	return result
 
 func running_count(now: int) -> int:
-	refresh(now)
 	var count := 0
 	for job in jobs:
-		if job.status == "running":
+		if is_running(job, now):
 			count += 1
 	return count
 
 func available_slots(now: int) -> int:
-	refresh(now)
 	var count := 0
 	for index in range(MACHINES):
-		if machine_usable(index, now) and not _machine_busy(index):
+		if machine_usable(index, now) and not _machine_busy(index, now):
 			count += 1
 	return count
 
 func _free_machine(now: int) -> int:
-	refresh(now)
 	for index in range(MACHINES):
-		if machine_usable(index, now) and not _machine_busy(index):
+		if machine_usable(index, now) and not _machine_busy(index, now):
 			return index
 	return -1
 
-func _machine_busy(index: int) -> bool:
+func _machine_busy(index: int, now: int) -> bool:
 	for job in jobs:
-		if job.status == "running" and machine_of(job) == index:
+		if is_running(job, now) and machine_of(job) == index:
 			return true
 	return false
 
@@ -125,10 +129,9 @@ func start_job(order_id: int, group: String, program: String, now: int, duration
 # When a machine the player may load next frees up (0 when none is running).
 # A rented machine only counts if its rental outlasts the load inside it.
 func frees_up_at(now: int) -> int:
-	refresh(now)
 	var earliest := 0
 	for job in jobs:
-		if job.status != "running":
+		if not is_running(job, now):
 			continue
 		var finishes := int(job.finishes_at)
 		var index := machine_of(job)
@@ -146,12 +149,11 @@ func jobs_for_order(order_id: int) -> Array[Dictionary]:
 	return result
 
 func order_is_ready(order_id: int, expected_jobs: int, now: int) -> bool:
-	refresh(now)
 	var order_jobs := jobs_for_order(order_id)
 	if order_jobs.size() < expected_jobs:
 		return false
 	for job in order_jobs:
-		if job.status != "ready":
+		if is_running(job, now) or job.status not in ["running", "ready"]:
 			return false
 	return true
 

@@ -224,7 +224,9 @@ Tüm mağaza ürünleri tüketilebilir (consumable) ürünlerdir.
 
 ## 15. Geliştirici alanı (dev)
 
-Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üst çubukta **DEV** düğmesi görünür. Yayın (release) sürümünde düğme ve alan hiç yoktur (`OS.is_debug_build()`).
+Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) ekranın sağ kenarında küçük bir **DEV** sekmesi görünür. Sekme oyun düzeninin dışında yüzer; üst çubuk ve ekranlar DEV'li ve DEV'siz sürümde aynıdır. Yayın (release) sürümünde sekme ve alan hiç yoktur (`OS.is_debug_build()`).
+
+- **Gizleme:** geliştirici alanındaki "DEV düğmesini gizle" sekmeyi kaldırır. Geri açmak için Ayarlar → Geliştirici → DEV düğmesi (bu satır yalnız geliştirme sürümünde görünür). Tercih cihazda saklanır (`settings.cfg`, `dev/button_hidden`).
 
 | Bölüm | İçerik |
 |---|---|
@@ -234,6 +236,7 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 | Aşamaya atla | Altı aşamadan birinde (İlk Gün … Uzman) yeni sipariş başlatır; açık sipariş silinir. Öğrenmeyi, zorluk kademelerini ve açılan alanları denemek için |
 | Durum | Tamamlanan sipariş, aşama, bugünkü reklam hakkı, mağazanın açık olup olmadığı |
 | Bildirimler (test) | Bekleyen ve gösterilmiş test bildirimleri; "Şimdi planla" düğmesi oyundan çıkmayı taklit eder |
+| Düğme | DEV düğmesini gizle (Ayarlar'dan geri açılır) |
 | Kayıt | İlerlemeyi sıfırla (iki kez dokunarak onaylanır; kural kartları ve yeni leke durumu da sıfırlanır) |
 
 - Güçlendirmeler bu cihazda saklanır, oyuncu kaydına yazılmaz.
@@ -244,7 +247,7 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 | Dosya | İçerik |
 |---|---|
 | `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum, bu siparişte kesilmiş yıkama hataları), müşteri, Leke Kitabı sayfaları, temizlenmiş leke varyantları (yeni leke gösterimi için), bildirilen can kuralları ve bildirildikleri sipariş, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
-| `user://settings.cfg` | Dil, ses, titreşim, bildirim ve dev güçlendirmeleri |
+| `user://settings.cfg` | Dil, ses, titreşim, bildirim, dev güçlendirmeleri ve DEV düğmesinin gizli olup olmadığı |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 
 macOS'ta `user://` klasörü: `~/Library/Application Support/Godot/app_userdata/Little Laundry/`.

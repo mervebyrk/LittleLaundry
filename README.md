@@ -38,7 +38,7 @@ Meta ilerleme de kullanılabilir durumdadır:
 
 Oyunun tüm güncel kuralları ve yapısı `docs/game-rules.md` belgesinde toplanır. Sistemin nasıl çalıştığını (sipariş durum makinesi, makine kiralama, ekonomi akışı, kod mimarisi) şemalarla anlatan ekip kılavuzu `docs/system-guide.md` belgesindedir. Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/economy-and-liveops.md` belgesinde açıklanır.
 
-Geliştirme sürümünde (editörden çalıştırınca) üst çubukta **DEV** düğmesi görünür: altın ekleme, hızlı yıkama, reklam atlama, sınırsız can/ürün, aşamaya atlama ve ilerleme sıfırlama buradadır. Yayın sürümünde bu alan yoktur.
+Geliştirme sürümünde (editörden çalıştırınca) ekranın sağ kenarında küçük bir **DEV** sekmesi görünür: altın ekleme, hızlı yıkama, reklam atlama, sınırsız can/ürün, aşamaya atlama ve ilerleme sıfırlama buradadır. Sekme oyun düzeninin dışında durur; geliştirici alanından gizlenir, Ayarlar → Geliştirici'den geri açılır. Yayın sürümünde bu alan yoktur.
 
 ## Responsive arayüz
 

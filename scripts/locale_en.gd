@@ -712,11 +712,11 @@ const MESSAGES := {
 	"Yanlış kurutma can götürür": "Wrong drying costs a life",
 	"Lekeye yaramayan ürün kumaşı yıpratır. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış ürün 1 can götürür.": "A product that doesn't suit the stain wears the fabric. In this order a wrong pick only gets a warning; from the next order on, every wrong product costs 1 life.",
 	"Emin değilsen önce Leke Kitabı'na bak; bakmak ücretsiz.": "Not sure? Check the Stain Book first; looking is free.",
-	"Yanlış yerde kuruyan kıyafet bozulur: renkliler güneşte solar, yün asılınca uzar. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış kurutma 1 can götürür.": "Clothes dried in the wrong spot get ruined: colors fade in the sun, wool stretches when hung. In this order a wrong pick only gets a warning; from the next order on, every wrong drying costs 1 life.",
+	"Yanlış yerde kuruyan kıyafet bozulur: renkliler güneşte solar, yün asılınca uzar, beyaz gömlek güneş görmezse sararır. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış kurutma 1 can götürür.": "Clothes dried in the wrong spot get ruined: colors fade in the sun, wool stretches when hung, a white shirt yellows without sun. In this order a wrong pick only gets a warning; from the next order on, every wrong drying costs 1 life.",
 	"Kararsız kalırsan ? düğmesine dokun.": "Unsure? Tap the ? button.",
 	"Anladım": "Got it",
 	"Lekeye yanlış ürün": "Wrong product on a stain",
 	"Kumaş yıpranır: parça -%d ve 1 can gider. İlk seferinde yalnız uyarılırsın.": "The fabric wears: piece -%d and 1 life lost. The first time, you only get a warning.",
 	"Yanlış yerde kurutmak": "Drying in the wrong spot",
-	"Renk solar, yün uzar: parça -%d ve 1 can gider. İlk seferinde yalnız uyarılırsın.": "Colors fade, wool stretches: piece -%d and 1 life lost. The first time, you only get a warning.",
+	"Renk solar, yün uzar, beyaz sararır: parça -%d ve 1 can gider. İlk seferinde yalnız uyarılırsın.": "Colors fade, wool stretches, whites yellow: piece -%d and 1 life lost. The first time, you only get a warning.",
 }

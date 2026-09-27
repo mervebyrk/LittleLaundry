@@ -17,6 +17,8 @@ var dev_fast_wash := false
 var dev_skip_ads := false
 var dev_infinite_lives := false
 var dev_infinite_stock := false
+# The floating DEV button can be hidden without touching the developer tools.
+var dev_button_hidden := false
 
 static func system_language() -> String:
 	return "tr" if OS.get_locale_language() == "tr" else "en"
@@ -36,6 +38,7 @@ func load_from_disk() -> void:
 	dev_skip_ads = bool(config.get_value("dev", "skip_ads", dev_skip_ads))
 	dev_infinite_lives = bool(config.get_value("dev", "infinite_lives", dev_infinite_lives))
 	dev_infinite_stock = bool(config.get_value("dev", "infinite_stock", dev_infinite_stock))
+	dev_button_hidden = bool(config.get_value("dev", "button_hidden", dev_button_hidden))
 
 func save_to_disk() -> bool:
 	var config := ConfigFile.new()
@@ -47,4 +50,5 @@ func save_to_disk() -> bool:
 	config.set_value("dev", "skip_ads", dev_skip_ads)
 	config.set_value("dev", "infinite_lives", dev_infinite_lives)
 	config.set_value("dev", "infinite_stock", dev_infinite_stock)
+	config.set_value("dev", "button_hidden", dev_button_hidden)
 	return config.save(path) == OK

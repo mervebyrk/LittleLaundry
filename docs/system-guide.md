@@ -154,6 +154,7 @@ stateDiagram-v2
 
 - Süre bitince makinedeki yük **yarıda kalmaz**; makine o yük bitene kadar ekranda "son yük" olarak durur, yeni yük almaz.
 - Her iş hangi makinede çalıştığını tutar (`job.machine`). Bu yüzden süresi biten bir makinedeki yük, boştaki başka bir makineyi engellemez.
+- **İş durumunu yalnız `refresh()` değiştirir.** `available_slots`, `running_count`, `visible_machines`, `frees_up_at` ve `order_is_ready` yalnız bitiş zamanına bakar (`is_running`), durumu değiştirmez. Böylece biten her yükü saniyelik `refresh_time` görür, `changed` yayar ve ekran yenilenir. Sorgular durumu değiştirdiğinde, yük biter bitmez arka plana geçişte bildirim planı yükü sessizce "hazır" yapıyor, yıkama ekranı boş makine varken "Yıkanıyor…" ekranında kalıyor ve gereksiz kiralama teklif ediyordu (`_test_wash_queries_do_not_finish_loads`).
 - Yeni kiralama her zaman boştaki en küçük numaralı makineye gider. Yıkama ekranında yalnız kullanılabilen ya da içinde yük biten makineler çizilir; numaraları kaymaz (ör. yalnız Makine 1 ve Makine 3 görünebilir).
 - **Satın alma noktaları:** Keşif aşamasından itibaren, açık makinelerin hepsi doluyken ve bekleyen yük varken yıkama ekranında "N. makineyi kirala" düğmesi çıkar (altın yetiyorsa). Çamaşır Odası'nda her kiralık makinenin kendi Kirala / Uzat düğmesi vardır.
 - "Makine boşaldı" bildirimi, süresi dolmuş kiralık makinenin boşalmasını saymaz (`frees_up_at`).
@@ -395,4 +396,4 @@ tools/open_editor.sh
 tools/run_game.sh --script tools/capture_ui.gd -- --output=/tmp/ll.png --screen=newstain,demo@3.9,book-new,rule-product
 ```
 
-Geliştirme sürümünde üst çubuktaki **DEV** düğmesi altın ekleme, hızlı yıkama (5 sn), reklam atlama, sınırsız can/ürün, "İstasyon + ekipman" (kiralık makineleri 60 dk açar), "Kitabı tamamen aç" (tüm lekeleri temizlenmiş sayar, bu yüzden yeni leke canlandırması artık açılmaz) ve aşamaya atlama sunar. "İlerlemeyi sıfırla" kural kartlarını ve yeni leke durumunu da sıfırlar. Yayın sürümünde bu alan yoktur.
+Geliştirme sürümünde ekranın sağ kenarındaki **DEV** sekmesi (oyun düzeninin dışında yüzer, `_build_dev_button`; geliştirici alanından gizlenir, Ayarlar → Geliştirici'den geri açılır, `settings.dev_button_hidden`) altın ekleme, hızlı yıkama (5 sn), reklam atlama, sınırsız can/ürün, "İstasyon + ekipman" (kiralık makineleri 60 dk açar), "Kitabı tamamen aç" (tüm lekeleri temizlenmiş sayar, bu yüzden yeni leke canlandırması artık açılmaz) ve aşamaya atlama sunar. "İlerlemeyi sıfırla" kural kartlarını ve yeni leke durumunu da sıfırlar. Yayın sürümünde bu alan yoktur.
