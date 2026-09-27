@@ -4,7 +4,9 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 
 ## Tasarım ilkeleri
 
-- Oyun sıradan yanlış dokunuşu canla cezalandırmaz; bu hatalar yalnız ilgili parçanın yüzdesini ve ücretini düşürür. Can yalnız kıyafeti gerçekten bozan hatalarda (ipek/yünde alkol ya da limon, hassas yükü Normal programda yıkamak, sıcak suyla lekeyi sabitlemek), Hisset'te yanlış kumaş seçiminde ve %20'nin altındaki teslimde gider. Bir siparişte en fazla 2 can gider, böylece tek bir kötü sipariş canları bitirmez.
+- Oyun sıradan yanlış dokunuşu canla cezalandırmaz; yanlış hareket, sepet ve katlama yalnız ilgili parçanın yüzdesini ve ücretini düşürür. Can kıyafeti bozan hatalarda (lekeye yanlış ürün, yanlış yerde kurutmak, ipek/yünde alkol ya da limon, hassas yükü Normal programda yıkamak, sıcak suyla lekeyi sabitlemek), Hisset'te yanlış kumaş seçiminde ve %20'nin altındaki teslimde gider. Bir siparişte en fazla 2 can gider, böylece tek bir kötü sipariş canları bitirmez.
+- Can kuralı sürpriz olmaz: yanlış ürün ve yanlış kurutma kuralları oyuncuya ilk karşılaştığı adımda bir kartla anlatılır ve o sipariş yalnız uyarır. Aynı yanlış yıkama seçimine tekrar dokunmak ikinci kez ceza kesmez.
+- Can kaybı oranı artırıldığı için can tükenmesi ve can satın alma oranı birlikte izlenir; zorluk yükselirse önce kural kartları ve ipuçları iyileştirilir, can fiyatı ya da yenilenme süresi baskı aracı olarak kullanılmaz.
 - Bekleme süresi tek başına baskı aracı değildir. Makine çalışırken yan leke işleri, dolap ve Leke Kitabı kullanılabilir.
 - Ödül, fiyat ve süre işlemden önce görünür. Sahte indirim, geri sayımlı baskı, zorunlu reklam ve yanlışlıkla satın alma alanı yoktur.
 - Satın alınan sanal para zaman aşımına uğramaz. Gerçek para karşılığı yalnızca platform mağazasının yerelleştirilmiş fiyatı gösterilir.
@@ -24,7 +26,7 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 
 | Sistem | Başlangıç | Üst sınır | Bedel / sonuç |
 |---|---:|---:|---|
-| Can | 5 | 5 | Kıyafet hasarında, yanlış kumaş seçiminde ya da %20 altı teslimde -1 (siparişte en fazla 2), 30 dakikada +1 |
+| Can | 5 | 5 | Kıyafet hasarında (yanlış ürün ve yanlış kurutma dahil, bildirildikten sonra), yanlış kumaş seçiminde ya da %20 altı teslimde -1 (siparişte en fazla 2), 30 dakikada +1 |
 | Makine | 1 sabit | 3 (2 kiralık) | Her kiralık makine 30 dk için 40 altın; ayrı ayrı tekrar kiralanır, en fazla 60 dk kalana kadar uzatılır |
 | Askı alanı | 2 | 6 | 120 / 220 / 360 / 520 altın |
 | Katlama rafı | 1 | 4 | 180 / 360 / 700 altın |

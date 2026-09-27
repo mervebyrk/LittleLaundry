@@ -41,6 +41,8 @@ static func to_dictionary(game) -> Dictionary:
 		"fabric_tests": game.fabric_tests.duplicate(),
 		"known_fabrics": game.known_fabrics.duplicate(),
 		"order_lives_lost": game.order_lives_lost,
+		"charged_wash_mistakes": game.charged_wash_mistakes.duplicate(),
+		"announced_rules": game.announced_rules.duplicate(),
 		"selected_product": game.selected_product,
 		"garment_index": game.garment_index,
 		"sorted": game.sorted.duplicate(true),
@@ -93,6 +95,16 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 			if StainCatalog.FABRICS.has(str(fabric_id)) and not game.known_fabrics.has(str(fabric_id)):
 				game.known_fabrics.append(str(fabric_id))
 	game.order_lives_lost = clampi(int(data.get("order_lives_lost", 0)), 0, game.EconomyRules.MAX_LIVES_LOST_PER_ORDER)
+	game.announced_rules.clear()
+	var saved_rules: Variant = data.get("announced_rules", {})
+	if saved_rules is Dictionary:
+		for rule in saved_rules:
+			if str(rule) in game.TOLD_LIFE_RULES:
+				game.announced_rules[str(rule)] = maxi(-1, int(saved_rules[rule]))
+	game.charged_wash_mistakes.clear()
+	for value in data.get("charged_wash_mistakes", []):
+		if str(value).get_slice(":", 0) in ["order", "program"] and not game.charged_wash_mistakes.has(str(value)):
+			game.charged_wash_mistakes.append(str(value))
 	var saved_product := str(data.get("selected_product", ""))
 	game.selected_product = saved_product if saved_product.is_empty() or game.PRODUCTS.has(saved_product) else ""
 	game.garment_index = clampi(int(data.get("garment_index", game.garment_index)), 0, game.active_garments().size())

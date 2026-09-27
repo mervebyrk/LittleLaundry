@@ -46,6 +46,9 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 	main.auto_demo = preview.begins_with("demo")
 	viewport.add_child(main)
 	main.runtime_timer.stop()
+	# Rule cards appear once per player; only the "rule-" captures show them.
+	if not preview.begins_with("rule-"):
+		main.game.announced_rules = {"product": -1, "drying": -1}
 	if preview != "home":
 		main.active_view = "game"
 		if not preview.begins_with("home-") and preview not in ["feel", "feel2"]:
@@ -97,6 +100,8 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			if preview == "newstain-move":
 				main.game.toggle_product(main.game.current_stain().product_one)
 				main.game.apply_formula()
+		elif preview in ["rule-product", "rule-dry"]:
+			main.game.phase = "formula" if preview == "rule-product" else "dry"
 		elif preview == "motion-rub":
 			main.game.completed_orders = 3
 			main.game.stain_step = main.GameState.STAIN_ACTION_TWO
@@ -211,6 +216,11 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 		var moment := float(preview.get_slice("@", 1)) if preview.contains("@") else 1.2
 		main.demo_view.seek(moment)
 		for _frame in range(4):
+			await process_frame
+	elif preview == "life-lost":
+		# The heart counter mid-shake with the "-1" dropping below it.
+		main.game._lose_life(int(Time.get_unix_time_from_system()))
+		for _frame in range(9):
 			await process_frame
 	elif preview == "book-new":
 		main._open_book_page()

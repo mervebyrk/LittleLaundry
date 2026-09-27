@@ -10,6 +10,7 @@ const OrderGenerator = preload("res://scripts/order_generator.gd")
 signal changed
 signal save_requested
 signal feedback_event(success: bool, intensity: String)
+signal life_lost
 
 const PHASE_FEEL := "feel"
 const PHASE_FORMULA := "formula"
@@ -94,6 +95,14 @@ var fabric_tests: Array[String] = []
 var known_fabrics: Array[String] = []
 # Lives lost in this order; capped by MAX_LIVES_LOST_PER_ORDER.
 var order_lives_lost := 0
+# A wrong product and a wrong drying spot cost a life, but only once the
+# player has been told: rule id -> completed_orders of the order it was
+# announced in. That order only warns; every later order charges the life.
+const TOLD_LIFE_RULES: Array[String] = ["product", "drying"]
+var announced_rules := {}
+# Wash mistakes already charged in this order ("order:white", "program:colored").
+# The wrong choice does not start the load, so tapping it again must not charge twice.
+var charged_wash_mistakes: Array[String] = []
 var stain_action_count := 0
 var selected_product := ""
 var stock := {
@@ -180,7 +189,7 @@ func apply_formula() -> bool:
 		return false
 	if selected_product != expected:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_PRODUCT)
-		feedback = tr("%s işe yaramadı, bir doz gitti. Başka bir ürün dene.") % tr(PRODUCTS[selected_product].name)
+		feedback = tr("%s işe yaramadı, bir doz gitti. Başka bir ürün dene.") % tr(PRODUCTS[selected_product].name) + _told_rule_life("product")
 		selected_product = ""
 		changed.emit()
 		feedback_event.emit(false, "error")
@@ -391,6 +400,7 @@ func set_order(garment_ids: Array, stains: Array) -> void:
 		piece_quality.append(100)
 	order_quality = 100
 	stain_index = 0
+	charged_wash_mistakes.clear()
 	_begin_stain()
 
 func stained_piece() -> int:
@@ -537,8 +547,11 @@ func select_wash_group(group: String, now: int = -1) -> bool:
 		return false
 	var expected := order[wash_index]
 	if group != expected:
-		_penalize_group(expected, EconomyRules.PENALTY_WASH_ORDER)
-		feedback = tr("Önce açık renkler, yoksa boya akar! Sipariş artık %%%d.") % order_percent()
+		if _charge_wash_mistake("order:" + expected):
+			_penalize_group(expected, EconomyRules.PENALTY_WASH_ORDER)
+			feedback = tr("Önce açık renkler, yoksa boya akar! Sipariş artık %%%d.") % order_percent()
+		else:
+			feedback = tr("Önce %s yükü yıkanmalı.") % _group_name(expected)
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
@@ -554,11 +567,15 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 	var current_time := _resolve_time(now)
 	var expected := load_program(selected_wash_group)
 	if program != expected:
-		_penalize_group(selected_wash_group, EconomyRules.PENALTY_WRONG_PROGRAM)
-		feedback = tr("Bu yük %s program istiyordu. Sipariş artık %%%d.") % [tr("Hassas") if expected == "delicate" else tr("Normal"), order_percent()]
-		# The normal program wears silk and wool out; the reverse only costs percent.
-		if expected == "delicate":
-			feedback += " " + tr("Hassas parçalar yıprandı.") + _life_note(_lose_life(current_time))
+		var program_name: String = tr("Hassas") if expected == "delicate" else tr("Normal")
+		if _charge_wash_mistake("program:" + selected_wash_group):
+			_penalize_group(selected_wash_group, EconomyRules.PENALTY_WRONG_PROGRAM)
+			feedback = tr("Bu yük %s program istiyordu. Sipariş artık %%%d.") % [program_name, order_percent()]
+			# The normal program wears silk and wool out; the reverse only costs percent.
+			if expected == "delicate":
+				feedback += " " + tr("Hassas parçalar yıprandı.") + _life_note(_lose_life(current_time))
+		else:
+			feedback = tr("Bu yük %s program istiyor.") % program_name
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
@@ -721,7 +738,7 @@ func dry_current(method: String) -> bool:
 	var garment: Dictionary = garments[dry_index]
 	if method != garment.dry_method:
 		_penalize_piece(dry_index, EconomyRules.PENALTY_WRONG_DRYING)
-		feedback = tr("%s için doğrusu: %s. Parça artık %%%d.") % [tr(garment.name), tr(StainCatalog.DRY_NAMES[garment.dry_method]), piece_quality[dry_index]]
+		feedback = tr("%s için doğrusu: %s. Parça artık %%%d.") % [tr(garment.name), tr(StainCatalog.DRY_NAMES[garment.dry_method]), piece_quality[dry_index]] + _told_rule_life("drying")
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
@@ -771,13 +788,17 @@ func fold_current(direction: String) -> bool:
 			feedback = tr("Sipariş teslim edildi: %%%d temizlik, %d altın.") % [order_percent(), last_payment]
 		else:
 			feedback = tr("Sipariş %%%d temizlikle teslim edildi; %%%d altındaki siparişe ödeme yapılmaz.") % [order_percent(), EconomyRules.MIN_PAID_ORDER_PERCENT]
-		if order_percent() < EconomyRules.MIN_PAID_ORDER_PERCENT:
+		var failed := order_percent() < EconomyRules.MIN_PAID_ORDER_PERCENT
+		if failed:
 			feedback += _life_note(_lose_life(_resolve_time(-1)))
 		save_requested.emit()
-	else:
-		feedback = tr("%s sırada.") % tr(garments[fold_index].name)
+		changed.emit()
+		# An unpaid delivery is a loss, not a party: no confetti, and the life note stays visible.
+		feedback_event.emit(not failed, "celebrate" if not failed else "error")
+		return true
+	feedback = tr("%s sırada.") % tr(garments[fold_index].name)
 	changed.emit()
-	feedback_event.emit(true, "celebrate" if phase == PHASE_DELIVERY else "complete")
+	feedback_event.emit(true, "complete")
 	return true
 
 func current_drying_garment() -> Dictionary:
@@ -1175,6 +1196,34 @@ func _lose_life(now: int) -> bool:
 	order_lives_lost += 1
 	if hearts < EconomyRules.MAX_LIVES and next_life_at <= 0:
 		next_life_at = now + EconomyRules.LIFE_REGEN_SECONDS
+	life_lost.emit()
+	return true
+
+# Records that the player has been told a life rule (the care screen shows a
+# card the first time they reach that choice).
+func announce_rule(rule: String) -> void:
+	if rule in TOLD_LIFE_RULES and not announced_rules.has(rule):
+		announced_rules[rule] = completed_orders
+
+# True once the order in which the rule was announced is over.
+func rule_armed(rule: String) -> bool:
+	return announced_rules.has(rule) and completed_orders > int(announced_rules[rule])
+
+# The life a told rule costs, as the note for the feedback line. Before the
+# rule is armed the mistake only warns (and announces it, if the card was missed).
+func _told_rule_life(rule: String) -> String:
+	if rule_armed(rule):
+		return _life_note(_lose_life(_resolve_time(-1)))
+	announce_rule(rule)
+	if rule == "product":
+		return " " + tr("Bu seferlik uyarı: bundan sonra yanlış ürün 1 can götürür.")
+	return " " + tr("Bu seferlik uyarı: bundan sonra yanlış kurutma 1 can götürür.")
+
+# Returns true the first time a wash mistake happens in this order.
+func _charge_wash_mistake(key: String) -> bool:
+	if charged_wash_mistakes.has(key):
+		return false
+	charged_wash_mistakes.append(key)
 	return true
 
 func _life_note(lost: bool) -> String:

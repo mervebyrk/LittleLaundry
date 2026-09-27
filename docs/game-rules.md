@@ -13,11 +13,11 @@ Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir müşteri bir se
 | # | Adım | Oyuncu ne yapar | Hata sonucu |
 |---|---|---|---|
 | 0 | Hisset | **Yalnız oyuncunun henüz tanımadığı bir kumaş gelince çıkar**; tanınan kumaşta parça doğrudan leke formülüne gelir. Lekeli parça kumaşını söylemeyen adıyla gelir (Gömlek, Bluz, Tişört, Kazak, Pantolon). Oyuncu dört testten (Sık, Su damlat, Avuçla, Işığa tut) **en fazla ikisini** seçip kıyafetin üstünde hareketle yapar (bkz. "Kumaş testleri"), sonra kumaşı seçer: Pamuk, İpek, Yün, Kot kumaşı. Test yapmadan seçemez. Büyüteçli lamba varsa siparişte bir kez etiketi okuyup testsiz geçebilir | Yanlış kumaş: o parça −5 ve **1 can**. Gerçek kumaş söylenir, leke ona göre bakılır; kumaş bir sonraki sefer yine sorulur |
-| 1 | Leke formülü | Her lekeli parça için 1. ürünü uygular, 1. hareketi yapar, 2. ürünü uygular, 2. hareketi (gerekirse birkaç kez) yapar. Taze kahve gibi tek adımlı lekelerde yalnız 2. ürün ve hareket vardır | Yanlış ürün: o parça −5 ve 1 doz boşa gider. Yanlış hareket: −8. Sıcak su: −12 ve **1 can**. İpek/yünde alkol ya da limon: −15 ve **1 can** |
+| 1 | Leke formülü | Her lekeli parça için 1. ürünü uygular, 1. hareketi yapar, 2. ürünü uygular, 2. hareketi (gerekirse birkaç kez) yapar. Taze kahve gibi tek adımlı lekelerde yalnız 2. ürün ve hareket vardır | Yanlış ürün: o parça −5, 1 doz boşa gider ve **1 can** (bkz. "Bildirilen can kuralları"). Yanlış hareket: −8. Sıcak su: −12 ve **1 can**. İpek/yünde alkol ya da limon: −15 ve **1 can** |
 | 2 | Hazırla | Lekesi çıkan parçanın ceplerini boşaltır, düğme/fermuarını kapatır ya da etiketini okur, sonra ters çevirir. Başka lekeli parça varsa sıra ona geçer (Hisset'ten başlar) | Hata yok |
 | 3 | Renklerine ayır | Her parçayı Beyazlar / Renkliler / Koyular sepetine koyar (sürükle veya dokun) | Yanlış sepet: o parça −12 |
-| 4 | Sırayla yıka | Sepetleri açıktan koyuya seçer ve yükün içeriğine uygun programı seçer | Yanlış sıra: sırası gelen yükteki parçalar −15. Yanlış program: o yükteki parçalar −18; hassas yükü Normal programda yıkamak ayrıca **1 can** |
-| 5 | Kurut | Parçayı **Güneşte as**, **Gölgede as** ya da **Düz ser**: beyaz pamuk güneşte; ipek, renkli tişört ve kot gölgede (renk solmasın); yün kazak düz | O parça −10 |
+| 4 | Sırayla yıka | Sepetleri açıktan koyuya seçer ve yükün içeriğine uygun programı seçer | Yanlış sıra: sırası gelen yükteki parçalar −15. Yanlış program: o yükteki parçalar −18; hassas yükü Normal programda yıkamak ayrıca **1 can**. Yanlış seçim yükü başlatmadığı için bu cezalar **her yük için bir kez** kesilir; aynı yanlışa tekrar dokunmak yalnız hatırlatır |
+| 5 | Kurut | Parçayı **Güneşte as**, **Gölgede as** ya da **Düz ser**: beyaz pamuk güneşte; ipek, renkli tişört ve kot gölgede (renk solmasın); yün kazak düz | O parça −10 ve **1 can** (bkz. "Bildirilen can kuralları") |
 | 6 | Katla | Kıyafet üzerinde ok yönünde kaydırır ya da düğmeye dokunur | O parça −5 |
 | 7 | Teslim | Müşterinin adı ve parça parça fişi görür (her parçanın durumu, yüzdesi, ücreti; tam ücret ve eksik), yeni siparişe geçer | — |
 
@@ -57,8 +57,11 @@ Her test kıyafetin üstünde yapılan bir harekettir; hareket sürerken kumaş 
   - hassas parça içeren yükü Normal programda yıkamak (ipek ve yün yıpranır; tersi, sağlam yükü Hassas programda yıkamak yalnız yüzde düşürür),
   - sıcak suyla lekeyi sabitlemek,
   - siparişi %20'nin altında teslim etmek (ödeme de alınmaz),
-  - Hisset'te yanlış kumaş seçmek.
-- Bir siparişte en fazla **2 can** gider (`MAX_LIVES_LOST_PER_ORDER`). Diğer hatalar (yanlış ürün, hareket, sepet, kurutma, katlama) yalnız parçanın yüzdesini düşürür. Teslim fişinde o siparişte kaybedilen can yazar.
+  - Hisset'te yanlış kumaş seçmek,
+  - lekeye yanlış ürün uygulamak ve kıyafeti yanlış yerde kurutmak (bildirildikten sonra, aşağıya bakın).
+- Can gidince üstteki kalp sayacı kızarıp sallanır ve altından "−1" düşer. %20 altı teslim kutlanmaz: konfeti ve başarı sesi yerine hata geri bildirimi ve "1 can gitti" notu görünür.
+- **Bildirilen can kuralları** (`TOLD_LIFE_RULES`, `announced_rules`): yanlış ürün ve yanlış kurutma sürprizle can götürmez. Oyuncu leke formülünde ilk kez ürün seçmeye ya da ilk kez kurutmaya geldiğinde "Canını koru" kartı kuralı anlatır; kart "Anladım"a dokununca o siparişte kaydedilir. **O sipariş yalnız uyarır** ("Bu seferlik uyarı: bundan sonra yanlış ürün 1 can götürür."); sonraki bütün siparişlerde her yanlış ürün ve her yanlış kurutma 1 can götürür. Kart kaçırılırsa ilk hata kuralı kendisi bildirir. İpek/yünde alkol ya da limon ayrı ve daha ağır bir kuraldır; baştan can götürür. Hızlı leke işleri (yan işler) pratiktir, can götürmez.
+- Bir siparişte en fazla **2 can** gider (`MAX_LIVES_LOST_PER_ORDER`). Diğer hatalar (hareket, sepet, katlama) yalnız parçanın yüzdesini düşürür. Teslim fişinde o siparişte kaybedilen can yazar.
 
 ## 4. Aşamalar ve zorluk
 
@@ -97,7 +100,7 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 - Kitabın üç sekmesi vardır:
   - **Lekeler:** yukarıdaki leke sayfaları.
   - **Bakım Defteri:** kıyafet türü başına bir kart (Beyaz pamuk, İpek, Renkli pamuk, Yün, Kot). Bir kart, o türden bir parça **%100** teslim edilince açılır; yıkama, bakım ve kurutma kuralını ve sık yapılan hatayı tutar. Yeni açılan kart teslim fişinde yazılır (`CARE_CARDS`).
-  - **Tuzaklar:** oyunun gerçekten cezalandırdığı hatalar ve bedelleri (kumaş hasarı, sıcak su, ovmak, yanlış yıkama sırası, yanlış program, renkliyi güneşte kurutmak, kumaşı yanlış tanımak, çok kötü teslim; `TRAPS`). Can götürenler ayrıca belirtilir.
+  - **Tuzaklar:** oyunun gerçekten cezalandırdığı hatalar ve bedelleri (kumaş hasarı, sıcak su, ovmak, yanlış yıkama sırası, yanlış program, lekeye yanlış ürün, yanlış yerde kurutmak, kumaşı yanlış tanımak, çok kötü teslim; `TRAPS`). Can götürenler ayrıca belirtilir; bildirilen kurallarda "İlk seferinde yalnız uyarılırsın" notu vardır.
 
 ## 6. Yıkama ve makineler
 

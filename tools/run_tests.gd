@@ -62,8 +62,9 @@ func _initialize() -> void:
 	await _test_reference_design()
 	await _test_live_stations()
 	await _test_new_stain_recipe()
+	await _test_told_life_rules()
 	if failures == 0:
-		print("PASS: 34 Little Laundry gameplay, economy, timer, teaching, recipe film, layout, home, motion, reference-design and station checks")
+		print("PASS: 35 Little Laundry gameplay, economy, timer, teaching, recipe film, life rules, layout, home, motion, reference-design and station checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -734,6 +735,28 @@ func _test_life_rules() -> void:
 	var later := 1000 + EconomyRules.WASH_DURATION_SECONDS
 	game.select_wash_group("colored", later)
 	_expect(not game.run_wash_program("normal", later) and game.hearts == EconomyRules.MAX_LIVES - 1 and game.order_lives_lost == 1, "The normal program on a delicate load wears it out and costs a life")
+	var charged: Array[int] = game.piece_quality.duplicate()
+	_expect(not game.run_wash_program("normal", later) and game.hearts == EconomyRules.MAX_LIVES - 1 and game.piece_quality == charged, "Tapping the same wrong program again must not charge the load twice")
+	var order_game := GameState.new()
+	order_game.completed_orders = 3
+	_full_basket(order_game)
+	order_game.phase = GameState.PHASE_WASH
+	order_game.select_wash_group("dark", 1000)
+	var after_first: Array[int] = order_game.piece_quality.duplicate()
+	order_game.select_wash_group("dark", 1000)
+	_expect(after_first != [100, 100, 100, 100, 100] and order_game.piece_quality == after_first, "A wrong wash order is charged once per load")
+	var restored := GameState.new()
+	SaveData.apply_dictionary(restored, SaveData.to_dictionary(order_game))
+	_expect(restored.charged_wash_mistakes == ["order:white"], "Charged wash mistakes should survive a reload")
+	var failed := GameState.new()
+	failed.set_order(["white_shirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+	failed.piece_quality.assign([10])
+	var events: Array = []
+	var losses: Array[int] = [0]
+	failed.feedback_event.connect(func(success: bool, intensity: String) -> void: events.append([success, intensity]))
+	failed.life_lost.connect(func() -> void: losses[0] += 1)
+	_fold_last_piece(failed)
+	_expect(events[-1] == [false, "error"] and losses[0] == 1 and failed.hearts == EconomyRules.MAX_LIVES - 1, "An unpaid delivery costs a life without a celebration")
 	var hot := GameState.new()
 	hot.set_order(["white_shirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
 	_feel(hot)
@@ -1230,6 +1253,57 @@ func _test_stain_book_ui() -> void:
 	await _settle_ui()
 	_expect(_has_text(main.content, main.tr("Henüz tanışmadın · İlk karşılaşmada açılır.")), "Stains never met should stay as closed pages")
 	viewport.queue_free()
+
+# A wrong product or drying spot costs a life, but only after the player has
+# been told: the order in which the rule is announced only warns.
+func _test_told_life_rules() -> void:
+	var game := GameState.new()
+	_feel(game)
+	game.toggle_product("vinegar")
+	game.apply_formula()
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.announced_rules.get("product") == 0 and game.feedback.contains(tr("Bu seferlik uyarı: bundan sonra yanlış ürün 1 can götürür.")), "The first wrong product only warns and announces the rule")
+	game.toggle_product("salt")
+	game.apply_formula()
+	_expect(game.hearts == EconomyRules.MAX_LIVES, "The order that announced a rule stays a warning-only order")
+	game.completed_orders = 1
+	game.toggle_product("vinegar")
+	game.apply_formula()
+	_expect(game.hearts == EconomyRules.MAX_LIVES - 1 and game.feedback.contains(tr("1 can gitti.")), "After the announcing order every wrong product costs a life")
+	var dry := GameState.new()
+	dry.completed_orders = 3
+	dry.set_order(["wool_sweater"], [{"id": "oil", "variant": "wool", "piece": 0}])
+	dry.phase = GameState.PHASE_DRY
+	dry.announce_rule("drying")
+	dry.dry_current("shade")
+	_expect(dry.hearts == EconomyRules.MAX_LIVES, "Wrong drying in the announcing order only warns")
+	dry.completed_orders = 4
+	dry.dry_current("sun")
+	_expect(dry.hearts == EconomyRules.MAX_LIVES - 1 and dry.dry_current("flat"), "Later, hanging wet wool costs a life")
+	var restored := GameState.new()
+	SaveData.apply_dictionary(restored, SaveData.to_dictionary(dry))
+	_expect(restored.announced_rules == {"drying": 3} and restored.rule_armed("drying"), "Announced rules should survive a reload")
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	main.auto_demo = false
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	main.active_view = "game"
+	_feel(main.game)
+	main._render()
+	await _settle_ui()
+	_expect(main.modal_overlay.visible and main.modal_stack.find_child("RuleNoticeTitle", true, false) != null and not main.game.announced_rules.has("product"), "Reaching the first product choice should show the rule card without changing progress")
+	var understood := _find_button(main.modal_stack, main.tr("Anladım"))
+	if understood != null:
+		understood.pressed.emit()
+	_expect(not main.modal_overlay.visible and main.game.announced_rules.get("product") == 0, "Acknowledging the card announces the rule for this order")
+	main._render()
+	await _settle_ui()
+	_expect(not main.modal_overlay.visible, "The rule card is shown only once")
+	viewport.queue_free()
+	await process_frame
 
 # A stain the player has never cleaned shows its recipe on the care screen and
 # plays it once; after the first clean it is up to memory and the stain book.

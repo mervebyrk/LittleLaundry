@@ -110,6 +110,7 @@ var feedback_icon_holder: CenterContainer
 var feedback_label: Label
 var coins_label: Label
 var hearts_label: Label
+var hearts_pill: Control
 var title_label: Label
 var back_button: Button
 var journey_row: HBoxContainer
@@ -215,6 +216,7 @@ func _ready() -> void:
 	game.changed.connect(_queue_render)
 	game.changed.connect(_save_progress)
 	game.feedback_event.connect(_on_feedback_event)
+	game.life_lost.connect(_on_life_lost)
 	feedback_fx = FeedbackFX.new()
 	feedback_fx.sound_enabled = settings.sound_enabled
 	feedback_fx.haptics_enabled = settings.haptics_enabled
@@ -278,6 +280,7 @@ func _build_shell() -> void:
 	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	top_bar.add_child(title_label)
 	hearts_label = _stat_pill(top_bar, "heart", RED)
+	hearts_pill = hearts_label.get_parent().get_parent()
 	coins_label = _stat_pill(top_bar, "coin", GOLD)
 	settings_button = _button("", PAPER)
 	settings_button.custom_minimum_size = Vector2(44, 44)
@@ -665,6 +668,35 @@ func _on_feedback_event(success: bool, intensity: String) -> void:
 	feedback_fx.play(success, intensity, feedback_panel, self)
 	_queue_render()
 
+# Losing a life should be felt: the heart counter flashes and shakes, and a
+# small "-1" drops from it.
+func _on_life_lost() -> void:
+	if not is_instance_valid(hearts_pill) or not hearts_pill.is_inside_tree():
+		return
+	hearts_label.text = "%d/%d" % [game.hearts, EconomyRules.MAX_LIVES]
+	hearts_pill.pivot_offset = hearts_pill.size * 0.5
+	hearts_pill.modulate = Color(1.0, 0.62, 0.56)
+	var shake := create_tween()
+	shake.tween_property(hearts_pill, "scale", Vector2.ONE * 1.22, 0.08)
+	for swing in [0.16, -0.14, 0.09, -0.05]:
+		shake.tween_property(hearts_pill, "rotation", swing, 0.06)
+	shake.tween_property(hearts_pill, "rotation", 0.0, 0.06)
+	shake.parallel().tween_property(hearts_pill, "scale", Vector2.ONE, 0.18)
+	shake.parallel().tween_property(hearts_pill, "modulate", Color.WHITE, 0.5)
+	var minus := HBoxContainer.new()
+	minus.top_level = true
+	minus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	minus.add_theme_constant_override("separation", 3)
+	minus.add_child(UiIcon.new("heart", RED, 14))
+	minus.add_child(_small_label("-1", 16, RED, true))
+	add_child(minus)
+	var start := hearts_pill.global_position + Vector2(hearts_pill.size.x * 0.3, hearts_pill.size.y + 2)
+	minus.global_position = start
+	var drop := create_tween().set_parallel()
+	drop.tween_property(minus, "global_position:y", start.y + 30, 0.9).set_ease(Tween.EASE_OUT)
+	drop.tween_property(minus, "modulate:a", 0.0, 0.9).set_delay(0.3)
+	drop.chain().tween_callback(minus.queue_free)
+
 func _on_runtime_tick() -> void:
 	game.refresh_time()
 	var now := int(Time.get_unix_time_from_system())
@@ -837,6 +869,7 @@ func _render_formula() -> void:
 			line = tr("Seçtin: %s. Şimdi Uygula'ya dokun.") % tr(GameState.PRODUCTS[game.selected_product].name)
 		_task(task_title, line, help + "\n\n" + tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar."))
 		_product_tray(needed, show_answer)
+		_maybe_rule_notice.call_deferred()
 	else:
 		var move_title: String = tr(CareHints.ACTION_NAMES[action]) if named else tr("Doğru hareketi seç")
 		var move_line: String = tr(CareHints.ACTION_NOTES.get(action, "")) if named else clue
@@ -1206,7 +1239,7 @@ func _render_wash() -> void:
 				button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 				button.custom_minimum_size.y = 96
 				button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				button.pressed.connect(game.select_wash_group.bind(group))
+				button.pressed.connect(_wash_choice.bind(loads, game.select_wash_group.bind(group)))
 				loads.add_child(button)
 		else:
 			var program: String = game.load_program(game.selected_wash_group)
@@ -1223,7 +1256,7 @@ func _render_wash() -> void:
 			task_actions.add_child(row)
 			for program_id in ["normal", "delicate"]:
 				var button := _choice_card(tr("Normal") if program_id == "normal" else tr("Hassas"), tr("Pamuk, kot") if program_id == "normal" else tr("İpek, yün"), CARD, false)
-				button.pressed.connect(game.run_wash_program.bind(program_id))
+				button.pressed.connect(_wash_choice.bind(row, game.run_wash_program.bind(program_id)))
 				row.add_child(button)
 	else:
 		# All loads are clean but a side job is still open: say so instead of "washing".
@@ -1242,6 +1275,13 @@ func _render_wash() -> void:
 			_primary(tr("Çamaşırhaneye dön"), _set_active_view.bind("home"))
 		if game.wash_index < wash_order.size():
 			_machine_rental_offer(now)
+
+# One decision per screen: after a tap the choices stop taking input until the
+# screen redraws, so a quick double tap cannot count twice.
+func _wash_choice(choices: Control, action: Callable) -> void:
+	_ignore_mouse(choices)
+	action.call()
+	_queue_render()
 
 func _full_wash_label() -> String:
 	return ProgressionRules.duration_label(EconomyRules.WASH_DURATION_SECONDS)
@@ -1378,6 +1418,51 @@ func _render_dry() -> void:
 		var card := _icon_choice(tr(StainCatalog.DRY_NAMES[method]), method, colors[method])
 		card.pressed.connect(_animate_dry.bind(method))
 		row.add_child(card)
+	_maybe_rule_notice.call_deferred()
+
+# Wrong products and wrong drying cost a life, but never by surprise: the
+# first time the player reaches that choice a card tells the rule. Tapping
+# "Anladım" announces it, and that order only warns (GameState.announce_rule).
+# Showing the card changes nothing, so it returns until it is acknowledged.
+func _maybe_rule_notice() -> void:
+	if active_view != "game" or care_motion.busy or view_transitioning or demo_overlay.visible or modal_overlay.visible:
+		return
+	var rule := ""
+	if game.phase == GameState.PHASE_FORMULA and game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]:
+		rule = "product"
+	elif game.phase == GameState.PHASE_DRY:
+		rule = "drying"
+	if rule.is_empty() or game.announced_rules.has(rule):
+		return
+	_open_modal(tr("CANINI KORU"))
+	var icon := CenterContainer.new()
+	icon.add_child(UiIcon.new("heart", RED, 40))
+	modal_stack.add_child(icon)
+	var title_text := tr("Yanlış ürün can götürür") if rule == "product" else tr("Yanlış kurutma can götürür")
+	var body_text := tr("Lekeye yaramayan ürün kumaşı yıpratır. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış ürün 1 can götürür.")
+	var tip_text := tr("Emin değilsen önce Leke Kitabı'na bak; bakmak ücretsiz.")
+	if rule == "drying":
+		body_text = tr("Yanlış yerde kuruyan kıyafet bozulur: renkliler güneşte solar, yün asılınca uzar. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış kurutma 1 can götürür.")
+		tip_text = tr("Kararsız kalırsan ? düğmesine dokun.")
+	var title := _wrapping_label(title_text, 21, INK)
+	title.name = "RuleNoticeTitle"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", title_font)
+	modal_stack.add_child(title)
+	var body := _wrapping_label(body_text, 15, INK)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(body)
+	var tip := _wrapping_label(tip_text, 13, MUTED)
+	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(tip)
+	var close := _button(tr("Anladım"), APPLY_GREEN, Color.WHITE)
+	close.pressed.connect(_acknowledge_rule.bind(rule))
+	modal_stack.add_child(close)
+
+func _acknowledge_rule(rule: String) -> void:
+	modal_overlay.hide()
+	game.announce_rule(rule)
+	_save_progress()
 
 func _render_fold() -> void:
 	var garment: Dictionary = game.current_folding_garment()
@@ -2167,6 +2252,7 @@ func _render_traps() -> void:
 		"wash_order": EconomyRules.PENALTY_WASH_ORDER,
 		"program": EconomyRules.PENALTY_WRONG_PROGRAM,
 		"drying": EconomyRules.PENALTY_WRONG_DRYING,
+		"product": EconomyRules.PENALTY_WRONG_PRODUCT,
 	}
 	for trap in StainCatalog.TRAPS:
 		var card := PanelContainer.new()
@@ -2636,6 +2722,7 @@ func _open_demo(stain: Dictionary, first_time: bool) -> void:
 func _close_demo() -> void:
 	demo_view.stop()
 	demo_overlay.hide()
+	_maybe_rule_notice()
 
 # Portrait phones stack the film above its captions; wide screens put them side by side.
 func _layout_demo() -> void:
