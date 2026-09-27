@@ -4,7 +4,7 @@ extends RefCounted
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
 
 const SAVE_PATH := "user://little_laundry_save.json"
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 
 static func to_dictionary(game) -> Dictionary:
 	return {
@@ -20,6 +20,7 @@ static func to_dictionary(game) -> Dictionary:
 		"piece_quality": game.piece_quality.duplicate(),
 		"order_assist": game.order_assist,
 		"seen_stains": game.seen_stains.duplicate(),
+		"cleaned_variants": game.cleaned_variants.duplicate(),
 		"stain_clean_counts": game.stain_clean_counts.duplicate(),
 		"recent_order_percents": game.recent_order_percents.duplicate(),
 		"order_customer": game.order_customer,
@@ -190,6 +191,19 @@ static func _apply_stain_memory(game, data: Dictionary) -> void:
 	var current_key := StainCatalog.variant_key(current.id, current.variant)
 	if not game.seen_stains.has(current_key):
 		game.seen_stains.append(current_key)
+	game.cleaned_variants.clear()
+	var saved_cleaned: Variant = data.get("cleaned_variants", null)
+	if saved_cleaned is Array:
+		for value in saved_cleaned:
+			var parts := str(value).split(":")
+			if parts.size() == 2 and StainCatalog.has_variant(parts[0], parts[1]) and not game.cleaned_variants.has(str(value)):
+				game.cleaned_variants.append(str(value))
+	else:
+		# Older saves only know which stains were cleaned: count every variant
+		# met of those stains as cleaned, so no old recipe turns up as new.
+		for key in game.seen_stains:
+			if game.discovered_stains.has(key.get_slice(":", 0)):
+				game.cleaned_variants.append(key)
 	game.stain_clean_counts.clear()
 	var saved_counts: Variant = data.get("stain_clean_counts", {})
 	if saved_counts is Dictionary:

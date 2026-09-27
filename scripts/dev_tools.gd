@@ -56,6 +56,8 @@ static func discover_all_stains(game) -> void:
 			var key: String = "%s:%s" % [stain.id, option.id]
 			if not game.seen_stains.has(key):
 				game.seen_stains.append(key)
+			if not game.cleaned_variants.has(key):
+				game.cleaned_variants.append(key)
 	for garment in game.GARMENTS:
 		if not game.care_cards.has(garment.id):
 			game.care_cards.append(garment.id)

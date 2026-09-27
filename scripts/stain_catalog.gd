@@ -74,23 +74,23 @@ const PRODUCT_FAMILIES: Array = [
 # one-step formula (only the second product and move are needed).
 const STAINS: Array[Dictionary] = [
 	{"id": "coffee", "name": "Kahve", "variants": [
-		{"id": "dried", "label": "Kurumuş", "garment": "white_shirt", "product_one": "glycerin", "action_one": "soften", "product_two": "liquid_soap", "action_two": "dab", "action_repeats": 3, "warning": "Ovmak ve sıcak su lekeyi sabitler.", "stage": 0},
-		{"id": "fresh", "label": "Taze", "garment": "white_shirt", "product_one": "", "action_one": "", "product_two": "liquid_soap", "action_two": "dab", "action_repeats": 2, "warning": "Sıcak su taze kahveyi de sabitler.", "hint": "coffee_fresh", "stage": 4},
+		{"id": "dried", "label": "Kurumuş", "garment": "white_shirt", "product_one": "glycerin", "action_one": "soften", "product_two": "liquid_soap", "action_two": "dab", "action_repeats": 3, "warning": "Ovma, sıcak su da dökme: leke kalıcı olur.", "stage": 0},
+		{"id": "fresh", "label": "Taze", "garment": "white_shirt", "product_one": "", "action_one": "", "product_two": "liquid_soap", "action_two": "dab", "action_repeats": 2, "warning": "Sıcak su taze kahveyi de kalıcı yapar.", "hint": "coffee_fresh", "stage": 4},
 	]},
 	{"id": "wine", "name": "Kırmızı şarap", "variants": [
-		{"id": "fresh", "label": "Taze", "garment": "white_shirt", "product_one": "salt", "action_one": "sprinkle", "product_two": "oxygen_bleach", "action_two": "soak", "action_repeats": 1, "warning": "Ovmak leke halkasını büyütür.", "stage": 0},
-		{"id": "set", "label": "Sabitlenmiş", "garment": "white_shirt", "product_one": "glycerin", "action_one": "soften", "product_two": "oxygen_bleach", "action_two": "soak", "action_repeats": 1, "warning": "Kalıcı leke yalnızca gliserinle yumuşar.", "hint": "wine_set", "stage": 5},
+		{"id": "fresh", "label": "Taze", "garment": "white_shirt", "product_one": "salt", "action_one": "sprinkle", "product_two": "oxygen_bleach", "action_two": "soak", "action_repeats": 1, "warning": "Ovarsan şarap halkası büyür.", "stage": 0},
+		{"id": "set", "label": "Sabitlenmiş", "garment": "white_shirt", "product_one": "glycerin", "action_one": "soften", "product_two": "oxygen_bleach", "action_two": "soak", "action_repeats": 1, "warning": "Tuz işe yaramaz; bu leke yalnız gliserinle yumuşar.", "hint": "wine_set", "stage": 5},
 	]},
 	{"id": "grass", "name": "Çim", "variants": [
-		{"id": "denim", "label": "Kot", "garment": "jeans", "product_one": "alcohol", "action_one": "dab", "product_two": "gall_soap", "action_two": "rub", "action_repeats": 2, "warning": "İpek ve yünde alkol renk açar.", "stage": 0},
+		{"id": "denim", "label": "Kot", "garment": "jeans", "product_one": "alcohol", "action_one": "dab", "product_two": "gall_soap", "action_two": "rub", "action_repeats": 2, "warning": "İpekte ve yünde alkol rengi soldurur.", "stage": 0},
 	]},
 	{"id": "oil", "name": "Yağ", "variants": [
-		{"id": "cotton", "label": "Pamuk", "garment": "tshirt", "product_one": "talc", "action_one": "sprinkle", "product_two": "liquid_soap", "action_two": "rub", "action_repeats": 2, "warning": "Önce su kullanmak yağı yayar.", "stage": 0},
-		{"id": "wool", "label": "Yün", "garment": "wool_sweater", "product_one": "talc", "action_one": "sprinkle", "product_two": "liquid_soap", "action_two": "dab", "action_repeats": 2, "warning": "Yünü ovma; alkol ve limon rengini açar.", "hint": "oil_wool", "stage": 4},
+		{"id": "cotton", "label": "Pamuk", "garment": "tshirt", "product_one": "talc", "action_one": "sprinkle", "product_two": "liquid_soap", "action_two": "rub", "action_repeats": 2, "warning": "Önce su dökersen yağ yayılır.", "stage": 0},
+		{"id": "wool", "label": "Yün", "garment": "wool_sweater", "product_one": "talc", "action_one": "sprinkle", "product_two": "liquid_soap", "action_two": "dab", "action_repeats": 2, "warning": "Yünü ovma; alkol ve limon da rengini soldurur.", "hint": "oil_wool", "stage": 4},
 	]},
 	{"id": "ink", "name": "Mürekkep", "variants": [
-		{"id": "cotton", "label": "Pamuk", "garment": "white_shirt", "product_one": "alcohol", "action_one": "dab", "product_two": "liquid_soap", "action_two": "rinse", "action_repeats": 1, "warning": "Dıştan içe çalış; ortadan başlama.", "stage": 0},
-		{"id": "silk", "label": "İpek", "garment": "silk_blouse", "product_one": "glycerin", "action_one": "dab", "product_two": "liquid_soap", "action_two": "rinse", "action_repeats": 1, "warning": "İpekte alkol ve limon rengi açar.", "hint": "ink_silk", "stage": 4},
+		{"id": "cotton", "label": "Pamuk", "garment": "white_shirt", "product_one": "alcohol", "action_one": "dab", "product_two": "liquid_soap", "action_two": "rinse", "action_repeats": 1, "warning": "Ortadan başlama; kenardan ortaya çalış.", "stage": 0},
+		{"id": "silk", "label": "İpek", "garment": "silk_blouse", "product_one": "glycerin", "action_one": "dab", "product_two": "liquid_soap", "action_two": "rinse", "action_repeats": 1, "warning": "İpekte alkol ve limon rengi soldurur.", "hint": "ink_silk", "stage": 4},
 	]},
 	{"id": "mud", "name": "Çamur", "variants": [
 		{"id": "denim", "label": "Kot", "garment": "jeans", "product_one": "gall_soap", "action_one": "brush", "product_two": "baking_soda", "action_two": "paste", "action_repeats": 2, "warning": "Çamuru ıslakken ovma.", "stage": 0},
@@ -99,7 +99,7 @@ const STAINS: Array[Dictionary] = [
 		{"id": "cotton", "label": "Pamuk", "garment": "white_shirt", "product_one": "baking_soda", "action_one": "paste", "product_two": "vinegar", "action_two": "rinse", "action_repeats": 1, "warning": "Sıcak ütü sarılığı kalıcı yapar.", "stage": 0},
 	]},
 	{"id": "rust", "name": "Pas", "variants": [
-		{"id": "cotton", "label": "Pamuk", "garment": "white_shirt", "product_one": "lemon", "action_one": "squeeze", "product_two": "salt", "action_two": "sun", "action_repeats": 1, "warning": "Limon yalnızca beyaz pamukta güvenli.", "stage": 0},
+		{"id": "cotton", "label": "Pamuk", "garment": "white_shirt", "product_one": "lemon", "action_one": "squeeze", "product_two": "salt", "action_two": "sun", "action_repeats": 1, "warning": "Limonu yalnız beyaz pamukta kullan.", "stage": 0},
 	]},
 ]
 

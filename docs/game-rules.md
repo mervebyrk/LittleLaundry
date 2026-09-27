@@ -25,6 +25,7 @@ Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir müşteri bir se
 - Her ürün uygulaması 1 doz harcar; hareketler doz harcamaz.
 - **Yıkama programı yükün içeriğine bağlıdır:** yükte tek bir hassas parça (ipek bluz, yün kazak) varsa **Hassas**, yoksa **Normal**. Aynı "Renkliler" yükü bir siparişte Normal, başka bir siparişte Hassas isteyebilir.
 - `?` düğmesi yöntemi ve nedenini açıklar. **Yardım almak ücreti düşürmez.** Aynı kararda her hata ipucunu bir kademe netleştirir (ipucu → yönlendirme → cevap).
+- Oyun içi metinler oyuncuya doğrudan konuşur: kısa, eylem odaklı cümleler ("Tuz kullan", "Şarabı emer, yayılmasını durdurur."), ders kitabı dili yok (`care_hints.gd`).
 
 ### Kumaş testleri
 
@@ -72,7 +73,8 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 | Usta | 8–14 | 5 | 1–2 | 10 | 4 | 3 dk | Kumaş varyantları (ipekte mürekkep, yünde yağ), taze kahve; ipek/yünde alkol ve limon tuzak olarak çıkar |
 | Uzman | 15+ | 6 | 2–3 | 10 | 4 | 3 dk | Sabitlenmiş şarap; "sıcak su uygula" tuzak hareketi |
 
-- **Rehber yalnız ilk siparişte:** doğru ürün ve hareket yalnız ilk siparişte baştan gösterilir. Sonrasında cevap otomatik gelmez; sıkışan oyuncu Leke Kitabı'na bakar (bölüm 5).
+- **Rehber yalnız ilk siparişte:** doğru ürün ve hareket yalnız ilk siparişte baştan vurgulanır. Sonrasında raf ve hareketler vurgusuz gelir.
+- **Yeni leke gösterimi:** oyuncunun henüz hiç temizlemediği bir leke varyantı (`cleaned_variants`) bakım tezgâhına ilk geldiğinde tarifi kısa bir canlandırmayla oynar: ürün lekeye iner, hareket (bastır-kaldır, ovma, suda bekletme, durulama, fırçalama, macun, güneş, bekleme) kıyafetin üstünde gösterilir ve leke adım adım solar (`stain_demo.gd`). Gösterim her lekeli parçada bir kez kendiliğinden açılır; kıyafetin sol üstündeki oynat düğmesiyle tekrar izlenir. O leke temizlenene kadar ekranda ikonlu bir **tarif şeridi** durur (yapılan adımlar işaretli, sıradaki altın çerçeveli) ve görev başlığı adımın adını söyler ("Tuz kullan"); raftaki ürün yine de oyuncu tarafından bulunur, vurgulanmaz. Bir kez temizlenen tarif artık hafızaya ve Leke Kitabı'na kalır. Aynı lekenin yeni bir varyantı (ör. sabitlenmiş şarap) kendi tarifiyle yeniden gösterilir.
 - **Hisset yalnız yeni kumaşta:** oyuncu dört kumaşla siparişler ilerledikçe tanışır; bir kumaşı doğru bildikten sonra o kumaşta Hisset bir daha çıkmaz (bkz. "Kumaş testleri").
 - **Öğrenme hızlandırması:** ilk üç siparişte makine hızlandırılmış çalışır ve ekranda "normalde 3 dk" etiketi görünür (`LEARNING_WASH_SECONDS`).
 - **Yanlış seçenekler:** raftaki diğer ürünler ve hareketler rastgele değil, aynı türden seçilir (başka tozlar, başka temizleyiciler, diğer formüllerdeki hareketler). Doğru şıkkın yeri her siparişte değişir, bu yüzden yer ezberlenemez.
@@ -89,8 +91,8 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 ## 5. Leke Kitabı
 
 - Lekelerin çıkarma sırlarını tutar. Oyuncu bir lekeyle (varyantıyla birlikte) karşılaştığı an o lekenin sayfası açılır; hiç görülmemiş lekeler "Kapalı sayfa" olarak durur.
-- Bir sayfada şunlar yer alır: lekenin varyantları ve kıyafeti, neden işe yarar, formül (ürün → hareket → ürün → hareket) ve dikkat notu. Temizlenen lekelerde "Temizlendi ×N" damgası görünür.
-- **Sıkışınca:** leke ekranında kıyafetin sağ üst köşesindeki kitap düğmesi, öndeki lekenin sayfasını doğrudan açar. Kitaba bakmak ücreti ya da yüzdeyi düşürmez.
+- Bir sayfada şunlar yer alır: lekenin varyantları ve kıyafeti, bir cümlelik özet, numaralı ve ikonlu tarif (her adımın adı ve neden işe yaradığı), kaçınılacak hata ve **"Nasıl yapıldığını izle"** düğmesi (tarif canlandırmasını oynatır). Temizlenen lekelerde "Temizlendi ×N" damgası görünür.
+- **Sıkışınca:** leke ekranında kıyafetin sağ üst köşesindeki kitap düğmesi, öndeki lekenin sayfasını doğrudan açar (uzun sayfa kaydırılır; kısa ekranda özet cümlesi gizlenir). Kitaba bakmak ya da tarifi izlemek ücreti veya yüzdeyi düşürmez.
 - Ana ekrandaki "Leke kitabı" kutucuğu ilk leke temizlenince açılır; bakım ekranındaki kitap düğmesi ilk siparişten itibaren çalışır.
 - Kitabın üç sekmesi vardır:
   - **Lekeler:** yukarıdaki leke sayfaları.
@@ -238,7 +240,7 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum), müşteri, Leke Kitabı sayfaları, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
+| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum), müşteri, Leke Kitabı sayfaları, temizlenmiş leke varyantları (yeni leke gösterimi için), Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim ve dev güçlendirmeleri |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 
@@ -258,7 +260,8 @@ Mağaza, ödüllü reklam ve bildirimler şimdilik **test modunda** çalışır:
 | `scripts/economy_rules.gd` | Ekonomi sabitleri, mağaza kataloğu, günlük reklam sınırı |
 | `scripts/progression_rules.gd` | Aşama basamakları, zorluk ayarları, açılan alanlar, öğrenme yıkama süreleri |
 | `scripts/wash_queue.gd` | Zaman damgalı makine işleri |
-| `scripts/care_hints.gd` | Öğretici ipucu metinleri |
+| `scripts/care_hints.gd` | Öğretici ipucu metinleri, tarif adımları ve hareket ikonları |
+| `scripts/stain_demo.gd` | Yeni leke ve Leke Kitabı için tarif canlandırması |
 | `scripts/fabric_probe.gd` | Hisset testlerinin kıyafet üstündeki hareket yüzeyi |
 | `scripts/monetization_service.gd` | Mağaza ve reklam (test modu + gerçek sağlayıcı bağlantı noktası) |
 | `scripts/notification_service.gd` | Bildirim planlama (test modu) |

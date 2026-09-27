@@ -58,6 +58,8 @@ stateDiagram-v2
 
 **Leke formülünün alt adımları** (`stain_step`): `0` 1. ürün → `1` 1. hareket → `2` 2. ürün → `3` 2. hareket (`action_repeats` kez) → `4` tamam. Taze kahve gibi tek adımlı lekeler doğrudan `2`'den başlar.
 
+**Yeni leke:** `cleaned_variants` o varyantı içermiyorsa `is_new_stain()` doğrudur. Bu durumda `main.gd` tarif şeridini gösterir ve ilk adımda (`stain_progress == 0`) tarif canlandırmasını bir kez açar; anahtar sipariş tohumu + lekeli parça sırasıdır, böylece ekran yeniden çizilince tekrar açılmaz. Leke tamamen çıkınca (`_record_clean`) varyant listeye eklenir ve kayda yazılır.
+
 **Yıkama programı** yükün içeriğine bağlıdır: yükte tek bir hassas parça (ipek, yün) varsa Hassas, yoksa Normal (`load_program`).
 
 ### Hisset: yeni kumaş, iki test, tek karar
@@ -302,7 +304,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 | `scripts/progression_rules.gd` | Kural | Aşamalar, zorluk, açılan alanlar, öğrenme yıkama süreleri |
 | `scripts/stain_catalog.gd` | Veri | Kıyafetler, kumaşlar, lekeler ve varyantları, müşteriler |
 | `scripts/order_generator.gd` | Kural | Tohumlu sipariş üretici |
-| `scripts/care_hints.gd` | Veri | Üç kademeli öğretici ipuçları |
+| `scripts/care_hints.gd` | Veri | Üç kademeli öğretici ipuçları, tarif adımları (`recipe`) ve hareket ikonları |
 | `scripts/save_data.gd` | Servis | Kaydı JSON'a yazma/okuma, eski kayıt dönüşümü |
 | `scripts/monetization_service.gd` | Servis | Mağaza ve reklam (test modu + gerçek sağlayıcı bağlantı noktası) |
 | `scripts/notification_service.gd` | Servis | Yerel bildirim planı (test modu) |
@@ -313,6 +315,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 | `scripts/station_area.gd` | Arayüz | Canlı istasyon sahnesi (bakım masası, makineler, askı, raf); yalnız çizer |
 | `scripts/fabric_probe.gd` | Arayüz | Hisset testlerinin kıyafet üstündeki hareket yüzeyi; hareket sürerken kumaşın tepkisini çizer |
 | `scripts/care_motion.gd`, `scripts/care_motion_view.gd` | Arayüz | Ürün, hareket, sıralama, kurutma ve katlama animasyonları |
+| `scripts/stain_demo.gd` | Arayüz | Yeni leke ve Leke Kitabı için tarif canlandırması (ürün iner, hareket oynar, leke solar) |
 | `scripts/rub_surface.gd`, `scripts/fold_cloth.gd`, `scripts/swipe_pad.gd` | Arayüz | Ovma yüzeyi, katlanan kumaş, kaydırma alanı |
 | `scripts/draggable_garment.gd`, `scripts/drop_basket.gd` | Arayüz | Sürükle-bırak ile sepete ayırma |
 | `scripts/feedback_fx.gd` | Arayüz | Ses ve titreşim geri bildirimi |

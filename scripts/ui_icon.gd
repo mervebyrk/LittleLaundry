@@ -89,6 +89,44 @@ func _draw() -> void:
 				draw_line(c + Vector2.from_angle(angle) * s * 0.3, c + Vector2.from_angle(angle) * s * 0.47, color, s * 0.16, true)
 			draw_circle(c, s * 0.33, color)
 			draw_circle(c, s * 0.13, Color("#fffaf0"))
+		"play":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.24, -0.34) * s, c + Vector2(0.38, 0.0) * s, c + Vector2(-0.24, 0.34) * s]), color)
+		"dab":
+			draw_rect(Rect2(c + Vector2(-0.4, -0.12) * s, Vector2(0.8, 0.3) * s), color, false, stroke * 0.7)
+			draw_line(c + Vector2(0, -0.48) * s, c + Vector2(0, -0.2) * s, color, stroke * 0.7, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.12, -0.26) * s, c + Vector2(0.12, -0.26) * s, c + Vector2(0, -0.14) * s]), color)
+			draw_circle(c + Vector2(0, 0.36) * s, s * 0.08, color)
+		"rub":
+			draw_arc(c, s * 0.34, -PI * 0.2, PI * 1.45, 28, color, stroke * 0.7, true)
+			var tip := c + Vector2.from_angle(-PI * 0.2) * s * 0.34
+			draw_colored_polygon(PackedVector2Array([tip + Vector2(-0.14, -0.1) * s, tip + Vector2(0.12, -0.02) * s, tip + Vector2(-0.02, 0.16) * s]), color)
+			draw_circle(c, s * 0.1, color)
+		"soak":
+			draw_arc(c + Vector2(0, -0.1) * s, s * 0.42, 0.15, PI - 0.15, 20, color, stroke * 0.7, true)
+			for wave in range(2):
+				var y := -0.12 + wave * 0.2
+				draw_polyline(PackedVector2Array([c + Vector2(-0.3, y) * s, c + Vector2(-0.15, y - 0.07) * s, c + Vector2(0.0, y) * s, c + Vector2(0.15, y - 0.07) * s, c + Vector2(0.3, y) * s]), color, stroke * 0.55, true)
+		"rinse":
+			draw_rect(Rect2(c + Vector2(-0.34, -0.46) * s, Vector2(0.5, 0.14) * s), color)
+			draw_rect(Rect2(c + Vector2(0.06, -0.36) * s, Vector2(0.12, 0.14) * s), color)
+			for drop in range(3):
+				var at := c + Vector2(0.12 + (drop - 1) * 0.16, 0.02 + drop % 2 * 0.2) * s
+				draw_circle(at, s * 0.07, color)
+				draw_colored_polygon(PackedVector2Array([at + Vector2(-0.06, -0.03) * s, at + Vector2(0.06, -0.03) * s, at + Vector2(0, -0.16) * s]), color)
+		"brush":
+			draw_rect(Rect2(c + Vector2(-0.38, -0.02) * s, Vector2(0.76, 0.18) * s), color)
+			draw_rect(Rect2(c + Vector2(-0.08, -0.46) * s, Vector2(0.16, 0.44) * s), color)
+			for bristle in range(5):
+				var x := -0.32 + bristle * 0.16
+				draw_line(c + Vector2(x, 0.16) * s, c + Vector2(x, 0.4) * s, color, maxf(1.2, s * 0.06), true)
+		"paste":
+			draw_arc(c + Vector2(0, 0.02) * s, s * 0.4, 0.1, PI - 0.1, 20, color, stroke * 0.7, true)
+			draw_line(c + Vector2(-0.4, 0.04) * s, c + Vector2(0.4, 0.04) * s, color, stroke * 0.7, true)
+			draw_line(c + Vector2(0.08, 0.1) * s, c + Vector2(0.34, -0.44) * s, color, stroke * 0.7, true)
+			draw_circle(c + Vector2(-0.14, 0.2) * s, s * 0.08, color)
+		"drop":
+			draw_circle(c + Vector2(0, 0.12) * s, s * 0.28, color)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.24, 0.0) * s, c + Vector2(0.24, 0.0) * s, c + Vector2(0, -0.44) * s]), color)
 		"dot":
 			draw_circle(c, s * 0.5, color)
 		"ring":

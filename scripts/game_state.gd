@@ -120,6 +120,9 @@ var piece_quality: Array[int] = []
 var order_assist := false
 # "stain:variant" keys the player has met (these pages open in the stain book).
 var seen_stains: Array[String] = []
+# "stain:variant" keys the player has cleaned at least once. Until then the
+# variant counts as new: its recipe is shown on screen and played once.
+var cleaned_variants: Array[String] = []
 var stain_clean_counts := {}
 var recent_order_percents: Array[int] = []
 var order_customer := ""
@@ -147,7 +150,7 @@ func toggle_product(product_id: String) -> void:
 	if stain_step != STAIN_PRODUCT_ONE and stain_step != STAIN_PRODUCT_TWO:
 		return
 	selected_product = "" if selected_product == product_id else product_id
-	feedback = tr("Seçim: %s") % (tr(PRODUCTS[selected_product].name) if not selected_product.is_empty() else "—")
+	feedback = tr("Seçtin: %s") % (tr(PRODUCTS[selected_product].name) if not selected_product.is_empty() else "—")
 	changed.emit()
 
 func apply_formula() -> bool:
@@ -169,7 +172,7 @@ func apply_formula() -> bool:
 	if selected_product != expected and StainCatalog.damages_fabric(selected_product, stain.fabric):
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_FABRIC_DAMAGE)
 		var lost := _lose_life(_resolve_time(-1))
-		feedback = tr("%s, %s üzerinde rengi açtı! İpek ve yünde alkol ya da limon kullanılmaz.") % [tr(PRODUCTS[selected_product].name), tr(stain.garment)] + _life_note(lost)
+		feedback = tr("Eyvah, renk soldu! %s, %s için fazla sert. İpekte ve yünde alkol ya da limon kullanma.") % [tr(PRODUCTS[selected_product].name), tr(stain.garment)] + _life_note(lost)
 		selected_product = ""
 		changed.emit()
 		save_requested.emit()
@@ -177,7 +180,7 @@ func apply_formula() -> bool:
 		return false
 	if selected_product != expected:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_PRODUCT)
-		feedback = tr("%s bu adımda işe yaramadı; bir doz harcandı.") % tr(PRODUCTS[selected_product].name)
+		feedback = tr("%s işe yaramadı, bir doz gitti. Başka bir ürün dene.") % tr(PRODUCTS[selected_product].name)
 		selected_product = ""
 		changed.emit()
 		feedback_event.emit(false, "error")
@@ -186,11 +189,11 @@ func apply_formula() -> bool:
 	if stain_step == STAIN_PRODUCT_ONE:
 		stain_step = STAIN_ACTION_ONE
 		stain_progress = 25
-		feedback = tr("%s uygulandı. Şimdi doğru hareketi yap.") % tr(PRODUCTS[expected].name)
+		feedback = tr("Güzel, %s lekede. Şimdi doğru hareketi seç.") % tr(PRODUCTS[expected].name)
 	else:
 		stain_step = STAIN_ACTION_TWO
 		stain_progress = 70
-		feedback = tr("%s uygulandı. Son bakım hareketini yap.") % tr(PRODUCTS[expected].name)
+		feedback = tr("%s lekede. Son bir hareket kaldı!") % tr(PRODUCTS[expected].name)
 	selected_product = ""
 	changed.emit()
 	feedback_event.emit(true, "light")
@@ -209,7 +212,7 @@ func perform_stain_action(action_id: String) -> bool:
 			return false
 		stain_step = STAIN_PRODUCT_TWO
 		stain_progress = 45
-		feedback = tr("İlk işlem tamam. Şimdi ikinci ürünü seç.")
+		feedback = tr("Harika! Sıradaki ürünü seç.")
 		changed.emit()
 		feedback_event.emit(true, "light")
 		return true
@@ -226,10 +229,10 @@ func perform_stain_action(action_id: String) -> bool:
 		if stain_action_count >= repeats:
 			stain_step = STAIN_COMPLETE
 			feedback = tr("%s lekesi tamamen çıktı!") % tr(stain.name)
-			_record_clean(stain.id)
+			_record_clean(stain.id, stain.variant)
 			save_requested.emit()
 		else:
-			feedback = tr("Güzel! Aynı hareketi %d kez daha yap.") % (repeats - stain_action_count)
+			feedback = tr("Güzel, leke açılıyor! %d kez daha.") % (repeats - stain_action_count)
 		changed.emit()
 		feedback_event.emit(true, "complete" if stain_step == STAIN_COMPLETE else "light")
 		return true
@@ -239,7 +242,7 @@ func continue_from_formula() -> bool:
 	if phase != PHASE_FORMULA or stain_step != STAIN_COMPLETE:
 		return false
 	phase = PHASE_PREPARE
-	feedback = tr("%s parçasını yıkamadan önce ters çevir.") % tr(current_stain().garment)
+	feedback = tr("Şimdi %s parçasını yıkamaya hazırla.") % tr(current_stain().garment)
 	changed.emit()
 	return true
 
@@ -270,7 +273,7 @@ func perform_fabric_test(test_id: String) -> bool:
 	if phase != PHASE_FEEL or not StainCatalog.FABRIC_TEST_NAMES.has(test_id) or fabric_tests.has(test_id):
 		return false
 	if fabric_tests.size() >= FABRIC_TEST_LIMIT:
-		feedback = tr("Test hakkın bitti. Bulduklarına göre kumaşı seç.")
+		feedback = tr("Testler bitti. Bulduklarına göre kumaşı seç.")
 		changed.emit()
 		return false
 	fabric_tests.append(test_id)
@@ -299,13 +302,13 @@ func identify_fabric(fabric_id: String) -> bool:
 	_note_fabric(fabric_id)
 	if fabric_id != real:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_FABRIC)
-		feedback = tr("Bu kumaş %s değil, %s.") % [tr(StainCatalog.FABRICS[fabric_id].name), tr(StainCatalog.FABRICS[real].name)] + _life_note(_lose_life(_resolve_time(-1)))
+		feedback = tr("Olmadı: bu %s değil, %s.") % [tr(StainCatalog.FABRICS[fabric_id].name), tr(StainCatalog.FABRICS[real].name)] + _life_note(_lose_life(_resolve_time(-1)))
 		changed.emit()
 		save_requested.emit()
 		feedback_event.emit(false, "error")
 		return false
 	_learn_fabric(real)
-	feedback = tr("%s bulundu! Artık bu kumaşı tanıyorsun. Şimdi lekeye bak.") % tr(StainCatalog.FABRICS[real].name)
+	feedback = tr("Bildin, bu %s! Artık bu kumaşı tanıyorsun.") % tr(StainCatalog.FABRICS[real].name)
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
@@ -507,7 +510,7 @@ func sort_current(group: String) -> bool:
 	var garment: Dictionary = garments[garment_index]
 	if garment.group != group:
 		_penalize_piece(garment_index, EconomyRules.PENALTY_WRONG_BASKET)
-		feedback = tr("%s bu sepete ait değil. Parça değeri %%%d.") % [tr(garment.name), piece_quality[garment_index]]
+		feedback = tr("%s bu sepete gitmez. Parça artık %%%d.") % [tr(garment.name), piece_quality[garment_index]]
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
@@ -535,7 +538,7 @@ func select_wash_group(group: String, now: int = -1) -> bool:
 	var expected := order[wash_index]
 	if group != expected:
 		_penalize_group(expected, EconomyRules.PENALTY_WASH_ORDER)
-		feedback = tr("Renk akmasını önlemek için açıktan koyuya ilerle. Sipariş %%%d.") % order_percent()
+		feedback = tr("Önce açık renkler, yoksa boya akar! Sipariş artık %%%d.") % order_percent()
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
@@ -552,7 +555,7 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 	var expected := load_program(selected_wash_group)
 	if program != expected:
 		_penalize_group(selected_wash_group, EconomyRules.PENALTY_WRONG_PROGRAM)
-		feedback = tr("Bu yük %s program istiyor. Sipariş %%%d.") % [tr("Hassas") if expected == "delicate" else tr("Normal"), order_percent()]
+		feedback = tr("Bu yük %s program istiyordu. Sipariş artık %%%d.") % [tr("Hassas") if expected == "delicate" else tr("Normal"), order_percent()]
 		# The normal program wears silk and wool out; the reverse only costs percent.
 		if expected == "delicate":
 			feedback += " " + tr("Hassas parçalar yıprandı.") + _life_note(_lose_life(current_time))
@@ -572,9 +575,9 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 	else:
 		var duration_text := ProgressionRules.duration_label(duration)
 		if ProgressionRules.wash_boosted(completed_orders):
-			feedback = tr("Yük yıkamada · %s (öğrenme hızlandırması). Boş makine varsa sıradaki yükü seç.") % duration_text
+			feedback = tr("Yük yıkanıyor · %s (ilk siparişlere özel hızlı). Boş makine varsa sıradaki yükü seç.") % duration_text
 		else:
-			feedback = tr("Yük yıkamada · %s. Boş makine varsa sıradaki yükü seç.") % duration_text
+			feedback = tr("Yük yıkanıyor · %s. Boş makine varsa sıradaki yükü seç.") % duration_text
 	changed.emit()
 	save_requested.emit()
 	feedback_event.emit(true, "light")
@@ -595,13 +598,13 @@ func side_care_limit() -> int:
 
 func start_side_care(now: int = -1) -> bool:
 	if not can_start_side_care(now):
-		feedback = tr("Hızlı bakım işi yalnızca bir makine çalışırken ve bakım tezgâhı boşken alınabilir.")
+		feedback = tr("Hızlı iş için bir makine çalışıyor olmalı ve elin boş olmalı.")
 		changed.emit()
 		return false
 	side_task_stain_index = _pick_side_stain()
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
-	feedback = tr("%s lekeli ek parça geldi. Makine çalışırken bakımını tamamla.") % tr(current_side_stain().name)
+	feedback = tr("Yeni bir parça geldi: %s lekesi. Makine çalışırken temizle.") % tr(current_side_stain().name)
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
@@ -651,12 +654,12 @@ func apply_side_product(product_id: String, now: int = -1) -> bool:
 	var stain := current_side_stain()
 	var expected: String = stain.product_one if side_task_step == STAIN_PRODUCT_ONE else stain.product_two
 	if product_id != expected:
-		feedback = tr("Yan işte yanlış ürün kullanıldı; ana sipariş kalitesi etkilenmedi ancak doz harcandı.")
+		feedback = tr("Bu ürün olmadı, bir doz gitti. Ana siparişin etkilenmedi.")
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
 	side_task_step = STAIN_ACTION_ONE if side_task_step == STAIN_PRODUCT_ONE else STAIN_ACTION_TWO
-	feedback = tr("%s doğru ürün. Şimdi uygun kumaş hareketini seç.") % tr(PRODUCTS[product_id].name)
+	feedback = tr("%s doğru! Şimdi hareketi seç.") % tr(PRODUCTS[product_id].name)
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
@@ -667,35 +670,35 @@ func perform_side_action(action_id: String, now: int = -1) -> bool:
 	var stain := current_side_stain()
 	if side_task_step == STAIN_ACTION_ONE:
 		if action_id != stain.action_one:
-			feedback = tr(stain.warning)
+			feedback = tr("Bu hareket olmadı. %s") % tr(stain.warning)
 			changed.emit()
 			feedback_event.emit(false, "error")
 			return false
 		side_task_step = STAIN_PRODUCT_TWO
-		feedback = tr("İlk bakım tamam. İkinci ürünü seç.")
+		feedback = tr("Harika! Sıradaki ürünü seç.")
 		changed.emit()
 		feedback_event.emit(true, "light")
 		return true
 	if side_task_step != STAIN_ACTION_TWO:
 		return false
 	if action_id != stain.action_two:
-		feedback = tr(stain.warning)
+		feedback = tr("Bu hareket olmadı. %s") % tr(stain.warning)
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
 	side_task_action_count += 1
 	if side_task_action_count < int(stain.action_repeats):
-		feedback = tr("Doğru hareket; %d kez daha uygula.") % (int(stain.action_repeats) - side_task_action_count)
+		feedback = tr("Güzel, leke açılıyor! %d kez daha.") % (int(stain.action_repeats) - side_task_action_count)
 		changed.emit()
 		feedback_event.emit(true, "light")
 		return true
 	coins += EconomyRules.SIDE_CARE_REWARD
 	side_tasks_completed += 1
-	_record_clean(stain.id)
+	_record_clean(stain.id, stain.variant)
 	side_task_stain_index = -1
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
-	feedback = tr("Hızlı bakım tamamlandı: +%d altın. Ana sipariş kalitesi değişmedi.") % EconomyRules.SIDE_CARE_REWARD
+	feedback = tr("Hızlı iş bitti: +%d altın!") % EconomyRules.SIDE_CARE_REWARD
 	changed.emit()
 	save_requested.emit()
 	feedback_event.emit(true, "complete")
@@ -707,7 +710,7 @@ func cancel_side_care() -> bool:
 	side_task_stain_index = -1
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
-	feedback = tr("Hızlı bakım işi bırakıldı. Harcanmış dozlar geri gelmez; ana sipariş etkilenmez.")
+	feedback = tr("Hızlı işi bıraktın. Harcanan dozlar geri gelmez.")
 	changed.emit()
 	return true
 
@@ -718,7 +721,7 @@ func dry_current(method: String) -> bool:
 	var garment: Dictionary = garments[dry_index]
 	if method != garment.dry_method:
 		_penalize_piece(dry_index, EconomyRules.PENALTY_WRONG_DRYING)
-		feedback = tr("%s için doğru kurutma: %s. Parça değeri %%%d.") % [tr(garment.name), tr(StainCatalog.DRY_NAMES[garment.dry_method]), piece_quality[dry_index]]
+		feedback = tr("%s için doğrusu: %s. Parça artık %%%d.") % [tr(garment.name), tr(StainCatalog.DRY_NAMES[garment.dry_method]), piece_quality[dry_index]]
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
@@ -741,7 +744,7 @@ func fold_current(direction: String) -> bool:
 	var expected: String = sequence[fold_step]
 	if direction != expected:
 		_penalize_piece(fold_index, EconomyRules.PENALTY_WRONG_FOLD)
-		feedback = tr("Kat izi yanlış yönde. Sıradaki hareket: %s. Parça değeri %%%d.") % [_direction_name(expected), piece_quality[fold_index]]
+		feedback = tr("Ters yöne katladın. Doğrusu: %s. Parça artık %%%d.") % [_direction_name(expected), piece_quality[fold_index]]
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
@@ -875,7 +878,7 @@ func refresh_time(now: int = -1) -> bool:
 	if phase == PHASE_WASH and side_task_stain_index < 0 and wash_index == expected_loads and wash_queue.order_is_ready(completed_orders, expected_loads, current_time):
 		wash_queue.clear_order(completed_orders)
 		phase = PHASE_DRY
-		feedback = tr("Tüm yükler temiz. Parçaları uygun yöntemle kurut.")
+		feedback = tr("Hepsi tertemiz! Şimdi her parçayı uygun yerde kurut.")
 		did_change = true
 		feedback_event.emit(true, "complete")
 	if did_change:
@@ -1125,10 +1128,19 @@ func _piece_is_stained(piece: int) -> bool:
 			return true
 	return false
 
-func _record_clean(stain_id: String) -> void:
+func _record_clean(stain_id: String, variant_id: String) -> void:
 	if not discovered_stains.has(stain_id):
 		discovered_stains.append(stain_id)
 	stain_clean_counts[stain_id] = int(stain_clean_counts.get(stain_id, 0)) + 1
+	var key := StainCatalog.variant_key(stain_id, variant_id)
+	if not cleaned_variants.has(key):
+		cleaned_variants.append(key)
+
+# A stain variant the player has never cleaned: the care screen shows its
+# recipe and plays it once instead of sending the player to the book.
+func is_new_stain(stain: Dictionary = {}) -> bool:
+	var entry := stain if not stain.is_empty() else current_stain()
+	return not cleaned_variants.has(StainCatalog.variant_key(entry.id, entry.variant))
 
 func _penalize_piece(piece: int, amount: int) -> void:
 	if piece >= 0 and piece < piece_quality.size():
@@ -1145,10 +1157,10 @@ func _penalize_group(group: String, amount: int) -> void:
 func _penalize_wrong_move(action_id: String, stain: Dictionary) -> void:
 	if action_id == "hot_water":
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_HOT_WATER)
-		feedback = tr("Sıcak su lekeyi liflere kilitledi.") + _life_note(_lose_life(_resolve_time(-1)))
+		feedback = tr("Eyvah, sıcak su lekeyi kumaşa kilitledi!") + _life_note(_lose_life(_resolve_time(-1)))
 	else:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_MOVE)
-		feedback = tr(stain.warning)
+		feedback = tr("Bu hareket olmadı. %s") % tr(stain.warning)
 
 func _use_dose(product_id: String) -> void:
 	if not dev_infinite_stock:

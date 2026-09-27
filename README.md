@@ -18,7 +18,8 @@ Her parçanın kendi temizlik yüzdesi vardır; bakım hataları o parçanın y�
 
 Meta ilerleme de kullanılabilir durumdadır:
 
-- Karşılaşılan lekelerin çıkarma sırlarını tutan, bakım ekranından da açılabilen Leke Kitabı; kusursuz teslimle açılan Bakım Defteri kartları ve Tuzaklar sayfası
+- Karşılaşılan lekelerin numaralı, ikonlu tariflerini tutan ve her tarifi canlandırarak gösterebilen, bakım ekranından da açılabilen Leke Kitabı; kusursuz teslimle açılan Bakım Defteri kartları ve Tuzaklar sayfası
+- Yeni bir leke ilk kez gelince tarifini adım adım canlandıran kısa gösterim ve o leke temizlenene kadar ekranda kalan ikonlu tarif şeridi
 - Tohumlu sipariş üretici: Keşif'te her siparişte yeni leke, sonra en az temizlenen lekeler; taze/kurumuş/sabitlenmiş ve kumaşa göre değişen leke varyantları
 - On ürünün paket fiyatı, doz miktarı ve iki paketlik raf sınırıyla Temizlik Dolabı
 - Altın, ürün stokları ve keşfedilmiş lekeler için yerel JSON kayıt sistemi
@@ -67,13 +68,13 @@ Her adım ilk HTML tasarımındaki kalıbı izler: küçük üst gösterge, büy
 - Geri düğmesi siparişi kaybetmeden ana ekrana döner; “Devam et” aynı adıma götürür
 - Leke bakımında ürün seçimi ve hareket ayrı gösterilir; hazırlıkta yalnız yapılacak işlem açılır
 - `?` düğmesi doğru yöntemi ve nedenini açıklar. Yardım almak kaliteyi düşürmez
-- Yalnız ilk sipariş rehberlidir ve doğru seçimi baştan gösterir; sonrasında sıkışan oyuncu Leke Kitabı'na bakar
+- Yalnız ilk sipariş doğru seçimi baştan vurgular; hiç temizlenmemiş bir leke ise önce tarifini canlandırır ve tarif şeridiyle yol gösterir. Bilinen lekelerde sıkışan oyuncu Leke Kitabı'na bakar ya da tarifi yeniden izler
 - Sipariş iş yükü kademelidir: 1 → 3 → 5 parça; Keşif, Usta ve Uzman aşamalarında 1'den 3'e kadar lekeli parça, kumaş tuzakları ve yükün içeriğine göre değişen yıkama programı (ayrıntılar `docs/game-rules.md`)
 - Öğrenme siparişlerinde makine hızlandırılmış çalışır: yük başına 15 sn, 45 sn ve 90 sn; dördüncü siparişten itibaren normal 3 dakika
 - Hazırlıkta cep, kapama ve ters çevirme adımları nedenleriyle birlikte tek tek yapılır
 - Leke çıkınca ve teslimde kısa sonuç görünür; formül ve “neden işe yaradı?” açıklaması yardımda kalır
 
-İpucu metinleri `scripts/care_hints.gd` içindedir. Testler ilk siparişin ekran düğmeleriyle tamamlandığını ve araçların beş farklı ekran boyutunda görünür kaldığını doğrular.
+İpucu metinleri oyuncuya doğrudan konuşan kısa cümlelerle `scripts/care_hints.gd` içindedir; tarif canlandırması `scripts/stain_demo.gd` dosyasındadır. Testler ilk siparişin ekran düğmeleriyle tamamlandığını ve araçların beş farklı ekran boyutunda görünür kaldığını doğrular.
 
 [Yeni giriş ekranı](docs/previews/home-home.png) · [Alanlar açıldıktan sonra](docs/previews/home-home-unlocked.png)
 

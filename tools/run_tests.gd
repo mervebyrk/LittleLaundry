@@ -61,8 +61,9 @@ func _initialize() -> void:
 	await _test_home_entry()
 	await _test_reference_design()
 	await _test_live_stations()
+	await _test_new_stain_recipe()
 	if failures == 0:
-		print("PASS: 33 Little Laundry gameplay, economy, timer, teaching, layout, home, motion, reference-design and station checks")
+		print("PASS: 34 Little Laundry gameplay, economy, timer, teaching, recipe film, layout, home, motion, reference-design and station checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -1227,8 +1228,75 @@ func _test_stain_book_ui() -> void:
 	main.active_view = "atlas"
 	main._render()
 	await _settle_ui()
-	_expect(_has_text(main.content, main.tr("Kapalı sayfa · Bu lekeyle karşılaşınca açılır.")), "Stains never met should stay as closed pages")
+	_expect(_has_text(main.content, main.tr("Henüz tanışmadın · İlk karşılaşmada açılır.")), "Stains never met should stay as closed pages")
 	viewport.queue_free()
+
+# A stain the player has never cleaned shows its recipe on the care screen and
+# plays it once; after the first clean it is up to memory and the stain book.
+func _test_new_stain_recipe() -> void:
+	var game := GameState.new()
+	_expect(game.is_new_stain(), "A stain never cleaned should count as new")
+	_complete_stain(game)
+	_expect(game.cleaned_variants.has("coffee:dried") and not game.is_new_stain(), "Cleaning a stain should stop it counting as new")
+	_expect(game.is_new_stain(StainCatalog.variant("coffee", "fresh")), "Another variant of a cleaned stain has its own recipe and stays new")
+	var restored := GameState.new()
+	SaveData.apply_dictionary(restored, SaveData.to_dictionary(game))
+	_expect(restored.cleaned_variants == ["coffee:dried"], "Cleaned recipes should round-trip")
+	var legacy := GameState.new()
+	SaveData.apply_dictionary(legacy, {"version": 6, "discovered_stains": ["coffee"], "seen_stains": ["coffee:dried", "wine:fresh"], "order_garments": ["white_shirt"], "order_stains": [{"id": "wine", "variant": "fresh", "piece": 0}]})
+	_expect(legacy.cleaned_variants == ["coffee:dried"], "Old saves should count the recipes of cleaned stains as known")
+	_expect(CareHints.recipe(StainCatalog.variant("coffee", "fresh")).size() == 2 and CareHints.recipe(StainCatalog.variant("wine", "fresh")).size() == 4, "A recipe lists only the steps its formula has")
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	main.game.completed_orders = 3
+	main.game.known_fabrics.assign(["cotton", "silk", "wool", "denim"])
+	main.game.reset(1000)
+	main.active_view = "game"
+	main._render()
+	await _settle_ui()
+	var stain: Dictionary = main.game.current_stain()
+	_expect(main.game.phase == GameState.PHASE_FORMULA and main.game.is_new_stain(), "A known fabric with an unseen stain goes straight to its new recipe")
+	_expect(main.demo_overlay.visible and main.demo_view.steps.size() == CareHints.recipe(stain).size(), "A new stain should open its recipe film by itself")
+	_expect(main.content.find_child("RecipeStrip", true, false) != null and main.content.find_child("DemoReplay", true, false) != null, "A new stain keeps its recipe on screen with a replay button")
+	_expect(not _has_recommended_tile(main.task_actions), "The recipe names the steps but the shelf still has to be searched")
+	main.demo_view.seek(main.demo_view.duration())
+	_expect(main.demo_step_title.text == main.tr("Leke çıktı!"), "The film should end on the clean garment")
+	main._close_demo()
+	main._render()
+	await _settle_ui()
+	_expect(not main.demo_overlay.visible, "The film opens only once per stained piece")
+	for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(844, 390), Vector2i(1366, 768)]:
+		viewport.size = dimensions
+		main._open_demo(stain, false)
+		await _settle_ui()
+		var card: Rect2 = main.demo_card.get_global_rect()
+		_expect(card.position.x >= 0 and card.position.y >= 0 and card.end.x <= dimensions.x + 1 and card.end.y <= dimensions.y + 1, "The recipe film must fit %s (card: %s)" % [dimensions, card])
+		main._close_demo()
+		var dock: Rect2 = main.task_dock.get_global_rect()
+		_expect(dock.end.y <= dimensions.y + 1, "A new stain's tools must stay on-screen at %s" % dimensions)
+	viewport.size = Vector2i(390, 844)
+	main._open_book_page()
+	await _settle_ui()
+	var watch := _find_button(main.modal_stack, main.tr("Nasıl yapıldığını izle"))
+	_expect(watch != null, "The stain book page should offer to play its recipe")
+	if watch != null:
+		watch.pressed.emit()
+		await _settle_ui()
+		_expect(main.demo_overlay.visible and not main.modal_overlay.visible and not main.demo_first_time, "Watching from the book replaces the page with the film")
+	main._close_demo()
+	main.game.cleaned_variants.append(StainCatalog.variant_key(stain.id, stain.variant))
+	main.game.stain_index = 0
+	main.demo_auto_key = ""
+	main._render()
+	await _settle_ui()
+	_expect(not main.demo_overlay.visible and main.content.find_child("RecipeStrip", true, false) == null, "A stain cleaned before is left to memory and the book")
+	viewport.queue_free()
+	await process_frame
 
 func _has_text(node: Node, text: String) -> bool:
 	if (node is Label or node is Button) and node.text.contains(text):

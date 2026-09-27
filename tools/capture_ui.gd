@@ -42,11 +42,14 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 	main.preview_language = language
 	# Design captures stay clean; the DEV button appears only when capturing the dev area.
 	main.dev_tools_enabled = preview == "dev"
+	# The recipe film opens by itself on new stains; only its own captures show it.
+	main.auto_demo = preview.begins_with("demo")
 	viewport.add_child(main)
 	main.runtime_timer.stop()
 	if preview != "home":
 		main.active_view = "game"
 		if not preview.begins_with("home-") and preview not in ["feel", "feel2"]:
+			main.game.perform_fabric_test("pinch")
 			main.game.identify_fabric(main.game.current_stain().fabric)
 		if preview in ["station-care", "station-wash", "station-dry", "station-fold"]:
 			main.game.completed_orders = 3
@@ -81,6 +84,19 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 				main.game.phase = "wash"
 				main.game.select_wash_group("white")
 				main.game.run_wash_program("normal")
+		elif preview.begins_with("demo") or preview in ["newstain", "newstain-move", "book-new"]:
+			# Keşif: a fabric the player knows, with a stain never cleaned before.
+			main.game.completed_orders = 3
+			main.game.known_fabrics.assign(["cotton", "silk", "wool", "denim"])
+			main.game.reset()
+			# "demo=coffee:dried@8" films a chosen stain variant.
+			if preview.contains("="):
+				var chosen := preview.get_slice("@", 0).get_slice("=", 1)
+				var stain: Dictionary = main.StainCatalog.variant(chosen.get_slice(":", 0), chosen.get_slice(":", 1))
+				main.game.set_order([stain.garment_type], [{"id": stain.id, "variant": stain.variant, "piece": 0}])
+			if preview == "newstain-move":
+				main.game.toggle_product(main.game.current_stain().product_one)
+				main.game.apply_formula()
 		elif preview == "motion-rub":
 			main.game.completed_orders = 3
 			main.game.stain_step = main.GameState.STAIN_ACTION_TWO
@@ -190,6 +206,16 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 	main._render()
 	for _frame in range(24):
 		await process_frame
+	if preview.begins_with("demo"):
+		# "demo@1.4" samples the film 1.4 seconds in.
+		var moment := float(preview.get_slice("@", 1)) if preview.contains("@") else 1.2
+		main.demo_view.seek(moment)
+		for _frame in range(4):
+			await process_frame
+	elif preview == "book-new":
+		main._open_book_page()
+		for _frame in range(8):
+			await process_frame
 	if preview.begins_with("motion-"):
 		match preview:
 			"motion-rub": main._animate_care("rub")
