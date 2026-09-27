@@ -35,7 +35,7 @@ Meta ilerleme de kullanılabilir durumdadır:
 - Ayarlar: Türkçe/İngilizce dil seçimi, ses efektleri, titreşim ve bildirimler (ilerleme sıfırlama yok)
 - İlk siparişte rehberli üç seçenekten başlayıp dolap, oda, yan işler ve teklifleri sırayla açan kademeli öğretim
 
-Oyunun tüm güncel kuralları ve yapısı `docs/game-rules.md` belgesinde toplanır. Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/economy-and-liveops.md` belgesinde açıklanır.
+Oyunun tüm güncel kuralları ve yapısı `docs/game-rules.md` belgesinde toplanır. Sistemin nasıl çalıştığını (sipariş durum makinesi, makine kiralama, ekonomi akışı, kod mimarisi) şemalarla anlatan ekip kılavuzu `docs/system-guide.md` belgesindedir. Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/economy-and-liveops.md` belgesinde açıklanır.
 
 Geliştirme sürümünde (editörden çalıştırınca) üst çubukta **DEV** düğmesi görünür: altın ekleme, hızlı yıkama, reklam atlama, sınırsız can/ürün, aşamaya atlama ve ilerleme sıfırlama buradadır. Yayın sürümünde bu alan yoktur.
 

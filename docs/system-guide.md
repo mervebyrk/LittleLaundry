@@ -1,0 +1,318 @@
+# Little Laundry · Oyun sistemi kılavuzu
+
+Bu kılavuz, ekibe oyunun **nasıl çalıştığını** şemalarla anlatır: oyuncunun döngüsü, sipariş durum makinesi, yıkama ve makine kiralama, ekonomi, zaman ve kodun katmanları. Kesin sayıların ve tüm kuralların kaynağı [`docs/game-rules.md`](game-rules.md), gelir ilkeleri [`docs/economy-and-liveops.md`](economy-and-liveops.md) belgesidir. Buradaki sayılar Eylül 2026 itibarıyla koddaki sabitlerle aynıdır.
+
+Aynı kılavuzun çizilmiş şemalı, paylaşılabilir sayfası: [Little Laundry Sistem Kılavuzu](https://claude.ai/artifact/86tLVzs3fNpqhq6HZtxsC2). Sayfa özeldir; açabilmek için sahibinin paylaşması gerekir.
+
+## 1. Tek bakışta
+
+Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir müşteri sepet getirir; lekeli parçalar temizlenir, bütün sepet ayrılır, yıkanır, kurutulur, katlanır ve teslim edilir. Hatalar yalnız ilgili parçanın **temizlik yüzdesini** ve ücretini düşürür; teslimat hiç geri çevrilmez. Kazanılan altın ürünlere, kalıcı istasyonlara, ekipmana ve **süreli kiralık makinelere** harcanır.
+
+```mermaid
+flowchart LR
+    A[Yeni sipariş<br/>müşteri + sepet] --> B[Leke bakımı<br/>Hisset · Formül · Hazırla]
+    B --> C[Renklerine ayır]
+    C --> D[Sırayla yıka<br/>her yük 3 dk]
+    D --> E[Kurut]
+    E --> F[Katla]
+    F --> G[Teslim<br/>parça başı ödeme]
+    G --> H[(Altın)]
+    H --> I[Harca<br/>ürün · askı/raf · ekipman · makine kirası]
+    I --> A
+    D -. beklerken .-> S[Hızlı bakım işi<br/>+12 altın]
+    S -.-> H
+```
+
+**Tasarım ilkeleri** (kodda korunur): yanlış dokunuş can götürmez (can yalnız kumaş hasarında gider); bekleme tek başına baskı aracı değildir, makine çalışırken yapılacak iş vardır; ödül, fiyat ve süre işlemden önce görünür; reklam ödülü yalnız tamamlanma callback'inden sonra verilir.
+
+## 2. Sipariş durum makinesi
+
+Bütün sipariş, `game_state.gd` içindeki tek bir `phase` alanıyla yürür. Arayüz bu alana bakıp ekranı çizer; oyuncunun her hamlesi `GameState` üzerinde bir fonksiyon çağırır.
+
+```mermaid
+stateDiagram-v2
+    [*] --> feel
+    feel --> formula: identify_fabric (doğru kumaş)
+    formula --> prepare: continue_from_formula (leke çıktı)
+    prepare --> feel: flip_garment · başka lekeli parça var
+    prepare --> sort: flip_garment · son lekeli parça
+    sort --> wash: sort_current · tüm parçalar sepette
+    wash --> dry: refresh_time · tüm yükler hazır ve açık yan iş yok
+    dry --> fold: dry_current · tüm parçalar
+    fold --> delivery: fold_current · son kat
+    delivery --> feel: reset() · en az 1 can
+```
+
+| Aşama (`phase`) | Oyuncu ne yapar | Çağrılan fonksiyon | Hata bedeli (o parçaya) |
+|---|---|---|---|
+| `feel` Hisset | Dokunup kumaşı seçer; lamba varsa etiketi okur | `identify_fabric`, `use_lamp` | −5 |
+| `formula` Leke Formülü | Ürün → hareket → ürün → hareket (gerekirse tekrarlı) | `apply_formula`, `perform_stain_action` | Yanlış ürün −5 ve 1 doz, yanlış hareket −8, sıcak su −12, ipek/yünde alkol-limon −15 ve **1 can** |
+| `prepare` Hazırla | Cep, kapama, etiket, ters çevirme | `flip_garment` | — |
+| `sort` Renklerine Ayır | Parçayı Beyaz / Renkli / Koyu sepete koyar | `sort_current` | −12 |
+| `wash` Sırayla Yıka | Açıktan koyuya yük seçer, programı seçer | `select_wash_group`, `run_wash_program` | Yanlış sıra −15, yanlış program −18 (yükteki tüm parçalara) |
+| `dry` Kurut | Güneşte / gölgede / düz | `dry_current` | −10 |
+| `fold` Katla | Ok yönünde kaydırır | `fold_current` | −5 |
+| `delivery` Teslim | Fişi görür, yeni sipariş alır | `reset` | — |
+
+**Leke formülünün alt adımları** (`stain_step`): `0` 1. ürün → `1` 1. hareket → `2` 2. ürün → `3` 2. hareket (`action_repeats` kez) → `4` tamam. Taze kahve gibi tek adımlı lekeler doğrudan `2`'den başlar.
+
+**Yıkama programı** yükün içeriğine bağlıdır: yükte tek bir hassas parça (ipek, yün) varsa Hassas, yoksa Normal (`load_program`).
+
+## 3. Yüzde, ödeme ve can
+
+- Her parça %100 başlar, cezalar yalnız o parçayı düşürür. Sipariş temizliği parçaların ortalamasıdır.
+- Ödeme parça başınadır: lekeli 30, temiz 10 altın, yüzdesi kadar. Ortalama %20'nin altındaysa sipariş 0 öder.
+- Can en fazla 5'tir, eksikse 30 dakikada bir ücretsiz dolar. Can 0 iken yeni sipariş başlamaz.
+- Arka arkaya iki sipariş %60'ın altında kalırsa sonraki siparişte seçenekler sessizce azalır (`order_assist`).
+
+## 4. Yıkama ve makineler
+
+Her yük **3 dakika** yıkanır (`WASH_DURATION_SECONDS`); ilk üç öğrenme siparişinde 15 / 45 / 90 saniye. Süreler gerçek zaman damgasıdır, oyun kapalıyken de ilerler.
+
+Çamaşırhanede **3 makine** vardır:
+
+| Makine | Durum | Nasıl açılır |
+|---|---|---|
+| Makine 1 | Sabit, oyuncunun | Her zaman açık |
+| Makine 2 | Kiralık | 40 altın · 30 dk |
+| Makine 3 | Kiralık | 40 altın · 30 dk, Makine 2'den bağımsız |
+
+Bir siparişin en fazla üç yükü vardır (beyaz, renkli, koyu). Makine sayısı toplam bekleme süresini doğrudan belirler:
+
+| Açık makine | 3 yükün yıkanması | Kira maliyeti |
+|---|---|---|
+| 1 | yaklaşık 9 dk (3 tur) | 0 |
+| 2 | yaklaşık 6 dk (2 tur) | 40 altın / 30 dk |
+| 3 | yaklaşık 3 dk (1 tur) | 80 altın / 30 dk |
+
+### Kiralık makinenin yaşam döngüsü
+
+Her kiralık makine (`rental_ends_at[slot]`) kendi saatiyle çalışır. Yeniden kiralama ve uzatma sınırsızdır; tek sınır, bir makinenin kalan süresinin 60 dakikayı geçmemesidir (`MACHINE_RENTAL_MAX_SECONDS`).
+
+```mermaid
+stateDiagram-v2
+    [*] --> KiralikDegil
+    KiralikDegil --> Kiralik: Kirala · 40 altın → 30 dk
+    Kiralik --> Kiralik: Uzat · 40 altın → +30 dk (kalan ≤ 60 dk)
+    Kiralik --> SonYuk: süre doldu, içinde yük var
+    Kiralik --> KiralikDegil: süre doldu, makine boş
+    SonYuk --> KiralikDegil: yük bitti
+    KiralikDegil: Kiralık değil
+    Kiralik: Kiralık · kalan süre görünür
+    SonYuk: Kiralık · son yük
+```
+
+- Süre bitince makinedeki yük **yarıda kalmaz**; makine o yük bitene kadar ekranda "son yük" olarak durur, yeni yük almaz.
+- Her iş hangi makinede çalıştığını tutar (`job.machine`). Bu yüzden süresi biten bir makinedeki yük, boştaki başka bir makineyi engellemez.
+- Yeni kiralama her zaman boştaki en küçük numaralı makineye gider. Yıkama ekranında yalnız kullanılabilen ya da içinde yük biten makineler çizilir; numaraları kaymaz (ör. yalnız Makine 1 ve Makine 3 görünebilir).
+- **Satın alma noktaları:** Keşif aşamasından itibaren, açık makinelerin hepsi doluyken ve bekleyen yük varken yıkama ekranında "N. makineyi kirala" düğmesi çıkar (altın yetiyorsa). Çamaşır Odası'nda her kiralık makinenin kendi Kirala / Uzat düğmesi vardır.
+- "Makine boşaldı" bildirimi, süresi dolmuş kiralık makinenin boşalmasını saymaz (`frees_up_at`).
+
+### Beklerken: hızlı bakım işleri
+
+Bir makine çalışırken (Çamaşırhane Yönetimi aşamasından itibaren) oyuncu yan leke işi alabilir. Yalnız daha önce temizlenmiş lekeler gelir, ana siparişin yüzdesini etkilemez, doz harcar ve bitince +12 altın verir. Sipariş başına kapasite `max(2, askı + katlama rafı − 1)`; açık yan iş varken yıkama bitse de kurutmaya geçilmez.
+
+## 5. Ekonomi akışı
+
+```mermaid
+flowchart LR
+    subgraph Kaynak[Altın kaynakları]
+        O[Sipariş ödemesi<br/>30 / 10 × yüzde]
+        Y[Hızlı bakım<br/>+12]
+        M[Mağaza<br/>gold_250 · gold_700 · starter_bundle]
+    end
+    subgraph Harcama[Altın harcamaları]
+        P[Ürün paketi<br/>8–35]
+        K[Askı / katlama rafı<br/>kalıcı, 120–700]
+        E[Ekipman<br/>tek sefer, 70–250]
+        R[Makine kirası<br/>40 / 30 dk, tekrar tekrar]
+    end
+    O --> G[(Altın)]
+    Y --> G
+    M --> G
+    G --> P
+    G --> K
+    G --> E
+    G --> R
+```
+
+- **Tekrar eden harcamalar:** ürün paketleri (her uygulama 1 doz yer) ve makine kirası. Kalıcı olanlar askı/raf yükseltmesi ve ekipmandır.
+- **Ürün bitince:** altınla paket al (her zaman görünür) → reklamla 1 doz (günde 3) → hak bitince "Mağazaya git". Haklar gece yarısı yenilenir, kalıcı kilit oluşmaz.
+- **Reklamlar:** ürün dozu (günde 3) ve +1 can (sipariş başına 1, iki can reklamı arası 10 dk). Zorunlu ya da geçiş reklamı yoktur.
+- **Gerçek para mağazası** üç siparişten sonra açılır; tüm ürünler tüketilebilirdir (altın, can, başlangıç paketi, her ürün için raf doldurma).
+
+## 6. Aşamalar ve açılan alanlar
+
+Aşama yalnız tamamlanan sipariş sayısından hesaplanır (`progression_rules.gd`).
+
+| Aşama | Sipariş | Parça | Lekeli | Yeni açılan |
+|---|---|---|---|---|
+| İlk Gün · Rehberli | 0 | 1 | 1 | Cevaplar baştan gösterilir; yıkama 15 sn |
+| Temel Bakım | 1 | 3 | 1 | Temizlik Dolabı; yıkama 45 sn |
+| Çamaşırhane Yönetimi | 2 | 5 | 1 | Çamaşır Odası, hızlı bakım işleri; yıkama 90 sn |
+| Keşif | 3–7 | 5 | 1 | Mağaza, reklam teklifleri, makine kiralama teklifi; tam 3 dk yıkama; her siparişte yeni leke |
+| Usta | 8–14 | 5 | 1–2 | Kumaş varyantları, ipek/yünde alkol-limon tuzağı |
+| Uzman | 15+ | 6 | 2–3 | "Sıcak su" tuzak hareketi |
+
+İlk üç sipariş sabittir (`order_generator.gd`); sonrası tohumlu üretilir. Aynı tohum her zaman aynı sepeti ve şık sıralarını verir, bu yüzden oyuna dönünce sipariş değişmez.
+
+## 7. Kod mimarisi
+
+```mermaid
+flowchart TB
+    subgraph UI[Arayüz katmanı]
+        Main[main.gd<br/>ekranlar · render · girdiler]
+        Helpers[station_area · care_motion · fold_cloth<br/>rub_surface · swipe_pad · feedback_fx · ...]
+    end
+    subgraph Core[Oyun durumu]
+        GS[game_state.gd<br/>tek doğruluk kaynağı]
+        WQ[wash_queue.gd<br/>makine işleri · kiralar]
+    end
+    subgraph Rules[Kurallar ve veri · durumsuz]
+        ER[economy_rules.gd]
+        PR[progression_rules.gd]
+        SC[stain_catalog.gd]
+        OG[order_generator.gd]
+        CH[care_hints.gd]
+    end
+    subgraph Services[Servisler]
+        SD[save_data.gd]
+        MS[monetization_service.gd]
+        NS[notification_service.gd]
+        AS[app_settings.gd]
+        LO[localization.gd · locale_en.gd]
+        DT[dev_tools.gd]
+    end
+    Main -- "oyuncu hamlesi: game.select_wash_group(...)" --> GS
+    GS -- "changed" --> Main
+    GS -- "feedback_event" --> Main
+    GS --> WQ
+    GS --> Rules
+    Main --> Helpers
+    Main --> SD
+    Main --> MS
+    Main --> NS
+    MS -- "grant_verified_purchase / grant_rewarded_ad" --> GS
+```
+
+**Tek yönlü veri akışı:**
+
+1. Oyuncu bir düğmeye dokunur; `main.gd` doğrudan `GameState` fonksiyonunu çağırır (ör. `game.rent_machine.bind(slot)`).
+2. `GameState` kuralı uygular, alanlarını değiştirir, `feedback` metnini yazar ve `changed` sinyali yayar. İsteğe bağlı olarak `feedback_event(success, intensity)` ses, titreşim ve ipucu kademesini tetikler.
+3. `changed` iki yere bağlıdır: `_queue_render` (bir sonraki karede ekranı baştan çizer; bakım animasyonu sürerken bekler) ve `_save_progress` (kaydı JSON'a yazar).
+4. `_render()` her seferinde içeriği temizler ve `active_view` ya da `game.phase` üzerinden ilgili `_render_*` fonksiyonunu çağırır. Ekran durumu (açık sekme, seçili ürün) `main.gd` içinde, oyun durumu yalnız `GameState` içinde tutulur.
+
+> `save_requested` sinyali yayılıyor ama şu an hiçbir yere bağlı değil; kayıt her `changed` sinyalinde ve uygulama arka plana geçerken yapılır.
+
+### Zaman ve yaşam döngüsü
+
+Tüm zamanlayıcılar Unix zaman damgasıdır: `next_life_at`, `job.finishes_at`, `rental_ends_at[slot]`, `last_rewarded_ad_at`; günlük reklam hakkı yerel takvim gününe (`local_day`) bağlıdır. Bu sayede süreler uygulama kapalıyken de doğru hesaplanır.
+
+```mermaid
+sequenceDiagram
+    participant OS as İşletim sistemi
+    participant Main as main.gd
+    participant GS as GameState
+    participant NS as NotificationService
+    loop her 1 sn
+        Main->>GS: refresh_time()
+        GS-->>GS: can yenile · yükleri "ready" yap · biten kiraları kapat · yıkama→kurutma
+        Main-->>Main: geri sayım etiketlerini güncelle
+    end
+    OS->>Main: arka plana geçti / kapanıyor
+    Main->>Main: kaydet
+    Main->>NS: schedule_for_game (Çamaşırlar hazır · Makine boşaldı · Canların doldu)
+    OS->>Main: öne geldi
+    Main->>GS: refresh_time()
+    Main->>NS: deliver_due (planlananları iptal et, zamanı gelenleri göster)
+```
+
+Kayıt yüklenirken `SaveData.apply_dictionary` en sonda `refresh_time()` çağırır (gerçek saatle). Testte sahte zaman damgasıyla kurulan bir süre, kaydedilip yüklenince "bitmiş" görünür; zamanlayıcı içeren kayıt testleri gerçek saatten başlamalıdır.
+
+### Satın alma ve reklam akışı
+
+Arayüz asla ödülü kendisi vermez. Ödül yalnız doğrulanmış işlemden ya da tamamlanmış reklam callback'inden sonra `GameState` üzerinden verilir.
+
+```mermaid
+sequenceDiagram
+    participant UI as main.gd
+    participant MS as MonetizationService
+    participant GS as GameState
+    UI->>MS: request_purchase("gold_250")
+    MS-->>UI: purchase_requested
+    UI->>UI: test satın alma penceresi (gerçekte: mağaza SDK)
+    UI->>MS: complete_mock_purchase
+    MS->>GS: fulfill_verified_purchase(ürün, işlem kimliği)
+    GS-->>GS: grant_verified_purchase · aynı işlem kimliği ikinci kez verilmez
+    UI->>MS: request_rewarded_ad("life_refill")
+    MS-->>UI: rewarded_ad_requested
+    UI->>UI: 3 sn test reklamı (erken kapatılırsa ödül yok)
+    UI->>MS: complete_mock_ad
+    MS->>GS: fulfill_rewarded_ad → grant_rewarded_ad
+```
+
+Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarının yerine platform geri çağrıları gelir; oyun kuralları değişmez. Hangi eklentinin hangi çağrıyla bağlanacağı `docs/economy-and-liveops.md` belgesindedir.
+
+### Kayıt dosyaları
+
+| Dosya | İçerik |
+|---|---|
+| `user://little_laundry_save.json` | İlerleme: altın, stok, canlar, açık sipariş (tohum, parçalar, yüzdeler), aşama bilgisi, kitap ve kartlar, istasyonlar, ekipman, yıkama kuyruğu ve makine kiraları, reklam hakları, işlenmiş satın almalar |
+| `user://settings.cfg` | Dil, ses, titreşim, bildirim, dev güçlendirmeleri |
+| `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
+
+## 8. Kod haritası
+
+| Dosya | Katman | Sorumluluk |
+|---|---|---|
+| `scripts/game_state.gd` | Durum | Sipariş akışı, parça yüzdeleri, ödeme, stok, can, makine kiralama, reklam hakları, satın alma ödülleri |
+| `scripts/wash_queue.gd` | Durum | Zaman damgalı yıkama işleri, makine başına kira süreleri, boş makine hesabı |
+| `scripts/economy_rules.gd` | Kural | Fiyatlar, cezalar, süreler, istasyon bedelleri, kira sabitleri, mağaza kataloğu |
+| `scripts/progression_rules.gd` | Kural | Aşamalar, zorluk, açılan alanlar, öğrenme yıkama süreleri |
+| `scripts/stain_catalog.gd` | Veri | Kıyafetler, kumaşlar, lekeler ve varyantları, müşteriler |
+| `scripts/order_generator.gd` | Kural | Tohumlu sipariş üretici |
+| `scripts/care_hints.gd` | Veri | Üç kademeli öğretici ipuçları |
+| `scripts/save_data.gd` | Servis | Kaydı JSON'a yazma/okuma, eski kayıt dönüşümü |
+| `scripts/monetization_service.gd` | Servis | Mağaza ve reklam (test modu + gerçek sağlayıcı bağlantı noktası) |
+| `scripts/notification_service.gd` | Servis | Yerel bildirim planı (test modu) |
+| `scripts/app_settings.gd` | Servis | Ayarlar dosyası |
+| `scripts/localization.gd`, `scripts/locale_en.gd` | Servis | Dil altyapısı; anahtar Türkçe metnin kendisi |
+| `scripts/dev_tools.gd` | Servis | Geliştirici alanı işlemleri (yalnız debug) |
+| `scripts/main.gd` | Arayüz | Tüm ekranlar, render, girdiler, test satın alma/reklam pencereleri, yaşam döngüsü |
+| `scripts/station_area.gd` | Arayüz | Canlı istasyon sahnesi (bakım masası, makineler, askı, raf); yalnız çizer |
+| `scripts/care_motion.gd`, `scripts/care_motion_view.gd` | Arayüz | Ürün, hareket, sıralama, kurutma ve katlama animasyonları |
+| `scripts/rub_surface.gd`, `scripts/fold_cloth.gd`, `scripts/swipe_pad.gd` | Arayüz | Ovma yüzeyi, katlanan kumaş, kaydırma alanı |
+| `scripts/draggable_garment.gd`, `scripts/drop_basket.gd` | Arayüz | Sürükle-bırak ile sepete ayırma |
+| `scripts/feedback_fx.gd` | Arayüz | Ses ve titreşim geri bildirimi |
+| `scripts/home_room.gd`, `scripts/room_backdrop.gd`, `scripts/ui_icon.gd` | Arayüz | Ana ekran odası, oda arka planları, kodla çizilen simgeler |
+| `scripts/responsive_layout.gd` | Arayüz | Ekran boyutuna göre yerleşim ölçüleri |
+| `tools/run_tests.gd` | Araç | Otomatik testler |
+| `tools/capture_ui.gd` | Araç | Ekran görüntüsü önizlemeleri |
+
+## 9. Sık yapılan değişiklikler
+
+| Değişiklik | Nereye dokunulur | Unutma |
+|---|---|---|
+| Fiyat, süre, ceza, kira bedeli | `economy_rules.gd` | `docs/game-rules.md` tablolarını güncelle; testleri çalıştır |
+| Aşama, zorluk, açılma zamanı | `progression_rules.gd` | Öğrenme akışını dev alanındaki "Aşamaya atla" ile dene |
+| Yeni görünür metin | Kodda Türkçe `tr("...")` | İngilizcesini `locale_en.gd`'ye ekle; `%s`/`%d` sırası aynı kalsın. Eksik ya da kullanılmayan girdi testte hata verir |
+| Yeni leke veya varyant | `stain_catalog.gd`, `care_hints.gd` | İngilizce metinler, `assets/reference` çizimi ve `main.gd` içindeki leke görseli eşlemesi |
+| Yeni mağaza ürünü | `economy_rules.gd` (`STORE_PRODUCTS`), `monetization_service.gd` (`MOCK_PRICES`) | `game_state.grant_verified_purchase` içinde türünü işle; App Store / Play Console'da aynı kimlik |
+| Yeni ekran | `main.gd` (`VIEW_TITLES`, `_render` eşlemesi, `_render_<ekran>`) | Açılma kuralı `progression_rules.feature_unlocked` |
+
+### Komutlar
+
+```sh
+# Testler (headless)
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tools/run_tests.gd
+
+# Oyunu çalıştır / editörü aç (OpenGL 3 uyumluluk modu)
+tools/run_game.sh
+tools/open_editor.sh
+
+# Ekran görüntüsü (ör. yıkama ekranı ve oda, İngilizce)
+/Applications/Godot.app/Contents/MacOS/Godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility \
+  --script tools/capture_ui.gd -- --output=/tmp/ll.png --screen=station-wash,room-rented --lang=en
+```
+
+Geliştirme sürümünde üst çubuktaki **DEV** düğmesi altın ekleme, hızlı yıkama (5 sn), reklam atlama, sınırsız can/ürün, "İstasyon + ekipman" (kiralık makineleri 60 dk açar) ve aşamaya atlama sunar. Yayın sürümünde bu alan yoktur.
