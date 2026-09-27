@@ -8,7 +8,7 @@ Font dosyası `assets/fonts/Nunito-Variable.ttf`, lisansı `assets/fonts/OFL.txt
 
 Değişken fontun varsayılan ağırlığı 200'dür (ExtraLight) ve suluboya zemin üzerinde soluk okunur. Arayüz bu yüzden `FontVariation` ile gövde metninde 600, vurgularda 800, başlıklarda 900 ağırlık kullanır.
 
-Nunito'da ★, ♥, ✓ ve ok karakterleri yoktur; bu simgeler `scripts/ui_icon.gd` ile kodda çizilir. Ürün ikonları `cleaning_products_shelf.png` görselinden, sepet ikonları `laundry_baskets.png` görselinden `AtlasTexture` kırpımıyla alınır.
+Nunito'da ★, ♥, ✓ ve ok karakterleri yoktur; bu simgeler `scripts/ui_icon.gd` ile kodda çizilir. Ürün ve sepet ikonları artık `assets/reference/` altındaki bağımsız SVG dosyalarından alınır; büyük suluboya atlaslarından kırpılmaz.
 
 ## Referans ve stil
 
@@ -17,7 +17,7 @@ Kaynak `Little Laundry — Tactile Puzzle.html` içindeki Leke formülü, Hazır
 - Mor mürekkep `#4A3D5C`, koyu mor kontrol `#5B4A6E`, pastel mor duvar, krem araç alanı, açık ahşap zemin ve yeşil ana eylem.
 - Leke bakımı/hazırlık/katlamada sıcak çalışma yüzeyi; kurutmada açık mavi oda tonu.
 - Arka plan `scripts/room_backdrop.gd` ile çizilir. Duvarın hafif noktaları ve sade zemini kıyafetin arkasında kalır; yoğun oda illüstrasyonu oynanış arkasında kullanılmaz.
-- Önceden üretilmiş kıyafet, sepet ve makine görselleri korunur. İlk tasarımdaki düz vektör kıyafetlerin birebir yeniden çizimi bu arayüz revizyonunun parçası değildir.
+- Aktif kıyafet, ürün, leke, sepet ve makine görselleri özgün HTML'nin vektör çizimleridir. `tools/export_reference_art.py` 27 çizimi deterministik olarak çıkarır; iki ek istasyon SVG'si aynı dilde hazırlanmıştır. Eski PNG'ler geri dönüş için saklanır, ana ekranlar bunları yüklemez.
 - Etiket ve yönergeler resme gömülmez. Dokunma işareti ve yön okları kodda çizilir.
 
 ## Ekran hiyerarşisi
@@ -57,6 +57,16 @@ Kontroller 320×568, 390×844, 768×1024, 844×390 ve 1366×768 boyutlarında ge
 
 ## Üretilen assetler
 
+### Referansa uyumlu güncel set
+
+`assets/reference/`: 5 kıyafet, 10 ürün, 8 leke, 3 sepet, 1 makine ve 2 istasyon (29 SVG). Kaynak HTML değişmez. Tarayıcıya özgü `sc-camel-*` öznitelikleri standart SVG'ye çevrilir; Godot'ta desteklenmeyen filtreler çıkarılır. Filtre olmadan sert çizgilere dönüşen dekoratif kumaş vurguları kaldırılır; silüet ve dikişler korunur. Ambalaj ve makine üzerindeki sabit yazılar çıkarılır; gerçek isim, doz ve zaman Godot kontrollerinde çevrilebilir kalır.
+
+Kahve de diğer lekeler gibi bağımsız katmandır. Leke konumu sahnenin genişliğine değil kıyafetin gerçek çizim alanına bağlıdır; yatay ekranda kumaştan kopmaz. Katlama ve ovalama aynı animasyon altyapısını kullanır.
+
+Dolap, Leke Kitabı ve Bakım Defteri önce kısa bir liste gösterir. Ürün açıklaması/satın alma, leke formülü ve kumaş kuralları ayrı detay görünümünde açılır. Üst geri düğmesi detaydan listeye döner. Oda, İstasyonlar/Ekipman sekmelerine ayrılır. Teslimde sepet küçültülerek ödeme fişine öncelik verilir. Kilitli içerikler açılmaz; ekonomi, kayıt ve sipariş kuralları değişmez.
+
+Güncel sayfa görselleri ve kapsam: [Ekran galerisi](screen-gallery.md).
+
 ### Oynanış hareketleri
 
 Hareketler ekranın odağındaki kıyafete uygulanır; yeni bilgi panelleri açılmaz. Ürün uygulamasında damlalar, ovalamada küçük daireler çizen bez ve köpük, tamponlamada kısa bastır-kaldır hareketi görünür. Leke opaklığı aynı hareket sırasında yeni temizlik oranına ulaşır. Parmağın kumaş üzerinde izlediği kısa yol da gösterilir; tek sürükleme bir hamledir.
@@ -67,7 +77,7 @@ Ayırmada kıyafet yaklaşık 0,45 saniyede doğru sepete gider; yanlış seçim
 
 Hareket sırasında ikinci giriş aynı siparişi yeniden işlemez. Model tek kez güncellenip kaydedilir; görsel değişimi animasyon bitince tamamlanır. Yeniden boyutlandırma ve arka plana geçişte hareket güvenle son duruma alınır. Küçük ekran ölçüleri, seri dokunmalar, dokunma/fare emülasyonu ve kat durumunun korunması test edilir.
 
-### Görsel dosyaları
+### Önceki bitmap seti (arşiv)
 
 - `laundry_room_background.png`: Telefon ve tablet oranlarında kırpılabilecek, merkezinde UI için sakin alan bulunan 9:16 çamaşır odası.
 - `white_shirt_coffee.png`: Şeffaf zeminli, kurumuş kahve lekeli beyaz gömlek.
@@ -113,6 +123,6 @@ Teslim sepeti: beyaz gömlek, mercan tişört, pudra bluz, adaçayı kazak ve ko
 
 ## Sıradaki asset sırası
 
-1. Ürün seçimi için ayrı küçük şişe/kutu ikonları
-2. Mevcut 2D katlamaya kumaşa özgü ek kıvrım ve dikiş detayları
-3. Siparişler arası Çamaşır Odası geliştirme görselleri
+1. Oyuna henüz eklenmeyen kıyafet türleri için aynı vektör dilinde varlıklar
+2. Mevcut 2D katlamaya kumaşa özgü ek kıvrım detayları
+3. Gelecekteki hava ve köpük olayları için animasyonlar (oynanış kapsamı ayrıca belirlenmeli)

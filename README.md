@@ -40,6 +40,8 @@ Geliştirme sürümünde (editörden çalıştırınca) üst çubukta **DEV** d�
 
 ## Responsive arayüz
 
+Güncel vektör tasarım ve yeni detay sayfaları: [Ekran galerisi](docs/screen-gallery.md). Kıyafet, ürün, leke, sepet ve makine çizimleri ilk HTML tasarımından alınır; önceki suluboya seti arşivde korunur.
+
 - 320×568 küçük telefonlardan tablet ve yatay masaüstü pencerelerine kadar akışkan içerik genişliği
 - Tabletlerde okunabilirliği koruyan 680 px oynanış sütunu sınırı
 - Kısa ekranlarda kaydırılabilir içerik ve sıkıştırılmış boşluklar

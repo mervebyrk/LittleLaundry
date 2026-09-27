@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 80 100"><defs>
+<linearGradient id="u-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"></stop><stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.1"></stop><stop offset="1" stop-color="#2E2440" stop-opacity="0.12"></stop></linearGradient>
+</defs>
+<ellipse cx="40" cy="94" rx="24" ry="4" fill="#3E2A3F" fill-opacity="0.15"></ellipse>
+<path d="M20 34 v52 q0 6 20 6 q20 0 20 -6 v-52 z" fill="#F6D1BF" stroke="#A8674A" stroke-width="2"></path>
+<path d="M20 34 v52 q0 6 20 6 q20 0 20 -6 v-52 z" fill="url(#u-glass)"></path>
+<ellipse cx="40" cy="34" rx="20" ry="6" fill="#FBE3D5" stroke="#A8674A" stroke-width="2"></ellipse>
+<ellipse cx="40" cy="28" rx="14" ry="4" fill="#FFFFFF" stroke="#A8674A" stroke-width="1.6"></ellipse>
+<g fill="#A8674A"><circle cx="36" cy="28" r="1"></circle><circle cx="40" cy="27" r="1"></circle><circle cx="44" cy="28" r="1"></circle></g>
+<circle cx="40" cy="56" r="9" fill="#FFFFFF"></circle><path d="M34 56 q6 -6 12 0 q-6 6 -12 0" fill="#F6D1BF"></path>
+
+</svg>

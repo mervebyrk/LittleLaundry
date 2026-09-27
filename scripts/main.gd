@@ -23,27 +23,21 @@ const UI_FONT = preload("res://assets/fonts/Nunito-Variable.ttf")
 const DragSource = preload("res://scripts/draggable_garment.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
 const FoldSwipePad = preload("res://scripts/swipe_pad.gd")
-const BACKGROUND_TEXTURE = preload("res://assets/generated/laundry_room_background.png")
-const COFFEE_SHIRT_TEXTURE = preload("res://assets/generated/white_shirt_coffee.png")
-const CLEAN_WHITE_SHIRT_TEXTURE = preload("res://assets/generated/clean_white_shirt.png")
-const SILK_BLOUSE_TEXTURE = preload("res://assets/generated/silk_blouse.png")
-const TSHIRT_TEXTURE = preload("res://assets/generated/red_tshirt.png")
-const WOOL_SWEATER_TEXTURE = preload("res://assets/generated/wool_sweater.png")
-const JEANS_TEXTURE = preload("res://assets/generated/blue_jeans.png")
-const BASKETS_TEXTURE = preload("res://assets/generated/laundry_baskets.png")
-const WASHER_TEXTURE = preload("res://assets/generated/washing_machine.png")
-const CLEANING_PRODUCTS_TEXTURE = preload("res://assets/generated/cleaning_products_shelf.png")
-const WINE_STAIN_TEXTURE = preload("res://assets/generated/stain_wine.png")
-const GRASS_STAIN_TEXTURE = preload("res://assets/generated/stain_grass.png")
-const OIL_STAIN_TEXTURE = preload("res://assets/generated/stain_oil.png")
-const INK_STAIN_TEXTURE = preload("res://assets/generated/stain_ink.png")
-const MUD_STAIN_TEXTURE = preload("res://assets/generated/stain_mud.png")
-const SWEAT_STAIN_TEXTURE = preload("res://assets/generated/stain_sweat.png")
-const RUST_STAIN_TEXTURE = preload("res://assets/generated/stain_rust.png")
-const CARE_FOAM_TEXTURE = preload("res://assets/generated/care_foam.png")
-const CARE_BRUSH_TEXTURE = preload("res://assets/generated/care_brush.png")
-const CARE_RINSE_TEXTURE = preload("res://assets/generated/care_rinse.png")
-const DELIVERY_BASKET_TEXTURE = preload("res://assets/generated/delivery_basket.png")
+const COFFEE_SHIRT_TEXTURE = preload("res://assets/reference/stain_coffee.svg")
+const CLEAN_WHITE_SHIRT_TEXTURE = preload("res://assets/reference/shirt.svg")
+const SILK_BLOUSE_TEXTURE = preload("res://assets/reference/silk.svg")
+const TSHIRT_TEXTURE = preload("res://assets/reference/tshirt.svg")
+const WOOL_SWEATER_TEXTURE = preload("res://assets/reference/wool.svg")
+const JEANS_TEXTURE = preload("res://assets/reference/jeans.svg")
+const WASHER_TEXTURE = preload("res://assets/reference/washer.svg")
+const WINE_STAIN_TEXTURE = preload("res://assets/reference/stain_wine.svg")
+const GRASS_STAIN_TEXTURE = preload("res://assets/reference/stain_grass.svg")
+const OIL_STAIN_TEXTURE = preload("res://assets/reference/stain_oil.svg")
+const INK_STAIN_TEXTURE = preload("res://assets/reference/stain_ink.svg")
+const MUD_STAIN_TEXTURE = preload("res://assets/reference/stain_mud.svg")
+const SWEAT_STAIN_TEXTURE = preload("res://assets/reference/stain_sweat.svg")
+const RUST_STAIN_TEXTURE = preload("res://assets/reference/stain_rust.svg")
+const DELIVERY_BASKET_TEXTURE = preload("res://assets/reference/basket_white.svg")
 
 const CREAM := Color("#f7ecd8")
 const PAPER := Color("#fffaf0")
@@ -95,25 +89,6 @@ const STORE_SECTIONS := [
 ]
 const MOCK_AD_SECONDS := 3
 const GROUP_NAMES := {"white": "Beyazlar", "colored": "Renkliler", "dark": "Koyular"}
-# Source-pixel crops of cleaning_products_shelf.png (1536×1024), one product each.
-const PRODUCT_ICON_REGIONS := {
-	"lemon": Rect2(184, 253, 207, 207),
-	"salt": Rect2(392, 177, 246, 280),
-	"vinegar": Rect2(622, 92, 258, 362),
-	"baking_soda": Rect2(860, 147, 270, 307),
-	"talc": Rect2(1140, 172, 246, 286),
-	"liquid_soap": Rect2(141, 511, 252, 359),
-	"alcohol": Rect2(396, 527, 209, 344),
-	"gall_soap": Rect2(614, 596, 295, 276),
-	"glycerin": Rect2(906, 533, 190, 338),
-	"oxygen_bleach": Rect2(1097, 545, 307, 329),
-}
-# Thirds of laundry_baskets.png (2032×774).
-const BASKET_REGIONS := {
-	"white": Rect2(0, 0, 677, 774),
-	"colored": Rect2(677, 0, 677, 774),
-	"dark": Rect2(1354, 0, 678, 774),
-}
 
 var game
 var content: VBoxContainer
@@ -162,6 +137,10 @@ var mock_ad_claim: Button
 var pending_purchase := ""
 var store_focus_product := ""
 var book_tab := "stains"
+var selected_book_stain := ""
+var selected_closet_product := ""
+var selected_care_card := ""
+var room_tab := "stations"
 var feel_touched := false
 # The developer area exists only in debug builds (editor runs, debug exports).
 @export var dev_tools_enabled := true
@@ -255,7 +234,7 @@ func _build_shell() -> void:
 	back_button.custom_minimum_size = Vector2(44, 44)
 	back_button.tooltip_text = "Çamaşırhaneye dön"
 	_center_child(back_button, UiIcon.new("back", PAPER, 20))
-	back_button.pressed.connect(_set_active_view.bind("home"))
+	back_button.pressed.connect(_navigate_back)
 	top_bar.add_child(back_button)
 	title_label = _small_label("Little Laundry", 18, INK, true)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -584,6 +563,16 @@ func _set_active_view(view_id: String) -> void:
 	fade_out.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	fade_out.tween_property(content, "modulate:a", 0.0, 0.12)
 	fade_out.tween_callback(_finish_view_swap.bind(view_id))
+
+func _navigate_back() -> void:
+	if active_view == "closet" and not selected_closet_product.is_empty():
+		_select_closet_product("")
+	elif active_view == "atlas" and not selected_book_stain.is_empty():
+		_select_book_stain("")
+	elif active_view == "atlas" and not selected_care_card.is_empty():
+		_select_care_card("")
+	else:
+		_set_active_view("home")
 
 func _finish_view_swap(view_id: String) -> void:
 	active_view = view_id
@@ -1263,7 +1252,7 @@ func _render_fold() -> void:
 	_primary(direction_name, _animate_fold.bind(direction))
 
 func _render_delivery() -> void:
-	_stage([], _art_layer(DELIVERY_BASKET_TEXTURE, _art_height() * 0.75))
+	_stage([], _art_layer(DELIVERY_BASKET_TEXTURE, minf(86, _art_height() * 0.28)))
 	var receipt := PanelContainer.new()
 	receipt.add_theme_stylebox_override("panel", _panel_style(PAPER, 18, Color("#d5c3d8"), 1, 18, 14))
 	content.add_child(receipt)
@@ -1344,20 +1333,35 @@ func _render_atlas() -> void:
 
 func _set_book_tab(tab: String) -> void:
 	book_tab = tab
+	selected_book_stain = ""
+	selected_care_card = ""
 	_queue_render()
 
 func _open_book_tab(tab: String) -> void:
 	book_tab = tab
+	selected_book_stain = ""
+	selected_care_card = ""
 	_set_active_view("atlas")
 
 # Pages open for every stain variant the player has met; stains never seen stay closed.
 func _render_stain_pages() -> void:
 	var seen_ids: Array[String] = game.seen_stain_ids()
+	if not selected_book_stain.is_empty() and seen_ids.has(selected_book_stain):
+		var back := _button(tr("Tüm lekeler"), CARD)
+		back.pressed.connect(_select_book_stain.bind(""))
+		content.add_child(back)
+		_stage([], _art_layer(_stain_overlay_texture(selected_book_stain), 88))
+		content.add_child(_book_page(selected_book_stain, ""))
+		return
 	_lead(tr("Lekelerin çıkarma sırları. Karşılaştığın her lekenin sayfası açılır; sıkıştığında bakım ekranındaki kitaptan da açabilirsin."))
 	content.add_child(_small_label(tr("%d / %d leke sayfası açık · %d leke temizlendi") % [seen_ids.size(), GameState.STAIN_ATLAS.size(), game.discovered_stains.size()], 13, MUTED, false))
 	for entry in GameState.STAIN_ATLAS:
 		if seen_ids.has(entry.id):
-			content.add_child(_book_page(entry.id, ""))
+			var icon := _texture_rect(_stain_overlay_texture(entry.id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+			icon.custom_minimum_size = Vector2(44, 44)
+			var page := _choice_card(tr(entry.name), tr("Formülü aç"), PAPER, false, icon)
+			page.pressed.connect(_select_book_stain.bind(entry.id))
+			content.add_child(page)
 			continue
 		var closed := PanelContainer.new()
 		closed.add_theme_stylebox_override("panel", _panel_style(Color("#e8e1d4"), 16, TILE_EDGE, 2, 14, 12))
@@ -1368,6 +1372,11 @@ func _render_stain_pages() -> void:
 		row.add_child(UiIcon.new("lock", MUTED, 20))
 		var note := _wrapping_label(tr("Kapalı sayfa · Bu lekeyle karşılaşınca açılır."), 13, MUTED)
 		row.add_child(note)
+
+func _select_book_stain(stain_id: String) -> void:
+	selected_book_stain = stain_id
+	(content.get_parent() as ScrollContainer).scroll_vertical = 0
+	_queue_render()
 
 # One page per stain: every variant the player has met, with its formula,
 # why it works and what to avoid. only_variant limits the page to one variant.
@@ -1423,6 +1432,9 @@ func _open_book_page() -> void:
 
 func _render_closet() -> void:
 	_lead(tr("Biten ürününü seç, rafını tamamla."))
+	if not selected_closet_product.is_empty() and _unlocked_product_ids().has(selected_closet_product):
+		_render_product_detail(selected_closet_product)
+		return
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
@@ -1447,30 +1459,47 @@ func _render_closet() -> void:
 		var max_doses: int = game.shelf_capacity(product_id)
 		var stock: int = game.stock[product_id]
 		stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 12, RED if stock <= 0 else GREEN, false))
-		card.tooltip_text = tr(CareHints.PRODUCT_NOTES.get(product_id, ""))
-		stack.add_child(_small_label(tr("Paket: %d doz") % product.doses, 12, MUTED, false))
-		stack.add_child(_small_label(tr("Raf: %d / %d paket") % [ceili(stock / float(product.doses)), game.shelf_packs()], 12, MUTED, false))
-		var used_in := _stains_using(product_id)
-		if not used_in.is_empty():
-			var formulas := _wrapping_label(tr("Formüller: %s") % ", ".join(used_in), 11, INK)
-			formulas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			stack.add_child(formulas)
-		if product_id in StainCatalog.HARSH_PRODUCTS:
-			var warning := _wrapping_label(tr("İpek ve yünde kullanılmaz."), 11, RED)
-			warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			stack.add_child(warning)
-		var buy := _button(tr("Al · %d altın") % product.price, HONEY_LIGHT)
-		buy.custom_minimum_size.y = 42
-		buy.add_theme_font_size_override("font_size", 13)
-		buy.disabled = game.coins < product.price or stock + product.doses > max_doses
-		buy.pressed.connect(game.buy_product.bind(product_id))
-		stack.add_child(buy)
-		if _view_unlocked("atlas"):
-			var book := _button(tr("Formülleri gör"), CARD)
-			book.custom_minimum_size.y = 40
-			book.add_theme_font_size_override("font_size", 12)
-			book.pressed.connect(_open_book_tab.bind("stains"))
-			stack.add_child(book)
+		var inspect := _button(tr("İncele"), CARD)
+		inspect.pressed.connect(_select_closet_product.bind(product_id))
+		stack.add_child(inspect)
+
+func _select_closet_product(product_id: String) -> void:
+	selected_closet_product = product_id
+	(content.get_parent() as ScrollContainer).scroll_vertical = 0
+	_queue_render()
+
+func _render_product_detail(product_id: String) -> void:
+	var product: Dictionary = GameState.PRODUCTS[product_id]
+	var max_doses: int = game.shelf_capacity(product_id)
+	var stock: int = game.stock[product_id]
+	var back := _button(tr("Tüm ürünler"), CARD)
+	back.pressed.connect(_select_closet_product.bind(""))
+	content.add_child(back)
+	_stage([], _art_layer(_product_icon(product_id), 110))
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, TILE_EDGE, 1, 16, 14))
+	content.add_child(card)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 8)
+	card.add_child(stack)
+	stack.add_child(_small_label(tr(product.name), 20, INK, true))
+	stack.add_child(_wrapping_label(tr(CareHints.PRODUCT_NOTES.get(product_id, "")), 14, INK))
+	stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 13, RED if stock <= 0 else GREEN, true))
+	stack.add_child(_small_label(tr("Paket: %d doz") % product.doses, 12, MUTED, false))
+	stack.add_child(_small_label(tr("Raf: %d / %d paket") % [ceili(stock / float(product.doses)), game.shelf_packs()], 12, MUTED, false))
+	var used_in := _stains_using(product_id)
+	if not used_in.is_empty():
+		stack.add_child(_wrapping_label(tr("Formüller: %s") % ", ".join(used_in), 13, INK))
+	if product_id in StainCatalog.HARSH_PRODUCTS:
+		stack.add_child(_wrapping_label(tr("İpek ve yünde kullanılmaz."), 13, RED))
+	var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
+	buy.disabled = game.coins < product.price or stock + product.doses > max_doses
+	buy.pressed.connect(game.buy_product.bind(product_id))
+	stack.add_child(buy)
+	if _view_unlocked("atlas"):
+		var book := _button(tr("Formülleri gör"), CARD)
+		book.pressed.connect(_open_book_tab.bind("stains"))
+		stack.add_child(book)
 
 func _unlocked_product_ids() -> Array[String]:
 	if game.completed_orders >= 3:
@@ -1488,10 +1517,22 @@ func _unlocked_product_ids() -> Array[String]:
 
 func _render_room() -> void:
 	_lead(tr("Altınınla çamaşırhanende yeni alanlar aç."))
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	content.add_child(tabs)
+	for tab in ["stations", "equipment"]:
+		var selected: bool = room_tab == tab
+		var button := _button(tr("İstasyonlar") if tab == "stations" else tr("Ekipman"), APPLY_GREEN if selected else PAPER, Color.WHITE if selected else INK)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_set_room_tab.bind(tab))
+		tabs.add_child(button)
+	if room_tab == "equipment":
+		_render_equipment()
+		return
 	var station_data := {
 		"machine": ["Çamaşır makinesi", "Aynı anda bir yük daha yıka.", WASHER_TEXTURE],
-		"drying": ["Askı alanı", "Beklerken bir ek bakım işi al.", preload("res://assets/generated/drying_rack.png")],
-		"folding": ["Katlama rafı", "Beklerken bir ek bakım işi al.", preload("res://assets/generated/folding_table.png")],
+		"drying": ["Askı alanı", "Beklerken bir ek bakım işi al.", preload("res://assets/reference/drying.svg")],
+		"folding": ["Katlama rafı", "Beklerken bir ek bakım işi al.", preload("res://assets/reference/folding.svg")],
 	}
 	for station_id in ["machine", "drying", "folding"]:
 		var info: Array = station_data[station_id]
@@ -1519,13 +1560,17 @@ func _render_room() -> void:
 		upgrade.disabled = cost < 0 or game.coins < cost
 		upgrade.pressed.connect(game.upgrade_station.bind(station_id))
 		stack.add_child(upgrade)
-	_render_equipment()
 	if not ProgressionRules.feature_unlocked("offers", game.completed_orders):
 		return
 	if monetization.rewarded_ads_available and game.can_claim_rewarded_ad("life_refill"):
 		var life_ad := _button(tr("Reklam izle · +1 can"), CARD)
 		life_ad.pressed.connect(monetization.request_rewarded_ad.bind("life_refill"))
 		content.add_child(life_ad)
+
+func _set_room_tab(tab: String) -> void:
+	room_tab = tab
+	(content.get_parent() as ScrollContainer).scroll_vertical = 0
+	_queue_render()
 
 # --- Hisset, care notebook and traps ----------------------------------------------
 
@@ -1685,8 +1730,21 @@ func _render_equipment() -> void:
 func _render_care_cards() -> void:
 	_lead(tr("Bakım Defteri: bir kıyafet türünü kusursuz (%100) teslim edince kartı açılır. Kart o kumaşın yıkama, bakım ve kurutma kuralını tutar."))
 	content.add_child(_small_label(tr("%d / %d kart açık") % [game.care_cards.size(), StainCatalog.CARE_CARDS.size()], 13, MUTED, false))
+	if not selected_care_card.is_empty():
+		var back := _button(tr("Tüm kartlar"), CARD)
+		back.pressed.connect(_select_care_card.bind(""))
+		content.add_child(back)
 	for garment in StainCatalog.GARMENTS:
+		if not selected_care_card.is_empty() and garment.id != selected_care_card:
+			continue
 		var data: Dictionary = StainCatalog.CARE_CARDS[garment.id]
+		if selected_care_card.is_empty() and game.care_cards.has(garment.id):
+			var thumbnail := _texture_rect(_garment_texture(garment.name), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+			thumbnail.custom_minimum_size = Vector2(48, 56)
+			var open := _choice_card(tr(garment.name), tr("Bakım kartını aç"), PAPER, false, thumbnail)
+			open.pressed.connect(_select_care_card.bind(garment.id))
+			content.add_child(open)
+			continue
 		var card := PanelContainer.new()
 		content.add_child(card)
 		if not game.care_cards.has(garment.id):
@@ -1715,6 +1773,11 @@ func _render_care_cards() -> void:
 		for index in range(data.rules.size()):
 			stack.add_child(_wrapping_label("%d. %s" % [index + 1, tr(data.rules[index])], 13, INK))
 		stack.add_child(_wrapping_label(tr("Sık hata: %s") % tr(data.miss), 12, RED))
+
+func _select_care_card(garment_id: String) -> void:
+	selected_care_card = garment_id if game.care_cards.has(garment_id) else ""
+	(content.get_parent() as ScrollContainer).scroll_vertical = 0
+	_queue_render()
 
 func _render_traps() -> void:
 	_lead(tr("Bu hatalar parçanın değerini düşürür; kumaş hasarı can da götürür."))
@@ -2205,11 +2268,16 @@ func _art_layer(texture: Texture2D, height: float, overlay: Texture2D = null, ov
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		if layer_texture == overlay:
 			art.modulate.a = overlay_opacity
-			if overlay != COFFEE_SHIRT_TEXTURE:
-				art.anchor_left = 0.38
-				art.anchor_right = 0.67
-				art.anchor_top = 0.40
-				art.anchor_bottom = 0.72
+			art.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+			# Position stains against the fitted cloth, not the entire wide scene.
+			var place_stain := func() -> void:
+				if not is_instance_valid(layer) or not is_instance_valid(art):
+					return
+				var fitted := FoldCloth.fit_rect(texture.get_size(), Rect2(Vector2.ZERO, layer.size))
+				art.position = fitted.position + fitted.size * Vector2(0.36, 0.40)
+				art.size = fitted.size * Vector2(0.32, 0.32)
+			layer.resized.connect(place_stain)
+			place_stain.call_deferred()
 		elif layer_texture == effect:
 			art.modulate.a = 0.78
 		layer.add_child(art)
@@ -2337,20 +2405,15 @@ func _ignore_mouse(node: Node) -> void:
 		_ignore_mouse(child)
 
 func _product_icon(product_id: String) -> Texture2D:
-	return _atlas_icon("product:" + product_id, CLEANING_PRODUCTS_TEXTURE, PRODUCT_ICON_REGIONS.get(product_id, Rect2()))
+	return _reference_texture("product_" + product_id)
 
 func _basket_icon(group: String) -> Texture2D:
-	return _atlas_icon("basket:" + group, BASKETS_TEXTURE, BASKET_REGIONS.get(group, Rect2()))
+	return _reference_texture("basket_" + group)
 
-func _atlas_icon(key: String, source: Texture2D, region: Rect2) -> Texture2D:
-	if region.size == Vector2.ZERO:
-		return null
-	if not icon_cache.has(key):
-		var atlas := AtlasTexture.new()
-		atlas.atlas = source
-		atlas.region = region
-		icon_cache[key] = atlas
-	return icon_cache[key]
+func _reference_texture(asset_id: String) -> Texture2D:
+	if not icon_cache.has(asset_id):
+		icon_cache[asset_id] = load("res://assets/reference/" + asset_id + ".svg")
+	return icon_cache[asset_id]
 
 func _art_height() -> float:
 	var height := get_viewport_rect().size.y
@@ -2382,7 +2445,7 @@ func _clean_stain_garment_texture(garment_name: String) -> Texture2D:
 func _stain_garment_texture(stain: Dictionary) -> Texture2D:
 	return _clean_stain_garment_texture(stain.garment)
 
-# The coffee art is a whole stained shirt drawn on the clean shirt's silhouette, so it fades as one layer.
+# All stains are independent vector overlays, including coffee.
 func _stain_overlay_texture(stain_id: String) -> Texture2D:
 	match stain_id:
 		"coffee":

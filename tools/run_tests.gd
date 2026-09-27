@@ -57,8 +57,9 @@ func _initialize() -> void:
 	await _test_room_book_and_wash_ui()
 	await _test_care_motion()
 	await _test_home_entry()
+	await _test_reference_design()
 	if failures == 0:
-		print("PASS: 31 Little Laundry gameplay, economy, timer, teaching, layout, home and motion checks")
+		print("PASS: 32 Little Laundry gameplay, economy, timer, teaching, layout, home, motion and reference-design checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -1069,6 +1070,62 @@ func _has_text(node: Node, text: String) -> bool:
 			return true
 	return false
 
+func _test_reference_design() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	main.dev_tools_enabled = false
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	main.game.completed_orders = 3
+	main.game.coins = 1000
+	main.game.stock.glycerin = 0
+	main.game.care_cards.assign(["white_shirt"])
+	for file_name in DirAccess.get_files_at("res://assets/reference"):
+		if file_name.ends_with(".svg"):
+			var texture: Texture2D = load("res://assets/reference/" + file_name)
+			_expect(texture != null and texture.get_width() > 0, "Reference SVG must import: " + file_name)
+	main.active_view = "closet"
+	main._render()
+	await _settle_ui()
+	_expect(_find_button(main.content, "Al ·") == null, "The product list must keep buying and long instructions on the detail page")
+	var before: Dictionary = SaveData.to_dictionary(main.game)
+	main._select_closet_product("glycerin")
+	await _settle_ui()
+	_expect(SaveData.to_dictionary(main.game) == before, "Browsing a product must not spend currency or advance the order")
+	var buy := _find_button(main.content, "Al ·")
+	_expect(buy != null and not buy.disabled, "Product detail must offer an affordable refill")
+	if buy != null:
+		buy.pressed.emit()
+		await _settle_ui()
+		_expect(main.game.stock.glycerin == GameState.PRODUCTS.glycerin.doses and main.game.coins == 1000 - GameState.PRODUCTS.glycerin.price, "Product detail must buy exactly one pack")
+	main.back_button.pressed.emit()
+	await _settle_ui()
+	_expect(main.active_view == "closet" and main.selected_closet_product.is_empty(), "Back from product detail must return to the product list")
+	for language in ["tr", "en"]:
+		Localization.set_language(language)
+		for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(768, 1024), Vector2i(844, 390), Vector2i(1366, 768)]:
+			viewport.size = dimensions
+			for page in ["product", "stain", "care", "stations", "equipment"]:
+				main.active_view = "closet" if page == "product" else ("room" if page in ["stations", "equipment"] else "atlas")
+				main.selected_closet_product = "glycerin"
+				main.selected_book_stain = "coffee" if page == "stain" else ""
+				main.selected_care_card = "white_shirt" if page == "care" else ""
+				main.book_tab = "cards" if page == "care" else "stains"
+				main.room_tab = page
+				main._render()
+				await _settle_ui()
+				var bounds: Rect2 = main.root_layout.get_global_rect()
+				_expect(bounds.end.x <= dimensions.x + 1 and bounds.end.y <= dimensions.y + 1, "%s detail must fit %s in %s" % [page, dimensions, language])
+	main.active_view = "atlas"
+	main._select_care_card("silk_blouse")
+	_expect(main.selected_care_card.is_empty(), "Closed care cards must not reveal their detail")
+	Localization.set_language("tr")
+	viewport.queue_free()
+	await process_frame
+
 func _has_recommended_tile(node: Node) -> bool:
 	if node is Button and node.has_theme_stylebox_override("normal"):
 		var style := node.get_theme_stylebox("normal") as StyleBoxFlat
@@ -1146,6 +1203,7 @@ func _test_room_book_and_wash_ui() -> void:
 	main.game.discovered_stains.append("coffee")
 	main.game.coins = 1000
 	main.active_view = "room"
+	main.room_tab = "equipment"
 	main._render()
 	await _settle_ui()
 	var drawer := _find_button(main.content, main.tr("Al · %d altın") % EconomyRules.EQUIPMENT.stain_drawer.price)

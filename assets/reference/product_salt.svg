@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 80 100"><defs>
+<linearGradient id="u-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"></stop><stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.1"></stop><stop offset="1" stop-color="#2E2440" stop-opacity="0.12"></stop></linearGradient>
+</defs>
+<ellipse cx="40" cy="94" rx="26" ry="4" fill="#3E2A3F" fill-opacity="0.15"></ellipse>
+<path d="M18 38 h44 v46 q0 8 -8 8 h-28 q-8 0 -8 -8 z" fill="#EEF3F7" stroke="#7F86A6" stroke-width="2"></path>
+<path d="M20 58 h40 v26 q0 6 -6 6 h-28 q-6 0 -6 -6 z" fill="#FFFFFF"></path>
+<g fill="#C9CFD9"><circle cx="28" cy="72" r="1.2"></circle><circle cx="40" cy="80" r="1.2"></circle><circle cx="52" cy="68" r="1.2"></circle><circle cx="34" cy="64" r="1.2"></circle></g>
+<rect x="18" y="38" width="44" height="54" rx="8" fill="url(#u-glass)"></rect>
+<rect x="15" y="26" width="50" height="14" rx="5" fill="#C9CFD9" stroke="#7F86A6" stroke-width="2"></rect>
+<g fill="#7F86A6"><circle cx="30" cy="30" r="1.4"></circle><circle cx="40" cy="30" r="1.4"></circle><circle cx="50" cy="30" r="1.4"></circle></g>
+<rect x="23" y="46" width="34" height="15" rx="4" fill="#5877A6"></rect>
+
+</svg>

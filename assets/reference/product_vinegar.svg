@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 80 100"><defs>
+<linearGradient id="u-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"></stop><stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.1"></stop><stop offset="1" stop-color="#2E2440" stop-opacity="0.12"></stop></linearGradient>
+</defs>
+<ellipse cx="40" cy="94" rx="22" ry="4" fill="#3E2A3F" fill-opacity="0.15"></ellipse>
+<path d="M26 46 q0 -9 7 -13 v-14 h14 v14 q7 4 7 13 v40 q0 6 -6 6 h-16 q-6 0 -6 -6 z" fill="#F4E4B0" stroke="#A8874A" stroke-width="2"></path>
+<path d="M26 46 q0 -9 7 -13 v-14 h14 v14 q7 4 7 13 v40 q0 6 -6 6 h-16 q-6 0 -6 -6 z" fill="url(#u-glass)"></path>
+<rect x="32" y="9" width="16" height="12" rx="3" fill="#C99A6E" stroke="#8E6243" stroke-width="1.6"></rect>
+<rect x="29" y="56" width="22" height="22" rx="3" fill="#FFFFFF" stroke="#A8874A" stroke-width="1.4"></rect>
+<circle cx="40" cy="63" r="4" fill="#F07F72"></circle><path d="M40 59 q2 -3 4 -2" stroke="#5FA07C" stroke-width="1.6" fill="none"></path>
+
+</svg>

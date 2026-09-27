@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 80 100"><defs>
+<linearGradient id="u-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"></stop><stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.1"></stop><stop offset="1" stop-color="#2E2440" stop-opacity="0.12"></stop></linearGradient>
+</defs>
+<ellipse cx="40" cy="94" rx="20" ry="4" fill="#3E2A3F" fill-opacity="0.15"></ellipse>
+<rect x="25" y="46" width="30" height="46" rx="8" fill="#C98A3A" stroke="#7A4E12" stroke-width="2"></rect>
+<rect x="25" y="46" width="30" height="46" rx="8" fill="url(#u-glass)"></rect>
+<rect x="30" y="34" width="20" height="14" rx="3" fill="#EDE6DE" stroke="#7A4E12" stroke-width="1.6"></rect>
+<ellipse cx="40" cy="24" rx="8" ry="11" fill="#5B4A6E"></ellipse>
+<path d="M36 18 q2 -4 5 -4" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2" fill="none" stroke-linecap="round"></path>
+<rect x="28" y="60" width="24" height="18" rx="3" fill="#FFF6E8"></rect>
+
+<path d="M64 60 c0 0 -5 6 -5 9 a5 5 0 0 0 10 0 c0 -3 -5 -9 -5 -9 z" fill="#F4E4B0" stroke="#C98A3A" stroke-width="1.4"></path>
+</svg>

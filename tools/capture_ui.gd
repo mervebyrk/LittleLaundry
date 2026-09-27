@@ -46,6 +46,8 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 	main.runtime_timer.stop()
 	if preview != "home":
 		main.active_view = "game"
+		if not preview.begins_with("home-") and preview not in ["feel", "feel2"]:
+			main.game.identify_fabric(main.game.current_stain().fabric)
 		if preview in ["home-unlocked", "home-resume", "home-washing"]:
 			main.active_view = "home"
 			if preview == "home-unlocked":
@@ -85,17 +87,23 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			if preview == "delivery":
 				main.game.last_delivery_accepted = true
 				main.game.last_payment = 70
-		elif preview in ["closet", "room", "atlas", "store", "settings", "dev"]:
+		elif preview in ["closet", "room", "atlas", "store", "settings", "dev", "product-detail", "stain-detail"]:
 			main.game.completed_orders = 3
 			main.game.discovered_stains.append("coffee")
 			main.game.stock.glycerin = 1
 			main.active_view = preview
+			if preview == "product-detail":
+				main.active_view = "closet"
+				main.selected_closet_product = "glycerin"
+			elif preview == "stain-detail":
+				main.active_view = "atlas"
+				main.selected_book_stain = "coffee"
 		elif preview in ["feel", "feel2"]:
 			main.game.phase = "feel"
 			if preview == "feel2":
 				main._render()
 				main._touch_fabric()
-		elif preview in ["cards", "traps", "equipment"]:
+		elif preview in ["cards", "traps", "equipment", "care-detail"]:
 			main.game.completed_orders = 3
 			main.game.discovered_stains.append("coffee")
 			main.game.care_cards.assign(["white_shirt", "jeans"])
@@ -103,6 +111,11 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			main.game.equipment.assign(["cat_cushion"])
 			main.active_view = "room" if preview == "equipment" else "atlas"
 			main.book_tab = preview
+			if preview == "equipment":
+				main.room_tab = "equipment"
+			elif preview == "care-detail":
+				main.book_tab = "cards"
+				main.selected_care_card = "white_shirt"
 		elif preview in ["expert", "book", "receipt", "program2", "dry2", "queue"]:
 			# A later, unguided order: no highlighted answers, several stains.
 			main.game.completed_orders = 15

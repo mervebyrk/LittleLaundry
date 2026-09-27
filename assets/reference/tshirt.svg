@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1040" viewBox="0 0 240 260">
+<defs>
+<clipPath id="gt-clip"><path d="M80 36 Q120 60 160 36 L208 62 L192 106 L170 96 L172 232 C140 244 100 244 68 232 L70 96 L48 106 L32 62 Z"></path></clipPath>
+<linearGradient id="gt-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.4"></stop><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset="1" stop-color="#2E2440" stop-opacity="0.2"></stop></linearGradient>
+
+</defs>
+<path d="M80 36 Q120 60 160 36 L208 62 L192 106 L170 96 L172 232 C140 244 100 244 68 232 L70 96 L48 106 L32 62 Z" fill="#EE998B"></path>
+<g clip-path="url(#gt-clip)">
+<rect width="240" height="260" fill="url(#gt-light)"></rect>
+
+<path d="M70 96 C78 100 84 96 86 88 M170 96 C162 100 156 96 154 88" fill="none" stroke="#2E2440" stroke-opacity="0.2" stroke-width="3" stroke-linecap="round"></path>
+<path d="M32 62 L48 106 L56 102 L40 58 Z M208 62 L192 106 L184 102 L200 58 Z" fill="#2E2440" fill-opacity="0.1"></path>
+</g>
+<path d="M80 36 Q120 60 160 36 L208 62 L192 106 L170 96 L172 232 C140 244 100 244 68 232 L70 96 L48 106 L32 62 Z" fill="none" stroke="#3A3350" stroke-opacity="0.55" stroke-width="2.2" stroke-linejoin="round"></path>
+<path d="M80 36 Q120 60 160 36 L152 32 Q120 50 88 32 Z" fill="#EE998B" stroke="#3A3350" stroke-opacity="0.55" stroke-width="2" stroke-linejoin="round"></path>
+<path d="M88 32 Q120 50 152 32" fill="none" stroke="#2E2440" stroke-opacity="0.25" stroke-width="5"></path>
+<path d="M40 70 L54 104 M200 70 L186 104 M72 226 C100 236 140 236 168 226" fill="none" stroke="#3A3350" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="3 3"></path>
+<g transform="translate(120 128)">
+<circle r="18" fill="#EFB765" stroke="#FFFFFF" stroke-width="3"></circle>
+<path d="M0 -30 V-24 M0 24 V30 M-30 0 H-24 M24 0 H30 M-21 -21 L-17 -17 M17 17 L21 21 M21 -21 L17 -17 M-17 17 L-21 21" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+<path d="M-7 3 q7 7 14 0" fill="none" stroke="#8A5A2B" stroke-width="2.4" stroke-linecap="round"></path>
+<circle cx="-6" cy="-4" r="2" fill="#8A5A2B"></circle><circle cx="6" cy="-4" r="2" fill="#8A5A2B"></circle>
+</g>
+</svg>
