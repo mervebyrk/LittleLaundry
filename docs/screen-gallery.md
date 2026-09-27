@@ -22,3 +22,16 @@ HTML/PDF'nin sade vektör dili; mor mürekkep, krem kartlar, ahşap zemin ve ye�
 Referanstaki “Tekrar yıka” ekranı güncel teslimat kurallarıyla çeliştiğinden eklenmedi. Hava olayı, köpük mini oyunu ve henüz oyunda bulunmayan kıyafet türleri, yalnız ekran çizimi değil yeni oynanış gerektirir; bu revizyonun tamamlanmış ekranları olarak sunulmaz.
 
 Vektörleri yeniden üretme: `python3 tools/export_reference_art.py`. `drying.svg` ve `folding.svg` elle düzenlenen tamamlayıcı vektörlerdir, dışa aktarım tarafından değiştirilmez. Orijinal HTML/PDF ve eski bitmap seti korunur.
+
+## Oyun içi istasyonlar
+
+Aşağıdaki yeni görüntüler ekipmanlar satın alınmış, istasyon kapasiteleri yükseltilmiş durumları gösterir. Yukarıdaki genel galeri bu istasyon revizyonundan önce alınmıştır.
+
+| Alan | Yeni önizleme |
+| --- | --- |
+| Lamba, çekmece ve minderli bakım masası | [Bakım alanı](previews/stations-station-care.png) |
+| Üç makine; ikisi çalışıyor, biri boş | [Yıkama alanı](previews/stations-station-wash.png) |
+| Altı askı yeri ve tamamlanan parçalar | [Kurutma alanı](previews/stations-station-dry.png) |
+| Dört raf gözü ve katlama masası | [Katlama alanı](previews/stations-station-fold.png) |
+
+Bu görünümler `tools/capture_ui.gd` içindeki `station-care,station-wash,station-dry,station-fold` seçenekleriyle, oyuncu kaydına dokunmayan önizleme durumlarından üretilir.

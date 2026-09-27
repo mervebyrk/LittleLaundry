@@ -67,6 +67,14 @@ Dolap, Leke Kitabı ve Bakım Defteri önce kısa bir liste gösterir. Ürün a�
 
 Güncel sayfa görselleri ve kapsam: [Ekran galerisi](screen-gallery.md).
 
+### Canlı istasyon alanları
+
+`station_area.gd`, oyun durumunu değiştirmeden mevcut vektör paletiyle çalışma ortamını çizer. Bakım masasında yalnız satın alınmış lamba, leke çekmecesi ve minder gösterilir. Hisset aşamasında lambanın en az 44 px dokunma alanı vardır; mevcut sipariş başına tek etiket okuma kuralını kullanır. Yan leke işleri de aynı masa üzerinde gösterilir.
+
+Yıkamada sahip olunan 1–3 makine, her birinin yük adı, kalan süresi ve boş/hazır durumu görünür. Çalışan makinenin tamburu döner. Bir yük bittiğinde diğer makinenin çamaşırı görsel olarak yer değiştirmez. Kurutmada 2–6 askı yeri, katlamada 1–4 raf gözü çizilir. Tamamlanan son parçalar mevcut yer sayısıyla sınırlı küçük görseller olarak gösterilir; bunlar yeni bir depolama veya kapasite engeli eklemez. Altın, süre ve kayıt kuralları değişmez.
+
+İstasyon dekoru dokunma hareketlerini engellemez. Kıyafet, leke ve katlama animasyonu aynı sahnede kalır. Alanlar telefon, tablet ve yatay yerleşime ölçeklenir; makine gövdeleri en-boy oranını korur. Güncel görüntüler [istasyon galerisindedir](screen-gallery.md#oyun-içi-istasyonlar).
+
 ### Oynanış hareketleri
 
 Hareketler ekranın odağındaki kıyafete uygulanır; yeni bilgi panelleri açılmaz. Ürün uygulamasında damlalar, ovalamada küçük daireler çizen bez ve köpük, tamponlamada kısa bastır-kaldır hareketi görünür. Leke opaklığı aynı hareket sırasında yeni temizlik oranına ulaşır. Parmağın kumaş üzerinde izlediği kısa yol da gösterilir; tek sürükleme bir hamledir.

@@ -16,6 +16,7 @@ const StainCatalog = preload("res://scripts/stain_catalog.gd")
 const UiIcon = preload("res://scripts/ui_icon.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
 const HomeRoom = preload("res://scripts/home_room.gd")
+const StationArea = preload("res://scripts/station_area.gd")
 const CareMotion = preload("res://scripts/care_motion.gd")
 const FoldCloth = preload("res://scripts/fold_cloth.gd")
 const RubSurface = preload("res://scripts/rub_surface.gd")
@@ -122,6 +123,7 @@ var feedback_fx
 var care_motion: Node
 var current_art: Control
 var current_texture: Texture2D
+var active_station: Control
 var monetization
 var runtime_timer: Timer
 var settings
@@ -435,6 +437,7 @@ func _render() -> void:
 	_clear(task_actions)
 	current_art = null
 	current_texture = null
+	active_station = null
 	countdowns.clear()
 	current_help = ""
 	var screen_key: String = active_view + ":" + game.phase + ":" + str(game.stain_step)
@@ -847,6 +850,9 @@ func _animate_dry(method: String) -> void:
 	var target := Rect2(area.position + area.size * Vector2(0.22, 0.12), area.size * Vector2(0.56, 0.76))
 	if method == "flat":
 		target = Rect2(area.position + area.size * Vector2(0.12, 0.68), area.size * Vector2(0.76, 0.25))
+	if is_instance_valid(active_station):
+		target = active_station.slot_rect(mini(active_station.completed.size(), active_station.capacity - 1))
+		target.position += active_station.global_position
 	var motion := "flat" if method == "flat" else "hang"
 	_run_motion(motion if method == garment.dry_method else "reject", game.dry_current.bind(method), target)
 
@@ -1089,7 +1095,7 @@ func _render_wash() -> void:
 		_task(tr("Makinen çalışmaya devam ediyor"), tr("Bu küçük iş bitince yıkamaya dönebilirsin."))
 		_primary(tr("Makineye dön"), _toggle_side_care)
 		return
-	_stage([], _art_layer(WASHER_TEXTURE, _art_height()))
+	_render_machine_area(jobs, now)
 	_wash_timer(jobs, now)
 	if game.wash_index < wash_order.size() and available > 0:
 		var next_group: String = wash_order[game.wash_index]
@@ -1146,6 +1152,31 @@ func _toggle_side_care() -> void:
 	side_care_open = not side_care_open
 	_queue_render()
 
+func _render_machine_area(jobs: Array[Dictionary], now: int) -> void:
+	var machines := HBoxContainer.new()
+	machines.name = "MachineArea"
+	machines.add_theme_constant_override("separation", 8)
+	content.add_child(machines)
+	var assignments: Array[Dictionary] = StationArea.machine_assignments(jobs, game.machine_slots)
+	for index in range(game.machine_slots):
+		var job: Dictionary = assignments[index]
+		var busy: bool = not job.is_empty() and job.status == "running" and int(job.finishes_at) > now
+		var column := VBoxContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		machines.add_child(column)
+		var art := StationArea.new()
+		art.kind = "machine"
+		art.running = busy
+		art.custom_minimum_size.y = maxf(78, minf(_art_height() - 58, (content.size.x / game.machine_slots - 8) * 1.2))
+		column.add_child(art)
+		column.add_child(_small_label(tr("Makine %d") % (index + 1), 12, INK, true))
+		var state := tr("Boş") if job.is_empty() else tr(GROUP_NAMES.get(job.group, ""))
+		column.add_child(_small_label(state, 12, MUTED, false))
+		var status := _small_label(_format_duration(int(job.finishes_at) - now) if busy else (tr("Hazır") if not job.is_empty() else "—"), 13, GREEN, true)
+		column.add_child(status)
+		if busy:
+			countdowns.append({"label": status, "ends_at": int(job.finishes_at), "prefix": ""})
+
 func _wash_timer(order_jobs: Array[Dictionary], now: int) -> void:
 	var summary := tr("%d / %d yük başlatıldı") % [game.wash_index, game.active_wash_order().size()]
 	content.add_child(_small_label(summary, 13, MUTED, false))
@@ -1153,10 +1184,6 @@ func _wash_timer(order_jobs: Array[Dictionary], now: int) -> void:
 	for job in order_jobs:
 		if job.status != "running":
 			continue
-		var remaining: int = game.wash_queue.remaining_seconds(job, now)
-		var label := _small_label(_format_duration(remaining), 30, TITLE_BG, true)
-		content.add_child(label)
-		countdowns.append({"label": label, "ends_at": now + remaining, "prefix": ""})
 		if ProgressionRules.wash_boosted(game.completed_orders):
 			var boost := _pill(tr("Öğrenme hızlandırması · normalde 5 dk"), HONEY_LIGHT, Color("#8a5a1c"), 12)
 			boost.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1164,6 +1191,9 @@ func _wash_timer(order_jobs: Array[Dictionary], now: int) -> void:
 		break
 
 func _render_side_care(now: int) -> void:
+	var side_stain: Dictionary = game.current_side_stain()
+	if not side_stain.is_empty():
+		content.add_child(_station_surface(_art_layer(_stain_garment_texture(side_stain), minf(180, _art_height()), _stain_overlay_texture(side_stain.id)), "care"))
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _panel_style(Color("#fff5df"), 16, Color("#dfbf83"), 2))
 	content.add_child(panel)
@@ -1240,7 +1270,7 @@ func _render_fold() -> void:
 	art.custom_minimum_size = Vector2(0, _art_height())
 	current_art = art
 	current_texture = art.texture
-	pad.add_child(art)
+	pad.add_child(_station_surface(art, "fold"))
 	var arrow_holder := CenterContainer.new()
 	arrow_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	arrow_holder.add_child(UiIcon.new(direction, TITLE_BG, 64))
@@ -2244,8 +2274,40 @@ func _stage(badges: Array, art: Control) -> VBoxContainer:
 	card.add_child(stack)
 	if not badges.is_empty():
 		stack.add_child(_badge_row(badges))
-	stack.add_child(art)
+	if active_view == "game" and game.phase in [GameState.PHASE_FEEL, GameState.PHASE_FORMULA, GameState.PHASE_PREPARE, GameState.PHASE_DRY]:
+		stack.add_child(_station_surface(art, "dry" if game.phase == GameState.PHASE_DRY else "care"))
+	else:
+		stack.add_child(art)
 	return stack
+
+func _station_surface(art: Control, kind: String) -> Control:
+	var station := StationArea.new()
+	station.name = "WorkStation"
+	station.kind = kind
+	station.capacity = game.drying_slots if kind == "dry" else (game.folding_slots if kind == "fold" else 1)
+	station.equipment.assign(game.equipment)
+	station.lamp_used = game.lamp_used
+	station.custom_minimum_size.y = art.custom_minimum_size.y
+	art.custom_minimum_size.y = 0
+	station.garment = art
+	station.add_child(art)
+	var done: int = game.dry_index if kind == "dry" else (game.fold_index if kind == "fold" else 0)
+	var garments: Array[Dictionary] = game.active_garments()
+	for index in range(maxi(0, done - station.capacity), done):
+		station.completed.append(_garment_texture(garments[index].name))
+	if kind == "care" and game.can_use_lamp():
+		var lamp := Button.new()
+		lamp.name = "StationLamp"
+		lamp.tooltip_text = tr("Büyüteçli lamba · etiketi oku")
+		lamp.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		for state in ["normal", "hover", "pressed"]:
+			lamp.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		lamp.add_theme_stylebox_override("focus", _panel_style(Color.TRANSPARENT, 8, TITLE_BG, 2, 0, 0))
+		lamp.pressed.connect(game.use_lamp)
+		station.lamp_target = lamp
+		station.add_child(lamp)
+	active_station = station
+	return station
 
 func _badge_row(badges: Array) -> HBoxContainer:
 	var row := HBoxContainer.new()

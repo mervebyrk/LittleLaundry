@@ -26,6 +26,7 @@ Meta ilerleme de kullanılabilir durumdadır:
 - Uygulama kapalıyken de ilerleyen beş dakikalık, zaman damgalı makine işleri
 - Makine çalışırken tamamlanabilen, stok tüketip altın kazandıran sınırlı hızlı leke işleri
 - Altınla açılan makine, askı alanı ve katlama rafı kapasitesi; Leke çekmecesi, Büyüteçli lamba ve Kedi minderi ekipmanları
+- Oynarken görülen bakım masası, satın alınan ekipmanlar, yük/süre göstergeli makineler ve kapasiteye bağlı askı/raf alanları
 - Doğrulanmış mağaza işlemi ve tamamlanmış ödüllü reklam callback'i bekleyen sağlayıcıdan bağımsız gelir katmanı
 - Mağaza: altın, can ve başlangıç paketlerinin yanında her temizlik ürünü için ayrı raf doldurma paketi (şimdilik test modunda, gerçek ödeme alınmaz)
 - Ürün bitince reklam izleyerek 1 doz alma; günde 3 kez, sonrasında mağazaya yönlendirme

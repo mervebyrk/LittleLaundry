@@ -4,6 +4,9 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Hazır": "Ready",
+	"Makine %d": "Machine %d",
+	"Boş": "Empty",
 	"İstasyonlar": "Stations",
 	"Tüm kartlar": "All cards",
 	"Bakım kartını aç": "Open care card",

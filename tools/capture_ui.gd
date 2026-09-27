@@ -48,7 +48,28 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 		main.active_view = "game"
 		if not preview.begins_with("home-") and preview not in ["feel", "feel2"]:
 			main.game.identify_fabric(main.game.current_stain().fabric)
-		if preview in ["home-unlocked", "home-resume", "home-washing"]:
+		if preview in ["station-care", "station-wash", "station-dry", "station-fold"]:
+			main.game.completed_orders = 3
+			main.game.set_order(["white_shirt", "silk_blouse", "tshirt", "jeans", "wool_sweater"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+			main.game.equipment.assign(["magnifier_lamp", "stain_drawer", "cat_cushion"])
+			main.game.machine_slots = 3
+			main.game.drying_slots = 6
+			main.game.folding_slots = 4
+			main.game.wash_queue.configure(3)
+			match preview:
+				"station-care": main.game.phase = "feel"
+				"station-dry":
+					main.game.phase = "dry"
+					main.game.dry_index = 2
+				"station-fold":
+					main.game.phase = "fold"
+					main.game.fold_index = 2
+				"station-wash":
+					main.game.phase = "wash"
+					for group in ["white", "colored"]:
+						main.game.select_wash_group(group)
+						main.game.run_wash_program(main.game.load_program(group))
+		elif preview in ["home-unlocked", "home-resume", "home-washing"]:
 			main.active_view = "home"
 			if preview == "home-unlocked":
 				main.game.completed_orders = 3

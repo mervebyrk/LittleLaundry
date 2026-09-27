@@ -20,6 +20,7 @@ const StainCatalog = preload("res://scripts/stain_catalog.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
 const FoldCloth = preload("res://scripts/fold_cloth.gd")
 const RubSurface = preload("res://scripts/rub_surface.gd")
+const StationArea = preload("res://scripts/station_area.gd")
 
 var failures := 0
 
@@ -58,8 +59,9 @@ func _initialize() -> void:
 	await _test_care_motion()
 	await _test_home_entry()
 	await _test_reference_design()
+	await _test_live_stations()
 	if failures == 0:
-		print("PASS: 32 Little Laundry gameplay, economy, timer, teaching, layout, home, motion and reference-design checks")
+		print("PASS: 33 Little Laundry gameplay, economy, timer, teaching, layout, home, motion, reference-design and station checks")
 		quit(0)
 	else:
 		push_error("FAIL: %d check(s)" % failures)
@@ -69,6 +71,73 @@ func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		failures += 1
 		push_error(message)
+
+func _test_live_stations() -> void:
+	var queue := WashQueue.new()
+	queue.configure(3)
+	queue.start_job(3, "white", "normal", 100, 300)
+	queue.start_job(3, "colored", "normal", 120, 300)
+	queue.start_job(3, "dark", "normal", 401, 300)
+	var snapshot := queue.to_dictionary()
+	var assignments := StationArea.machine_assignments(queue.jobs, 3)
+	_expect(assignments[0].group == "dark" and assignments[1].group == "colored" and assignments[2].is_empty(), "Finished machines may take another load without moving another machine's clothes")
+	_expect(queue.to_dictionary() == snapshot, "Machine scenery must not mutate the queue")
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
+	var main: Control = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	main.dev_tools_enabled = false
+	viewport.add_child(main)
+	main.runtime_timer.stop()
+	main.active_view = "game"
+	main.game.completed_orders = 3
+	main.game.set_order(["white_shirt", "silk_blouse", "tshirt", "jeans", "wool_sweater"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+	main._render()
+	await _settle_ui()
+	_expect(main.active_station != null and main.active_station.equipment.is_empty(), "Unpurchased equipment must not appear on the care desk")
+	main.game.coins = 10000
+	for equipment_id in ["magnifier_lamp", "stain_drawer", "cat_cushion"]:
+		_expect(main.game.buy_equipment(equipment_id), "Fixture must purchase " + equipment_id)
+	await _settle_ui()
+	_expect(main.active_station.equipment.size() == 3, "Purchased equipment must appear on the live desk")
+	var lamp: Button = main.active_station.lamp_target
+	_expect(is_instance_valid(lamp) and lamp.size.x >= 44 and lamp.size.y >= 44, "The desk lamp needs a usable touch target")
+	if is_instance_valid(lamp):
+		lamp.pressed.emit()
+		await _settle_ui()
+		_expect(main.game.lamp_used and main.game.phase == GameState.PHASE_FORMULA and not is_instance_valid(main.active_station.lamp_target), "The visible lamp must read the label only once per order")
+	for upgraded in [false, true]:
+		main.game.machine_slots = 3 if upgraded else 1
+		main.game.drying_slots = 6 if upgraded else 2
+		main.game.folding_slots = 4 if upgraded else 1
+		for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(768, 1024), Vector2i(844, 390), Vector2i(1366, 768)]:
+			viewport.size = dimensions
+			for phase in [GameState.PHASE_FORMULA, GameState.PHASE_DRY, GameState.PHASE_FOLD, GameState.PHASE_WASH]:
+				main.game.phase = phase
+				main.game.dry_index = 2
+				main.game.fold_index = 2
+				var before := SaveData.to_dictionary(main.game)
+				main._render()
+				await _settle_ui()
+				_expect(SaveData.to_dictionary(main.game) == before, "Showing stations must not change progress or currency")
+				var bounds: Rect2 = main.root_layout.get_global_rect()
+				_expect(bounds.end.x <= dimensions.x + 1 and bounds.end.y <= dimensions.y + 1, "Station layout must fit %s" % dimensions)
+				if phase == GameState.PHASE_WASH:
+					var machines: Node = main.content.find_child("MachineArea", true, false)
+					_expect(machines != null and machines.get_child_count() == main.game.machine_slots, "Only owned machines should be visible")
+				else:
+					var station: Control = main.active_station
+					_expect(station != null and station.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Scenery must not intercept cloth gestures")
+					if station == null:
+						continue
+					_expect(Rect2(Vector2.ZERO, station.size).encloses(station.garment.get_rect()), "Clothes must fit inside the station")
+					if phase != GameState.PHASE_FORMULA:
+						var capacity: int = main.game.drying_slots if phase == GameState.PHASE_DRY else main.game.folding_slots
+						_expect(station.capacity == capacity and station.completed.size() == mini(2, capacity), "Visible slots and completed clothes must reflect owned capacity")
+						_expect(Rect2(Vector2.ZERO, station.size).encloses(station.slot_rect(capacity - 1)), "The last purchased slot must remain inside the station")
+	viewport.queue_free()
+	await process_frame
 
 func _test_care_motion() -> void:
 	var cloth := FoldCloth.new()
