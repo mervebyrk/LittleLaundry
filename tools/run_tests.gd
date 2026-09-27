@@ -1340,58 +1340,56 @@ func _test_fabric_traits() -> void:
 			answers[StainCatalog.FABRICS[fabric_id].traits[test_id]] = true
 		_expect(answers.size() == 2, "%s alone should leave two fabrics open" % test_id)
 
-# From Keşif on the guess is only noted: the stain is treated as the named
-# fabric, so a wrong guess really leads to the wrong formula.
-func _test_blind_fabric_guess() -> void:
+# Hisset comes only for a new fabric, allows two of the four tests, and a
+# wrong fabric costs a life (the fabric stays new until named correctly).
+func _test_fabric_choice_rules() -> void:
 	var game := GameState.new()
 	game.completed_orders = 3
-	game.set_order(["silk_blouse", "white_shirt"], [{"id": "ink", "variant": "silk", "piece": 0}])
+	game.set_order(["silk_blouse", "white_shirt", "tshirt"], [{"id": "ink", "variant": "silk", "piece": 0}, {"id": "ink", "variant": "cotton", "piece": 1}, {"id": "oil", "variant": "cotton", "piece": 2}])
+	_expect(game.perform_fabric_test("light") and game.perform_fabric_test("palm") and game.fabric_tests_left() == 0, "The player picks two of the four tests")
+	_expect(not game.perform_fabric_test("pinch") and game.fabric_tests.size() == GameState.FABRIC_TEST_LIMIT, "A third test is not allowed")
+	_expect(not game.identify_fabric("cotton") and game.phase == GameState.PHASE_FORMULA, "A wrong fabric still moves on to the stain")
+	_expect(game.hearts == EconomyRules.MAX_LIVES - 1 and game.piece_quality[0] == 100 - EconomyRules.PENALTY_WRONG_FABRIC, "A wrong fabric costs a life and a little of the piece")
+	_expect(not game.known_fabrics.has("silk") and game.receipt()[0].wrong_guess == "Pamuk" and game.receipt()[0].fabric == "İpek", "A wrong fabric stays new and the receipt shows the real one")
+	_complete_stain(game)
+	game.continue_from_formula()
+	game.flip_garment()
+	_expect(game.phase == GameState.PHASE_FEEL and game.fabric_tests.is_empty(), "A new fabric on the next piece brings Hisset again with fresh tests")
 	game.perform_fabric_test("pinch")
-	_expect(game.identify_fabric("cotton") and game.phase == GameState.PHASE_FORMULA, "From Keşif on a fabric guess is noted, not checked")
-	_expect(game.piece_quality[0] == 100 - EconomyRules.PENALTY_WRONG_FABRIC and game.fabric_guess() == "cotton" and game.noted_fabric() == "cotton", "A wrong guess still costs the piece a little")
-	_expect(game.believed_stain().variant == "cotton" and game.current_stain().variant == "silk", "Hints should follow the named fabric while the rules keep the real one")
-	_expect(game.formula_product_options().has("alcohol") and game.formula_product_options().has("glycerin"), "The named fabric's product and the real one should both be on offer")
+	game.perform_fabric_test("water")
+	_expect(game.identify_fabric("cotton") and game.known_fabrics == ["cotton"] and game.hearts == EconomyRules.MAX_LIVES - 1, "A right fabric costs nothing and is remembered")
+	_complete_stain(game)
+	game.continue_from_formula()
+	game.flip_garment()
+	_expect(game.phase == GameState.PHASE_FORMULA and game.fabric_tests.is_empty() and game.receipt()[2].wrong_guess == "", "A known fabric skips Hisset")
 	var saved := SaveData.to_dictionary(game)
 	var restored := GameState.new()
 	SaveData.apply_dictionary(restored, saved)
-	_expect(restored.fabric_guess() == "cotton" and restored.fabric_tests == ["pinch"], "The guess and the tests should survive saving")
-	game.toggle_product("alcohol")
-	_expect(not game.apply_formula() and game.hearts == EconomyRules.MAX_LIVES - 1, "Treating silk as cotton with alcohol ruins it and costs a life")
-	_expect(game.noted_fabric() == "silk" and game.believed_stain().variant == "silk", "A care mistake should reveal the real fabric")
-	_expect(game.receipt()[0].wrong_guess == "Pamuk" and game.receipt()[0].fabric == "İpek", "The receipt should show the real fabric next to a wrong guess")
-	var wool := GameState.new()
-	wool.completed_orders = 3
-	wool.set_order(["wool_sweater"], [{"id": "oil", "variant": "wool", "piece": 0}])
-	wool.perform_fabric_test("light")
-	wool.identify_fabric("cotton")
-	wool.toggle_product("talc")
-	wool.apply_formula()
-	wool.perform_stain_action("sprinkle")
-	wool.toggle_product("liquid_soap")
-	wool.apply_formula()
-	_expect(wool.stain_step == GameState.STAIN_ACTION_TWO and wool.formula_action_options().has("rub") and wool.formula_action_options().has("dab"), "The named fabric's move should be on offer next to the real one")
-	var right := GameState.new()
-	right.completed_orders = 3
-	right.set_order(["silk_blouse"], [{"id": "ink", "variant": "silk", "piece": 0}])
-	right.perform_fabric_test("water")
-	right.identify_fabric("silk")
-	_expect(right.piece_quality[0] == 100 and right.believed_stain().variant == "silk" and right.receipt()[0].wrong_guess == "", "A right guess costs nothing and hides nothing")
+	_expect(restored.known_fabrics == ["cotton"], "Known fabrics should survive saving")
+	game.phase = GameState.PHASE_DELIVERY
+	game.completed_orders = 0
+	game.reset(1000)
+	_expect(game.current_stain().fabric == "cotton" and game.phase == GameState.PHASE_FORMULA, "A new order on a known fabric starts at the stain")
+	var lamp := GameState.new()
+	lamp.set_order(["jeans"], [{"id": "mud", "variant": "denim", "piece": 0}])
+	lamp.coins = 1000
+	lamp.buy_equipment("magnifier_lamp")
+	_expect(lamp.use_lamp() and lamp.known_fabrics.has("denim"), "Reading the label also teaches the fabric")
 
 func _test_feel_cards_and_equipment() -> void:
 	_test_fabric_traits()
-	_test_blind_fabric_guess()
+	_test_fabric_choice_rules()
 	var game := GameState.new()
 	game.set_order(["silk_blouse", "white_shirt"], [{"id": "ink", "variant": "silk", "piece": 0}])
 	var options: Array[String] = game.fabric_options()
 	_expect(options.size() == 4 and options.has("silk") and options == game.fabric_options(), "Hisset should offer the four fabrics in a stable order")
 	_expect(not game.identify_fabric("silk") and game.phase == GameState.PHASE_FEEL and game.piece_quality[0] == 100, "The fabric can only be named after a test")
 	_expect(game.perform_fabric_test("water") and not game.perform_fabric_test("water") and game.fabric_trait("water") == "boncuklanır", "A test reveals the real fabric's trait once")
-	_expect(not game.identify_fabric("cotton") and game.phase == GameState.PHASE_FEEL and game.piece_quality[0] == 100 - EconomyRules.PENALTY_WRONG_FABRIC, "A wrong fabric guess in a learning order should lower that piece and keep feeling")
 	_expect(not game.can_use_lamp(), "The lamp needs to be bought first")
 	game.coins = 1000
 	_expect(game.buy_equipment("magnifier_lamp") and not game.buy_equipment("magnifier_lamp"), "Equipment is bought once")
 	_expect(game.use_lamp() and game.phase == GameState.PHASE_FORMULA and game.lamp_used, "The lamp should read the label once and open the formula")
-	_expect(game.piece_quality[0] == 100 - EconomyRules.PENALTY_WRONG_FABRIC, "Reading the label costs nothing")
+	_expect(game.piece_quality[0] == 100 and game.hearts == EconomyRules.MAX_LIVES, "Reading the label costs nothing")
 	game.reset(1000)
 	_expect(not game.lamp_used and game.phase == GameState.PHASE_FEEL and game.order_customer in StainCatalog.CUSTOMERS, "Each new order brings a customer and a fresh lamp use")
 	_expect(game.shelf_capacity("salt") == 12, "Shelves hold two packs by default")

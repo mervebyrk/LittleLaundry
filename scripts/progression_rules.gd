@@ -50,12 +50,6 @@ static func feature_unlocked(feature_id: String, completed_orders: int, discover
 			return completed_orders >= 3
 	return false
 
-# Learning orders check the fabric guess on the spot. From Keşif on the guess
-# is only noted: the stain is then treated as that fabric, so a wrong guess can
-# lead to a wrong formula (and a ruined garment).
-static func fabric_guess_checked(completed_orders: int) -> bool:
-	return stage_for(completed_orders) < STAGE_KESIF
-
 static func product_choice_count(completed_orders: int) -> int:
 	match stage_for(completed_orders):
 		0:

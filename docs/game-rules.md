@@ -12,7 +12,7 @@ Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir müşteri bir se
 
 | # | Adım | Oyuncu ne yapar | Hata sonucu |
 |---|---|---|---|
-| 0 | Hisset | Lekeli parça kumaşını söylemeyen adıyla gelir (Gömlek, Bluz, Tişört, Kazak, Pantolon). Oyuncu kıyafetin üstünde hareketle test yapar (Sık, Su damlat, Avuçla, Işığa tut; bkz. "Kumaş testleri"), sonra kumaşı seçer: Pamuk, İpek, Yün, Kot kumaşı. Test yapmadan seçemez. Büyüteçli lamba varsa siparişte bir kez etiketi okuyup testsiz geçebilir | Yanlış kumaş: o parça −5. İlk üç siparişte tekrar dener; Keşif'ten itibaren seçim doğrulanmaz, leke yanlış kumaşa göre bakılır |
+| 0 | Hisset | **Yalnız oyuncunun henüz tanımadığı bir kumaş gelince çıkar**; tanınan kumaşta parça doğrudan leke formülüne gelir. Lekeli parça kumaşını söylemeyen adıyla gelir (Gömlek, Bluz, Tişört, Kazak, Pantolon). Oyuncu dört testten (Sık, Su damlat, Avuçla, Işığa tut) **en fazla ikisini** seçip kıyafetin üstünde hareketle yapar (bkz. "Kumaş testleri"), sonra kumaşı seçer: Pamuk, İpek, Yün, Kot kumaşı. Test yapmadan seçemez. Büyüteçli lamba varsa siparişte bir kez etiketi okuyup testsiz geçebilir | Yanlış kumaş: o parça −5 ve **1 can**. Gerçek kumaş söylenir, leke ona göre bakılır; kumaş bir sonraki sefer yine sorulur |
 | 1 | Leke formülü | Her lekeli parça için 1. ürünü uygular, 1. hareketi yapar, 2. ürünü uygular, 2. hareketi (gerekirse birkaç kez) yapar. Taze kahve gibi tek adımlı lekelerde yalnız 2. ürün ve hareket vardır | Yanlış ürün: o parça −5 ve 1 doz boşa gider. Yanlış hareket: −8. Sıcak su: −12 ve **1 can**. İpek/yünde alkol ya da limon: −15 ve **1 can** |
 | 2 | Hazırla | Lekesi çıkan parçanın ceplerini boşaltır, düğme/fermuarını kapatır ya da etiketini okur, sonra ters çevirir. Başka lekeli parça varsa sıra ona geçer (Hisset'ten başlar) | Hata yok |
 | 3 | Renklerine ayır | Her parçayı Beyazlar / Renkliler / Koyular sepetine koyar (sürükle veya dokun) | Yanlış sepet: o parça −12 |
@@ -37,11 +37,10 @@ Her test kıyafetin üstünde yapılan bir harekettir; hareket sürerken kumaş 
 | Avuçla | biraz daha uzun basılı tut | ılık | serin | sıcak | ılık |
 | Işığa tut | kıyafetin üstünde kaydır | mat | parlak | mat | mat |
 
-- Sık ve Su damlat kumaşları ikiye ikiye ayırır: ikisi birlikte her kumaşı kesin söyler, biri tek başına söylemez. Avuçla ve Işığa tut yalnız ipeği ya da yünü tek başına ayırır.
-- **İlk üç siparişte** (öğrenme) seçim hemen doğrulanır: yanlışsa o parça −5 ve tekrar denenir.
-- **Keşif'ten itibaren** seçim yalnız not edilir (`fabric_guess_checked`). Yanlış kumaş o parçayı sessizce −5 düşürür ve leke ekranı o kumaşa göre konuşur: `?` yardımı, kitap düğmesi ve cevap işaretleri seçilen kumaşın formülünü gösterir; rafta ve hareketlerde hem o formülün hem gerçeğin şıkkı bulunur. Örnek: ipek bluzu pamuk sanan oyuncuya mürekkep için pamuk formülü (alkol) gösterilir; alkol ipeğin rengini açar, −15 ve 1 can.
-- Lekede yapılan ilk hata gerçek kumaşı açar ("Kumaş aslında İpek çıktı."); yardım o andan sonra gerçeğe göre konuşur. Teslim fişinde yanlış tahmin "kumaş İpek, sen Pamuk dedin" diye yazar.
-- Kumaş yalnız bazı lekelerde formülü değiştirir (mürekkep: pamuk/ipek, yağ: pamuk/yün). Diğer lekelerde yanlış tahmin yalnız −5'tir.
+- **İki test hakkı** (`FABRIC_TEST_LIMIT`): oyuncu dört testten hangi ikisini yapacağını kendisi seçer; ikisi yapılınca diğerleri kilitlenir. Bir testten sonra da kumaş seçilebilir.
+- Sık ve Su damlat kumaşları ikiye ikiye ayırır: ikisi birlikte her kumaşı kesin söyler, biri tek başına söylemez. Avuçla ve Işığa tut yalnız ipeği ya da yünü tek başına ayırır. Hangi iki testi seçtiği, oyuncunun kumaşı kesin bulup bulamayacağını belirler.
+- **Doğru seçim:** kumaş tanınan kumaşlara eklenir (`known_fabrics`); o kumaşta Hisset bir daha çıkmaz. Büyüteçli lambayla okunan kumaş da tanınmış sayılır.
+- **Yanlış seçim:** o parça −5 ve 1 can (siparişteki can sınırı geçerlidir). "Bu kumaş Pamuk değil, İpek." denir ve leke gerçek kumaşa göre bakılır. Kumaş tanınmış sayılmaz: bir sonraki sefer Hisset yine gelir. Teslim fişinde "kumaş İpek, sen Pamuk dedin" yazar.
 
 ## 3. Yüzde, ödeme ve can
 
@@ -56,8 +55,9 @@ Her test kıyafetin üstünde yapılan bir harekettir; hareket sürerken kumaş 
   - ipek ya da yünde alkol veya limon (renk açılır),
   - hassas parça içeren yükü Normal programda yıkamak (ipek ve yün yıpranır; tersi, sağlam yükü Hassas programda yıkamak yalnız yüzde düşürür),
   - sıcak suyla lekeyi sabitlemek,
-  - siparişi %20'nin altında teslim etmek (ödeme de alınmaz).
-- Bir siparişte en fazla **2 can** gider (`MAX_LIVES_LOST_PER_ORDER`). Diğer hatalar (yanlış ürün, hareket, sepet, kurutma, katlama, yanlış kumaş tahmini) yalnız parçanın yüzdesini düşürür. Teslim fişinde o siparişte kaybedilen can yazar.
+  - siparişi %20'nin altında teslim etmek (ödeme de alınmaz),
+  - Hisset'te yanlış kumaş seçmek.
+- Bir siparişte en fazla **2 can** gider (`MAX_LIVES_LOST_PER_ORDER`). Diğer hatalar (yanlış ürün, hareket, sepet, kurutma, katlama) yalnız parçanın yüzdesini düşürür. Teslim fişinde o siparişte kaybedilen can yazar.
 
 ## 4. Aşamalar ve zorluk
 
@@ -73,7 +73,7 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 | Uzman | 15+ | 6 | 2–3 | 10 | 4 | 3 dk | Sabitlenmiş şarap; "sıcak su uygula" tuzak hareketi |
 
 - **Rehber yalnız ilk siparişte:** doğru ürün ve hareket yalnız ilk siparişte baştan gösterilir. Sonrasında cevap otomatik gelmez; sıkışan oyuncu Leke Kitabı'na bakar (bölüm 5).
-- **Kumaş seçimi:** ilk üç siparişte hemen doğrulanır; Keşif'ten itibaren yalnız not edilir (bkz. "Kumaş testleri").
+- **Hisset yalnız yeni kumaşta:** oyuncu dört kumaşla siparişler ilerledikçe tanışır; bir kumaşı doğru bildikten sonra o kumaşta Hisset bir daha çıkmaz (bkz. "Kumaş testleri").
 - **Öğrenme hızlandırması:** ilk üç siparişte makine hızlandırılmış çalışır ve ekranda "normalde 3 dk" etiketi görünür (`LEARNING_WASH_SECONDS`).
 - **Yanlış seçenekler:** raftaki diğer ürünler ve hareketler rastgele değil, aynı türden seçilir (başka tozlar, başka temizleyiciler, diğer formüllerdeki hareketler). Doğru şıkkın yeri her siparişte değişir, bu yüzden yer ezberlenemez.
 - **Yumuşak uyarlama:** oyuncu arka arkaya iki siparişi %60'ın altında teslim ederse (`ASSIST_BELOW_PERCENT`) sonraki siparişte daha az ürün (−3) ve 3 hareket seçeneği gelir, yönlendirme bir hata erken çıkar. Oyuncuya gösterilmez; iyi bir siparişten sonra kapanır.
@@ -238,7 +238,7 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum), müşteri, Leke Kitabı sayfaları, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
+| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum), müşteri, Leke Kitabı sayfaları, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim ve dev güçlendirmeleri |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 

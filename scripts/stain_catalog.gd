@@ -50,7 +50,7 @@ const TRAPS: Array[Dictionary] = [
 	{"title": "Koyuyu açık renkten önce yıkamak", "result": "Boya akar: sırası gelen yükteki parçalar -%d.", "penalty": "wash_order"},
 	{"title": "Hassas parçayı normal programda yıkamak", "result": "İpek ve yün yıpranır: o yükteki parçalar -%d ve 1 can gider.", "penalty": "program"},
 	{"title": "Renkliyi güneşte kurutmak", "result": "Renk solar: parça -%d.", "penalty": "drying"},
-	{"title": "Kumaşı yanlış tanımak", "result": "Leke yanlış kumaşın formülüyle bakılır: parça -%d, ipek ya da yünde alkol ve limon can da götürür.", "penalty": "fabric_guess"},
+	{"title": "Kumaşı yanlış tanımak", "result": "Hisset'te yanlış kumaş seçmek: parça -%d ve 1 can gider.", "penalty": "fabric_guess"},
 	{"title": "Çok kötü teslim", "result": "Sipariş %%%d temizliğin altında kalırsa ödeme alınmaz ve 1 can gider.", "penalty": "delivery"},
 ]
 
@@ -163,14 +163,6 @@ static func variant(stain_id: String, variant_id: String) -> Dictionary:
 
 static func variant_key(stain_id: String, variant_id: String) -> String:
 	return "%s:%s" % [stain_id, variant_id]
-
-# The variant of a stain that is worn by the given fabric, or "" when the stain
-# never comes on that fabric (coffee and wine only differ by age, for example).
-static func variant_for_fabric(stain_id: String, fabric: String) -> String:
-	for option in stain(stain_id).get("variants", []):
-		if garment(option.garment).fabric == fabric:
-			return option.id
-	return ""
 
 static func damages_fabric(product_id: String, fabric: String) -> bool:
 	return product_id in HARSH_PRODUCTS and fabric in SENSITIVE_FABRICS

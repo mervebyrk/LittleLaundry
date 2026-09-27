@@ -130,13 +130,15 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			elif preview == "stain-detail":
 				main.active_view = "atlas"
 				main.selected_book_stain = "coffee"
-		elif preview in ["feel", "feel2"]:
+		elif preview in ["feel", "feel2", "feel3"]:
 			main.game.phase = "feel"
-			if preview == "feel2":
+			if preview != "feel":
 				main._render()
 				main._on_fabric_tested("pinch")
+			if preview == "feel2":
+				main.feel_test = "water"
+			elif preview == "feel3":
 				main._on_fabric_tested("water")
-				main.feel_test = "palm"
 		elif preview in ["cards", "traps", "equipment", "care-detail"]:
 			main.game.completed_orders = 3
 			main.game.discovered_stains.append("coffee")

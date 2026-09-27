@@ -23,7 +23,7 @@ flowchart LR
     S -.-> H
 ```
 
-**Tasarım ilkeleri** (kodda korunur): sıradan hata can götürmez (can yalnız kıyafeti bozan hatalarda ve çok kötü teslimde gider, siparişte en fazla 2); bekleme tek başına baskı aracı değildir, makine çalışırken yapılacak iş vardır; ödül, fiyat ve süre işlemden önce görünür; reklam ödülü yalnız tamamlanma callback'inden sonra verilir.
+**Tasarım ilkeleri** (kodda korunur): sıradan hata can götürmez (can yalnız kıyafeti bozan hatalarda, yanlış kumaş seçiminde ve çok kötü teslimde gider, siparişte en fazla 2); bekleme tek başına baskı aracı değildir, makine çalışırken yapılacak iş vardır; ödül, fiyat ve süre işlemden önce görünür; reklam ödülü yalnız tamamlanma callback'inden sonra verilir.
 
 ## 2. Sipariş durum makinesi
 
@@ -32,20 +32,22 @@ Bütün sipariş, `game_state.gd` içindeki tek bir `phase` alanıyla yürür. A
 ```mermaid
 stateDiagram-v2
     [*] --> feel
-    feel --> formula: identify_fabric · kumaş seçildi (ilk 3 siparişte yalnız doğrusu)
+    feel --> formula: identify_fabric · kumaş seçildi (yanlışsa 1 can)
     formula --> prepare: continue_from_formula (leke çıktı)
-    prepare --> feel: flip_garment · başka lekeli parça var
+    prepare --> feel: flip_garment · sıradaki parçanın kumaşı yeni
+    prepare --> formula: flip_garment · sıradaki parçanın kumaşı tanınıyor
     prepare --> sort: flip_garment · son lekeli parça
     sort --> wash: sort_current · tüm parçalar sepette
     wash --> dry: refresh_time · tüm yükler hazır ve açık yan iş yok
     dry --> fold: dry_current · tüm parçalar
     fold --> delivery: fold_current · son kat
-    delivery --> feel: reset() · en az 1 can
+    delivery --> feel: reset() · en az 1 can, kumaş yeni
+    delivery --> formula: reset() · kumaş tanınıyor
 ```
 
 | Aşama (`phase`) | Oyuncu ne yapar | Çağrılan fonksiyon | Hata bedeli (o parçaya) |
 |---|---|---|---|
-| `feel` Hisset | Kıyafette en az bir test yapar (Sık, Su damlat, Avuçla, Işığa tut), kumaşı seçer; lamba varsa etiketi okur | `perform_fabric_test`, `identify_fabric`, `use_lamp` | −5 (Keşif'ten itibaren doğrulanmaz) |
+| `feel` Hisset (yalnız yeni kumaşta) | Dört testten en fazla ikisini seçip yapar, kumaşı seçer; lamba varsa etiketi okur | `perform_fabric_test`, `identify_fabric`, `use_lamp` | −5 ve **1 can** |
 | `formula` Leke Formülü | Ürün → hareket → ürün → hareket (gerekirse tekrarlı) | `apply_formula`, `perform_stain_action` | Yanlış ürün −5 ve 1 doz, yanlış hareket −8, sıcak su −12 ve **1 can**, ipek/yünde alkol-limon −15 ve **1 can** |
 | `prepare` Hazırla | Cep, kapama, etiket, ters çevirme | `flip_garment` | — |
 | `sort` Renklerine Ayır | Parçayı Beyaz / Renkli / Koyu sepete koyar | `sort_current` | −12 |
@@ -58,9 +60,9 @@ stateDiagram-v2
 
 **Yıkama programı** yükün içeriğine bağlıdır: yükte tek bir hassas parça (ipek, yün) varsa Hassas, yoksa Normal (`load_program`).
 
-### Hisset: kumaş testleri ve not edilen kumaş
+### Hisset: yeni kumaş, iki test, tek karar
 
-Lekeli parça kumaşını söylemeyen adıyla gelir (Gömlek, Bluz, Tişört, Kazak, Pantolon). Oyuncu bir test seçer ve hareketi kıyafetin üstünde yapar (`fabric_probe.gd`); hareket sürerken kumaş gerçek davranışını gösterir, bitince özellik açılır.
+Hisset yalnız oyuncunun henüz tanımadığı bir kumaş gelince çıkar. Lekeli parça kumaşını söylemeyen adıyla gelir (Gömlek, Bluz, Tişört, Kazak, Pantolon). Oyuncu dört testten **en fazla ikisini** kendisi seçer ve hareketi kıyafetin üstünde yapar (`fabric_probe.gd`); hareket sürerken kumaş gerçek davranışını gösterir, bitince özellik açılır.
 
 | Test | Hareket | Pamuk | İpek | Yün | Kot kumaşı |
 |---|---|---|---|---|---|
@@ -69,28 +71,29 @@ Lekeli parça kumaşını söylemeyen adıyla gelir (Gömlek, Bluz, Tişört, Ka
 | Avuçla | biraz daha uzun basılı tut | ılık | serin | sıcak | ılık |
 | Işığa tut | kaydır | mat | parlak | mat | mat |
 
-Sık ve Su damlat birlikte her kumaşı kesin söyler, biri tek başına söylemez.
+Sık ve Su damlat birlikte her kumaşı kesin söyler, biri tek başına söylemez; Avuçla ve Işığa tut yalnız ipeği ya da yünü tek başına ayırır. Hangi iki testin seçildiği, kumaşın kesin bulunup bulunamayacağını belirler.
 
 ```mermaid
 flowchart LR
-    T[Test yap<br/>perform_fabric_test] --> S{Kumaşı seç<br/>identify_fabric}
-    S -- "ilk 3 sipariş" --> L[Doğrulanır<br/>yanlışsa −5, tekrar]
-    L --> F1[Leke Formülü<br/>gerçek kumaşa göre]
-    S -- "Keşif ve sonrası" --> N[Yalnız not edilir<br/>yanlışsa sessizce −5]
-    N --> F2[Leke Formülü<br/>yardım ve kitap nota göre]
-    F2 -- "ilk hata" --> R[Gerçek kumaş açılır<br/>revealed]
+    P{Lekeli parça<br/>kumaş tanınıyor mu?} -- "evet" --> F[Leke Formülü]
+    P -- "hayır" --> H[Hisset<br/>en fazla 2 test]
+    H --> C{Kumaşı seç<br/>identify_fabric}
+    C -- "doğru" --> K[Tanınan kumaş olur<br/>known_fabrics]
+    C -- "yanlış" --> W[−5 ve 1 can<br/>gerçek kumaş söylenir]
+    K --> F
+    W --> F
 ```
 
-- Not edilen kumaş `order_stains[i].guess` alanındadır. `believed_stain()` o kumaşın varyantını verir; leke ekranındaki `?` yardımı, kitap düğmesi ve cevap işaretleri onu izler, kurallar ise gerçek lekeyi kontrol eder. Rafta ve hareketlerde iki formülün şıkkı da bulunur.
-- Örnek: ipek bluzu pamuk sanan oyuncuya mürekkep için pamuk formülü (alkol) gösterilir. Alkol ipeğin rengini açar: −15 ve 1 can. Lekede yapılan ilk hata gerçek kumaşı açar ("Kumaş aslında İpek çıktı."), teslim fişi "kumaş İpek, sen Pamuk dedin" yazar.
-- Kumaş yalnız mürekkep (pamuk/ipek) ve yağ (pamuk/yün) lekelerinde formülü değiştirir; diğerlerinde yanlış tahmin yalnız −5'tir.
+- Tanınan kumaşlar `known_fabrics` listesinde tutulur ve kayda yazılır. Büyüteçli lambayla okunan kumaş da tanınmış sayılır.
+- Yanlış seçimde leke gerçek kumaşa göre bakılır, ama kumaş tanınmış sayılmaz: bir sonraki sefer Hisset yine gelir. Teslim fişi "kumaş İpek, sen Pamuk dedin" yazar.
+- Can sınırı geçerlidir: siparişte zaten 2 can gittiyse yanlış kumaş yalnız −5'tir.
 
 ## 3. Yüzde, ödeme ve can
 
 - Her parça %100 başlar, cezalar yalnız o parçayı düşürür. Sipariş temizliği parçaların ortalamasıdır.
 - Ödeme parça başınadır: lekeli 30, temiz 10 altın, yüzdesi kadar. Ortalama %20'nin altındaysa sipariş 0 öder.
 - Can en fazla 5'tir, eksikse 30 dakikada bir ücretsiz dolar. Can 0 iken yeni sipariş başlamaz.
-- Can yalnız kıyafet gerçekten bozulunca ya da sipariş kaybedilince gider, her olayda 1: ipek/yünde alkol ya da limon, hassas yükü Normal programda yıkamak, sıcak suyla lekeyi sabitlemek, siparişi %20'nin altında teslim etmek. Bir siparişte en fazla 2 can gider (`MAX_LIVES_LOST_PER_ORDER`, `order_lives_lost`); diğer hatalar yalnız yüzdeyi düşürür.
+- Can yalnız kıyafet gerçekten bozulunca, kumaş yanlış tanınınca ya da sipariş kaybedilince gider, her olayda 1: ipek/yünde alkol ya da limon, hassas yükü Normal programda yıkamak, sıcak suyla lekeyi sabitlemek, Hisset'te yanlış kumaş seçmek, siparişi %20'nin altında teslim etmek. Bir siparişte en fazla 2 can gider (`MAX_LIVES_LOST_PER_ORDER`, `order_lives_lost`); diğer hatalar yalnız yüzdeyi düşürür.
 - Arka arkaya iki sipariş %60'ın altında kalırsa sonraki siparişte seçenekler sessizce azalır (`order_assist`).
 
 ## 4. Yıkama ve makineler
@@ -285,7 +288,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | İlerleme: altın, stok, canlar ve o siparişte kaybedilen can, açık sipariş (tohum, parçalar, yüzdeler, kumaş testleri ve tahminleri), aşama bilgisi, kitap ve kartlar, istasyonlar, ekipman, yıkama kuyruğu ve makine kiraları, reklam hakları, işlenmiş satın almalar |
+| `user://little_laundry_save.json` | İlerleme: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (tohum, parçalar, yüzdeler, kumaş testleri ve tahminleri), aşama bilgisi, kitap ve kartlar, istasyonlar, ekipman, yıkama kuyruğu ve makine kiraları, reklam hakları, işlenmiş satın almalar |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim, dev güçlendirmeleri |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 

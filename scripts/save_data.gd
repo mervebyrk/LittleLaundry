@@ -38,6 +38,7 @@ static func to_dictionary(game) -> Dictionary:
 		"stain_step": game.stain_step,
 		"stain_action_count": game.stain_action_count,
 		"fabric_tests": game.fabric_tests.duplicate(),
+		"known_fabrics": game.known_fabrics.duplicate(),
 		"order_lives_lost": game.order_lives_lost,
 		"selected_product": game.selected_product,
 		"garment_index": game.garment_index,
@@ -84,6 +85,12 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 		for test_id in saved_tests:
 			if StainCatalog.FABRIC_TEST_NAMES.has(str(test_id)) and not game.fabric_tests.has(str(test_id)):
 				game.fabric_tests.append(str(test_id))
+	game.known_fabrics.clear()
+	var saved_fabrics: Variant = data.get("known_fabrics", [])
+	if saved_fabrics is Array:
+		for fabric_id in saved_fabrics:
+			if StainCatalog.FABRICS.has(str(fabric_id)) and not game.known_fabrics.has(str(fabric_id)):
+				game.known_fabrics.append(str(fabric_id))
 	game.order_lives_lost = clampi(int(data.get("order_lives_lost", 0)), 0, game.EconomyRules.MAX_LIVES_LOST_PER_ORDER)
 	var saved_product := str(data.get("selected_product", ""))
 	game.selected_product = saved_product if saved_product.is_empty() or game.PRODUCTS.has(saved_product) else ""
@@ -150,7 +157,7 @@ static func _apply_order(game, data: Dictionary) -> void:
 			var piece := int(value.get("piece", -1))
 			if piece >= 0 and piece < garments.size():
 				var guess := str(value.get("guess", ""))
-				stains.append({"id": str(value.id), "variant": str(value.variant), "piece": piece, "guess": guess if StainCatalog.FABRICS.has(guess) else "", "revealed": bool(value.get("revealed", false))})
+				stains.append({"id": str(value.id), "variant": str(value.variant), "piece": piece, "guess": guess if StainCatalog.FABRICS.has(guess) else ""})
 	if garments.is_empty() or stains.is_empty():
 		var tier := clampi(int(data.get("order_complexity_tier", 2)), 0, 2)
 		garments = StainCatalog.garment_ids().slice(0, [1, 3, 5][tier])

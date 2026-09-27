@@ -36,6 +36,9 @@ const STAIN_ACTIONS := {
 }
 const STAIN_ATLAS: Array[Dictionary] = StainCatalog.STAINS
 
+# Hisset allows this many of the four fabric tests per stained piece.
+const FABRIC_TEST_LIMIT := 2
+
 const STAIN_PRODUCT_ONE := 0
 const STAIN_ACTION_ONE := 1
 const STAIN_PRODUCT_TWO := 2
@@ -86,6 +89,9 @@ var stain_progress := 0
 var stain_step := STAIN_PRODUCT_ONE
 # Hisset tests already done on the stained piece on the table.
 var fabric_tests: Array[String] = []
+# Fabrics the player has named correctly (or read on a label). A stained piece
+# of a known fabric skips Hisset; a new fabric always brings it.
+var known_fabrics: Array[String] = []
 # Lives lost in this order; capped by MAX_LIVES_LOST_PER_ORDER.
 var order_lives_lost := 0
 var stain_action_count := 0
@@ -164,7 +170,6 @@ func apply_formula() -> bool:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_FABRIC_DAMAGE)
 		var lost := _lose_life(_resolve_time(-1))
 		feedback = tr("%s, %s üzerinde rengi açtı! İpek ve yünde alkol ya da limon kullanılmaz.") % [tr(PRODUCTS[selected_product].name), tr(stain.garment)] + _life_note(lost)
-		_reveal_fabric()
 		selected_product = ""
 		changed.emit()
 		save_requested.emit()
@@ -172,7 +177,7 @@ func apply_formula() -> bool:
 		return false
 	if selected_product != expected:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_PRODUCT)
-		feedback = tr("%s bu adımda işe yaramadı; bir doz harcandı.") % tr(PRODUCTS[selected_product].name) + _reveal_fabric()
+		feedback = tr("%s bu adımda işe yaramadı; bir doz harcandı.") % tr(PRODUCTS[selected_product].name)
 		selected_product = ""
 		changed.emit()
 		feedback_event.emit(false, "error")
@@ -198,7 +203,6 @@ func perform_stain_action(action_id: String) -> bool:
 	if stain_step == STAIN_ACTION_ONE:
 		if action_id != stain.action_one:
 			_penalize_wrong_move(action_id, stain)
-			feedback += _reveal_fabric()
 			stain_progress = maxi(0, stain_progress - 10)
 			changed.emit()
 			feedback_event.emit(false, "error")
@@ -212,7 +216,6 @@ func perform_stain_action(action_id: String) -> bool:
 	if stain_step == STAIN_ACTION_TWO:
 		if action_id != stain.action_two:
 			_penalize_wrong_move(action_id, stain)
-			feedback += _reveal_fabric()
 			stain_progress = maxi(50, stain_progress - 10)
 			changed.emit()
 			feedback_event.emit(false, "error")
@@ -247,22 +250,28 @@ func flip_garment() -> bool:
 		return false
 	if stain_index + 1 < order_stains.size():
 		stain_index += 1
-		phase = PHASE_FEEL
 		_begin_stain()
 		var stain := current_stain()
-		feedback = tr("Sıradaki lekeli parça: %s · %s") % [tr(stain.garment_kind), tr(stain.name)]
+		if _enter_stain():
+			feedback = tr("Sıradaki lekeli parça: %s · %s") % [tr(stain.garment_kind), tr(stain.name)]
+		else:
+			feedback = tr("Sıradaki lekeli parça: %s · %s. Bu kumaşı tanıyorsun: %s.") % [tr(stain.garment_kind), tr(stain.name), tr(StainCatalog.FABRICS[stain.fabric].name)]
 	else:
 		phase = PHASE_SORT
 		feedback = tr("%s hangi sepete ait?") % tr(active_garments()[0].name)
 	changed.emit()
 	return true
 
-# Hisset: the player tests the garment (pinch, water, palm, light), then names
-# the fabric. Learning orders check the guess on the spot. From Keşif on it is
-# only noted: the stain is treated as that fabric until a care mistake shows
-# the real one, so a wrong guess can lead to the wrong formula.
+# Hisset comes only with a fabric the player has not named yet. They may do
+# FABRIC_TEST_LIMIT of the four tests (their choice), then name the fabric. A
+# wrong name costs the piece a little and a life; the real fabric is then told
+# and the stain is treated for it, but the fabric stays new for next time.
 func perform_fabric_test(test_id: String) -> bool:
 	if phase != PHASE_FEEL or not StainCatalog.FABRIC_TEST_NAMES.has(test_id) or fabric_tests.has(test_id):
+		return false
+	if fabric_tests.size() >= FABRIC_TEST_LIMIT:
+		feedback = tr("Test hakkın bitti. Bulduklarına göre kumaşı seç.")
+		changed.emit()
 		return false
 	fabric_tests.append(test_id)
 	feedback = tr("%s: %s") % [tr(StainCatalog.FABRIC_TEST_NAMES[test_id]), tr(fabric_trait(test_id))]
@@ -270,10 +279,15 @@ func perform_fabric_test(test_id: String) -> bool:
 	feedback_event.emit(true, "light")
 	return true
 
+func fabric_tests_left() -> int:
+	return maxi(0, FABRIC_TEST_LIMIT - fabric_tests.size())
+
 # How the real fabric answers a test ("ince", "boncuklanır", ...).
 func fabric_trait(test_id: String) -> String:
 	return str(StainCatalog.FABRICS[current_stain().fabric].traits.get(test_id, ""))
 
+# Returns whether the named fabric was right. Either way the piece moves on to
+# the stain formula, treated for its real fabric.
 func identify_fabric(fabric_id: String) -> bool:
 	if phase != PHASE_FEEL or not StainCatalog.FABRICS.has(fabric_id):
 		return false
@@ -281,20 +295,17 @@ func identify_fabric(fabric_id: String) -> bool:
 		feedback = tr("Önce kıyafette bir test yap: sık, su damlat, avuçla ya da ışığa tut.")
 		changed.emit()
 		return false
-	var fabric_name := tr(StainCatalog.FABRICS[fabric_id].name)
-	var checked := ProgressionRules.fabric_guess_checked(completed_orders)
-	if fabric_id != current_stain().fabric:
-		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_FABRIC)
-		if checked:
-			feedback = tr("Bu dokunuş %s değil. Kumaşı yeniden hisset.") % fabric_name
-			changed.emit()
-			feedback_event.emit(false, "error")
-			return false
+	var real: String = current_stain().fabric
 	_note_fabric(fabric_id)
-	if checked:
-		feedback = tr("%s bulundu! Şimdi lekeye bak.") % fabric_name
-	else:
-		feedback = tr("%s olarak not ettin. Lekeye bu kumaşa göre bakacaksın.") % fabric_name
+	if fabric_id != real:
+		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_FABRIC)
+		feedback = tr("Bu kumaş %s değil, %s.") % [tr(StainCatalog.FABRICS[fabric_id].name), tr(StainCatalog.FABRICS[real].name)] + _life_note(_lose_life(_resolve_time(-1)))
+		changed.emit()
+		save_requested.emit()
+		feedback_event.emit(false, "error")
+		return false
+	_learn_fabric(real)
+	feedback = tr("%s bulundu! Artık bu kumaşı tanıyorsun. Şimdi lekeye bak.") % tr(StainCatalog.FABRICS[real].name)
 	changed.emit()
 	feedback_event.emit(true, "light")
 	return true
@@ -304,50 +315,19 @@ func _note_fabric(fabric_id: String) -> void:
 		order_stains[stain_index]["guess"] = fabric_id
 	phase = PHASE_FORMULA
 
-# The fabric the player named for the stained piece on the table ("" before Hisset).
-func fabric_guess() -> String:
-	if order_stains.is_empty():
-		return ""
-	return str(order_stains[clampi(stain_index, 0, order_stains.size() - 1)].get("guess", ""))
+func _learn_fabric(fabric_id: String) -> void:
+	if not known_fabrics.has(fabric_id):
+		known_fabrics.append(fabric_id)
 
-# The fabric the care screen treats the piece as: the player's guess, or the
-# real fabric once a care mistake has shown it.
-func noted_fabric() -> String:
-	var guess := fabric_guess()
-	if not guess.is_empty() and bool(order_stains[stain_index].get("revealed", false)):
-		return current_stain().fabric
-	return guess
-
-# The stain as the player believes it to be: the variant worn by the fabric
-# they named. Hints, the book and answer marks follow it; the rules still
-# check the real stain.
-func believed_stain() -> Dictionary:
-	var stain := current_stain()
-	var guess := fabric_guess()
-	if guess.is_empty() or guess == stain.fabric or bool(order_stains[stain_index].get("revealed", false)):
-		return stain
-	var variant_id := StainCatalog.variant_for_fabric(stain.id, guess)
-	return stain if variant_id.is_empty() else StainCatalog.variant(stain.id, variant_id)
-
-# The first care mistake on a wrongly named fabric shows the real one, so the
-# hints stop following the wrong guess. The guess itself stays for the receipt.
-func _reveal_fabric() -> String:
-	var stain := current_stain()
-	var guess := fabric_guess()
-	if guess.is_empty() or guess == stain.fabric or bool(order_stains[stain_index].get("revealed", false)):
-		return ""
-	order_stains[stain_index]["revealed"] = true
-	return " " + tr("Kumaş aslında %s çıktı.") % tr(StainCatalog.FABRICS[stain.fabric].name)
-
-# The answer the believed stain would give for this step, when it differs.
-func _believed_answer(product: bool) -> String:
-	var stain := current_stain()
-	var believed := believed_stain()
-	if believed.variant == stain.variant:
-		return ""
-	if product:
-		return str(believed.product_one if stain_step == STAIN_PRODUCT_ONE else believed.product_two)
-	return str(believed.action_one if stain_step == STAIN_ACTION_ONE else believed.action_two)
+# Puts the stained piece on the table into Hisset, or straight into the stain
+# formula when its fabric is already known. Returns whether Hisset comes.
+func _enter_stain() -> bool:
+	var fabric: String = current_stain().fabric
+	if known_fabrics.has(fabric):
+		_note_fabric(fabric)
+		return false
+	phase = PHASE_FEEL
+	return true
 
 func fabric_options() -> Array[String]:
 	var result: Array[String] = []
@@ -363,6 +343,7 @@ func use_lamp() -> bool:
 		return false
 	lamp_used = true
 	_note_fabric(current_stain().fabric)
+	_learn_fabric(current_stain().fabric)
 	feedback = tr("Etikette yazıyor: %s. Şimdi lekeye bak.") % tr(StainCatalog.FABRICS[current_stain().fabric].name)
 	changed.emit()
 	return true
@@ -401,7 +382,7 @@ func set_order(garment_ids: Array, stains: Array) -> void:
 	order_garments.assign(garment_ids)
 	order_stains.clear()
 	for entry in stains:
-		order_stains.append({"id": str(entry.id), "variant": str(entry.variant), "piece": int(entry.piece), "guess": str(entry.get("guess", "")), "revealed": bool(entry.get("revealed", false))})
+		order_stains.append({"id": str(entry.id), "variant": str(entry.variant), "piece": int(entry.piece), "guess": str(entry.get("guess", ""))})
 	piece_quality.clear()
 	for _piece in order_garments:
 		piece_quality.append(100)
@@ -467,20 +448,16 @@ func formula_product_options() -> Array[String]:
 	var count := ProgressionRules.product_choice_count(completed_orders)
 	if order_assist:
 		count = maxi(3, count - 3)
-	return product_options_for(current_stain(), stain_step, count, ProgressionRules.fabric_traps(completed_orders), 100 + stain_index * 10 + stain_step, _believed_answer(true))
+	return product_options_for(current_stain(), stain_step, count, ProgressionRules.fabric_traps(completed_orders), 100 + stain_index * 10 + stain_step)
 
 func formula_action_options() -> Array[String]:
 	var count := 3 if order_assist else ProgressionRules.action_choice_count(completed_orders)
-	return action_options_for(current_stain(), stain_step, count, ProgressionRules.hot_water_trap(completed_orders), 200 + stain_index * 10 + stain_step, _believed_answer(false))
+	return action_options_for(current_stain(), stain_step, count, ProgressionRules.hot_water_trap(completed_orders), 200 + stain_index * 10 + stain_step)
 
-# also: an answer that must be on offer too (the formula of the fabric the
-# player named), so a wrong fabric guess can really be acted on.
-func product_options_for(stain: Dictionary, step: int, count: int, fabric_traps: bool, salt: int, also := "") -> Array[String]:
+func product_options_for(stain: Dictionary, step: int, count: int, fabric_traps: bool, salt: int) -> Array[String]:
 	var needed: String = stain.product_one if step == STAIN_PRODUCT_ONE else stain.product_two
 	var rng := _rng(salt)
 	var plausible: Array = []
-	if not also.is_empty():
-		plausible.append(also)
 	if fabric_traps and stain.fabric in StainCatalog.SENSITIVE_FABRICS:
 		plausible.append_array(StainCatalog.HARSH_PRODUCTS)
 	plausible.append_array(OrderGenerator.shuffled(StainCatalog.related_products(needed), rng))
@@ -488,12 +465,10 @@ func product_options_for(stain: Dictionary, step: int, count: int, fabric_traps:
 	plausible.append_array(OrderGenerator.shuffled(PRODUCTS.keys(), rng))
 	return _choices(needed, plausible, count, rng)
 
-func action_options_for(stain: Dictionary, step: int, count: int, hot_water_trap: bool, salt: int, also := "") -> Array[String]:
+func action_options_for(stain: Dictionary, step: int, count: int, hot_water_trap: bool, salt: int) -> Array[String]:
 	var expected: String = stain.action_one if step == STAIN_ACTION_ONE else stain.action_two
 	var rng := _rng(salt)
 	var plausible: Array = []
-	if not also.is_empty():
-		plausible.append(also)
 	if hot_water_trap:
 		plausible.append("hot_water")
 	plausible.append_array(OrderGenerator.shuffled(StainCatalog.formula_actions(), rng))
@@ -1088,7 +1063,6 @@ func reset(now: int = -1) -> bool:
 		feedback = tr("Yeni sipariş için bir can yenilenmesini bekle veya isteğe bağlı ödül kullan.")
 		changed.emit()
 		return false
-	phase = PHASE_FEEL
 	order_mistakes = 0
 	last_payment = 0
 	last_delivery_accepted = true
@@ -1108,7 +1082,10 @@ func reset(now: int = -1) -> bool:
 	dry_index = 0
 	fold_index = 0
 	fold_step = 0
-	feedback = tr("%s getirdi. Önce kumaşı hisset.") % order_customer
+	if _enter_stain():
+		feedback = tr("%s getirdi. Önce kumaşı hisset.") % order_customer
+	else:
+		feedback = tr("%s getirdi. Bu kumaşı tanıyorsun: %s. Lekeye bak.") % [order_customer, tr(StainCatalog.FABRICS[current_stain().fabric].name)]
 	changed.emit()
 	save_requested.emit()
 	return true

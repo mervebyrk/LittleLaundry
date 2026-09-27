@@ -752,9 +752,6 @@ func _hint_level(revealed: bool) -> int:
 
 func _render_formula() -> void:
 	var stain: Dictionary = game.current_stain()
-	# Hints, answer marks and the book follow the fabric the player named; a
-	# wrong guess shows the wrong fabric's formula until a mistake reveals it.
-	var believed: Dictionary = game.believed_stain()
 	# Only the guided first order shows answers up front; afterwards the stain
 	# book is where a stuck player looks.
 	var revealed: bool = _is_guided()
@@ -762,28 +759,28 @@ func _render_formula() -> void:
 	var show_answer := level >= CareHints.LEVEL_REVEAL
 	var picking: bool = game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]
 	var complete: bool = game.stain_step == GameState.STAIN_COMPLETE
-	var answer := _formula_answer_name(believed, game.stain_step)
+	var answer := _formula_answer_name(stain, game.stain_step)
 	var art := _art_layer(_stain_garment_texture(stain), _art_height(), _stain_overlay_texture(stain.id), 1.0 - game.stain_progress / 100.0)
 	current_art = art
 	current_texture = _stain_garment_texture(stain)
-	var action: String = believed.action_one if game.stain_step == GameState.STAIN_ACTION_ONE else believed.action_two
+	var action: String = stain.action_one if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_two
 	_stage([], art)
 	_add_book_button(art)
 	var heading := tr(stain.garment_kind) + " · " + tr(stain.name)
 	if game.order_stains.size() > 1:
 		heading = tr("Leke %d / %d") % [game.stain_index + 1, game.order_stains.size()] + " · " + heading
 	content.add_child(_small_label(heading, 14, INK, false))
-	var noted: String = game.noted_fabric()
-	if not noted.is_empty():
-		var fabric_pill := _pill(tr("Kumaş: %s") % tr(StainCatalog.FABRICS[noted].name), CARD, INK, 12)
-		fabric_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		content.add_child(fabric_pill)
+	# The garment is named without its fabric; the fabric (named in Hisset or
+	# already known) decides which formula applies.
+	var fabric_pill := _pill(tr("Kumaş: %s") % tr(StainCatalog.FABRICS[stain.fabric].name), CARD, INK, 12)
+	fabric_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	content.add_child(fabric_pill)
 	_progress_row(game.stain_progress)
 	if complete:
 		_render_formula_complete(stain)
 		return
-	var instruction := CareHints.formula_hint(believed, game.stain_step, level, answer)
-	var explanation := CareHints.formula_hint(believed, game.stain_step, CareHints.LEVEL_REVEAL, answer)
+	var instruction := CareHints.formula_hint(stain, game.stain_step, level, answer)
+	var explanation := CareHints.formula_hint(stain, game.stain_step, CareHints.LEVEL_REVEAL, answer)
 	if picking:
 		var needed: String = stain.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else stain.product_two
 		if game.stock[needed] <= 0:
@@ -796,7 +793,7 @@ func _render_formula() -> void:
 			task_title = tr("Lekeye uygula")
 			short_instruction = tr("Seçilen: %s") % tr(GameState.PRODUCTS[game.selected_product].name)
 		_task(task_title, short_instruction, explanation + "\n\n" + tr("Şişeye dokun, ardından Uygula düğmesine bas. Bir uygulama bir doz harcar."))
-		_product_tray(believed.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else believed.product_two, show_answer)
+		_product_tray(needed, show_answer)
 	else:
 		_task(tr("Şimdi lekeyle ilgilen"), tr(CareHints.ACTION_NOTES.get(action, "")) if show_answer else tr("Bir hareket seç. Yardım için ? düğmesine dokun."), explanation + "\n\n" + tr("Hareket düğmesine dokun. Tekrar gerekiyorsa kalan sayı düğmede görünür."))
 		_action_choices(action, 1 if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_repeats, show_answer)
@@ -1507,7 +1504,7 @@ func _add_book_button(art: Control) -> void:
 
 # Reading the book is free: it never lowers a piece's percent.
 func _open_book_page() -> void:
-	var stain: Dictionary = game.believed_stain()
+	var stain: Dictionary = game.current_stain()
 	_open_modal(tr("LEKE KİTABI"))
 	modal_stack.add_child(_book_page(stain.id, stain.variant))
 	var close := _button(tr("Kitabı kapat"), APPLY_GREEN, Color.WHITE)
@@ -1697,20 +1694,22 @@ func _set_room_tab(tab: String) -> void:
 
 # Hisset: touching the garment reveals three touch cues; the player then names
 # the fabric. The magnifier lamp can read the care label once per order.
-# Hisset: pick a test, do its gesture on the garment, read how the cloth
-# answers, then name the fabric. The garment is named without its fabric.
+# Hisset (only for a fabric the player has not named yet): pick up to two of
+# the four tests, do each gesture on the garment, read how the cloth answers,
+# then name the fabric. A wrong name costs a life.
 func _render_feel() -> void:
 	var stain: Dictionary = game.current_stain()
 	var art := _art_layer(_stain_garment_texture(stain), _art_height(), _stain_overlay_texture(stain.id), 1.0)
 	current_art = art
 	current_texture = _stain_garment_texture(stain)
 	_stage([], art)
-	var heading := tr("Kumaşı hisset") + " · " + tr(stain.garment_kind)
+	var heading := tr("Kumaşı hisset") + " · " + tr(stain.garment_kind) + " · " + tr("%d test hakkı") % game.fabric_tests_left()
 	if game.order_stains.size() > 1:
 		heading = tr("Leke %d / %d") % [game.stain_index + 1, game.order_stains.size()] + " · " + heading
 	content.add_child(_small_label(heading, 14, INK, false))
 	var guided := _is_guided()
 	var tested: bool = not game.fabric_tests.is_empty()
+	var tests_left: int = game.fabric_tests_left()
 	var tests := GridContainer.new()
 	tests.columns = 4
 	tests.add_theme_constant_override("h_separation", 6)
@@ -1718,7 +1717,10 @@ func _render_feel() -> void:
 	for test_id in StainCatalog.FABRIC_TESTS:
 		# The guided first order points at the first test.
 		var nudge: bool = guided and not tested and feel_test.is_empty() and test_id == StainCatalog.FABRIC_TESTS[0]
-		tests.add_child(_feel_test_button(test_id, nudge))
+		var button := _feel_test_button(test_id, nudge)
+		# Out of tests: the ones not chosen are locked for this garment.
+		button.disabled = tests_left == 0 and not game.fabric_tests.has(test_id)
+		tests.add_child(button)
 	if not feel_test.is_empty():
 		var probe := FabricProbe.new()
 		probe.test_id = feel_test
@@ -1727,14 +1729,14 @@ func _render_feel() -> void:
 		probe.performed.connect(_on_fabric_tested)
 		art.add_child(probe)
 		_add_touch_cue(art)
-	var instruction := tr("Bir test seç, sonra hareketi kıyafetin üstünde yap.")
+	var instruction := tr("Yeni bir kumaş! Dört testten ikisini seçebilirsin. Bir test seç, sonra hareketi kıyafetin üstünde yap.")
 	if not feel_test.is_empty():
 		instruction = tr(FEEL_TEST_GESTURES[feel_test])
+	elif tests_left == 0:
+		instruction = tr("Test hakkın bitti. Bulduklarına göre kumaşı seç; yanlış seçim 1 can götürür.")
 	elif tested:
-		instruction = tr("Bulduklarına göre kumaşı seç. Emin değilsen bir test daha yap.")
-	var explanation := tr("Sık: pamuk ve ipek ince, yün ve kot kalındır. Su damlat: pamuk ve kot suyu emer; ipek ve yünde damla boncuklanır. Avuçla: ipek serin, yün sıcak, pamuk ve kot ılıktır. Işığa tut: ipek parlar, diğerleri mattır.") + "\n\n" + tr("Kumaşı bilmek bakımı belirler: ipek ve yünde alkol ya da limon kullanılmaz.")
-	if not ProgressionRules.fabric_guess_checked(game.completed_orders):
-		explanation += "\n\n" + tr("Seçimin hemen doğrulanmaz: lekeye seçtiğin kumaşa göre bakarsın. Yanlış kumaş, yanlış formül demektir.")
+		instruction = tr("Bir test hakkın kaldı. Kumaşı şimdi seçebilir ya da bir test daha yapabilirsin.")
+	var explanation := tr("Sık: pamuk ve ipek ince, yün ve kot kalındır. Su damlat: pamuk ve kot suyu emer; ipek ve yünde damla boncuklanır. Avuçla: ipek serin, yün sıcak, pamuk ve kot ılıktır. Işığa tut: ipek parlar, diğerleri mattır.") + "\n\n" + tr("Her yeni kumaşta en fazla iki test yapabilirsin; hangi ikisini seçeceğin sana kalmış. Doğru bildiğin kumaş bir daha sorulmaz. Yanlış seçim 1 can götürür ve kumaş bir sonraki sefer yine sorulur.") + "\n\n" + tr("Kumaşı bilmek bakımı belirler: ipek ve yünde alkol ya da limon kullanılmaz.")
 	_task(tr("Kumaşı hisset"), instruction, explanation)
 	if game.can_use_lamp():
 		var lamp := _button(tr("Büyüteçli lamba · etiketi oku"), HONEY_LIGHT)
@@ -1783,7 +1785,7 @@ func _feel_test_button(test_id: String, nudge: bool) -> Button:
 	return button
 
 func _select_feel_test(test_id: String) -> void:
-	if game.fabric_tests.has(test_id):
+	if game.fabric_tests.has(test_id) or game.fabric_tests_left() == 0:
 		return
 	feel_test = "" if feel_test == test_id else test_id
 	_queue_render()
