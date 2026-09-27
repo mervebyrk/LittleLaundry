@@ -34,7 +34,7 @@ Meta ilerleme de kullanılabilir durumdadır:
 - Sipariş başına bir kez `+1 can` reklam desteği
 - Yıkama bitince ve canlar dolunca yerel bildirim (şimdilik test modunda, oyuna dönünce gösterilir)
 - Ayarlar: Türkçe/İngilizce dil seçimi, ses efektleri, titreşim ve bildirimler (ilerleme sıfırlama yok)
-- İlk siparişte rehberli üç seçenekten başlayıp dolap, oda, yan işler ve teklifleri sırayla açan kademeli öğretim
+- İlk siparişte rehberli üç seçenekten başlayıp dolap, oda, yan işler ve teklifleri sırayla açan kademeli öğretim; can götüren yeni kuralları ilk karşılaşmada anlatan "Canını koru" kartları
 
 Oyunun tüm güncel kuralları ve yapısı `docs/game-rules.md` belgesinde toplanır. Sistemin nasıl çalıştığını (sipariş durum makinesi, makine kiralama, ekonomi akışı, kod mimarisi) şemalarla anlatan ekip kılavuzu `docs/system-guide.md` belgesindedir. Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/economy-and-liveops.md` belgesinde açıklanır.
 
@@ -56,8 +56,9 @@ Güncel vektör tasarım ve yeni detay sayfaları: [Ekran galerisi](docs/screen-
 - Ovalamada parmak izi, dolaşan bez/köpük ve kademeli leke solması; tamponlamada bastır-kaldır hareketi
 - Katlamada kumaşın parça parça kapanması, önceki katların korunması ve son katın rafa yerleşmesi
 - Ayırmada kıyafetin doğru sepete uçup küçülmesi; yanlış seçimde kısa geri tepme; kurutmada asma/düz serme hareketi
-- Doğru/yanlış hamleler için prosedürel ses, panel animasyonu ve mobil haptik
-- Teslim tamamlandığında kod tabanlı konfeti efekti
+- Doğru/yanlış hamleler için prosedürel ses, panel animasyonu ve mobil haptik; can gidince kızarıp sallanan kalp sayacı ve "−1"
+- Ödemeli teslimde kod tabanlı konfeti efekti (%20 altı teslim kutlanmaz, hata geri bildirimi verir)
+- Yeni lekede ürünün lekeye inişini, hareketi ve lekenin solmasını gösteren kodla çizilmiş tarif canlandırması
 
 ## Ekranlar ve öğretici ipuçları
 
@@ -72,9 +73,10 @@ Her adım ilk HTML tasarımındaki kalıbı izler: küçük üst gösterge, büy
 - Sipariş iş yükü kademelidir: 1 → 3 → 5 parça; Keşif, Usta ve Uzman aşamalarında 1'den 3'e kadar lekeli parça, kumaş tuzakları ve yükün içeriğine göre değişen yıkama programı (ayrıntılar `docs/game-rules.md`)
 - Öğrenme siparişlerinde makine hızlandırılmış çalışır: yük başına 15 sn, 45 sn ve 90 sn; dördüncü siparişten itibaren normal 3 dakika
 - Hazırlıkta cep, kapama ve ters çevirme adımları nedenleriyle birlikte tek tek yapılır
-- Leke çıkınca ve teslimde kısa sonuç görünür; formül ve “neden işe yaradı?” açıklaması yardımda kalır
+- Leke çıkınca ve teslimde kısa sonuç görünür; tarif ve “neden işe yaradı?” açıklaması yardımda kalır
+- Yanlış ürün ve yanlış kurutma ilk karşılaşmada bir kartla anlatılır; o sipariş yalnız uyarır, sonrakilerde can götürür. Aynı yanlış yıkama seçimine tekrar dokunmak ikinci kez ceza kesmez
 
-İpucu metinleri oyuncuya doğrudan konuşan kısa cümlelerle `scripts/care_hints.gd` içindedir; tarif canlandırması `scripts/stain_demo.gd` dosyasındadır. Testler ilk siparişin ekran düğmeleriyle tamamlandığını ve araçların beş farklı ekran boyutunda görünür kaldığını doğrular.
+İpucu metinleri oyuncuya doğrudan konuşan kısa cümlelerle `scripts/care_hints.gd` içindedir; tarif canlandırması `scripts/stain_demo.gd` dosyasındadır. Testler ilk siparişin ekran düğmeleriyle tamamlandığını, araçların ve tarif canlandırmasının beş farklı ekran boyutunda görünür kaldığını, can kurallarının yalnız bildirildikten sonra işlediğini doğrular.
 
 [Yeni giriş ekranı](docs/previews/home-home.png) · [Alanlar açıldıktan sonra](docs/previews/home-home-unlocked.png)
 
@@ -115,7 +117,10 @@ Gerçek render sürücüsüyle kayıt dosyasını değiştirmeden 390×844 ekran
 ```sh
 /Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --size=390x844 --screen=home,formula,prepare,sort,program,waiting,dry,fold,delivery
 /Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --lang=en --screen=restock,exhausted,ad,store,purchase,settings
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --screen=newstain,demo@3.9,book-new,rule-product,rule-dry,life-lost
 ```
+
+`demo@<saniye>` tarif canlandırmasının o anını, `demo=ink:silk@6` belirli bir leke türünü gösterir. Galerideki bütün ekranları yeniden üretme komutu `docs/screen-gallery.md` belgesindedir.
 
 İngilizce metinler `scripts/locale_en.gd` içindedir; anahtarlar Türkçe kaynak metnin kendisidir. Testler koddaki her `tr()` metninin İngilizce karşılığı olduğunu ve İngilizce ekranlarda Türkçe metin kalmadığını denetler.
 

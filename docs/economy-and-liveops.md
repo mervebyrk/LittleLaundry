@@ -84,11 +84,12 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 
 ## Kademeli öğretim
 
-- İlk sipariş: tek giysi ve tek beyaz yük; yalnız üç ürün seçeneği, doğru adımı söyleyen bağlamsal rehber ve sade adım göstergesi.
+- İlk sipariş: tek giysi ve tek beyaz yük; yalnız üç ürün seçeneği, doğru adımı söyleyen bağlamsal rehber ve sade adım göstergesi. Leke tarifi önce kısa bir canlandırmayla gösterilir; yanlış ürün ve yanlış kurutma kuralları "Canını koru" kartıyla anlatılır ve bu sipariş yalnız uyarır.
 - Bir sipariş sonrası: üç giysi ve beyaz/renkli iki yük; Temizlik Dolabı ve siparişe kadar karşılaşılan ürünler açılır.
 - İki sipariş sonrası: tam beş giysi ve üç renk yükü; Çamaşır Odası, kapasite yükseltmeleri ve makine çalışırken hızlı bakım işleri açıklanır.
 - Üç sipariş sonrası: isteğe bağlı mağaza/reklam teklifleri ve tam ürün kataloğu gösterilir.
 - Öğrenme hızlandırması: yıkama yük başına ilk siparişte 15 sn, ikincide 45 sn, üçüncüde 90 sn sürer ve ekranda “normalde 3 dk” etiketi görünür. Oyuncu gerçek geri sayımı görür ama beklemekten sıkılmaz; dördüncü siparişten itibaren tam üç dakikalık yıkama başlar.
+- Her yeni leke türü ilk geldiğinde tarifini canlandırır ve temizlenene kadar ekranda ikonlu bir tarif şeridi bırakır; bilinen lekelerde oyuncu hafızasına, kademeli ipuçlarına ve Leke Kitabı'na güvenir. Kitaba bakmak ve tarifi yeniden izlemek ücretsizdir, ücreti düşürmez.
 - Leke Kitabı yalnız karşılaşılan lekelerin sayfalarını açar; diğerleri kapalı sayfa olarak durur. Öğretimden sonraki zorluk kademeleri `docs/game-rules.md` belgesindedir.
 
 Arayüzde başlık, açıklama ve düğmeler için Türkçe karakter destekli Nunito değişken fontu kullanılır. Oda sekmeleri kısa bir solma geçişiyle değişir; açılmamış odaların sekmeleri gösterilmez.

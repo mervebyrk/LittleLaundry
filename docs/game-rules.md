@@ -119,7 +119,7 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 
 - Çamaşırhane Yönetimi aşamasından itibaren açılır ve yalnız bir makine çalışırken alınabilir.
 - **Pratik içindir:** yalnız daha önce temizlenmiş lekeler gelir; yeni leke yan işte tanıtılmaz. Tamamlanan yan iş, o lekenin temizlik sayısına eklenir.
-- Aynı iki ürün + iki hareket kuralıyla temizlenir. Doz harcar; tamamlanınca **+12 altın** verir. Yanlış seçim ana siparişi etkilemez, yalnız doz harcar.
+- Aynı iki ürün + iki hareket kuralıyla temizlenir. Doz harcar; tamamlanınca **+12 altın** verir. Yanlış seçim ana siparişi etkilemez, **can götürmez**, yalnız doz harcar.
 - Sipariş başına kapasite: `max(2, askı + katlama rafı − 1)`. Başlangıçta 2'dir, her yeni askı ya da raf +1 ekler.
 - Açık bir yan iş varken yıkama bitse de kurutmaya geçilmez; yan iş bitirilmeli ya da bırakılmalıdır.
 
@@ -155,7 +155,7 @@ Oyuncu 12 altın ve her üründen 1 paketle başlar. Bir üründen rafta **en fa
 | Büyüteçli lamba | 220 | Her siparişte bir kez Hisset adımında etiketi okur; kumaş tahminsiz ve cezasız bulunur |
 | Kedi minderi | 70 | Süs: ana ekrandaki odada minder durur, kedi arada uğrar |
 
-**Temizlik Dolabı** kartında ürünün dozu ve raf durumu ("Raf: 1 / 2 paket") görünür. Ayrıca karşılaşılan hangi lekelerin formülünde kullanıldığı, alkol ve limonda "İpek ve yünde kullanılmaz" uyarısı ve Leke Kitabı'na giden "Formülleri gör" düğmesi yer alır.
+**Temizlik Dolabı** kartında ürünün dozu ve raf durumu ("Raf: 1 / 2 paket") görünür. Ayrıca karşılaşılan hangi lekelerin tarifinde kullanıldığı ("Tariflerde: Kahve"), alkol ve limonda "İpekte ve yünde kullanma!" uyarısı ve Leke Kitabı'na giden "Tarifleri gör" düğmesi yer alır.
 
 ## 9. Ürün bitince
 
@@ -230,11 +230,11 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 |---|---|
 | Altın | +100 / +1000 / +10000 ya da istenen miktar (eksi değer altın düşer) |
 | Güçlendirmeler | **Hızlı yıkama** (yeni başlayan her yük 5 sn), **Reklamları atla** (test reklamı beklenmeden ödül), **Sınırsız can**, **Ürünler bitmez** |
-| Hızlı işlemler | Canları doldur, Tüm rafları doldur, Yıkamayı bitir, Reklam haklarını yenile, İstasyon + ekipman (hepsi en üst seviyede ve odada), Kitabı tamamen aç (tüm leke sayfaları ve Bakım Defteri kartları) |
+| Hızlı işlemler | Canları doldur, Tüm rafları doldur, Yıkamayı bitir, Reklam haklarını yenile, İstasyon + ekipman (hepsi en üst seviyede ve odada), Kitabı tamamen aç (tüm leke sayfaları ve Bakım Defteri kartları; bütün leke türleri temizlenmiş sayılır, yeni leke canlandırması açılmaz) |
 | Aşamaya atla | Altı aşamadan birinde (İlk Gün … Uzman) yeni sipariş başlatır; açık sipariş silinir. Öğrenmeyi, zorluk kademelerini ve açılan alanları denemek için |
 | Durum | Tamamlanan sipariş, aşama, bugünkü reklam hakkı, mağazanın açık olup olmadığı |
 | Bildirimler (test) | Bekleyen ve gösterilmiş test bildirimleri; "Şimdi planla" düğmesi oyundan çıkmayı taklit eder |
-| Kayıt | İlerlemeyi sıfırla (iki kez dokunarak onaylanır) |
+| Kayıt | İlerlemeyi sıfırla (iki kez dokunarak onaylanır; kural kartları ve yeni leke durumu da sıfırlanır) |
 
 - Güçlendirmeler bu cihazda saklanır, oyuncu kaydına yazılmaz.
 - "Siparişe dön" düğmesi doğrudan açık siparişe götürür.
@@ -243,7 +243,7 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) üs
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum), müşteri, Leke Kitabı sayfaları, temizlenmiş leke varyantları (yeni leke gösterimi için), Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
+| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum, bu siparişte kesilmiş yıkama hataları), müşteri, Leke Kitabı sayfaları, temizlenmiş leke varyantları (yeni leke gösterimi için), bildirilen can kuralları ve bildirildikleri sipariş, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim ve dev güçlendirmeleri |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 
@@ -257,7 +257,7 @@ Mağaza, ödüllü reklam ve bildirimler şimdilik **test modunda** çalışır:
 
 | Dosya | Sorumluluk |
 |---|---|
-| `scripts/game_state.gd` | Sipariş akışı, parça yüzdeleri, ödeme, stok, can, yanlış seçenekler, reklam hakları, satın alma ödülleri |
+| `scripts/game_state.gd` | Sipariş akışı, parça yüzdeleri, ödeme, stok, can ve bildirilen can kuralları, yeni leke takibi, yanlış seçenekler, reklam hakları, satın alma ödülleri |
 | `scripts/stain_catalog.gd` | Kıyafet türleri, lekeler ve varyantları, kumaş kuralları |
 | `scripts/order_generator.gd` | Tohumlu sipariş üretici |
 | `scripts/economy_rules.gd` | Ekonomi sabitleri, mağaza kataloğu, günlük reklam sınırı |
@@ -272,8 +272,9 @@ Mağaza, ödüllü reklam ve bildirimler şimdilik **test modunda** çalışır:
 | `scripts/localization.gd`, `scripts/locale_en.gd` | Dil altyapısı ve İngilizce metinler |
 | `scripts/dev_tools.gd` | Geliştirici alanı işlemleri |
 | `scripts/save_data.gd` | Kayıt okuma/yazma |
-| `scripts/main.gd` | Tüm ekranlar ve arayüz |
+| `scripts/main.gd` | Tüm ekranlar ve arayüz; tarif şeridi, Leke Kitabı sayfası, kural kartları, kalp animasyonu |
 | `tools/run_tests.gd` | Otomatik testler |
+| `tools/capture_ui.gd` | Ekran görüntüsü önizlemeleri (galeri: `docs/screen-gallery.md`) |
 
 ## 19. Tasarım belgesinde olup henüz kodda olmayanlar
 

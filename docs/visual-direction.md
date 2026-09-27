@@ -25,8 +25,8 @@ Kaynak `Little Laundry — Tactile Puzzle.html` içindeki Leke formülü, Hazır
 1. Üstte geri, ekran adı, can ve altın bulunur. Küçük noktalar bakım sırasındaki konumu gösterir.
 2. Ortada tek iş nesnesi vardır: kıyafet, makine veya teslim sepeti. Aynı alanın etrafına çok sayıda açıklama kartı eklenmez.
 3. Alttaki sabit araç alanı bir iş başlığı, kısa yönerge ve o adımın araçlarını içerir. Oyuncu ana eylemi bulmak için ekranı kaydırmaz.
-4. Ayrıntılı neden ve doğru yöntem `?` ile açılır. İlk sipariş doğrudan yönlendirir; sonraki siparişlerde açıklama istenebilir. Yardım almak kaliteyi düşürmez.
-5. Leke Kitabı, Dolap ve Oda ana ekrandaki oda bağlantılarından açılır; Leke Kitabı ayrıca leke ekranında kıyafetin sağ üst köşesindeki kitap düğmesiyle açılır. Bakım sırasında oda menüsü görünmez; geri düğmesi iş kaybetmeden ana ekrana döner.
+4. Ayrıntılı neden ve doğru yöntem `?` ile açılır. İlk sipariş doğrudan yönlendirir; sonraki siparişlerde açıklama istenebilir. Yardım almak kaliteyi düşürmez. Metinler oyuncuya doğrudan konuşan kısa cümlelerdir; zor bir adım paragrafla değil gösterimle öğretilir.
+5. Leke Kitabı, Dolap ve Oda ana ekrandaki oda bağlantılarından açılır; Leke Kitabı ayrıca leke ekranında kıyafetin sağ üst köşesindeki kitap düğmesiyle açılır. Hiç temizlenmemiş bir lekede kıyafetin sol üst köşesinde tarifi yeniden oynatan ▶ düğmesi bulunur. Bakım sırasında oda menüsü görünmez; geri düğmesi iş kaybetmeden ana ekrana döner.
 
 Ana ekran bir giriş alanıdır; ilk açılışta veya kayıtlı oyuna dönüşte kıyafet göstermez. `home_room.gd`, PDF'nin Çamaşır Odası panosundaki yuvarlak pencere, makine ve rafları mevcut mor/krem/ahşap paletle sade bir oda çizimine dönüştürür. Çizim dekoratiftir; üzerine basılabilen gizli alanlar yoktur.
 
@@ -40,13 +40,16 @@ Başarılı her dokunuşta ayrıca metin kutusu açılmaz; işin ilerlemesi gör
 
 ## Adım adım öğretim
 
-- Leke: önce ürünü seç, sonra uygula. İlk üç ürün yan yana görünür; katalog büyüdüğünde raf yatay kayar. Hareket aşamasında ürün rafı kapanır. Bilinen hareket kıyafete veya düğmeye dokunarak yapılır.
+- Leke: önce ürünü seç, sonra uygula. İlk üç ürün yan yana görünür; katalog büyüdüğünde raf yatay kayar. Hareket aşamasında ürün rafı kapanır; hareketler iki sütunlu, simgeli düğmelerdir. Bilinen hareket kıyafete veya düğmeye dokunarak yapılır.
+- Yeni leke: tarif önce kısa bir canlandırmayla oynar (ürün lekeye iner, hareket kıyafetin üstünde yapılır, leke adım adım solar; altta "2 / 4 · Serp ve beklet" ve tek cümlelik neden). Leke temizlenene kadar kıyafetin altında ikonlu tarif şeridi kalır: yapılan adımlar yeşil ve işaretli, sıradaki adım altın çerçeveli. Kısa ekranlarda şerit yalnız simgeleri gösterir; yatay ekranda canlandırma ile açıklamalar yan yana durur.
+- Leke Kitabı sayfası: numaralı, simgeli tarif; her adımın altında nedeni, kırmızı çarpıyla "yapma" satırı ve "Nasıl yapıldığını izle" düğmesi. Uzun sayfa pencerede kaydırılır.
+- Can kuralları: yanlış ürün ve yanlış kurutma ilk karşılaşmada kalp simgeli "Canını koru" kartıyla anlatılır. Can gidince üstteki kalp sayacı kızarıp sallanır ve altından küçük bir "−1" düşer.
 - Hazırlık: cep, kapama ve ters çevirme ayrı ayrı gösterilir; gelecek işlemler aynı anda listelenmez.
 - Ayırma: büyük kıyafetin altında üç resimli sepet vardır. Sürükleme ve sepete dokunma desteklenir.
 - Yıkama: önce sepet, sonra program seçilir. Makine çalışırken geri sayım ve bir sonraki uygun eylem görünür; ek bakım işi ayrı açılır.
-- Kurutma: iki kısa, ikonlu seçenek. İlk gömlek için asma yöntemi açıkça söylenir.
+- Kurutma: üç kısa, ikonlu seçenek (Güneşte as, Gölgede as, Düz ser). İlk gömlek için asma yöntemi açıkça söylenir.
 - Katlama: kıyafet üzerinde tek yön oku ve aynı hareket için dokunma alternatifi.
-- Teslim: kısa kalite/ödeme fişi ve sonraki sipariş düğmesi. Formül açıklaması yardımda kalır.
+- Teslim: kısa kalite/ödeme fişi ve sonraki sipariş düğmesi. Tarif açıklaması yardımda kalır. Ödemeli teslimde konfeti atılır; %20 altı teslim kutlanmaz.
 - Stok yokluğu: kullanılamayan ürün rafı yerine paket alma ve uygun destek seçenekleri gösterilir. Bağlı olmayan reklam/ödeme sağlayıcılarına ait teknik metinler oyuncuya gösterilmez.
 
 ## Uyarlama ve doğrulama
@@ -63,7 +66,7 @@ Kontroller 320×568, 390×844, 768×1024, 844×390 ve 1366×768 boyutlarında ge
 
 Kahve de diğer lekeler gibi bağımsız katmandır. Leke konumu sahnenin genişliğine değil kıyafetin gerçek çizim alanına bağlıdır; yatay ekranda kumaştan kopmaz. Katlama ve ovalama aynı animasyon altyapısını kullanır.
 
-Dolap, Leke Kitabı ve Bakım Defteri önce kısa bir liste gösterir. Ürün açıklaması/satın alma, leke formülü ve kumaş kuralları ayrı detay görünümünde açılır. Üst geri düğmesi detaydan listeye döner. Oda, İstasyonlar/Ekipman sekmelerine ayrılır. Teslimde sepet küçültülerek ödeme fişine öncelik verilir. Kilitli içerikler açılmaz; ekonomi, kayıt ve sipariş kuralları değişmez.
+Dolap, Leke Kitabı ve Bakım Defteri önce kısa bir liste gösterir. Ürün açıklaması/satın alma, leke tarifi ve kumaş kuralları ayrı detay görünümünde açılır. Üst geri düğmesi detaydan listeye döner. Oda, İstasyonlar/Ekipman sekmelerine ayrılır. Teslimde sepet küçültülerek ödeme fişine öncelik verilir. Kilitli içerikler açılmaz; ekonomi, kayıt ve sipariş kuralları değişmez.
 
 Güncel sayfa görselleri ve kapsam: [Ekran galerisi](screen-gallery.md).
 

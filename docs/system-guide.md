@@ -23,7 +23,7 @@ flowchart LR
     S -.-> H
 ```
 
-**Tasarım ilkeleri** (kodda korunur): sıradan hata can götürmez (can yalnız kıyafeti bozan hatalarda, yanlış kumaş seçiminde ve çok kötü teslimde gider, siparişte en fazla 2); bekleme tek başına baskı aracı değildir, makine çalışırken yapılacak iş vardır; ödül, fiyat ve süre işlemden önce görünür; reklam ödülü yalnız tamamlanma callback'inden sonra verilir.
+**Tasarım ilkeleri** (kodda korunur): sıradan dokunuş (yanlış hareket, sepet, katlama) can götürmez; can kıyafeti bozan hatalarda (yanlış ürün, yanlış kurutma, ipek/yünde alkol-limon, hassas yükü Normal programda yıkamak, sıcak su), yanlış kumaş seçiminde ve çok kötü teslimde gider, siparişte en fazla 2. Can kuralı sürpriz olmaz: yeni kurallar ilk karşılaşmada bir kartla anlatılır ve o sipariş yalnız uyarır. Bekleme tek başına baskı aracı değildir, makine çalışırken yapılacak iş vardır; ödül, fiyat ve süre işlemden önce görünür; reklam ödülü yalnız tamamlanma callback'inden sonra verilir. Oyun içi metinler oyuncuya doğrudan konuşan kısa cümlelerdir; zor bir adım metinle değil gösterimle öğretilir.
 
 ## 2. Sipariş durum makinesi
 
@@ -48,13 +48,16 @@ stateDiagram-v2
 | Aşama (`phase`) | Oyuncu ne yapar | Çağrılan fonksiyon | Hata bedeli (o parçaya) |
 |---|---|---|---|
 | `feel` Hisset (yalnız yeni kumaşta) | Dört testten en fazla ikisini seçip yapar, kumaşı seçer; lamba varsa etiketi okur | `perform_fabric_test`, `identify_fabric`, `use_lamp` | −5 ve **1 can** |
-| `formula` Leke Formülü | Ürün → hareket → ürün → hareket (gerekirse tekrarlı) | `apply_formula`, `perform_stain_action` | Yanlış ürün −5 ve 1 doz, yanlış hareket −8, sıcak su −12 ve **1 can**, ipek/yünde alkol-limon −15 ve **1 can** |
+| `formula` Lekeyi Çıkar (leke formülü) | Ürün → hareket → ürün → hareket (gerekirse tekrarlı) | `apply_formula`, `perform_stain_action` | Yanlış ürün −5, 1 doz ve **1 can**¹, yanlış hareket −8, sıcak su −12 ve **1 can**, ipek/yünde alkol-limon −15 ve **1 can** |
 | `prepare` Hazırla | Cep, kapama, etiket, ters çevirme | `flip_garment` | — |
 | `sort` Renklerine Ayır | Parçayı Beyaz / Renkli / Koyu sepete koyar | `sort_current` | −12 |
-| `wash` Sırayla Yıka | Açıktan koyuya yük seçer, programı seçer | `select_wash_group`, `run_wash_program` | Yanlış sıra −15, yanlış program −18 (yükteki tüm parçalara); hassas yükü Normal programda yıkamak ayrıca **1 can** |
-| `dry` Kurut | Güneşte / gölgede / düz | `dry_current` | −10 |
+| `wash` Sırayla Yıka | Açıktan koyuya yük seçer, programı seçer | `select_wash_group`, `run_wash_program` | Yanlış sıra −15, yanlış program −18 (yükteki tüm parçalara); hassas yükü Normal programda yıkamak ayrıca **1 can**. Her yük için bir kez kesilir² |
+| `dry` Kurut | Güneşte / gölgede / düz | `dry_current` | −10 ve **1 can**¹ |
 | `fold` Katla | Ok yönünde kaydırır | `fold_current` | −5 |
 | `delivery` Teslim | Fişi görür, yeni sipariş alır | `reset` | — |
+
+¹ Bildirilen kural (`TOLD_LIFE_RULES`): kuralın anlatıldığı sipariş yalnız uyarır, sonraki bütün siparişlerde can gider (bölüm 3).
+² Yanlış seçim yükü başlatmaz; aynı hatanın tekrarı yalnız hatırlatır (`charged_wash_mistakes`, `_charge_wash_mistake`).
 
 **Leke formülünün alt adımları** (`stain_step`): `0` 1. ürün → `1` 1. hareket → `2` 2. ürün → `3` 2. hareket (`action_repeats` kez) → `4` tamam. Taze kahve gibi tek adımlı lekeler doğrudan `2`'den başlar.
 
@@ -77,7 +80,7 @@ Sık ve Su damlat birlikte her kumaşı kesin söyler, biri tek başına söylem
 
 ```mermaid
 flowchart LR
-    P{Lekeli parça<br/>kumaş tanınıyor mu?} -- "evet" --> F[Leke Formülü]
+    P{Lekeli parça<br/>kumaş tanınıyor mu?} -- "evet" --> F[Lekeyi Çıkar<br/>leke formülü]
     P -- "hayır" --> H[Hisset<br/>en fazla 2 test]
     H --> C{Kumaşı seç<br/>identify_fabric}
     C -- "doğru" --> K[Tanınan kumaş olur<br/>known_fabrics]
@@ -95,7 +98,21 @@ flowchart LR
 - Her parça %100 başlar, cezalar yalnız o parçayı düşürür. Sipariş temizliği parçaların ortalamasıdır.
 - Ödeme parça başınadır: lekeli 30, temiz 10 altın, yüzdesi kadar. Ortalama %20'nin altındaysa sipariş 0 öder.
 - Can en fazla 5'tir, eksikse 30 dakikada bir ücretsiz dolar. Can 0 iken yeni sipariş başlamaz.
-- Can yalnız kıyafet gerçekten bozulunca, kumaş yanlış tanınınca ya da sipariş kaybedilince gider, her olayda 1: ipek/yünde alkol ya da limon, hassas yükü Normal programda yıkamak, sıcak suyla lekeyi sabitlemek, Hisset'te yanlış kumaş seçmek, siparişi %20'nin altında teslim etmek. Bir siparişte en fazla 2 can gider (`MAX_LIVES_LOST_PER_ORDER`, `order_lives_lost`); diğer hatalar yalnız yüzdeyi düşürür.
+- Can kıyafet bozulunca, kumaş yanlış tanınınca ya da sipariş kaybedilince gider, her olayda 1:
+
+| Olay | Yer (`game_state.gd`) | Ne zaman |
+|---|---|---|
+| İpek/yünde alkol ya da limon | `apply_formula` | Her zaman |
+| Lekeye yanlış ürün | `apply_formula` → `_told_rule_life("product")` | Kural bildirildikten sonraki siparişlerde |
+| Sıcak suyla lekeyi sabitlemek | `_penalize_wrong_move` | Her zaman (tuzak Uzman'da çıkar) |
+| Hisset'te yanlış kumaş | `identify_fabric` | Her zaman |
+| Hassas yükü Normal programda yıkamak | `run_wash_program` | Yük başına bir kez |
+| Yanlış yerde kurutmak | `dry_current` → `_told_rule_life("drying")` | Kural bildirildikten sonraki siparişlerde |
+| Siparişi %20'nin altında teslim etmek | `fold_current` | Her zaman |
+
+- Hepsi `_lose_life` üzerinden geçer: siparişte en fazla 2 can (`MAX_LIVES_LOST_PER_ORDER`, `order_lives_lost`), can 0'ken ya da dev "Sınırsız can" açıkken can gitmez; can eksilince 30 dakikalık yenilenme sayacı başlar ve `life_lost` sinyali yayılır. Yanlış hareket, sepet ve katlama yalnız yüzdeyi düşürür; hızlı bakım işleri can götürmez.
+- **Bildirilen can kuralları:** `announced_rules` kuralı, anlatıldığı siparişin `completed_orders` değeriyle tutar; `rule_armed(rule)` ancak o sipariş bittikten sonra doğrudur. Oyuncu ilk kez leke için ürün seçmeye ya da kurutmaya geldiğinde `main.gd` "Canını koru" kartını açar (`_maybe_rule_notice`); kural, oyuncu "Anladım"a dokununca kaydedilir (`_acknowledge_rule` → `announce_rule`), yani kartı göstermek oyun durumunu değiştirmez. Kart kaçırılırsa ilk hata kuralı kendisi bildirir ve "Bu seferlik uyarı" yazar.
+- **Geri bildirim:** can gidince kalp sayacı kızarıp sallanır ve altından "−1" düşer (`_on_life_lost`). Ödemeli teslim konfetiyle kutlanır; %20 altı teslim hata geri bildirimi verir ve "1 can gitti" notu görünür.
 - Arka arkaya iki sipariş %60'ın altında kalırsa sonraki siparişte seçenekler sessizce azalır (`order_assist`).
 
 ## 4. Yıkama ve makineler
@@ -180,14 +197,35 @@ Aşama yalnız tamamlanan sipariş sayısından hesaplanır (`progression_rules.
 
 | Aşama | Sipariş | Parça | Lekeli | Yeni açılan |
 |---|---|---|---|---|
-| İlk Gün · Rehberli | 0 | 1 | 1 | Cevaplar baştan gösterilir; yıkama 15 sn |
+| İlk Gün · Rehberli | 0 | 1 | 1 | Cevaplar baştan vurgulanır; yanlış ürün ve kurutma kural kartları (bu sipariş yalnız uyarır); yıkama 15 sn |
 | Temel Bakım | 1 | 3 | 1 | Temizlik Dolabı; yıkama 45 sn |
 | Çamaşırhane Yönetimi | 2 | 5 | 1 | Çamaşır Odası, hızlı bakım işleri; yıkama 90 sn |
-| Keşif | 3–7 | 5 | 1 | Mağaza, reklam teklifleri, makine kiralama teklifi; tam 3 dk yıkama; her siparişte yeni leke |
+| Keşif | 3–7 | 5 | 1 | Mağaza, reklam teklifleri, makine kiralama teklifi; tam 3 dk yıkama; her siparişte yeni leke (tarif canlandırmasıyla) |
 | Usta | 8–14 | 5 | 1–2 | Kumaş varyantları, ipek/yünde alkol-limon tuzağı |
 | Uzman | 15+ | 6 | 2–3 | "Sıcak su" tuzak hareketi |
 
 İlk üç sipariş sabittir (`order_generator.gd`); sonrası tohumlu üretilir. Aynı tohum her zaman aynı sepeti ve şık sıralarını verir, bu yüzden oyuna dönünce sipariş değişmez.
+
+### Öğretim katmanları: leke ekranı oyuncuya nasıl yol gösterir?
+
+```mermaid
+flowchart TD
+    S[Lekeli parça leke ekranında<br/>_render_formula] --> N{Bu leke türü hiç<br/>temizlendi mi?<br/>cleaned_variants}
+    N -- "hayır (yeni leke)" --> D[Tarif canlandırması bir kez açılır<br/>stain_demo.gd]
+    D --> T[Tarif şeridi ekranda kalır<br/>başlık adımı söyler: 'Tuz kullan'<br/>raf vurgulanmaz]
+    N -- "evet" --> M[Hafıza: başlık 'Doğru ürünü seç'<br/>yönerge = ipucu kademesi]
+    M --> H{Aynı kararda hata}
+    H -- "1" --> Y[Yönlendirme: rafta ne aranmalı]
+    H -- "2+" --> C[Cevap vurgulanır]
+    T --> K[Leke Kitabı: numaralı tarif + 'Nasıl yapıldığını izle']
+    M --> K
+```
+
+- **İlk sipariş** (`completed_orders == 0`) her kararda cevabı vurgular; ilk lekesi de yeni olduğu için canlandırma ve tarif şeridi de görünür.
+- **İpucu kademesi** (`CareHints.level_for`): kararın hata sayısı ve gizli yardım (`order_assist`) ile ipucu → yönlendirme → cevap. Metinler `care_hints.gd` içindedir; `recipe(stain)` tarifin gerçek adımlarını, `ACTION_ICONS` hareket simgelerini verir.
+- **Tarif canlandırması** (`stain_demo.gd`): her adım 2,6 sn; ürün lekeye iner, hareket (bastır-kaldır, ovma, leğende bekletme, durulama, fırçalama, macun, limon, güneş, bekleme saati) oynar, leke oyundaki ilerlemeyle aynı oranda solar (`STAIN_LEFT_AFTER_STEP`). Otomatik açılma anahtarı sipariş tohumu + lekeli parça sırasıdır; ekran yeniden çizilince tekrar açılmaz. Kıyafetin sol üstündeki oynat düğmesi ve kitap sayfası onu yeniden oynatır.
+- **Kural kartları** yeni leke canlandırmasından sonra, yan yana değil sırayla açılır (bölüm 3).
+- **`?` yardımı** o adımın cevabını ve nedenini gösterir; yardım almak ve kitaba bakmak ücreti düşürmez.
 
 ## 7. Kod mimarisi
 
@@ -195,7 +233,7 @@ Aşama yalnız tamamlanan sipariş sayısından hesaplanır (`progression_rules.
 flowchart TB
     subgraph UI[Arayüz katmanı]
         Main[main.gd<br/>ekranlar · render · girdiler]
-        Helpers[station_area · care_motion · fold_cloth<br/>rub_surface · swipe_pad · feedback_fx · ...]
+        Helpers[station_area · care_motion · stain_demo<br/>fold_cloth · rub_surface · swipe_pad · feedback_fx · ...]
     end
     subgraph Core[Oyun durumu]
         GS[game_state.gd<br/>tek doğruluk kaynağı]
@@ -219,6 +257,7 @@ flowchart TB
     Main -- "oyuncu hamlesi: game.select_wash_group(...)" --> GS
     GS -- "changed" --> Main
     GS -- "feedback_event" --> Main
+    GS -- "life_lost" --> Main
     GS --> WQ
     GS --> Rules
     Main --> Helpers
@@ -230,12 +269,12 @@ flowchart TB
 
 **Tek yönlü veri akışı:**
 
-1. Oyuncu bir düğmeye dokunur; `main.gd` doğrudan `GameState` fonksiyonunu çağırır (ör. `game.rent_machine.bind(slot)`).
-2. `GameState` kuralı uygular, alanlarını değiştirir, `feedback` metnini yazar ve `changed` sinyali yayar. İsteğe bağlı olarak `feedback_event(success, intensity)` ses, titreşim ve ipucu kademesini tetikler.
+1. Oyuncu bir düğmeye dokunur; `main.gd` `GameState` fonksiyonunu çağırır (ör. `game.rent_machine.bind(slot)`). Tekrar dokunuşa karşı iki koruma vardır: bakım, ayırma, kurutma ve katlama hamleleri `_run_motion` üzerinden geçer ve animasyon sürerken ikinci girişi yok sayar; yıkama sırası ve program seçimleri `_wash_choice` ile ekran yeniden çizilene kadar girdiyi kapatır.
+2. `GameState` kuralı uygular, alanlarını değiştirir, `feedback` metnini yazar ve `changed` sinyali yayar. İsteğe bağlı olarak `feedback_event(success, intensity)` ses, titreşim, bilgi şeridi ve ipucu kademesini tetikler (başarısız olaylar şeritte 4,5 sn kalır, başarılılar gizlenir; `celebrate` konfeti atar). Can gerçekten gidince `life_lost` yayılır ve kalp sayacı animasyonu oynar.
 3. `changed` iki yere bağlıdır: `_queue_render` (bir sonraki karede ekranı baştan çizer; bakım animasyonu sürerken bekler) ve `_save_progress` (kaydı JSON'a yazar).
 4. `_render()` her seferinde içeriği temizler ve `active_view` ya da `game.phase` üzerinden ilgili `_render_*` fonksiyonunu çağırır. Ekran durumu (açık sekme, seçili ürün) `main.gd` içinde, oyun durumu yalnız `GameState` içinde tutulur.
 
-> `save_requested` sinyali yayılıyor ama şu an hiçbir yere bağlı değil; kayıt her `changed` sinyalinde ve uygulama arka plana geçerken yapılır.
+> `save_requested` sinyali yayılıyor ama şu an hiçbir yere bağlı değil; kayıt her `changed` sinyalinde ve uygulama arka plana geçerken yapılır. `announce_rule` `changed` yaymadığı için kural kartı "Anladım" ile kapanınca `main.gd` kaydı ayrıca yazar.
 
 ### Zaman ve yaşam döngüsü
 
@@ -290,7 +329,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | İlerleme: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (tohum, parçalar, yüzdeler, kumaş testleri ve tahminleri), aşama bilgisi, kitap ve kartlar, istasyonlar, ekipman, yıkama kuyruğu ve makine kiraları, reklam hakları, işlenmiş satın almalar |
+| `user://little_laundry_save.json` | İlerleme (`SAVE_VERSION` 7): altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (tohum, parçalar, yüzdeler, kumaş testleri ve tahminleri, bu siparişte kesilmiş yıkama hataları `charged_wash_mistakes`), aşama bilgisi, kitap sayfaları, temizlenmiş leke türleri (`cleaned_variants`), bildirilen can kuralları (`announced_rules`), Bakım Defteri kartları, istasyonlar, ekipman, yıkama kuyruğu ve makine kiraları, reklam hakları, işlenmiş satın almalar. Eski kayıtlarda temizlenmiş lekelerin tüm görülmüş türleri bilinen sayılır; bildirilmemiş kurallar kartla yeniden anlatılır |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim, dev güçlendirmeleri |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 
@@ -298,11 +337,11 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 
 | Dosya | Katman | Sorumluluk |
 |---|---|---|
-| `scripts/game_state.gd` | Durum | Sipariş akışı, parça yüzdeleri, ödeme, stok, can, makine kiralama, reklam hakları, satın alma ödülleri |
+| `scripts/game_state.gd` | Durum | Sipariş akışı, parça yüzdeleri, ödeme, stok, can ve bildirilen can kuralları, yeni leke takibi, makine kiralama, reklam hakları, satın alma ödülleri |
 | `scripts/wash_queue.gd` | Durum | Zaman damgalı yıkama işleri, makine başına kira süreleri, boş makine hesabı |
 | `scripts/economy_rules.gd` | Kural | Fiyatlar, cezalar, süreler, istasyon bedelleri, kira sabitleri, mağaza kataloğu |
 | `scripts/progression_rules.gd` | Kural | Aşamalar, zorluk, açılan alanlar, öğrenme yıkama süreleri |
-| `scripts/stain_catalog.gd` | Veri | Kıyafetler, kumaşlar, lekeler ve varyantları, müşteriler |
+| `scripts/stain_catalog.gd` | Veri | Kıyafetler, kumaşlar, lekeler ve varyantları, uyarılar, Bakım Defteri kartları, Tuzaklar (`TRAPS`), müşteriler |
 | `scripts/order_generator.gd` | Kural | Tohumlu sipariş üretici |
 | `scripts/care_hints.gd` | Veri | Üç kademeli öğretici ipuçları, tarif adımları (`recipe`) ve hareket ikonları |
 | `scripts/save_data.gd` | Servis | Kaydı JSON'a yazma/okuma, eski kayıt dönüşümü |
@@ -311,7 +350,7 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 | `scripts/app_settings.gd` | Servis | Ayarlar dosyası |
 | `scripts/localization.gd`, `scripts/locale_en.gd` | Servis | Dil altyapısı; anahtar Türkçe metnin kendisi |
 | `scripts/dev_tools.gd` | Servis | Geliştirici alanı işlemleri (yalnız debug) |
-| `scripts/main.gd` | Arayüz | Tüm ekranlar, render, girdiler, test satın alma/reklam pencereleri, yaşam döngüsü |
+| `scripts/main.gd` | Arayüz | Tüm ekranlar, render, girdiler, tarif şeridi ve Leke Kitabı sayfası, tarif canlandırması ve kural kartı katmanları, kalp animasyonu, test satın alma/reklam pencereleri, yaşam döngüsü |
 | `scripts/station_area.gd` | Arayüz | Canlı istasyon sahnesi (bakım masası, makineler, askı, raf); yalnız çizer |
 | `scripts/fabric_probe.gd` | Arayüz | Hisset testlerinin kıyafet üstündeki hareket yüzeyi; hareket sürerken kumaşın tepkisini çizer |
 | `scripts/care_motion.gd`, `scripts/care_motion_view.gd` | Arayüz | Ürün, hareket, sıralama, kurutma ve katlama animasyonları |
@@ -319,10 +358,10 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 | `scripts/rub_surface.gd`, `scripts/fold_cloth.gd`, `scripts/swipe_pad.gd` | Arayüz | Ovma yüzeyi, katlanan kumaş, kaydırma alanı |
 | `scripts/draggable_garment.gd`, `scripts/drop_basket.gd` | Arayüz | Sürükle-bırak ile sepete ayırma |
 | `scripts/feedback_fx.gd` | Arayüz | Ses ve titreşim geri bildirimi |
-| `scripts/home_room.gd`, `scripts/room_backdrop.gd`, `scripts/ui_icon.gd` | Arayüz | Ana ekran odası, oda arka planları, kodla çizilen simgeler |
+| `scripts/home_room.gd`, `scripts/room_backdrop.gd`, `scripts/ui_icon.gd` | Arayüz | Ana ekran odası, oda arka planları, kodla çizilen simgeler (hareket simgeleri: bastır, ovma, leğen, durulama, fırça, macun, damla, oynat) |
 | `scripts/responsive_layout.gd` | Arayüz | Ekran boyutuna göre yerleşim ölçüleri |
-| `tools/run_tests.gd` | Araç | Otomatik testler |
-| `tools/capture_ui.gd` | Araç | Ekran görüntüsü önizlemeleri |
+| `tools/run_tests.gd` | Araç | Otomatik testler (35 kontrol grubu) |
+| `tools/capture_ui.gd` | Araç | Ekran görüntüsü önizlemeleri; `demo@<sn>`, `demo=<leke>:<tür>@<sn>`, `newstain`, `book-new`, `rule-product`, `rule-dry`, `life-lost` dahil |
 
 ## 9. Sık yapılan değişiklikler
 
@@ -332,7 +371,9 @@ Gerçek sağlayıcılar bağlanırken yalnız `complete_mock_*` çağrılarını
 | Aşama, zorluk, açılma zamanı | `progression_rules.gd` | Öğrenme akışını dev alanındaki "Aşamaya atla" ile dene |
 | Kumaş özelliği ya da yeni test | `stain_catalog.gd` (`FABRICS`, `FABRIC_TESTS`), `fabric_probe.gd` çizimi | Sık ve Su damlat birlikte her kumaşı ayırmalı (`_test_fabric_traits`); İngilizce metinler |
 | Yeni görünür metin | Kodda Türkçe `tr("...")` | İngilizcesini `locale_en.gd`'ye ekle; `%s`/`%d` sırası aynı kalsın. Eksik ya da kullanılmayan girdi testte hata verir |
-| Yeni leke veya varyant | `stain_catalog.gd`, `care_hints.gd` | İngilizce metinler, `assets/reference` çizimi ve `main.gd` içindeki leke görseli eşlemesi |
+| Yeni leke veya varyant | `stain_catalog.gd`, `care_hints.gd` | İngilizce metinler, `assets/reference` çizimi, `main.gd` içindeki leke görseli eşlemesi ve `stain_demo.gd` içindeki `STAIN_COLORS`. İpucu sırasında `clue` cevabı adıyla söylememeli (test denetler). Tarif canlandırması ve şerit `recipe()` üzerinden kendiliğinden oluşur |
+| Yeni hareket | `game_state.gd` (`STAIN_ACTIONS`), `care_hints.gd` (`ACTION_NAMES`, `ACTION_NOTES`, `ACTION_ICONS`) | Gerekirse `ui_icon.gd` simgesi ve `stain_demo.gd` içindeki `_draw_action` çizimi |
+| Yeni can kuralı | `game_state.gd` (`_lose_life`; bildirilecekse `TOLD_LIFE_RULES` + `_told_rule_life`), `main.gd` (`_maybe_rule_notice` kart metni) | `stain_catalog.gd` `TRAPS` satırı ve `main.gd` `_render_traps` ceza eşlemesi; `docs/game-rules.md` bölüm 3 ve `docs/economy-and-liveops.md` ilkeleri; `_test_told_life_rules` benzeri test |
 | Yeni mağaza ürünü | `economy_rules.gd` (`STORE_PRODUCTS`), `monetization_service.gd` (`MOCK_PRICES`) | `game_state.grant_verified_purchase` içinde türünü işle; App Store / Play Console'da aynı kimlik |
 | Yeni ekran | `main.gd` (`VIEW_TITLES`, `_render` eşlemesi, `_render_<ekran>`) | Açılma kuralı `progression_rules.feature_unlocked` |
 
@@ -349,6 +390,9 @@ tools/open_editor.sh
 # Ekran görüntüsü (ör. yıkama ekranı ve oda, İngilizce)
 /Applications/Godot.app/Contents/MacOS/Godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility \
   --script tools/capture_ui.gd -- --output=/tmp/ll.png --screen=station-wash,room-rented --lang=en
+
+# Yeni leke, tarif canlandırması (3,9. sn), kitap sayfası ve kural kartı
+tools/run_game.sh --script tools/capture_ui.gd -- --output=/tmp/ll.png --screen=newstain,demo@3.9,book-new,rule-product
 ```
 
-Geliştirme sürümünde üst çubuktaki **DEV** düğmesi altın ekleme, hızlı yıkama (5 sn), reklam atlama, sınırsız can/ürün, "İstasyon + ekipman" (kiralık makineleri 60 dk açar) ve aşamaya atlama sunar. Yayın sürümünde bu alan yoktur.
+Geliştirme sürümünde üst çubuktaki **DEV** düğmesi altın ekleme, hızlı yıkama (5 sn), reklam atlama, sınırsız can/ürün, "İstasyon + ekipman" (kiralık makineleri 60 dk açar), "Kitabı tamamen aç" (tüm lekeleri temizlenmiş sayar, bu yüzden yeni leke canlandırması artık açılmaz) ve aşamaya atlama sunar. "İlerlemeyi sıfırla" kural kartlarını ve yeni leke durumunu da sıfırlar. Yayın sürümünde bu alan yoktur.
