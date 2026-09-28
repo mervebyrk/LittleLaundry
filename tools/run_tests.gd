@@ -323,7 +323,7 @@ func _test_main_scene_layout() -> void:
 	_expect(main.root_layout.size.y >= viewport_height * 0.8, "Game column should fill the screen height")
 	_expect(scroll.size.y >= 200.0, "Current screen content must get visible height")
 	_expect(main.active_view == "home" and not main.back_button.visible, "The app should open on the resumable home screen")
-	_expect(main.task_dock.visible and main.task_actions.get_child_count() >= 3, "Home must keep its start action in the fixed task area")
+	_expect(main.task_dock.visible and main.task_actions.find_child("HomeStart", true, false) != null, "Home must keep its start action in the fixed task area")
 	main._finish_view_swap("game")
 	for _frame in range(3):
 		await process_frame

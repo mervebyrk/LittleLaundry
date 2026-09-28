@@ -47,7 +47,8 @@ func _sprite_rect(texture: Texture2D, anchor: Vector2, height_ratio: float, pivo
 	# prop scale from the available width while the Control itself stays inside
 	# its scroll viewport.
 	var visual_height := size.y
-	if size.x > size.y * 1.8:
+	var viewport_size := get_viewport_rect().size
+	if viewport_size.x > viewport_size.y and size.x > size.y * 1.8:
 		visual_height = maxf(size.y, minf(size.x * 0.42, 200.0))
 	var drawn_height := visual_height * height_ratio
 	var drawn_size := texture.get_size() * (drawn_height / texture.get_height())
@@ -84,19 +85,42 @@ func _draw() -> void:
 			Vector2(size.x * 0.18, size.y),
 		]), Color(1.0, 0.88, 0.60, 0.018 + breathe * 0.018))
 
-	_draw_ellipse(Vector2(size.x * 0.80, floor_y + 1.0), Vector2(size.x * 0.14, size.y * 0.018), Color(0.25, 0.17, 0.12, 0.16))
-	var table_rect := _sprite_rect(TABLE_TEXTURE, Vector2(0.88, floor_y / size.y), 0.42, Vector2(0.72, 0.955))
-	draw_texture_rect(TABLE_TEXTURE, table_rect, false)
+	# Props sit at different depths in the approved perspective: the table is
+	# closest to the viewer, the plant is just over the sill line, and the washer
+	# remains nearer the back wall. Landscape phones use restrained offsets so
+	# these layers never collide with the navigation row.
+	var depth_scale := 0.25 if get_viewport_rect().size.x > get_viewport_rect().size.y else 1.0
+	var table_floor_y := floor_y + size.y * 0.17 * depth_scale
+	var plant_floor_y := floor_y + size.y * 0.07 * depth_scale
+	var washer_floor_y := floor_y + size.y * 0.04 * depth_scale
+
+	_draw_ellipse(Vector2(size.x * 0.90, table_floor_y + 1.0), Vector2(size.x * 0.14, size.y * 0.018), Color(0.25, 0.17, 0.12, 0.16))
+	var table_rect := _sprite_rect(TABLE_TEXTURE, Vector2(0.92, table_floor_y / size.y), 0.56, Vector2(0.72, 0.955))
+	# Only the right-hand part of the folding table enters this composition. The
+	# unused empty tabletop/left leg would otherwise emerge below the washer.
+	var table_crop := 0.58 if get_viewport_rect().size.x < 600.0 else 0.32
+	var table_source_size := TABLE_TEXTURE.get_size()
+	var table_visible_rect := Rect2(
+		table_rect.position + Vector2(table_rect.size.x * table_crop, 0),
+		Vector2(table_rect.size.x * (1.0 - table_crop), table_rect.size.y)
+	)
+	var table_source_rect := Rect2(
+		Vector2(table_source_size.x * table_crop, 0),
+		Vector2(table_source_size.x * (1.0 - table_crop), table_source_size.y)
+	)
+	draw_texture_rect_region(TABLE_TEXTURE, table_visible_rect, table_source_rect)
 
 	# The plant pivots at the pot base; the pot itself visually stays grounded.
-	_draw_ellipse(Vector2(size.x * 0.10, floor_y + 1.0), Vector2(size.x * 0.075, size.y * 0.014), Color(0.25, 0.17, 0.12, 0.13))
+	_draw_ellipse(Vector2(size.x * 0.08, plant_floor_y + 1.0), Vector2(size.x * 0.075, size.y * 0.014), Color(0.25, 0.17, 0.12, 0.13))
 	var plant_pivot := Vector2(0.45, 0.965)
-	var plant_rect := _sprite_rect(PLANT_TEXTURE, Vector2(0.09, floor_y / size.y), 0.52, plant_pivot)
+	var plant_rect := _sprite_rect(PLANT_TEXTURE, Vector2(0.07, plant_floor_y / size.y), 0.54, plant_pivot)
 	_draw_rotated_sprite(PLANT_TEXTURE, plant_rect, plant_pivot, sway if motion_enabled else 0.0)
 
 	# Washer body is static; only the glass highlight/drum layer rotates.
-	_draw_ellipse(Vector2(size.x * 0.55, floor_y + 1.0), Vector2(size.x * 0.13, size.y * 0.020), Color(0.25, 0.17, 0.12, 0.18))
-	var washer_rect := _sprite_rect(WASHER_TEXTURE, Vector2(0.55, floor_y / size.y), 0.57, Vector2(0.50, 0.91))
+	# The approved composition places the washer in the right-hand visual third,
+	# leaving the window and plant as a clear group on the left.
+	_draw_ellipse(Vector2(size.x * 0.68, washer_floor_y + 1.0), Vector2(size.x * 0.13, size.y * 0.020), Color(0.25, 0.17, 0.12, 0.18))
+	var washer_rect := _sprite_rect(WASHER_TEXTURE, Vector2(0.68, washer_floor_y / size.y), 0.64, Vector2(0.50, 0.91))
 	draw_texture_rect(WASHER_TEXTURE, washer_rect, false)
 	var door_center := washer_rect.position + washer_rect.size * Vector2(0.50, 0.57)
 	var door_radius := washer_rect.size.x * 0.215

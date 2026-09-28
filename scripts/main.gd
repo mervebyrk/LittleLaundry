@@ -27,6 +27,11 @@ const StainDemo = preload("res://scripts/stain_demo.gd")
 const UI_FONT = preload("res://assets/fonts/Nunito-Variable.ttf")
 const TORN_PAPER_WIDE: Texture2D = preload("res://assets/art/ui/torn_paper_wide_v01.png")
 const TORN_PAPER_NAV: Texture2D = preload("res://assets/art/ui/torn_paper_nav_v01.png")
+const TITLE_PAPER_BOTANICAL: Texture2D = preload("res://assets/art/ui/title_paper_botanical_v02.png")
+const RESUME_PAPER_BOTANICAL: Texture2D = preload("res://assets/art/ui/resume_paper_botanical_v02.png")
+const HOME_NAV_BOOK: Texture2D = preload("res://assets/art/home/nav_stain_book_v02.png")
+const HOME_NAV_CABINET: Texture2D = preload("res://assets/art/home/nav_cabinet_v02.png")
+const HOME_NAV_ROOM: Texture2D = preload("res://assets/art/home/nav_room_v02.png")
 const DragSource = preload("res://scripts/draggable_garment.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
 const FoldSwipePad = preload("res://scripts/swipe_pad.gd")
@@ -125,6 +130,7 @@ var nav_buttons := {}
 var backdrop: Control
 var task_dock: PanelContainer
 var task_actions: VBoxContainer
+var home_title_card: PanelContainer
 var help_button: Button
 var help_overlay: Control
 var help_card: PanelContainer
@@ -529,8 +535,12 @@ func _render() -> void:
 	if not _view_unlocked(active_view):
 		active_view = "game"
 	_sync_hint_state()
+	if is_instance_valid(home_title_card):
+		home_title_card.queue_free()
+	home_title_card = null
 	_clear(content)
 	_clear(task_actions)
+	task_actions.alignment = BoxContainer.ALIGNMENT_BEGIN
 	current_art = null
 	current_texture = null
 	active_station = null
@@ -554,8 +564,14 @@ func _render() -> void:
 	task_dock.visible = active_view in ["home", "game"]
 	if task_dock.visible:
 		task_dock.add_theme_stylebox_override("panel", _panel_style(PAPER, Design.RADIUS_CARD, Design.BORDER, 1, 16, 14))
+		task_dock.custom_minimum_size.y = 0
 	coins_label.text = str(game.coins)
 	hearts_label.text = "%d/%d" % [game.hearts, EconomyRules.MAX_LIVES]
+	# Match the reference hierarchy on portrait home screens: life/status at the
+	# left, currency and settings at the right, with breathing room in between.
+	var top_bar := hearts_pill.get_parent()
+	var portrait_home := active_view == "home" and get_viewport_rect().size.x <= get_viewport_rect().size.y
+	top_bar.move_child(hearts_pill, 0 if portrait_home else 2)
 	back_button.visible = active_view != "home"
 	back_button.tooltip_text = tr("Çamaşırhaneye dön")
 	settings_button.visible = active_view == "home"
@@ -612,8 +628,15 @@ func _clear(container: Node) -> void:
 func _render_nav() -> void:
 	var layout: Dictionary = Responsive.metrics(get_viewport_rect().size)
 	var compact: bool = layout.compact_height
-	var nav_height := 72 if compact else (112 if layout.tablet else 96)
-	var destination_icon_size := 24 if compact else (38 if layout.tablet else 32)
+	var viewport_size := get_viewport_rect().size
+	var dense_phone := compact and not bool(layout.wide) and (viewport_size.x < 360.0 or viewport_size.y < 640.0)
+	var nav_height := 82 if dense_phone or (compact and layout.wide) else (92 if compact else (146 if layout.tablet else 120))
+	var destination_art_size := 50 if dense_phone or (compact and layout.wide) else (58 if compact else (100 if layout.tablet else 68))
+	var destination_art := {
+		"atlas": HOME_NAV_BOOK,
+		"closet": HOME_NAV_CABINET,
+		"room": HOME_NAV_ROOM,
+	}
 	for view_id in NAV_ORDER:
 		var button: Button = nav_buttons[view_id]
 		button.visible = view_id in ["atlas", "closet", "room"]
@@ -634,25 +657,32 @@ func _render_nav() -> void:
 		stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		stack.offset_left = 4
 		stack.offset_right = -4
+		stack.offset_top = -4
+		stack.offset_bottom = -4
 		stack.alignment = BoxContainer.ALIGNMENT_CENTER
 		stack.add_theme_constant_override("separation", 3)
 		button.add_child(stack)
 		var icon_row := HBoxContainer.new()
 		icon_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		icon_row.add_theme_constant_override("separation", 4)
-		icon_row.add_child(UiIcon.new({"atlas": "book", "closet": "bottle", "room": "washer"}[view_id], TITLE_BG if unlocked else MUTED, destination_icon_size))
+		icon_row.add_theme_constant_override("separation", 3)
+		var thumbnail := TextureRect.new()
+		thumbnail.texture = destination_art[view_id]
+		thumbnail.custom_minimum_size = Vector2.ONE * destination_art_size
+		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		thumbnail.modulate = Color.WHITE if unlocked else Color(0.74, 0.69, 0.75, 0.78)
+		icon_row.add_child(thumbnail)
 		if not unlocked:
-			icon_row.add_child(UiIcon.new("lock", MUTED, 13 if compact else 16))
+			icon_row.add_child(UiIcon.new("lock", MUTED, 12 if compact else 14))
 		stack.add_child(icon_row)
 		stack.add_child(_small_label(tr({"atlas": "Leke kitabı", "closet": "Dolap", "room": "Oda"}[view_id]), 13 if compact else 15, INK, true))
 		var note: String = tr({"atlas": "Leke sırları", "closet": "Ürünler", "room": "Ekipman"}[view_id])
 		if not unlocked:
 			note = tr("İlk keşifte") if view_id == "atlas" else tr("%d sipariş sonra") % ((1 if view_id == "closet" else 2) - game.completed_orders)
-		# On short phones this third line fell outside the torn-paper safe area.
-		# The disabled state and tooltip still communicate that the destination is
-		# locked; full unlock conditions return as soon as height is available.
-		if not compact:
-			stack.add_child(_small_label(note, 10, MUTED, false))
+		# The approved cards contain one illustration and one name. Keep unlock
+		# detail available as a tooltip instead of shrinking it below the paper.
+		button.tooltip_text = "%s · %s" % [tr(VIEW_TITLES[view_id]), note]
 		_ignore_mouse(stack)
 	nav_row.visible = active_view == "home"
 
@@ -796,10 +826,16 @@ func _render_home() -> void:
 	var first := _order_is_untouched()
 	var layout: Dictionary = Responsive.metrics(get_viewport_rect().size)
 	var compact: bool = layout.compact_height
-	var short_portrait: bool = compact and not bool(layout.wide)
+	var viewport_size := get_viewport_rect().size
+	var short_portrait: bool = compact and not bool(layout.wide) and (viewport_size.x < 360.0 or viewport_size.y < 640.0)
 	var room := HomeRoom.new()
 	room.name = "HomeRoom"
-	room.custom_minimum_size.y = (168 if layout.wide else 210) if compact else (clampf(get_viewport_rect().size.y * 0.49, 360.0, 500.0) if layout.wide else 350)
+	if layout.wide:
+		room.custom_minimum_size.y = 168 if compact else clampf(viewport_size.y * 0.49, 360.0, 500.0)
+	elif short_portrait:
+		room.custom_minimum_size.y = 210
+	else:
+		room.custom_minimum_size.y = clampf(viewport_size.y * 0.44, 300.0, 350.0)
 	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room.washing = game.phase == GameState.PHASE_WASH and not game.wash_queue.jobs_for_order(game.completed_orders).is_empty()
 	room.cat_cushion = game.has_equipment("cat_cushion")
@@ -810,68 +846,86 @@ func _render_home() -> void:
 	# The approved title card is real UI over the scene, not baked text. This
 	# keeps localization crisp and allows the art to crop safely on every device.
 	var title_card := PanelContainer.new()
+	home_title_card = title_card
 	title_card.name = "HomeTitleCard"
 	var short_wide: bool = compact and bool(layout.wide)
-	var title_width := clampf(layout.content_width * (0.64 if layout.wide else 0.52), 176.0 if not layout.wide else 300.0, 480.0 if layout.wide else 360.0)
-	title_card.anchor_left = 0.5
-	title_card.anchor_right = 0.5
-	title_card.offset_left = -title_width * 0.5
-	title_card.offset_right = title_width * 0.5
-	title_card.offset_top = 0 if short_wide else 4
-	title_card.offset_bottom = 78 if short_wide else (112 if compact else 136)
-	title_card.add_theme_stylebox_override("panel", _paper_panel_style(18, 8) if layout.wide else _paper_title_style(18, 8))
-	room.add_child(title_card)
+	var title_width := clampf(layout.content_width * (0.64 if layout.wide else 0.43), 150.0 if not layout.wide else 300.0, 480.0 if layout.wide else 310.0)
+	var floating_portrait_title := not bool(layout.wide) and not short_portrait
+	if floating_portrait_title:
+		title_card.position = Vector2((get_viewport_rect().size.x - title_width) * 0.5, 56)
+		title_card.size = Vector2(title_width, 130)
+		title_card.z_index = 2
+		add_child(title_card)
+	else:
+		title_card.anchor_left = 0.5
+		title_card.anchor_right = 0.5
+		title_card.offset_left = -title_width * 0.5
+		title_card.offset_right = title_width * 0.5
+		title_card.offset_top = 0 if compact else 4
+		title_card.offset_bottom = 78 if short_wide else 112
+		room.add_child(title_card)
+	# Keep the same botanical title treatment in portrait and landscape. The
+	# container changes shape, while the live type stays independent of the art.
+	title_card.add_theme_stylebox_override("panel", _paper_title_style(18, 8))
 	var title_stack := VBoxContainer.new()
 	title_stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	title_stack.add_theme_constant_override("separation", -4)
 	title_card.add_child(title_stack)
 	# Restore the hierarchy of the approved first mock-up: the game name is the
 	# hero, while the room name and quiet tagline support it.
-	var brand := _small_label("Little Laundry" if layout.wide else "Little\nLaundry", 20 if short_wide else (24 if compact else 28), TITLE_BG, true)
+	var brand := _small_label("Little Laundry" if layout.wide else "Little\nLaundry", 20 if short_wide else (24 if short_portrait else 28), TITLE_BG, true)
 	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	brand.add_theme_font_override("font", display_font)
 	brand.add_theme_constant_override("line_spacing", -8)
 	title_stack.add_child(brand)
-	var greeting := _small_label("— %s —" % tr("Çamaşırhanen"), 11 if short_wide else (12 if compact else 14), TITLE_BG, true)
+	var greeting := _small_label("— %s —" % tr("Çamaşırhanen"), 11 if short_wide else (12 if short_portrait else 14), TITLE_BG, true)
 	greeting.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	greeting.add_theme_font_override("font", display_font)
 	title_stack.add_child(greeting)
-	if not compact:
+	if not short_portrait and not short_wide:
 		var subtitle := _small_label(tr("Biraz özen, biraz huzur."), 11, MUTED, false)
 		subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title_stack.add_child(subtitle)
 
-	task_dock.add_theme_stylebox_override("panel", _paper_panel_style(18, 10 if short_portrait else 14))
+	task_dock.custom_minimum_size.y = 104 if compact and not layout.wide else (0 if layout.wide else (154 if layout.tablet else 120))
+	task_dock.add_theme_stylebox_override("panel", _resume_paper_style(64 if not layout.wide else 42, 16, 10 if short_portrait else 14))
 	# One decision before play. No garment, care tools, route dots or tutorial wall.
-	var headline := tr("Küçük bir molaya hazır mısın?") if first else _home_headline()
-	var note := tr("Bir sepetle başla. Her adımı birlikte öğrenelim.") if first else _home_order_status()
+	var headline := tr("İlk sepetin hazır") if first else _home_headline()
+	var note := tr("Birlikte öğrenelim.") if first else _home_order_status()
 	if game.phase == GameState.PHASE_WASH:
 		note = _home_timing_text()
 	var start_label := tr("Oynamaya başla") if first else (tr("Fişi aç") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et"))
 	var start: Button
-	if not layout.wide and not compact:
+	if not layout.wide and not short_portrait:
 		# The approved portrait card reads left-to-right: botanical cue and status,
 		# then the single green action. This also removes excess card height.
 		var resume_row := HBoxContainer.new()
 		resume_row.add_theme_constant_override("separation", 10)
+		resume_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		task_actions.alignment = BoxContainer.ALIGNMENT_CENTER
 		task_actions.add_child(resume_row)
-		var leaf_holder := CenterContainer.new()
-		leaf_holder.custom_minimum_size.x = 34
-		leaf_holder.add_child(UiIcon.new("leaf", GREEN, 30))
-		resume_row.add_child(leaf_holder)
+		# The branch grows with the card width. Reserve that visual footprint from
+		# medium phones upward so live copy never crosses the leaves.
+		var branch_clearance := clampf((float(layout.content_width) - 358.0) * 0.30, 0.0, 62.0)
+		if branch_clearance > 0.0:
+			var botanical_clearance := Control.new()
+			botanical_clearance.custom_minimum_size.x = branch_clearance
+			botanical_clearance.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			resume_row.add_child(botanical_clearance)
 		var copy := VBoxContainer.new()
 		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		copy.alignment = BoxContainer.ALIGNMENT_CENTER
 		copy.add_theme_constant_override("separation", 2)
-		var heading := _wrapping_label(headline, 16, TITLE_BG)
+		var heading := _wrapping_label(headline, 15, TITLE_BG)
 		heading.add_theme_font_override("font", bold_font)
 		copy.add_child(heading)
 		var status := _wrapping_label(note, 11, MUTED)
 		copy.add_child(status)
 		resume_row.add_child(copy)
 		start = _button(start_label, APPLY_GREEN, Color.WHITE)
-		start.custom_minimum_size = Vector2(132, 68)
-		start.add_theme_font_size_override("font_size", 16)
+		start.custom_minimum_size = Vector2(220 if layout.tablet else 118, 80 if layout.tablet else 68)
+		start.size_flags_vertical = Control.SIZE_SHRINK_END
+		start.add_theme_font_size_override("font_size", 15)
 		start.pressed.connect(_set_active_view.bind("game"))
 		resume_row.add_child(start)
 	else:
@@ -3338,11 +3392,20 @@ func _paper_panel_style(margin_x := 18, margin_y := 12) -> StyleBoxTexture:
 
 func _paper_title_style(margin_x := 18, margin_y := 12) -> StyleBoxTexture:
 	var style := StyleBoxTexture.new()
-	# The approved portrait logo card is close to a 4:3 paper sheet. Reusing the
-	# very wide task texture here stretched its torn fibers and changed the style.
-	style.texture = TORN_PAPER_NAV
+	style.texture = TITLE_PAPER_BOTANICAL
 	style.content_margin_left = margin_x
 	style.content_margin_right = margin_x
+	style.content_margin_top = margin_y
+	style.content_margin_bottom = margin_y
+	return style
+
+func _resume_paper_style(margin_left := 54, margin_right := 16, margin_y := 12) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = RESUME_PAPER_BOTANICAL
+	style.expand_margin_top = 6
+	style.expand_margin_bottom = 6
+	style.content_margin_left = margin_left
+	style.content_margin_right = margin_right
 	style.content_margin_top = margin_y
 	style.content_margin_bottom = margin_y
 	return style
@@ -3350,6 +3413,10 @@ func _paper_title_style(margin_x := 18, margin_y := 12) -> StyleBoxTexture:
 func _style_paper_button(button: Button) -> void:
 	var paper := StyleBoxTexture.new()
 	paper.texture = TORN_PAPER_NAV
+	# Crop the source's production padding at draw time so the visible paper,
+	# rather than its transparent canvas, fills the responsive button bounds.
+	paper.region_rect = Rect2(30, 150, 1342, 850)
+	paper.expand_margin_top = 12
 	paper.content_margin_left = 8
 	paper.content_margin_right = 8
 	paper.content_margin_top = 7
