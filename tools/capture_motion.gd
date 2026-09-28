@@ -3,7 +3,9 @@ extends SceneTree
 # Deterministic frames of the real gameplay animation; never touches player saves.
 # Godot --path . --script tools/capture_motion.gd -- --output=/tmp/laundry-motion --motion=fold
 const Main = preload("res://scenes/Main.tscn")
+const Design = preload("res://scripts/design_tokens.gd")
 const FRAMES := 18
+const HOME_FRAMES := 30
 
 func _initialize() -> void:
 	_capture.call_deferred()
@@ -16,8 +18,8 @@ func _capture() -> void:
 			output = arg.trim_prefix("--output=")
 		elif arg.begins_with("--motion="):
 			kind = arg.trim_prefix("--motion=")
-	if kind not in ["rub", "fold", "sort"]:
-		push_error("Expected --motion=rub, fold or sort")
+	if kind not in ["rub", "fold", "sort", "home"]:
+		push_error("Expected --motion=rub, fold, sort or home")
 		quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(output)
@@ -30,17 +32,33 @@ func _capture() -> void:
 	main.dev_tools_enabled = false
 	viewport.add_child(main)
 	main.runtime_timer.stop()
-	main.active_view = "game"
+	main.active_view = "home" if kind == "home" else "game"
 	if kind == "rub":
 		main.game.completed_orders = 3
 		main.game.stain_step = main.GameState.STAIN_ACTION_TWO
 		main.game.stain_progress = 70
 		main.game.discovered_stains.append("oil")
+	elif kind == "home":
+		main.game.phase = "wash"
+		main.game.select_wash_group("white")
+		main.game.run_wash_program("normal")
 	else:
 		main.game.phase = kind
 	main._render()
 	for _frame in range(24):
 		await process_frame
+	if kind == "home":
+		var room: Control = main.content.get_node("HomeRoom")
+		room.motion_enabled = true
+		for frame in range(HOME_FRAMES + 1):
+			room._ambient_time = Design.MOTION_AMBIENT_CYCLE * float(frame) / HOME_FRAMES
+			room.queue_redraw()
+			if not await _save_frame(viewport, output, frame):
+				quit(1)
+				return
+		print("Captured %d home ambient frames in %s" % [HOME_FRAMES + 1, output])
+		quit(0)
+		return
 	var frame_index := 0
 	if not await _save_frame(viewport, output, frame_index):
 		quit(1)
@@ -56,8 +74,10 @@ func _capture() -> void:
 			"sort": main._animate_sort("white", main.task_actions.get_child(-1).get_child(0))
 		main.care_motion._tween.pause()
 		for frame in range(FRAMES + 1):
-			# Match TRANS_SINE / EASE_IN_OUT used by the live tween.
-			var progress := 0.5 - cos(PI * float(frame) / FRAMES) * 0.5
+			var linear := float(frame) / FRAMES
+			# Rub remains tactile/symmetric. Moving objects use the same weighted
+			# TRANS_QUAD / EASE_OUT curve as the live animation.
+			var progress := 0.5 - cos(PI * linear) * 0.5 if kind == "rub" else 1.0 - pow(1.0 - linear, 2.0)
 			main.care_motion._advance(progress)
 			if not await _save_frame(viewport, output, frame_index):
 				quit(1)

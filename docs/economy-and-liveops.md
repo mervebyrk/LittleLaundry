@@ -13,6 +13,12 @@ Bu belge, rahatlatıcı ana döngüyü korurken ilerleme ve gelir sistemlerinin 
 - Reklam ödülü yalnızca reklam sağlayıcısının tamamlanma callback'i sonrasında verilir; UI doğrudan ödül veremez.
 - Can tükenmesi kalıcı kilit değildir: her 30 dakikada bir ücretsiz can yenilenir.
 
+## Karar bekleyen fikir: su damlası
+
+Ana tasarım referansındaki altın sayacının yanındaki su damlası, ileride diğer oyunlardaki elmas benzeri ikinci bir para birimi için değerlendirilecek. Bu turda yalnız fikir olarak kaydedilmiştir; oyuna, kayda, mağazaya veya dengeye eklenmemiştir.
+
+Konuşulmadan kararlaştırılmayacak noktalar: para biriminin adı, satın alınıp alınmayacağı, ücretsiz kazanma yolları, hangi hızlandırmalarda kullanılacağı, fiyatlar, çocuk kategorisi/ebeveyn kapısı etkisi ve altının rolünü zayıflatmama sınırı. Su, temel bakım işlemini veya beklemeyi zorunlu ödeme duvarına çevirmemelidir.
+
 ## Uygulanan oyun döngüsü
 
 1. Oyuncu lekeyi çıkarır, giysileri ayırır ve kalite puanını korur.

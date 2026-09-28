@@ -1,5 +1,11 @@
 extends Control
 
+const Design = preload("res://scripts/design_tokens.gd")
+const HOME_PORTRAIT: Texture2D = preload("res://assets/art/home/atelier_room_portrait_v01.png")
+const HOME_LANDSCAPE: Texture2D = preload("res://assets/art/home/atelier_room_base_v01.png")
+const HOME_PORTRAIT_FLOOR_RATIO := 0.558
+const HOME_LANDSCAPE_FLOOR_RATIO := 0.653
+
 # Quiet, code-drawn room from the original Tactile Puzzle boards.
 # The garment and tools remain separate interactive layers.
 var room := "home":
@@ -11,19 +17,45 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
 
+static func home_art_layout(viewport_size: Vector2) -> Dictionary:
+	var portrait := viewport_size.x < viewport_size.y
+	var texture := HOME_PORTRAIT if portrait else HOME_LANDSCAPE
+	var scale := maxf(viewport_size.x / texture.get_width(), viewport_size.y / texture.get_height())
+	var drawn_size := texture.get_size() * scale
+	var origin := (viewport_size - drawn_size) * 0.5
+	if drawn_size.y > viewport_size.y:
+		var vertical_overflow := drawn_size.y - viewport_size.y
+		var crop_bias := 0.68 if portrait or viewport_size.y < 500.0 else 0.59
+		origin.y = -vertical_overflow * crop_bias
+	return {
+		"texture": texture,
+		"rect": Rect2(origin, drawn_size),
+		"floor_y": origin.y + drawn_size.y * (HOME_PORTRAIT_FLOOR_RATIO if portrait else HOME_LANDSCAPE_FLOOR_RATIO),
+	}
+
+static func home_floor_y(viewport_size: Vector2) -> float:
+	return float(home_art_layout(viewport_size).floor_y)
+
 func _draw() -> void:
-	var wall := Color("#efdfeb")
+	if room == "home":
+		var layout := home_art_layout(size)
+		draw_texture_rect(layout.texture, layout.rect, false)
+		# A light mauve veil keeps runtime text and status controls readable while
+		# preserving the room's sunlight and material detail.
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.26, 0.18, 0.28, 0.035))
+		return
+	var wall := Design.CANVAS_LAVENDER
 	if room == "dry":
-		wall = Color("#dfedf4")
+		wall = Design.CANVAS_COOL
 	elif room in ["feel", "formula", "prepare", "fold"]:
-		wall = Color("#f3e7dc")
+		wall = Design.CANVAS_WARM
 	draw_rect(Rect2(Vector2.ZERO, size), wall)
 	var floor_y := size.y * 0.70
 	for x in range(18, int(size.x), 36):
 		for y in range(90, int(floor_y), 36):
 			draw_circle(Vector2(x, y), 1.3, Color(1, 1, 1, 0.42))
-	draw_rect(Rect2(0, floor_y, size.x, size.y - floor_y), Color("#d9b18d"))
-	draw_rect(Rect2(0, floor_y, size.x, 6), Color("#e9c6a3"))
+	draw_rect(Rect2(0, floor_y, size.x, size.y - floor_y), Design.FLOOR)
+	draw_rect(Rect2(0, floor_y, size.x, 6), Design.FLOOR_EDGE)
 	for y in range(int(floor_y + 70), int(size.y), 72):
 		draw_line(Vector2(0, y), Vector2(size.x, y), Color(0.62, 0.43, 0.30, 0.12), 1.0)
 	# A soft spotlight instead of detailed furniture behind the controls.

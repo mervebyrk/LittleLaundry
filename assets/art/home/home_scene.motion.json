@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "coordinate_space": "normalized_control_rect",
+  "cycle_seconds": 5.6,
+  "layers": [
+    {
+      "id": "room_portrait",
+      "file": "atelier_room_portrait_v01.png",
+      "z": 0,
+      "usage": "portrait_background_cover",
+      "animated": false
+    },
+    {
+      "id": "room_landscape",
+      "file": "atelier_room_base_v01.png",
+      "z": 0,
+      "usage": "landscape_background_cover",
+      "animated": false
+    },
+    {
+      "id": "folding_table",
+      "file": "folding_table_v01.png",
+      "z": 10,
+      "anchor": [0.88, 0.96],
+      "pivot": [0.72, 1.0],
+      "height_ratio": 0.42,
+      "animated": false
+    },
+    {
+      "id": "foreground_plant",
+      "file": "foreground_plant_v01.png",
+      "z": 20,
+      "anchor": [0.09, 1.01],
+      "pivot": [0.45, 1.0],
+      "height_ratio": 0.52,
+      "motion": {
+        "type": "sine_rotation",
+        "amplitude_degrees": 0.8,
+        "period_seconds": 5.6,
+        "reduced_motion": "disabled"
+      }
+    },
+    {
+      "id": "washer",
+      "file": "washer_v01.png",
+      "z": 30,
+      "anchor": [0.55, 0.96],
+      "pivot": [0.5, 1.0],
+      "height_ratio": 0.57,
+      "drum": {
+        "center": [0.5, 0.57],
+        "radius_from_sprite_width": 0.215,
+        "radians_per_second": 2.8,
+        "active_only_while_washing": true,
+        "reduced_motion": "static_highlight"
+      }
+    },
+    {
+      "id": "cat_cushion",
+      "file": "cat_cushion_v01.png",
+      "z": 40,
+      "floor_anchor": [0.31, 0.006],
+      "pivot": [0.5, 0.91],
+      "height_ratio": 0.205,
+      "optional_equipment": true,
+      "motion": {
+        "type": "subtle_breathing_scale",
+        "amplitude": 0.003,
+        "period_seconds": 11.2,
+        "reduced_motion": "disabled"
+      }
+    }
+  ]
+}

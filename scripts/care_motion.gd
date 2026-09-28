@@ -5,6 +5,7 @@ signal finished
 
 const MotionView = preload("res://scripts/care_motion_view.gd")
 const Cloth = preload("res://scripts/fold_cloth.gd")
+const Design = preload("res://scripts/design_tokens.gd")
 
 var busy := false
 var duration_scale := 1.0
@@ -48,9 +49,14 @@ func play(kind: String, host: Control, surface: Control, texture: Texture2D, des
 	overlay.destination.position -= host.global_position
 	if kind in ["sort", "hang", "flat", "flip"]:
 		source.modulate.a = 0.0
-	var duration := (0.9 if finish_stack else 0.62) if kind == "fold" else (0.58 if kind == "rub" else 0.45)
+	var duration := Design.care_motion_duration(kind, finish_stack)
 	_tween = create_tween()
-	_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# Dokunsal bakım hareketleri yumuşak, yer değiştiren ağır nesneler ise
+	# hızlı başlayıp belirgin biçimde yerleşir.
+	if kind in ["sort", "hang", "flat", "flip", "fold"]:
+		_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_method(_advance, 0.0, 1.0, maxf(0.01, duration * duration_scale))
 	_tween.tween_callback(_finish)
 	return true

@@ -1,72 +1,122 @@
 extends Control
 
-# A quiet title-screen vignette, not a live garment or an extra game surface.
-# Normalized drawing keeps the furniture together on phones and wide screens.
+const Design = preload("res://scripts/design_tokens.gd")
+const Backdrop = preload("res://scripts/room_backdrop.gd")
+const ROOM_TEXTURE: Texture2D = preload("res://assets/art/home/atelier_room_base_v01.png")
+const WASHER_TEXTURE: Texture2D = preload("res://assets/art/home/washer_v01.png")
+const TABLE_TEXTURE: Texture2D = preload("res://assets/art/home/folding_table_v01.png")
+const PLANT_TEXTURE: Texture2D = preload("res://assets/art/home/foreground_plant_v01.png")
+const CAT_CUSHION_TEXTURE: Texture2D = preload("res://assets/art/home/cat_cushion_v01.png")
+
+# The approved concept is rebuilt as production layers. The room stays fixed,
+# while the plant and washer effects can move without warping the UI or text.
 var washing := false
-# Kedi minderi (room equipment): a cushion, and a cat that visits now and then.
 var cat_cushion := false
+var motion_enabled := true
+var draw_background := true
+var _ambient_time := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A floor-anchored sprite may extend a few pixels beyond this layout slot.
+	# The task paper below provides the visual boundary, so transparent overflow
+	# is preferable to cutting off appliance feet.
+	clip_contents = false
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	resized.connect(queue_redraw)
+	set_process(true)
 
-func _box(rect: Rect2, fill: Color, radius := 10.0, border := Color.TRANSPARENT) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.set_corner_radius_all(int(radius))
-	style.border_color = border
-	style.set_border_width_all(2 if border.a > 0 else 0)
-	draw_style_box(style, rect)
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	if not motion_enabled:
+		if _ambient_time != 0.0:
+			_ambient_time = 0.0
+			queue_redraw()
+		return
+	_ambient_time = fmod(_ambient_time + delta, Design.MOTION_AMBIENT_CYCLE)
+	queue_redraw()
+
+func _cover_rect(texture_size: Vector2, target: Rect2) -> Rect2:
+	var scale := maxf(target.size.x / texture_size.x, target.size.y / texture_size.y)
+	var drawn := texture_size * scale
+	return Rect2(target.position + (target.size - drawn) * 0.5, drawn)
+
+func _sprite_rect(texture: Texture2D, anchor: Vector2, height_ratio: float, pivot: Vector2) -> Rect2:
+	# Very short landscape phones have a shallow layout slot. Preserve a useful
+	# prop scale from the available width while the Control itself stays inside
+	# its scroll viewport.
+	var visual_height := size.y
+	if size.x > size.y * 1.8:
+		visual_height = maxf(size.y, minf(size.x * 0.42, 200.0))
+	var drawn_height := visual_height * height_ratio
+	var drawn_size := texture.get_size() * (drawn_height / texture.get_height())
+	return Rect2(size * anchor - drawn_size * pivot, drawn_size)
+
+func _draw_rotated_sprite(texture: Texture2D, rect: Rect2, pivot: Vector2, angle: float) -> void:
+	var origin := rect.position + rect.size * pivot
+	draw_set_transform(origin, angle)
+	draw_texture_rect(texture, Rect2(-rect.size * pivot, rect.size), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw() -> void:
-	var factor := minf(size.x / 340.0, size.y / 250.0)
-	draw_set_transform((size - Vector2(340, 250) * factor) * 0.5, 0, Vector2.ONE * factor)
-	var ink := Color("#5b4a6e")
-	var wood := Color("#c7986d")
-	var cream := Color("#fffaf0")
-	# Arched alcove and soft floor shadow.
-	_box(Rect2(21, 8, 298, 220), Color("#e6d8e9"), 110)
-	_box(Rect2(12, 225, 316, 13), Color("#bd946f"), 7)
-	_box(Rect2(4, 218, 332, 11), Color("#eac7a1"), 5)
-	# Round daylight window, matching the original room board.
-	draw_circle(Vector2(170, 73), 47, wood, true, -1, true)
-	draw_circle(Vector2(170, 73), 41, Color("#d3e8e8"), true, -1, true)
-	draw_line(Vector2(170, 34), Vector2(170, 113), cream, 4, true)
-	draw_line(Vector2(131, 73), Vector2(209, 73), cream, 4, true)
-	# Small product shelf; no stock counters or shop overlays on the title screen.
-	_box(Rect2(241, 83, 59, 7), wood, 3)
-	_box(Rect2(248, 56, 17, 27), Color("#a7c8b2"), 5)
-	_box(Rect2(252, 51, 9, 7), ink, 2)
-	_box(Rect2(274, 64, 18, 19), Color("#f2d7a8"), 5)
-	# Empty washer: the next garment appears only after the player starts.
-	_box(Rect2(39, 119, 103, 100), cream, 14, Color("#b9adc4"))
-	_box(Rect2(50, 131, 29, 8), Color("#ded3e7"), 3)
-	draw_circle(Vector2(125, 135), 5, Color("#8eafa0") if washing else Color("#b9adc4"), true, -1, true)
-	draw_circle(Vector2(90, 176), 32, Color("#ded3e7"), true, -1, true)
-	draw_circle(Vector2(90, 176), 24, Color("#b5c7d3"), true, -1, true)
-	draw_arc(Vector2(90, 176), 18, PI * 1.12, PI * 1.62, 24, Color("#e8f1ed"), 3, true)
-	# Clear folding surface and a spare storage shelf.
-	_box(Rect2(171, 166, 133, 12), wood, 5)
-	_box(Rect2(181, 177, 8, 41), wood, 3)
-	_box(Rect2(286, 177, 8, 41), wood, 3)
-	_box(Rect2(181, 201, 113, 7), Color("#d8b18b"), 3)
-	_box(Rect2(203, 187, 42, 13), Color("#c6b3d5"), 4)
-	# A single plant keeps the room welcoming without adding another UI card.
-	draw_line(Vector2(274, 151), Vector2(274, 123), Color("#78a08b"), 3, true)
-	draw_colored_polygon(PackedVector2Array([Vector2(274, 140), Vector2(258, 128), Vector2(262, 117), Vector2(274, 127)]), Color("#94b69b"))
-	draw_colored_polygon(PackedVector2Array([Vector2(274, 132), Vector2(290, 120), Vector2(287, 111), Vector2(274, 122)]), Color("#aac8ac"))
-	_box(Rect2(262, 146, 25, 19), Color("#daa991"), 5)
-	if cat_cushion:
-		_draw_cat_cushion()
-
-func _draw_cat_cushion() -> void:
-	_box(Rect2(146, 207, 34, 12), Color("#e3a99a"), 6)
-	# The cat is there two ten-minute stretches out of three.
-	if int(Time.get_unix_time_from_system() / 600.0) % 3 == 2:
+	if size.x <= 1.0 or size.y <= 1.0:
 		return
-	var fur := Color("#8a7768")
-	draw_circle(Vector2(160, 201), 10, fur, true, -1, true)
-	draw_circle(Vector2(171, 195), 7, fur, true, -1, true)
-	draw_colored_polygon(PackedVector2Array([Vector2(166, 191), Vector2(167, 183), Vector2(171, 189)]), fur)
-	draw_colored_polygon(PackedVector2Array([Vector2(173, 189), Vector2(177, 183), Vector2(177, 191)]), fur)
-	draw_arc(Vector2(150, 206), 7, PI * 0.6, PI * 1.5, 12, fur, 3, true)
+	var phase := _ambient_time / Design.MOTION_AMBIENT_CYCLE * TAU
+	var sway := sin(phase) * deg_to_rad(0.8)
+	var breathe := (sin(phase * 0.5) + 1.0) * 0.5
+	# The backdrop is full-screen while this layer lives inside the responsive
+	# content column. Convert the shared background floor to local coordinates so
+	# every prop remains grounded when the task dock changes height.
+	var floor_y := Backdrop.home_floor_y(get_viewport_rect().size) - global_position.y
+	# The room Control is only the layout slot; the visible perspective floor can
+	# be well below it on tall tablets. Keep a lower bound for shallow landscape
+	# slots, but never pull props upward with an arbitrary upper clamp.
+	floor_y = maxf(floor_y, size.y * 0.78)
+
+	# Cover-cropping protects the composition across phones and tablets.
+	if draw_background:
+		draw_texture_rect(ROOM_TEXTURE, _cover_rect(ROOM_TEXTURE.get_size(), Rect2(Vector2.ZERO, size)), false)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(size.x * 0.08, size.y * 0.50),
+			Vector2(size.x * 0.43, size.y * 0.40),
+			Vector2(size.x * 0.70, size.y),
+			Vector2(size.x * 0.18, size.y),
+		]), Color(1.0, 0.88, 0.60, 0.018 + breathe * 0.018))
+
+	_draw_ellipse(Vector2(size.x * 0.80, floor_y + 1.0), Vector2(size.x * 0.14, size.y * 0.018), Color(0.25, 0.17, 0.12, 0.16))
+	var table_rect := _sprite_rect(TABLE_TEXTURE, Vector2(0.88, floor_y / size.y), 0.42, Vector2(0.72, 0.955))
+	draw_texture_rect(TABLE_TEXTURE, table_rect, false)
+
+	# The plant pivots at the pot base; the pot itself visually stays grounded.
+	_draw_ellipse(Vector2(size.x * 0.10, floor_y + 1.0), Vector2(size.x * 0.075, size.y * 0.014), Color(0.25, 0.17, 0.12, 0.13))
+	var plant_pivot := Vector2(0.45, 0.965)
+	var plant_rect := _sprite_rect(PLANT_TEXTURE, Vector2(0.09, floor_y / size.y), 0.52, plant_pivot)
+	_draw_rotated_sprite(PLANT_TEXTURE, plant_rect, plant_pivot, sway if motion_enabled else 0.0)
+
+	# Washer body is static; only the glass highlight/drum layer rotates.
+	_draw_ellipse(Vector2(size.x * 0.55, floor_y + 1.0), Vector2(size.x * 0.13, size.y * 0.020), Color(0.25, 0.17, 0.12, 0.18))
+	var washer_rect := _sprite_rect(WASHER_TEXTURE, Vector2(0.55, floor_y / size.y), 0.57, Vector2(0.50, 0.91))
+	draw_texture_rect(WASHER_TEXTURE, washer_rect, false)
+	var door_center := washer_rect.position + washer_rect.size * Vector2(0.50, 0.57)
+	var door_radius := washer_rect.size.x * 0.215
+	var drum_angle := _ambient_time * 2.8 if washing and motion_enabled else -0.52
+	draw_arc(door_center, door_radius, drum_angle, drum_angle + PI * 0.72, 32, Color(1.0, 0.91, 0.69, 0.36), maxf(1.2, washer_rect.size.x * 0.012), true)
+	if washing:
+		draw_circle(door_center + Vector2.from_angle(drum_angle) * door_radius * 0.44, door_radius * 0.10, Color(0.72, 0.83, 0.78, 0.38))
+
+	if cat_cushion:
+		_draw_cat_cushion(floor_y, breathe)
+
+func _draw_cat_cushion(floor_y: float, breathe: float) -> void:
+	var height_ratio := 0.205 * (1.0 + (breathe - 0.5) * 0.006 if motion_enabled else 1.0)
+	var pivot := Vector2(0.50, 0.91)
+	var rect := _sprite_rect(CAT_CUSHION_TEXTURE, Vector2(0.31, floor_y / size.y + 0.006), height_ratio, pivot)
+	draw_texture_rect(CAT_CUSHION_TEXTURE, rect, false)
+
+func _draw_ellipse(center: Vector2, radii: Vector2, color: Color) -> void:
+	var points := PackedVector2Array()
+	for index in range(32):
+		var angle := TAU * index / 32.0
+		points.append(center + Vector2(cos(angle) * radii.x, sin(angle) * radii.y))
+	draw_colored_polygon(points, color)

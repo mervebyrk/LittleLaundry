@@ -2,22 +2,45 @@ class_name ResponsiveLayout
 extends RefCounted
 
 const MIN_GUTTER := 12.0
-const MAX_CONTENT_WIDTH := 680.0
+const MAX_PORTRAIT_CONTENT_WIDTH := 760.0
+const MAX_WIDE_CONTENT_WIDTH := 1180.0
+# Geriye dönük ad: tüm düzenlerin ulaşabileceği mutlak üst sınır.
+const MAX_CONTENT_WIDTH := MAX_WIDE_CONTENT_WIDTH
+const TABLET_MIN_SHORT_SIDE := 600.0
 
 static func metrics(viewport_size: Vector2) -> Dictionary:
 	var width := maxf(viewport_size.x, 1.0)
 	var height := maxf(viewport_size.y, 1.0)
-	var gutter := 12.0
-	if width >= 600.0:
-		gutter = 28.0
-	elif width >= 420.0:
-		gutter = 18.0
+	var short_side := minf(width, height)
+	var wide := width > height
+	var tablet := short_side >= TABLET_MIN_SHORT_SIDE
+	var gutter := MIN_GUTTER
+	if width >= 840.0:
+		gutter = 32.0
+	elif width >= 600.0:
+		gutter = 24.0
+	elif width >= 360.0:
+		gutter = 16.0
 	var available_width := maxf(1.0, width - gutter * 2.0)
+	var max_width := MAX_WIDE_CONTENT_WIDTH if wide else MAX_PORTRAIT_CONTENT_WIDTH
+	var content_width := minf(available_width, max_width)
+	var size_class := "compact"
+	if available_width >= 840.0:
+		size_class = "expanded"
+	elif available_width >= 600.0:
+		size_class = "medium"
+	# Yatay telefonda iki alan da okunabilir kalmalı; tablette görev paneli biraz büyür.
+	var task_dock_width := 0.0
+	if wide:
+		task_dock_width = clampf(content_width * (0.36 if tablet else 0.38), 280.0, 420.0)
 	return {
 		"gutter": gutter,
-		"content_width": minf(available_width, MAX_CONTENT_WIDTH),
-		"compact_height": height < 700.0,
-		"wide": width > height,
+		"content_width": content_width,
+		"compact_height": height < 720.0,
+		"wide": wide,
+		"tablet": tablet,
+		"size_class": size_class,
+		"task_dock_width": task_dock_width,
 		"ui_scale": clampf(minf(width / 390.0, height / 844.0), 0.88, 1.16),
 	}
 
@@ -38,4 +61,3 @@ static func mobile_safe_insets(viewport_size: Vector2) -> Dictionary:
 		"right": maxf(0.0, (window_size.x - safe.end.x) * scale.x),
 		"bottom": maxf(0.0, (window_size.y - safe.end.y) * scale.y),
 	}
-

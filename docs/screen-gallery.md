@@ -1,6 +1,22 @@
 # Güncel ekran galerisi
 
-HTML/PDF'nin sade vektör dili; mor mürekkep, krem kartlar, ahşap zemin ve yeşil ana eylem. Aşağıdakiler statik taslak değil, çalışan Godot ekranlarının 390×844 görüntüleridir; Eylül 2026 sonundaki kodla yeniden üretildi.
+Yeni `Yaşayan Sakin Atölye` yol haritasının görsel referansları [konsept örnekleri](concepts/README.md) altında tutulur. Aşama 2 başladı: ana ekran çalışan Godot bileşenlerine ve ortam hareketlerine taşındı; aşağıdaki diğer ekranlar sırayla yenilenecek.
+
+| Yenilenen alan | Çalışan önizleme |
+| --- | --- |
+| İlk giriş · telefon 390×844 | [Ana ekran](previews/home-home.png) |
+| Küçük telefon 320×568 | [Kompakt ana ekran](previews/home-approved-small.png) |
+| Yatay telefon 844×390 | [Kompakt yatay ana ekran](previews/home-approved-phone-landscape.png) |
+| Alanlar açıldığında | [Devam ekranı](previews/home-home-unlocked.png) |
+| Kedi minderi ekipmanı açıkken | [Ekipmanlı ana ekran](previews/home-approved-equipped.png) |
+| Makine çalışırken | [Yıkama durumu](previews/home-approved-washing.png) |
+| Dikey tablet 768×1024 | [Tablet ana ekranı](previews/home-approved-tablet.png) |
+| Yatay tablet 1366×768 | [Yatay ana ekran](previews/home-approved-landscape.png) |
+| Bitki ve makine ortam hareketi | [Yaşayan atölye GIF](previews/home-ambient.gif) |
+
+Ana ekran artık onaylanan ilk görseli doğrudan hedefler: oda tam ekran arka plandır; başlık, görev ve alan kartları aynı sıcak yırtık-kâğıt dilini kullanır. Telefon için 9:16, yatay ekran için 4:3 oda kaynağı otomatik seçilir. Makine, masa, bitki ve isteğe bağlı kedi minderi ayrı alfa katmanlarıdır. Hareketli nesneler sabit bir kutu yüzdesine değil, arka plan görselinin gerçek zemin çizgisine bağlanır; görev kartının yüksekliği değiştiğinde havada kalmazlar. `DEV` sekmesi varsayılan oyuncu/debug açılışında kapalıdır ve yalnız açıkça etkinleştirilen geliştirici önizlemesinde gösterilir.
+
+Aşağıdaki ana oyun ve meta ekranları mevcut geçiş taban çizgisidir. Statik taslak değil, çalışan Godot ekranlarının 390×844 görüntüleridir; yeni diorama dili bu ekranlara Aşama 3 ve 4'te taşınacaktır.
 
 | Alan | Önizleme |
 | --- | --- |

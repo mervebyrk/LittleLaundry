@@ -118,7 +118,7 @@ func _test_live_stations() -> void:
 			main.game.wash_queue.rental_ends_at[slot] = int(Time.get_unix_time_from_system()) + EconomyRules.MACHINE_RENTAL_SECONDS if upgraded else 0
 		main.game.drying_slots = 6 if upgraded else 2
 		main.game.folding_slots = 4 if upgraded else 1
-		for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(768, 1024), Vector2i(844, 390), Vector2i(1366, 768)]:
+		for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(412, 915), Vector2i(600, 960), Vector2i(768, 1024), Vector2i(820, 1180), Vector2i(844, 390), Vector2i(960, 600), Vector2i(1024, 768), Vector2i(1366, 1024)]:
 			viewport.size = dimensions
 			for phase in [GameState.PHASE_FORMULA, GameState.PHASE_DRY, GameState.PHASE_FOLD, GameState.PHASE_WASH]:
 				main.game.phase = phase
@@ -282,14 +282,30 @@ func _test_wrong_actions() -> void:
 	_expect(game.hearts == EconomyRules.MAX_LIVES and game.piece_quality[0] == 42 and game.order_quality == 88 and game.wash_index == 0, "A wrong program should lower the load's pieces without starting a wash")
 
 func _test_responsive_layouts() -> void:
-	var viewports := [Vector2(320, 568), Vector2(390, 844), Vector2(768, 1024), Vector2(1366, 768)]
+	var viewports := [
+		Vector2(320, 568),
+		Vector2(360, 800),
+		Vector2(390, 844),
+		Vector2(412, 915),
+		Vector2(600, 960),
+		Vector2(768, 1024),
+		Vector2(820, 1180),
+		Vector2(844, 390),
+		Vector2(1024, 768),
+		Vector2(1366, 1024),
+	]
 	for viewport in viewports:
 		var layout: Dictionary = Responsive.metrics(viewport)
 		_expect(layout.gutter >= Responsive.MIN_GUTTER, "All layouts need a usable outer gutter")
 		_expect(layout.content_width > 0.0, "Content width must stay positive")
 		_expect(layout.content_width <= Responsive.MAX_CONTENT_WIDTH, "Tablet and desktop content must stay readable")
 		_expect(layout.content_width + layout.gutter * 2.0 <= viewport.x + 0.01, "Layout must fit viewport width")
+		_expect(layout.size_class in ["compact", "medium", "expanded"], "Every viewport needs a stable size class")
 	_expect(Responsive.metrics(Vector2(1366, 768)).wide, "Landscape viewport should be detected")
+	_expect(Responsive.metrics(Vector2(768, 1024)).tablet, "A tablet must not inherit phone-only layout decisions")
+	_expect(not Responsive.metrics(Vector2(844, 390)).tablet, "A landscape phone remains a phone")
+	_expect(Responsive.metrics(Vector2(1366, 768)).content_width > 680.0, "A landscape tablet should use its canvas instead of a phone-width column")
+	_expect(Responsive.metrics(Vector2(844, 390)).task_dock_width >= 280.0, "Landscape controls need a usable action rail")
 	_expect(Responsive.metrics(Vector2(320, 568)).compact_height, "Short phone should use compact spacing")
 
 func _test_main_scene_layout() -> void:
@@ -327,13 +343,13 @@ func _test_home_entry() -> void:
 	await _settle_ui()
 	_expect(main.active_view == "home" and main.current_art == null, "Startup must show a lobby, never an active garment")
 	_expect(main.content.has_node("HomeRoom") and not main.journey_row.visible, "The lobby must show the room without gameplay step indicators")
-	_expect(main.task_actions.get_node("HomeStart").text == "Oynamaya başla", "First entry needs an explicit play action")
+	_expect((main.task_actions.find_child("HomeStart", true, false) as Button).text == "Oynamaya başla", "First entry needs an explicit play action")
 	for view_id in ["atlas", "closet", "room"]:
 		_expect(main.nav_buttons[view_id].visible and main.nav_buttons[view_id].disabled, "Future room %s must be visible but locked" % view_id)
 	main._set_active_view("room")
 	_expect(main.active_view == "home" and not main.view_transitioning, "Locked room must not bypass progression")
 	var before: Dictionary = SaveData.to_dictionary(main.game)
-	main.task_actions.get_node("HomeStart").pressed.emit()
+	(main.task_actions.find_child("HomeStart", true, false) as Button).pressed.emit()
 	await create_timer(0.4).timeout
 	await _settle_ui()
 	_expect(main.active_view == "game" and main.current_art != null, "Play must reveal the real care screen")
@@ -343,15 +359,15 @@ func _test_home_entry() -> void:
 	main.back_button.pressed.emit()
 	await create_timer(0.4).timeout
 	await _settle_ui()
-	_expect(main.current_art == null and main.task_actions.get_node("HomeStart").text == "Devam et", "Returning mid-fold must restore the garment-free resume lobby")
-	main.task_actions.get_node("HomeStart").pressed.emit()
+	_expect(main.current_art == null and (main.task_actions.find_child("HomeStart", true, false) as Button).text == "Devam et", "Returning mid-fold must restore the garment-free resume lobby")
+	(main.task_actions.find_child("HomeStart", true, false) as Button).pressed.emit()
 	await create_timer(0.4).timeout
 	await _settle_ui()
 	_expect(main.game.phase == "fold" and main.game.fold_step == 1, "Resume must preserve the exact fold step")
 	main.active_view = "home"
 	for language in ["tr", "en"]:
 		Localization.set_language(language)
-		for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(768, 1024), Vector2i(844, 390), Vector2i(1366, 768)]:
+		for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(412, 915), Vector2i(600, 960), Vector2i(768, 1024), Vector2i(820, 1180), Vector2i(844, 390), Vector2i(960, 600), Vector2i(1024, 768), Vector2i(1366, 1024)]:
 			viewport.size = dimensions
 			for orders in [0, 1, 3]:
 				main.game.completed_orders = orders
@@ -360,7 +376,7 @@ func _test_home_entry() -> void:
 					main.game.discovered_stains.append("coffee")
 				main._render()
 				await _settle_ui()
-				for control in [main.task_dock, main.nav_row, main.task_actions.get_node("HomeStart")]:
+				for control in [main.task_dock, main.nav_row, main.task_actions.find_child("HomeStart", true, false)]:
 					var bounds: Rect2 = control.get_global_rect()
 					_expect(bounds.position.x >= 0 and bounds.position.y >= 0 and bounds.end.x <= dimensions.x + 1 and bounds.end.y <= dimensions.y + 1, "Home controls must fit %s in %s: %s" % [dimensions, language, bounds])
 				var scene_bounds: Rect2 = main.content.get_node("HomeRoom").get_global_rect()
@@ -370,6 +386,12 @@ func _test_home_entry() -> void:
 	main.nav_buttons.closet.pressed.emit()
 	await create_timer(0.4).timeout
 	_expect(main.active_view == "closet", "Unlocked lobby shortcut must open its room")
+	main.active_view = "home"
+	main.settings.reduced_motion = true
+	main.care_motion.duration_scale = 0.65
+	main._render()
+	await _settle_ui()
+	_expect(not main.content.get_node("HomeRoom").motion_enabled and main.care_motion.duration_scale < 1.0, "Reduced motion must stop ambient room loops and shorten task motion")
 	Localization.set_language("tr")
 	viewport.queue_free()
 	await process_frame
@@ -460,7 +482,7 @@ func _test_focused_care_flow() -> void:
 		await _settle_ui()
 	_expect(main.game.phase == GameState.PHASE_DELIVERY and main.game.last_delivery_accepted, "The simplified controls must complete a paid first order")
 	# Exercise actual Control bounds, not just the layout metrics helper.
-	for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(768, 1024), Vector2i(844, 390), Vector2i(1366, 768)]:
+	for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(412, 915), Vector2i(600, 960), Vector2i(768, 1024), Vector2i(820, 1180), Vector2i(844, 390), Vector2i(960, 600), Vector2i(1024, 768), Vector2i(1366, 1024)]:
 		viewport.size = dimensions
 		await _settle_ui()
 		for phase in ["feel", "formula", "prepare", "sort", "wash", "dry", "fold", "delivery"]:
@@ -943,13 +965,14 @@ func _test_localization_and_settings() -> void:
 	settings.path = settings_path
 	settings.language = "en"
 	settings.sound_enabled = false
+	settings.reduced_motion = true
 	settings.notifications_enabled = false
 	settings.dev_fast_wash = true
 	_expect(settings.save_to_disk(), "Settings should save")
 	var restored := AppSettings.new()
 	restored.path = settings_path
 	restored.load_from_disk()
-	_expect(restored.language == "en" and not restored.sound_enabled and restored.haptics_enabled and not restored.notifications_enabled, "Settings should round-trip")
+	_expect(restored.language == "en" and not restored.sound_enabled and restored.haptics_enabled and restored.reduced_motion and not restored.notifications_enabled, "Settings should round-trip")
 	_expect(restored.dev_fast_wash and not restored.dev_skip_ads, "Developer boosts should round-trip")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
 
@@ -1032,6 +1055,7 @@ func _test_store_ads_and_settings_ui() -> void:
 	root.add_child(viewport)
 	var main: Control = load("res://scenes/Main.tscn").instantiate()
 	main.preview_mode = true
+	main.dev_tools_enabled = true
 	viewport.add_child(main)
 	main.runtime_timer.stop()
 	main.active_view = "game"
@@ -1175,8 +1199,9 @@ func _find_button(node: Node, prefix: String) -> Button:
 	return null
 
 func _settle_view_swap() -> void:
-	# View swaps fade out before rendering the new view.
-	for _frame in range(40):
+	# View swaps fade out before rendering the new view. The living-workshop
+	# motion profile gives the paper surfaces a slightly heavier settle.
+	for _frame in range(80):
 		await process_frame
 
 func _test_orders_and_difficulty() -> void:
@@ -1479,6 +1504,18 @@ func _test_reference_design() -> void:
 		if file_name.ends_with(".svg"):
 			var texture: Texture2D = load("res://assets/reference/" + file_name)
 			_expect(texture != null and texture.get_width() > 0, "Reference SVG must import: " + file_name)
+	for art_path in [
+		"res://assets/art/home/atelier_room_portrait_v01.png",
+		"res://assets/art/home/atelier_room_base_v01.png",
+		"res://assets/art/home/washer_v01.png",
+		"res://assets/art/home/folding_table_v01.png",
+		"res://assets/art/home/foreground_plant_v01.png",
+		"res://assets/art/home/cat_cushion_v01.png",
+		"res://assets/art/ui/torn_paper_wide_v01.png",
+		"res://assets/art/ui/torn_paper_nav_v01.png",
+	]:
+		var art_texture: Texture2D = load(art_path)
+		_expect(art_texture != null and art_texture.get_width() > 0, "Approved home art must import: " + art_path)
 	main.active_view = "closet"
 	main._render()
 	await _settle_ui()

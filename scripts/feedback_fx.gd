@@ -1,6 +1,7 @@
 class_name LaundryFeedbackFX
 extends Node
 
+const Design = preload("res://scripts/design_tokens.gd")
 const SAMPLE_RATE := 22050
 
 var sound_enabled := true
@@ -34,17 +35,17 @@ func _animate_target(target: Control, success: bool) -> void:
 	target.modulate = Color.WHITE
 	var tween := target.create_tween()
 	if success:
-		target.modulate = Color("#dff0c9")
-		tween.tween_property(target, "modulate", Color.WHITE, 0.28)
+		target.modulate = Design.SAGE_LIGHT
+		tween.tween_property(target, "modulate", Color.WHITE, Design.MOTION_STANDARD)
 	else:
-		tween.tween_property(target, "rotation", -0.018, 0.045)
-		tween.tween_property(target, "rotation", 0.018, 0.07)
-		tween.tween_property(target, "rotation", 0.0, 0.045)
+		tween.tween_property(target, "rotation", -0.018, Design.MOTION_QUICK * 0.34)
+		tween.tween_property(target, "rotation", 0.018, Design.MOTION_QUICK * 0.5)
+		tween.tween_property(target, "rotation", 0.0, Design.MOTION_QUICK * 0.34)
 
 func _spawn_confetti(host: Control) -> void:
 	if not is_instance_valid(host):
 		return
-	var colors := [Color("#e5a936"), Color("#d98f8b"), Color("#8fc9b5"), Color("#7fa4c1"), Color("#f4df9c")]
+	var colors := [Design.GOLD, Design.RED.lightened(0.12), Design.GREEN.lightened(0.18), Design.WINDOW_SKY.darkened(0.12), Design.HONEY_LIGHT]
 	var viewport_size := host.get_viewport_rect().size
 	var random := RandomNumberGenerator.new()
 	random.seed = 1847
@@ -77,4 +78,3 @@ static func build_tone(frequency: float, duration: float, volume: float) -> Audi
 	stream.stereo = false
 	stream.data = bytes
 	return stream
-

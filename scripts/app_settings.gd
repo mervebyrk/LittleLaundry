@@ -11,6 +11,7 @@ var path := SETTINGS_PATH
 var language := "tr"
 var sound_enabled := true
 var haptics_enabled := true
+var reduced_motion := false
 var notifications_enabled := true
 # Developer-area boosts; only applied in debug builds.
 var dev_fast_wash := false
@@ -33,6 +34,7 @@ func load_from_disk() -> void:
 		language = saved_language
 	sound_enabled = bool(config.get_value("feedback", "sound", sound_enabled))
 	haptics_enabled = bool(config.get_value("feedback", "haptics", haptics_enabled))
+	reduced_motion = bool(config.get_value("visual", "reduced_motion", reduced_motion))
 	notifications_enabled = bool(config.get_value("notifications", "enabled", notifications_enabled))
 	dev_fast_wash = bool(config.get_value("dev", "fast_wash", dev_fast_wash))
 	dev_skip_ads = bool(config.get_value("dev", "skip_ads", dev_skip_ads))
@@ -45,6 +47,7 @@ func save_to_disk() -> bool:
 	config.set_value("general", "language", language)
 	config.set_value("feedback", "sound", sound_enabled)
 	config.set_value("feedback", "haptics", haptics_enabled)
+	config.set_value("visual", "reduced_motion", reduced_motion)
 	config.set_value("notifications", "enabled", notifications_enabled)
 	config.set_value("dev", "fast_wash", dev_fast_wash)
 	config.set_value("dev", "skip_ads", dev_skip_ads)

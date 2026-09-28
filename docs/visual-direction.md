@@ -1,5 +1,7 @@
 # Little Laundry görsel yönü
 
+> Bu belge mevcut uygulamanın tarihsel yönünü ve varlık envanterini korur. Yeni tasarım kararlarının bağlayıcı kaynakları [tasarım yenileme yol haritası](design-roadmap.md), [tasarım sistemi](design-system.md) ve [görsel üretim prompt standardıdır](asset-prompt-guide.md).
+
 ## Tipografi
 
 Arayüz ailesi, ilk HTML tasarımında da kullanılan Nunito'dur. Latin Extended kapsamı Türkçe karakterleri destekler. Gövde metni 14–15 px, yardımcı metin 12–13 px, o anki işin başlığı 22 px ve karşılama başlığı 30 px kullanır. Düğmeler kısa ve cümle düzenindedir: “Başla”, “Lekeye uygula”, “Sola katla”.

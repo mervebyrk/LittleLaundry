@@ -38,6 +38,8 @@ Meta ilerleme de kullanılabilir durumdadır:
 
 Oyunun tüm güncel kuralları ve yapısı `docs/game-rules.md` belgesinde toplanır. Sistemin nasıl çalıştığını (sipariş durum makinesi, makine kiralama, ekonomi akışı, kod mimarisi) şemalarla anlatan ekip kılavuzu `docs/system-guide.md` belgesindedir. Ekonomi dengesi, etik gelir ilkeleri ve üretim entegrasyonu sınırları `docs/economy-and-liveops.md` belgesinde açıklanır.
 
+Tasarım yenilemesinin bağlayıcı sırası `docs/design-roadmap.md`, görsel ve responsive kuralları `docs/design-system.md`, üretilecek bütün bitmap varlıkların ortak prompt çerçevesi ise `docs/asset-prompt-guide.md` içindedir. Yeni ekran ve görsel çalışmaları bu üç kaynaktan ilerler.
+
 Geliştirme sürümünde (editörden çalıştırınca) ekranın sağ kenarında küçük bir **DEV** sekmesi görünür: altın ekleme, hızlı yıkama, reklam atlama, sınırsız can/ürün, aşamaya atlama ve ilerleme sıfırlama buradadır. Sekme oyun düzeninin dışında durur; geliştirici alanından gizlenir, Ayarlar → Geliştirici'den geri açılır. Yayın sürümünde bu alan yoktur.
 
 ## Responsive arayüz
@@ -45,7 +47,7 @@ Geliştirme sürümünde (editörden çalıştırınca) ekranın sağ kenarında
 Güncel vektör tasarım ve yeni detay sayfaları: [Ekran galerisi](docs/screen-gallery.md). Kıyafet, ürün, leke, sepet ve makine çizimleri ilk HTML tasarımından alınır; önceki suluboya seti arşivde korunur.
 
 - 320×568 küçük telefonlardan tablet ve yatay masaüstü pencerelerine kadar akışkan içerik genişliği
-- Tabletlerde okunabilirliği koruyan 680 px oynanış sütunu sınırı
+- Dikey tabletlerde 760 px okunabilir sütun; yatay tabletlerde sahne ve görev panelini kullanan 1180 px'e kadar iki bölgeli tuval
 - Kısa ekranlarda kaydırılabilir içerik ve sıkıştırılmış boşluklar
 - Mobil güvenli alan (çentik ve ana ekran göstergesi) payları
 - İlk tasarım tuvaline uygun pastel oda, sade ahşap zemin ve büyük kıyafet sahnesi
@@ -128,6 +130,8 @@ Gerçek render sürücüsüyle kayıt dosyasını değiştirmeden 390×844 ekran
 
 [Ovalama önizlemesi](docs/previews/rubbing.gif) · [Katlama ve rafa yerleştirme](docs/previews/folding.gif) · [Sepete düzenleme](docs/previews/sorting.gif)
 
+[Yaşayan atölye ortam hareketi](docs/previews/home-ambient.gif), pencere bitkileri, lamba ışığı ve çalışan makine için kullanılan yavaş arka plan hareketinin önizlemesidir.
+
 Animasyonlar mevcut kıyafet dokularından Godot içinde üretilir. `scripts/fold_cloth.gd` kıyafeti doku parçalarına ayırarak katlar; her katın şekli sonraki adımda korunur. `scripts/rub_surface.gd` parmak/fare hareketini gösterir ve her bırakışta tek işlem sayar. `scripts/care_motion.gd` aynı hareket sürerken tekrar işlem yapılmasını engeller. Oyun ilerlemesi hareket başında kaydedilir; ekran döndürülür veya uygulama arka plana alınırsa animasyon kayıtlı son duruma geçer.
 
 Gerçek oyun animasyonunun karelerini ve macOS'ta GIF önizlemesini üretmek için:
@@ -137,7 +141,7 @@ Gerçek oyun animasyonunun karelerini ve macOS'ta GIF önizlemesini üretmek iç
 swift tools/make_motion_gif.swift /tmp/laundry-fold-frames /tmp/laundry-fold.gif
 ```
 
-`--motion=rub` ve `--motion=sort` da desteklenir. Önizleme araçları oyuncunun kaydını değiştirmez.
+`--motion=rub`, `--motion=sort` ve `--motion=home` da desteklenir. Ana ekran gibi yavaş döngüler için GIF kare gecikmesi ayrıca verilebilir: `swift tools/make_motion_gif.swift /tmp/laundry-home-frames docs/previews/home-ambient.gif 0.16`. Önizleme araçları oyuncunun kaydını değiştirmez.
 
 ## Sonraki üretim adımları
 

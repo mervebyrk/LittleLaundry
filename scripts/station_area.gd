@@ -3,6 +3,7 @@ extends Control
 # Read-only scenery for the live work surface. Ownership is supplied by Main;
 # drawing never buys equipment, consumes stock or advances the order.
 const Fit = preload("res://scripts/fold_cloth.gd")
+const Design = preload("res://scripts/design_tokens.gd")
 var kind := "care"
 var capacity := 1
 var equipment: Array[String] = []
@@ -74,7 +75,7 @@ func _draw() -> void:
 		if equipment.has("stain_drawer"):
 			_box(Rect2(size.x * 0.23, size.y * 0.80, size.x * 0.48, size.y * 0.15), Color("#cfa67e"), 5, wood)
 			for x in [0.33, 0.60]:
-				draw_line(size * Vector2(x - 0.035, 0.87), size * Vector2(x + 0.035, 0.87), Color("#fffaf0"), 3, true)
+				draw_line(size * Vector2(x - 0.035, 0.87), size * Vector2(x + 0.035, 0.87), Design.PAPER, 3, true)
 		if equipment.has("magnifier_lamp"):
 			var tint := Color("#b1a7b8") if lamp_used else Color("#806a98")
 			draw_polyline(PackedVector2Array([size * Vector2(0.10, 0.70), size * Vector2(0.07, 0.49), size * Vector2(0.17, 0.34)]), tint, 5, true)
@@ -86,7 +87,7 @@ func _draw() -> void:
 
 func _draw_machine() -> void:
 	var area := Fit.fit_rect(Vector2(180, 210), Rect2(4, 4, maxf(1, size.x - 8), maxf(1, size.y - 8)))
-	_box(area, Color("#fffaf0"), 13, Color("#b9adc4"))
+	_box(area, Design.PAPER, 13, Color("#b9adc4"))
 	_box(Rect2(area.position + Vector2(8, 10), Vector2(area.size.x * 0.30, 7)), Color("#ded3e7"), 3)
 	draw_circle(area.position + Vector2(area.size.x - 15, 14), 4, Color("#5f9678") if running else Color("#b9adc4"), true, -1, true)
 	var center := area.position + area.size * Vector2(0.5, 0.59)

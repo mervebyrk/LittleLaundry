@@ -40,6 +40,21 @@ func _draw() -> void:
 			draw_colored_polygon(_star_points(c, s * 0.5, s * 0.21), color)
 		"heart":
 			draw_colored_polygon(_heart_points(c, s), color)
+		"leaf":
+			var stem_width := maxf(1.4, s * 0.08)
+			draw_line(c + Vector2(-0.28, 0.42) * s, c + Vector2(0.24, -0.4) * s, color, stem_width, true)
+			draw_colored_polygon(PackedVector2Array([
+				c + Vector2(-0.08, 0.03) * s,
+				c + Vector2(-0.44, -0.08) * s,
+				c + Vector2(-0.30, -0.34) * s,
+				c + Vector2(0.02, -0.10) * s,
+			]), color)
+			draw_colored_polygon(PackedVector2Array([
+				c + Vector2(0.08, -0.13) * s,
+				c + Vector2(0.16, -0.48) * s,
+				c + Vector2(0.43, -0.35) * s,
+				c + Vector2(0.25, -0.04) * s,
+			]), color)
 		"coin":
 			draw_circle(c, s * 0.48, color)
 			draw_arc(c, s * 0.31, 0.0, TAU, 28, color.darkened(0.28), maxf(1.2, s * 0.08), true)

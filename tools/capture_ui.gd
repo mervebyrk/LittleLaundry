@@ -75,11 +75,17 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 					for group in ["white", "colored"]:
 						main.game.select_wash_group(group)
 						main.game.run_wash_program(main.game.load_program(group))
-		elif preview in ["home-unlocked", "home-resume", "home-washing"]:
+		elif preview in ["home-unlocked", "home-equipped", "home-resume", "home-washing"]:
 			main.active_view = "home"
 			if preview == "home-unlocked":
 				main.game.completed_orders = 3
 				main.game.discovered_stains.append("coffee")
+			elif preview == "home-equipped":
+				main.game.completed_orders = 3
+				main.game.coins = 2070
+				main.game.discovered_stains.append("coffee")
+				main.game.equipment.append("cat_cushion")
+				main.game.phase = "formula"
 			elif preview == "home-resume":
 				main.game.phase = "fold"
 				main.game.fold_step = 1
@@ -237,6 +243,9 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 		for _frame in range(4):
 			await process_frame
 	print("UI bounds: viewport=", viewport.size, " shell=", main.root_layout.get_global_rect(), " dock=", main.task_dock.get_global_rect())
+	var home_room: Control = main.content.get_node_or_null("HomeRoom")
+	if home_room != null:
+		print("Home bounds: room=", home_room.get_global_rect(), " scroll=", main.content.get_parent().get_global_rect())
 	var image := viewport.get_texture().get_image()
 	if image == null:
 		push_error("UI capture needs a display-backed renderer; do not run this tool with --headless")
