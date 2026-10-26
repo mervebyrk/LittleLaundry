@@ -23,7 +23,7 @@ func setup(path: String) -> bool:
 		_pending_path = path
 		return true
 	_pending_path = ""
-	var packed := load(path) as PackedScene
+	var packed := ResourceLoader.load(path, "PackedScene") as PackedScene
 	if packed == null:
 		return false
 	if _viewport != null:
@@ -57,7 +57,10 @@ func setup(path: String) -> bool:
 	_camera.near = 0.01
 	_camera.far = 20.0
 	world.add_child(_camera)
-	_camera.look_at_from_position(Vector3(0, 0.16, 3), Vector3.ZERO)
+	# Keep the camera independent from the imported asset.  Review GLBs have
+	# different authored axes and tiny real-world dimensions.
+	_camera.position = Vector3(0, 0.08, 3.0)
+	_camera.look_at(Vector3(0, 0.08, 0), Vector3.UP)
 	_camera.current = true
 	for spec in [Vector3(-35, -25, 0), Vector3(-20, 145, 0)]:
 		var light := DirectionalLight3D.new()
@@ -80,6 +83,8 @@ func setup(path: String) -> bool:
 	for bound in bounds.slice(1):
 		model_bounds = model_bounds.merge(bound)
 	var longest := maxf(model_bounds.size.x, maxf(model_bounds.size.y, model_bounds.size.z))
+	# Normalize from the actual mesh bounds; never use a guessed per-product
+	# scale. This keeps every approved package centered and readable.
 	var factor := 1.0 / maxf(longest, 0.001)
 	_normalized_size = model_bounds.size * factor
 	normalized.scale = Vector3.ONE * factor
@@ -88,7 +93,7 @@ func setup(path: String) -> bool:
 	_yaw = 0.0
 	if not resized.is_connected(_refresh):
 		resized.connect(_refresh)
-	_refresh()
+	_refresh.call_deferred()
 	return true
 
 func _collect_bounds(node: Node, parent_transform: Transform3D, bounds: Array[AABB]) -> void:
@@ -104,9 +109,10 @@ func _refresh() -> void:
 	if _viewport == null:
 		return
 	# Fit the normalized bounding sphere in both narrow and wide panels.
-	var aspect := maxf(size.x, 1.0) / maxf(size.y, 1.0)
+	var panel_size := Vector2(maxf(size.x, 1.0), maxf(size.y, 1.0))
+	var aspect := panel_size.x / panel_size.y
 	var rotated := Transform3D(_orbit.basis, Vector3.ZERO) * AABB(-_normalized_size * 0.5, _normalized_size)
-	_camera.size = maxf(0.5, maxf(rotated.size.y, rotated.size.x / aspect) * 1.25)
+	_camera.size = maxf(0.5, maxf(rotated.size.y, rotated.size.x / aspect) * 1.34)
 	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 
 func rotate_product(delta: Vector2) -> void:

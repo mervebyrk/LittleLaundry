@@ -5,6 +5,7 @@ extends Control
 const Fit = preload("res://scripts/fold_cloth.gd")
 const Design = preload("res://scripts/design_tokens.gd")
 var kind := "care"
+var mobile_surface := false
 var capacity := 1
 var equipment: Array[String] = []
 var completed: Array[Texture2D] = []
@@ -24,11 +25,11 @@ func _process(_delta: float) -> void:
 
 func _layout() -> void:
 	if is_instance_valid(garment):
-		garment.position = size * Vector2(0.18, 0.02)
-		garment.size = size * Vector2(0.64, 0.72)
+		garment.position = Vector2(18, 12) if mobile_surface else size * Vector2(0.18, 0.02)
+		garment.size = size - Vector2(36, 24) if mobile_surface else size * Vector2(0.64, 0.72)
 	if is_instance_valid(lamp_target):
-		lamp_target.position = Vector2(0, size.y * 0.22)
-		lamp_target.size = Vector2(maxf(44, size.x * 0.24), maxf(44, size.y * 0.52))
+		lamp_target.position = Vector2(4, 4) if mobile_surface else Vector2(0, size.y * 0.22)
+		lamp_target.size = Vector2(48, 48) if mobile_surface else Vector2(maxf(44, size.x * 0.24), maxf(44, size.y * 0.52))
 	queue_redraw()
 
 func slot_rect(index: int) -> Rect2:
@@ -44,6 +45,13 @@ func _box(rect: Rect2, color: Color, radius := 6, edge := Color.TRANSPARENT) -> 
 	draw_style_box(style, rect)
 
 func _draw() -> void:
+	if mobile_surface:
+		_box(Rect2(Vector2.ZERO, size), Color("#e9eedf"), 24, Design.TILE_EDGE)
+		if equipment.has("magnifier_lamp"):
+			draw_circle(Vector2(28, 28), 20, Design.HONEY_LIGHT if not lamp_used else Design.CREAM)
+			draw_arc(Vector2(26, 26), 7, 0, TAU, 20, Design.GREEN_DARK, 2, true)
+			draw_line(Vector2(31, 31), Vector2(37, 37), Design.GREEN_DARK, 2, true)
+		return
 	if kind == "machine":
 		_draw_machine()
 		return

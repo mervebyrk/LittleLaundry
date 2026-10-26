@@ -1,6 +1,7 @@
 extends SceneTree
 
 var capture_product := "glycerin"
+var capture_3d := false
 
 # Captures the current main screen for quick visual regression review.
 # Usage: Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --size=390x844 --lang=en
@@ -16,6 +17,8 @@ func _capture() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--output="):
 			output_path = argument.trim_prefix("--output=")
+		elif argument == "--3d":
+			capture_3d = true
 		elif argument.begins_with("--product="):
 			capture_product = argument.trim_prefix("--product=")
 		elif argument.begins_with("--lang="):
@@ -127,8 +130,16 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			main.game.apply_formula()
 		elif preview == "empty":
 			main.game.stock.glycerin = 0
-		elif preview == "products":
+		elif preview in ["products", "product-picker", "care-result"]:
 			main.game.completed_orders = 3
+			if preview == "care-result":
+				while main.game.stain_step < main.GameState.STAIN_COMPLETE:
+					var current: Dictionary = main.game.current_stain()
+					if main.game.stain_step in [main.GameState.STAIN_PRODUCT_ONE, main.GameState.STAIN_PRODUCT_TWO]:
+						main.game.toggle_product(current.product_one if main.game.stain_step == main.GameState.STAIN_PRODUCT_ONE else current.product_two)
+						main.game.apply_formula()
+					else:
+						main.game.perform_stain_action(current.action_one if main.game.stain_step == main.GameState.STAIN_ACTION_ONE else current.action_two)
 		elif preview in ["program", "waiting"]:
 			main.game.phase = "wash"
 			main.game.select_wash_group("white")
@@ -158,6 +169,7 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			if preview == "product-detail":
 				main.active_view = "closet"
 				main.selected_closet_product = capture_product if main.GameState.PRODUCTS.has(capture_product) else "glycerin"
+				main.product_preview_3d = capture_3d
 			elif preview == "stain-detail":
 				main.active_view = "atlas"
 				main.selected_book_stain = "coffee"
@@ -221,6 +233,10 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 	main._render()
 	for _frame in range(24):
 		await process_frame
+	if preview == "product-picker":
+		main._open_product_sheet()
+		main._select_sheet_product(main.game.current_stain().product_one)
+		for frame in range(20): await process_frame
 	if preview.begins_with("demo"):
 		# "demo@1.4" samples the film 1.4 seconds in.
 		var moment := float(preview.get_slice("@", 1)) if preview.contains("@") else 1.2

@@ -52,7 +52,16 @@ func _run() -> void:
 	main.selected_closet_product = "glycerin"
 	main._render()
 	await process_frame
-	check(main.find_child("Product3DViewer", true, false) != null, "Dolap product detail must use the 3D viewer")
+	var approved: TextureRect = main.find_child("ProductApprovedRender", true, false)
+	check(approved != null and approved.texture.resource_path == Registry.thumbnail_path("glycerin"), "Detail must show the approved render rather than legacy SVG")
+	var toggle: Button = main.find_child("Product3DMode", true, false)
+	toggle.pressed.emit()
+	for frame in range(3):
+		await process_frame
+	check(main.find_child("Product3DViewer", true, false) != null, "3D mode must open the actual GLB viewer")
+	var detail_visual: Control = main._product_model_view("lemon")
+	check(detail_visual is Viewer, "Catalog 3D mode must not fall back to legacy art")
+	detail_visual.free()
 	check(main._product_icon("lemon").resource_path == Registry.thumbnail_path("lemon"), "Gameplay icons must use the approved render")
 	main.queue_free()
 	await process_frame

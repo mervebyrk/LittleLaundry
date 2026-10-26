@@ -53,27 +53,7 @@ static func home_floor_at(viewport_size: Vector2, screen_x: float) -> float:
 	return rect.position.y + rect.size.y * (edge_y + 0.012)
 
 func _draw() -> void:
-	if room == "home":
-		var layout := home_art_layout(size)
-		draw_texture_rect(layout.texture, layout.rect, false)
-		# A light mauve veil keeps runtime text and status controls readable while
-		# preserving the room's sunlight and material detail.
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.26, 0.18, 0.28, 0.035))
-		return
-	var wall := Design.CANVAS_LAVENDER
-	if room == "dry":
-		wall = Design.CANVAS_COOL
-	elif room in ["feel", "formula", "prepare", "fold"]:
-		wall = Design.CANVAS_WARM
-	draw_rect(Rect2(Vector2.ZERO, size), wall)
-	var floor_y := size.y * 0.70
-	for x in range(18, int(size.x), 36):
-		for y in range(90, int(floor_y), 36):
-			draw_circle(Vector2(x, y), 1.3, Color(1, 1, 1, 0.42))
-	draw_rect(Rect2(0, floor_y, size.x, size.y - floor_y), Design.FLOOR)
-	draw_rect(Rect2(0, floor_y, size.x, 6), Design.FLOOR_EDGE)
-	for y in range(int(floor_y + 70), int(size.y), 72):
-		draw_line(Vector2(0, y), Vector2(size.x, y), Color(0.62, 0.43, 0.30, 0.12), 1.0)
-	# A soft spotlight instead of detailed furniture behind the controls.
-	for ring in range(10, 0, -1):
-		draw_circle(Vector2(size.x * 0.5, size.y * 0.36), minf(size.x * 0.46, size.y * 0.26) * ring / 10.0, Color(1, 1, 1, 0.025))
+	draw_rect(Rect2(Vector2.ZERO, size), Design.PAPER)
+	for x in range(3, int(size.x), 9):
+		for y in range(3, int(size.y), 9):
+			draw_circle(Vector2(x, y), 0.6, Color(0.72, 0.60, 0.46, 0.12))

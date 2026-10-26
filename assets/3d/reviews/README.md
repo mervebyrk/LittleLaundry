@@ -20,3 +20,7 @@ Referans: onaylanan `docs/design-v03/direction-c-pastel-product-family.png` ve g
 Talk pudrası onayı 2026-10-26 tarihinde kullanıcı tarafından `devam` ile kaydedildi. Tıbbi alkol yalnızca izole görsel inceleme varlığıdır; oyun entegrasyonu yapılmadı.
 
 Safra sabunu onayı 2026-10-26 tarihinde kullanıcı tarafından `devam` ile kaydedildi. Oksijenli ağartıcı v01 onayı 2026-10-26 tarihinde kullanıcı tarafından `devam` ile kaydedildi. Limon v02 onayı 2026-10-26 tarihinde kullanıcı tarafından `tamamdır` ile kaydedildi. Tüm ürünler izole görsel inceleme varlığıdır; oyun entegrasyonu yapılmadı.
+
+## Mekân tasarımı
+
+Çamaşır odası ve bakım/katlama/kurutma alanları: `room-v01/room-review-v01.blend`. Ana oda ve bakım kamerası renderları **reddedilmiş/yürürlükten kalkmış** yöndür; kullanıcı mobil uygulama oyun akışını istedi. Dosyalar korunur, runtime oda görünümüne uygulanmayacaktır.

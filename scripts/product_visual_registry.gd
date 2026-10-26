@@ -11,3 +11,7 @@ static func model_path(id: String) -> String:
 
 static func thumbnail_path(id: String) -> String:
 	return ICON_DIRECTORY + id + ".png" if id in PRODUCT_IDS else ""
+
+static func has_runtime_model(id: String) -> bool:
+	var path := model_path(id)
+	return not path.is_empty() and ResourceLoader.exists(path)

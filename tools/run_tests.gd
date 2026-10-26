@@ -323,12 +323,12 @@ func _test_main_scene_layout() -> void:
 	_expect(main.root_layout.size.y >= viewport_height * 0.8, "Game column should fill the screen height")
 	_expect(scroll.size.y >= 200.0, "Current screen content must get visible height")
 	_expect(main.active_view == "home" and not main.back_button.visible, "The app should open on the resumable home screen")
-	_expect(main.task_dock.visible and main.task_actions.find_child("HomeStart", true, false) != null, "Home must keep its start action in the fixed task area")
+	_expect(not main.task_dock.visible and main.find_child("HomeStart", true, false) != null, "Home must keep its start action in the approved active-order hero")
 	main._finish_view_swap("game")
 	for _frame in range(3):
 		await process_frame
 	_expect(main.active_view == "game" and main.back_button.visible and main.journey_row.visible, "Continue should enter gameplay with a visible route back home")
-	_expect(not main.nav_row.visible, "Room navigation must not compete with the current care decision")
+	_expect(main.nav_row.visible and not main.nav_buttons.room.visible, "Compact mobile tabs should retain the order without a room showroom")
 	main.queue_free()
 
 func _test_home_entry() -> void:
@@ -342,14 +342,15 @@ func _test_home_entry() -> void:
 	main.runtime_timer.stop()
 	await _settle_ui()
 	_expect(main.active_view == "home" and main.current_art == null, "Startup must show a lobby, never an active garment")
-	_expect(main.content.has_node("HomeRoom") and not main.journey_row.visible, "The lobby must show the room without gameplay step indicators")
-	_expect((main.task_actions.find_child("HomeStart", true, false) as Button).text == "Oynamaya başla", "First entry needs an explicit play action")
-	for view_id in ["atlas", "closet", "room"]:
-		_expect(main.nav_buttons[view_id].visible and main.nav_buttons[view_id].disabled, "Future room %s must be visible but locked" % view_id)
+	_expect(main.content.has_node("MobileHomeHero") and not main.journey_row.visible, "The lobby must show the approved mobile hero without gameplay step indicators")
+	_expect((main.find_child("HomeStart", true, false) as Button).text == "Oynamaya başla", "First entry needs an explicit play action")
+	for view_id in ["atlas", "closet"]:
+		_expect(main.nav_buttons[view_id].visible and main.nav_buttons[view_id].disabled, "Future mobile tab %s must be visible but locked" % view_id)
+	_expect((main.find_child("HomeAccess_room", true, false) as Button).disabled, "Room upgrades must remain progression locked")
 	main._set_active_view("room")
 	_expect(main.active_view == "home" and not main.view_transitioning, "Locked room must not bypass progression")
 	var before: Dictionary = SaveData.to_dictionary(main.game)
-	(main.task_actions.find_child("HomeStart", true, false) as Button).pressed.emit()
+	(main.find_child("HomeStart", true, false) as Button).pressed.emit()
 	await create_timer(0.4).timeout
 	await _settle_ui()
 	_expect(main.active_view == "game" and main.current_art != null, "Play must reveal the real care screen")
@@ -359,8 +360,8 @@ func _test_home_entry() -> void:
 	main.back_button.pressed.emit()
 	await create_timer(0.4).timeout
 	await _settle_ui()
-	_expect(main.current_art == null and (main.task_actions.find_child("HomeStart", true, false) as Button).text == "Devam et", "Returning mid-fold must restore the garment-free resume lobby")
-	(main.task_actions.find_child("HomeStart", true, false) as Button).pressed.emit()
+	_expect(main.current_art == null and (main.find_child("HomeStart", true, false) as Button).text == "Devam et", "Returning mid-fold must restore the garment-free resume lobby")
+	(main.find_child("HomeStart", true, false) as Button).pressed.emit()
 	await create_timer(0.4).timeout
 	await _settle_ui()
 	_expect(main.game.phase == "fold" and main.game.fold_step == 1, "Resume must preserve the exact fold step")
@@ -376,16 +377,11 @@ func _test_home_entry() -> void:
 					main.game.discovered_stains.append("coffee")
 				main._render()
 				await _settle_ui()
-				for control in [main.task_dock, main.nav_row, main.task_actions.find_child("HomeStart", true, false)]:
+				for control in [main.nav_row, main.find_child("HomeStart", true, false)]:
 					var bounds: Rect2 = control.get_global_rect()
 					_expect(bounds.position.x >= 0 and bounds.position.y >= 0 and bounds.end.x <= dimensions.x + 1 and bounds.end.y <= dimensions.y + 1, "Home controls must fit %s in %s: %s" % [dimensions, language, bounds])
-				var scene_bounds: Rect2 = main.content.get_node("HomeRoom").get_global_rect()
-				var scene_area: Rect2 = main.content.get_parent().get_global_rect()
-				_expect(scene_bounds.position.y >= scene_area.position.y - 1 and scene_bounds.end.y <= scene_area.end.y + 1, "Home illustration must be fully visible without scrolling at %s in %s" % [dimensions, language])
-				var room = main.content.get_node("HomeRoom")
-				for anchor_x in [0.07, 0.31, 0.68, 0.92]:
-					var contact_y: float = room.prop_floor_y(anchor_x) + scene_bounds.position.y
-					_expect(contact_y > main.home_title_card.get_global_rect().end.y and contact_y < main.nav_row.get_global_rect().position.y, "Home prop feet must stay below the title and above navigation at %s" % dimensions)
+				var hero_bounds: Rect2 = main.content.get_node("MobileHomeHero").get_global_rect()
+				_expect(hero_bounds.position.x >= 0 and hero_bounds.end.x <= dimensions.x + 1, "Mobile hero must fit the content width at %s" % dimensions)
 				_expect(main.nav_buttons.room.disabled == (orders < 2), "Room link must follow unlock progress")
 	main.nav_buttons.closet.pressed.emit()
 	await create_timer(0.4).timeout
@@ -395,7 +391,7 @@ func _test_home_entry() -> void:
 	main.care_motion.duration_scale = 0.65
 	main._render()
 	await _settle_ui()
-	_expect(not main.content.get_node("HomeRoom").motion_enabled and main.care_motion.duration_scale < 1.0, "Reduced motion must stop ambient room loops and shorten task motion")
+	_expect(main.content.has_node("MobileHomeHero") and main.care_motion.duration_scale < 1.0, "Reduced motion must retain the mobile lobby and shorten task motion")
 	Localization.set_language("tr")
 	viewport.queue_free()
 	await process_frame
