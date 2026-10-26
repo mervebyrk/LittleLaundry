@@ -1,5 +1,7 @@
 extends SceneTree
 
+var capture_product := "glycerin"
+
 # Captures the current main screen for quick visual regression review.
 # Usage: Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --size=390x844 --lang=en
 
@@ -14,6 +16,8 @@ func _capture() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--output="):
 			output_path = argument.trim_prefix("--output=")
+		elif argument.begins_with("--product="):
+			capture_product = argument.trim_prefix("--product=")
 		elif argument.begins_with("--lang="):
 			language = argument.trim_prefix("--lang=")
 		elif argument.begins_with("--screen="):
@@ -153,7 +157,7 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 			main.active_view = preview
 			if preview == "product-detail":
 				main.active_view = "closet"
-				main.selected_closet_product = "glycerin"
+				main.selected_closet_product = capture_product if main.GameState.PRODUCTS.has(capture_product) else "glycerin"
 			elif preview == "stain-detail":
 				main.active_view = "atlas"
 				main.selected_book_stain = "coffee"

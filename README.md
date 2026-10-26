@@ -145,8 +145,10 @@ swift tools/make_motion_gif.swift /tmp/laundry-fold-frames /tmp/laundry-fold.gif
 
 ## Sonraki üretim adımları
 
-- Ürün seçim ikonlarını ayrı şeffaf görsellerle geliştirmek
+- Mobil cihazda 3B ürünlerin malzeme ve performans ince ayarı
 - Kumaşa özgü ek sesler ve dokunsal geri bildirimleri zenginleştirmek
 - Çoklu sipariş kuyruğunu kurutma ve katlama istasyonu kapasitesine bağlamak
 - Test modundaki mağaza, reklam ve bildirim sistemlerine gerçek eklentileri bağlamak (bkz. `docs/economy-and-liveops.md`)
 - Mobil export profilleri
+
+Onaylı on ürünün ilk oyun entegrasyonu tamamlandı: Dolap detayında döndürülebilir 3B modeller, ürün seçiminde/mağazada/tariflerde saydam ikonlar ve ayrı ürün kataloğu kullanılır. Yapı, yeniden üretim komutları ve gerçek oyun önizlemeleri: [3B ürün entegrasyonu](docs/3d-product-integration.md).

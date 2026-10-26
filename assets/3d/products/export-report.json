@@ -1,0 +1,62 @@
+[
+  {
+    "id": "liquid_soap",
+    "source": "soap-v02/soap-review-v02.blend",
+    "triangles": 62740,
+    "bytes": 1993436
+  },
+  {
+    "id": "salt",
+    "source": "salt-v02/salt-review-v02.blend",
+    "triangles": 84034,
+    "bytes": 3533504
+  },
+  {
+    "id": "vinegar",
+    "source": "vinegar-v02/vinegar-review-v02.blend",
+    "triangles": 39036,
+    "bytes": 1550248
+  },
+  {
+    "id": "baking_soda",
+    "source": "baking-soda-v01/baking-soda-review-v01.blend",
+    "triangles": 13092,
+    "bytes": 682656
+  },
+  {
+    "id": "talc",
+    "source": "talc-v01/talc-review-v01.blend",
+    "triangles": 16048,
+    "bytes": 830396
+  },
+  {
+    "id": "alcohol",
+    "source": "alcohol-v02/alcohol-review-v02.blend",
+    "triangles": 51385,
+    "bytes": 1582340
+  },
+  {
+    "id": "gall_soap",
+    "source": "gall-soap-v01/gall-soap-review-v01.blend",
+    "triangles": 7719,
+    "bytes": 409892
+  },
+  {
+    "id": "glycerin",
+    "source": "glycerin-v01/glycerin-review-v01.blend",
+    "triangles": 52763,
+    "bytes": 1628232
+  },
+  {
+    "id": "oxygen_bleach",
+    "source": "oxygen-bleach-v01/oxygen-bleach-review-v01.blend",
+    "triangles": 50477,
+    "bytes": 1563212
+  },
+  {
+    "id": "lemon",
+    "source": "lemon-v02/lemon-review-v02.blend",
+    "triangles": 65838,
+    "bytes": 2877380
+  }
+]

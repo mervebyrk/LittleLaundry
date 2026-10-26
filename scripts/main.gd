@@ -16,6 +16,8 @@ const NotificationService = preload("res://scripts/notification_service.gd")
 const DevTools = preload("res://scripts/dev_tools.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
 const UiIcon = preload("res://scripts/ui_icon.gd")
+const ProductVisualRegistry = preload("res://scripts/product_visual_registry.gd")
+const ProductViewer = preload("res://scripts/product_viewer.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
 const HomeRoom = preload("res://scripts/home_room.gd")
 const StationArea = preload("res://scripts/station_area.gd")
@@ -572,6 +574,17 @@ func _render() -> void:
 	var top_bar := hearts_pill.get_parent()
 	var portrait_home := active_view == "home" and get_viewport_rect().size.x <= get_viewport_rect().size.y
 	top_bar.move_child(hearts_pill, 0 if portrait_home else 2)
+	# Taller status controls match the approved portrait mockup; compact and
+	# landscape screens retain the space-saving shell used by gameplay.
+	top_bar.custom_minimum_size.y = 72 if portrait_home and get_viewport_rect().size.y >= 720.0 else 0
+	# A short landscape home needs the foreground floor above the navigation.
+	# Keep the safe-area inset, but avoid the desktop-width bottom gutter here.
+	var shell_layout: Dictionary = Responsive.metrics(get_viewport_rect().size)
+	var shell_safe: Dictionary = Responsive.mobile_safe_insets(get_viewport_rect().size)
+	var home_bottom_gutter := 8 if active_view == "home" and shell_layout.wide and shell_layout.compact_height else roundi(shell_layout.gutter)
+	var bottom_margin := home_bottom_gutter + roundi(shell_safe.bottom)
+	if shell_margin.get_theme_constant("margin_bottom") != bottom_margin:
+		shell_margin.add_theme_constant_override("margin_bottom", bottom_margin)
 	back_button.visible = active_view != "home"
 	back_button.tooltip_text = tr("Çamaşırhaneye dön")
 	settings_button.visible = active_view == "home"
@@ -835,7 +848,7 @@ func _render_home() -> void:
 	elif short_portrait:
 		room.custom_minimum_size.y = 210
 	else:
-		room.custom_minimum_size.y = clampf(viewport_size.y * 0.44, 300.0, 350.0)
+		room.custom_minimum_size.y = clampf(viewport_size.y * 0.355, 280.0, 350.0)
 	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room.washing = game.phase == GameState.PHASE_WASH and not game.wash_queue.jobs_for_order(game.completed_orders).is_empty()
 	room.cat_cushion = game.has_equipment("cat_cushion")
@@ -849,11 +862,15 @@ func _render_home() -> void:
 	home_title_card = title_card
 	title_card.name = "HomeTitleCard"
 	var short_wide: bool = compact and bool(layout.wide)
-	var title_width := clampf(layout.content_width * (0.64 if layout.wide else 0.43), 150.0 if not layout.wide else 300.0, 480.0 if layout.wide else 310.0)
+	var title_width := clampf(layout.content_width * (0.64 if layout.wide else 0.49), 150.0 if not layout.wide else 300.0, 480.0 if layout.wide else 310.0)
 	var floating_portrait_title := not bool(layout.wide) and not short_portrait
 	if floating_portrait_title:
-		title_card.position = Vector2((get_viewport_rect().size.x - title_width) * 0.5, 56)
-		title_card.size = Vector2(title_width, 130)
+		var safe: Dictionary = Responsive.mobile_safe_insets(viewport_size)
+		title_card.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		title_card.offset_left = -title_width * 0.5
+		title_card.offset_right = title_width * 0.5
+		title_card.offset_top = 112 + float(safe.top)
+		title_card.offset_bottom = 252 + float(safe.top)
 		title_card.z_index = 2
 		add_child(title_card)
 	else:
@@ -873,7 +890,7 @@ func _render_home() -> void:
 	title_card.add_child(title_stack)
 	# Restore the hierarchy of the approved first mock-up: the game name is the
 	# hero, while the room name and quiet tagline support it.
-	var brand := _small_label("Little Laundry" if layout.wide else "Little\nLaundry", 20 if short_wide else (24 if short_portrait else 28), TITLE_BG, true)
+	var brand := _small_label("Little Laundry" if layout.wide else "Little\nLaundry", 20 if short_wide else (24 if short_portrait else 34), TITLE_BG, true)
 	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	brand.add_theme_font_override("font", display_font)
 	brand.add_theme_constant_override("line_spacing", -8)
@@ -882,12 +899,12 @@ func _render_home() -> void:
 	greeting.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	greeting.add_theme_font_override("font", display_font)
 	title_stack.add_child(greeting)
-	if not short_portrait and not short_wide:
+	if layout.wide and not short_wide:
 		var subtitle := _small_label(tr("Biraz özen, biraz huzur."), 11, MUTED, false)
 		subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title_stack.add_child(subtitle)
 
-	task_dock.custom_minimum_size.y = 104 if compact and not layout.wide else (0 if layout.wide else (154 if layout.tablet else 120))
+	task_dock.custom_minimum_size.y = 104 if compact and not layout.wide else (0 if layout.wide else (164 if layout.tablet else 148))
 	task_dock.add_theme_stylebox_override("panel", _resume_paper_style(64 if not layout.wide else 42, 16, 10 if short_portrait else 14))
 	# One decision before play. No garment, care tools, route dots or tutorial wall.
 	var headline := tr("İlk sepetin hazır") if first else _home_headline()
@@ -896,47 +913,20 @@ func _render_home() -> void:
 		note = _home_timing_text()
 	var start_label := tr("Oynamaya başla") if first else (tr("Fişi aç") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et"))
 	var start: Button
-	if not layout.wide and not short_portrait:
-		# The approved portrait card reads left-to-right: botanical cue and status,
-		# then the single green action. This also removes excess card height.
-		var resume_row := HBoxContainer.new()
-		resume_row.add_theme_constant_override("separation", 10)
-		resume_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		task_actions.alignment = BoxContainer.ALIGNMENT_CENTER
-		task_actions.add_child(resume_row)
-		# The branch grows with the card width. Reserve that visual footprint from
-		# medium phones upward so live copy never crosses the leaves.
-		var branch_clearance := clampf((float(layout.content_width) - 358.0) * 0.30, 0.0, 62.0)
-		if branch_clearance > 0.0:
-			var botanical_clearance := Control.new()
-			botanical_clearance.custom_minimum_size.x = branch_clearance
-			botanical_clearance.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			resume_row.add_child(botanical_clearance)
-		var copy := VBoxContainer.new()
-		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		copy.alignment = BoxContainer.ALIGNMENT_CENTER
-		copy.add_theme_constant_override("separation", 2)
-		var heading := _wrapping_label(headline, 15, TITLE_BG)
-		heading.add_theme_font_override("font", bold_font)
-		copy.add_child(heading)
-		var status := _wrapping_label(note, 11, MUTED)
-		copy.add_child(status)
-		resume_row.add_child(copy)
-		start = _button(start_label, APPLY_GREEN, Color.WHITE)
-		start.custom_minimum_size = Vector2(220 if layout.tablet else 118, 80 if layout.tablet else 68)
-		start.size_flags_vertical = Control.SIZE_SHRINK_END
-		start.add_theme_font_size_override("font_size", 15)
-		start.pressed.connect(_set_active_view.bind("game"))
-		resume_row.add_child(start)
-	else:
-		task_actions.add_child(_small_label(headline, 18, TITLE_BG, true))
-		# The smallest portrait class reserves this row for the actual room artwork;
-		# the headline plus primary action already communicates the next step.
-		if not short_portrait:
-			var instruction := _wrapping_label(note, 13, MUTED)
-			instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			task_actions.add_child(instruction)
-		start = _primary(start_label, _set_active_view.bind("game"))
+	# The approved portrait mockup stacks the headline above one broad action.
+	# Copy stays live and wraps in both languages; the botanical left margin is
+	# reserved by the paper style rather than overlapping the button text.
+	task_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	var heading := _wrapping_label(headline, 18 if compact else 20, TITLE_BG)
+	heading.add_theme_font_override("font", bold_font)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	task_actions.add_child(heading)
+	if not first and not short_portrait:
+		var status := _wrapping_label(note, 12, MUTED)
+		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		task_actions.add_child(status)
+	start = _primary(start_label, _set_active_view.bind("game"))
+	start.custom_minimum_size.y = 52 if compact else 76
 	start.name = "HomeStart"
 	# The approved home screen has one decision. The store remains available in
 	# the progression flow; duplicating it here made the resume card look broken.
@@ -2001,7 +1991,7 @@ func _render_closet() -> void:
 		_render_product_detail(selected_closet_product)
 		return
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = Responsive.product_columns(Responsive.metrics(get_viewport_rect().size).content_width)
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	content.add_child(grid)
@@ -2040,7 +2030,8 @@ func _render_product_detail(product_id: String) -> void:
 	var back := _button(tr("Tüm ürünler"), CARD)
 	back.pressed.connect(_select_closet_product.bind(""))
 	content.add_child(back)
-	_stage([], _art_layer(_product_icon(product_id), 110))
+	var visual := _product_visual(product_id)
+	_stage([], visual)
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, TILE_EDGE, 1, 16, 14))
 	content.add_child(card)
@@ -2065,6 +2056,18 @@ func _render_product_detail(product_id: String) -> void:
 		var book := _button(tr("Tarifleri gör"), CARD)
 		book.pressed.connect(_open_book_tab.bind("stains"))
 		stack.add_child(book)
+
+func _product_visual(product_id: String) -> Control:
+	var model_path := ProductVisualRegistry.model_path(product_id)
+	if not model_path.is_empty() and ResourceLoader.exists(model_path):
+		var viewer := ProductViewer.new()
+		viewer.name = "Product3DViewer"
+		if viewer.setup(model_path):
+			viewer.custom_minimum_size = Vector2(0, 220)
+			viewer.tooltip_text = tr("Çevirmek için sürükle")
+			return viewer
+		viewer.free()
+	return _art_layer(_product_icon(product_id), 110)
 
 func _unlocked_product_ids() -> Array[String]:
 	if game.completed_orders >= 3:
@@ -2484,7 +2487,7 @@ func _render_store() -> void:
 		content.add_child(back)
 	content.add_child(_section_title(tr("Temizlik ürünleri")))
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = Responsive.product_columns(Responsive.metrics(get_viewport_rect().size).content_width)
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	content.add_child(grid)
@@ -3275,6 +3278,11 @@ func _ignore_mouse(node: Node) -> void:
 		_ignore_mouse(child)
 
 func _product_icon(product_id: String) -> Texture2D:
+	var path := ProductVisualRegistry.thumbnail_path(product_id)
+	if not path.is_empty() and ResourceLoader.exists(path):
+		if not icon_cache.has(path):
+			icon_cache[path] = load(path)
+		return icon_cache[path]
 	return _reference_texture("product_" + product_id)
 
 func _basket_icon(group: String) -> Texture2D:

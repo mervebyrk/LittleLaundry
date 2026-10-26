@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Laundry — Ana ekran mockup v02</title>
+  <style>
+    :root { --ink:#51415f; --muted:#776b78; --paper:#fff9ed; --green:#5d9c7c; --green-dark:#42745d; --line:#ead8be; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:#eadfcf; color:var(--ink); font-family:Nunito, ui-sans-serif, system-ui, sans-serif; }
+    .mockup { width:min(100%, 390px); aspect-ratio:390 / 844; position:relative; overflow:hidden; border-radius:28px; background:#c6a49b; box-shadow:0 18px 50px #6e5a5235; isolation:isolate; }
+    .room { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-3; }
+    .layer { position:absolute; object-fit:contain; object-position:bottom center; transform-origin:bottom center; pointer-events:none; }
+    .washer { width:47%; height:57%; left:31.5%; bottom:4%; z-index:-1; }
+    .table { width:43%; height:42%; right:-1%; bottom:1%; z-index:0; }
+    .plant { width:45%; height:52%; left:-6%; bottom:0; z-index:1; }
+    .cushion { width:23%; height:20.5%; left:19.5%; bottom:0; z-index:0; }
+    .topbar { position:absolute; inset:20px 16px auto; display:flex; justify-content:space-between; align-items:center; z-index:3; }
+    .pill { background:var(--paper); border:2px solid #eddbb9; border-radius:999px; padding:8px 13px; font-weight:800; box-shadow:0 3px 0 #6b4f5330; }
+    .pill span { color:#c75b55; margin-right:4px; }
+    .coin span { color:#d09a2e; }
+    .title { position:absolute; top:10.5%; left:14%; width:72%; min-height:112px; padding:23px 18px 15px; text-align:center; background:url('../../assets/art/ui/title_paper_botanical_v02.png') center/100% 100% no-repeat; z-index:2; }
+    .title h1 { margin:0; font-family:Georgia, serif; font-size:clamp(25px,7vw,34px); line-height:.92; color:#5a4866; }
+    .title p { margin:10px 0 0; font-size:11px; letter-spacing:.04em; color:#806977; }
+    .resume { position:absolute; left:7%; right:7%; bottom:17.3%; min-height:93px; display:flex; align-items:center; gap:14px; padding:17px 14px 17px 22px; background:url('../../assets/art/ui/resume_paper_botanical_v02.png') center/100% 100% no-repeat; z-index:3; }
+    .resume-copy { flex:1; min-width:0; }
+    .eyebrow { margin:0 0 5px; font-size:12px; font-weight:800; color:var(--green-dark); }
+    .resume h2 { margin:0; font-size:18px; line-height:1.05; }
+    .resume p { margin:4px 0 0; font-size:11px; color:var(--muted); }
+    .primary { border:0; border-radius:15px; padding:15px 14px; background:var(--green); color:white; font:800 15px inherit; box-shadow:inset 0 -3px #42745d55; white-space:nowrap; }
+    .nav { position:absolute; left:5%; right:5%; bottom:3%; display:grid; grid-template-columns:repeat(3,1fr); gap:9px; z-index:4; }
+    .nav-card { min-height:93px; padding:8px 5px 7px; border:1px solid var(--line); border-radius:13px; background:url('../../assets/art/ui/torn_paper_nav_v01.png') center/100% 100% no-repeat; text-align:center; color:var(--ink); }
+    .nav-card img { width:46px; height:41px; object-fit:contain; display:block; margin:0 auto 1px; }
+    .nav-card strong { display:block; font-size:12px; }
+    .nav-card small { display:block; margin-top:3px; color:#8c7c83; font-size:9px; }
+    .lock { color:#76616c; margin-left:2px; }
+    .caption { max-width:650px; margin:18px 0 0; text-align:center; color:#6d5c66; font-size:13px; }
+    .frame { display:flex; flex-direction:column; align-items:center; }
+    @media (min-width:700px) { .mockup { width:min(390px, 42vh); } }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <section class="mockup" aria-label="Little Laundry ana ekran görsel mockupı">
+      <img class="room" src="../../assets/art/home/atelier_room_portrait_v01.png" alt="Sıcak atölye odası">
+      <img class="layer washer" src="../../assets/art/home/washer_v01.png" alt="">
+      <img class="layer table" src="../../assets/art/home/folding_table_v01.png" alt="">
+      <img class="layer plant" src="../../assets/art/home/foreground_plant_v01.png" alt="">
+      <img class="layer cushion" src="../../assets/art/home/cat_cushion_v01.png" alt="">
+      <div class="topbar"><div class="pill"><span>♥</span> 5/5</div><div class="pill coin"><span>●</span> 12&nbsp; ⚙</div></div>
+      <header class="title"><h1>Little<br>Laundry</h1><p>Çamaşırhanen — Biraz özen, biraz huzur.</p></header>
+      <section class="resume"><div class="resume-copy"><p class="eyebrow">İLK SEPETİN HAZIR</p><h2>Atölyeye hoş geldin</h2><p>Birlikte öğrenelim.</p></div><button class="primary">Oynamaya başla</button></section>
+      <nav class="nav" aria-label="Ana menü"><div class="nav-card"><img src="../../assets/art/home/nav_stain_book_v02.png" alt=""><strong>Leke kitabı <span class="lock">⌕</span></strong><small>Keşfet</small></div><div class="nav-card"><img src="../../assets/art/home/nav_cabinet_v02.png" alt=""><strong>Dolap <span class="lock">⌕</span></strong><small>2. siparişte</small></div><div class="nav-card"><img src="../../assets/art/home/nav_room_v02.png" alt=""><strong>Oda <span class="lock">⌕</span></strong><small>3. siparişte</small></div></nav>
+    </section>
+    <p class="caption">v02 · A-1 yönü · yalnızca görsel inceleme mockup’ı — oyun sahnelerine bağlı değildir.</p>
+  </main>
+</body>
+</html>

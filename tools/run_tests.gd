@@ -382,6 +382,10 @@ func _test_home_entry() -> void:
 				var scene_bounds: Rect2 = main.content.get_node("HomeRoom").get_global_rect()
 				var scene_area: Rect2 = main.content.get_parent().get_global_rect()
 				_expect(scene_bounds.position.y >= scene_area.position.y - 1 and scene_bounds.end.y <= scene_area.end.y + 1, "Home illustration must be fully visible without scrolling at %s in %s" % [dimensions, language])
+				var room = main.content.get_node("HomeRoom")
+				for anchor_x in [0.07, 0.31, 0.68, 0.92]:
+					var contact_y: float = room.prop_floor_y(anchor_x) + scene_bounds.position.y
+					_expect(contact_y > main.home_title_card.get_global_rect().end.y and contact_y < main.nav_row.get_global_rect().position.y, "Home prop feet must stay below the title and above navigation at %s" % dimensions)
 				_expect(main.nav_buttons.room.disabled == (orders < 2), "Room link must follow unlock progress")
 	main.nav_buttons.closet.pressed.emit()
 	await create_timer(0.4).timeout
@@ -960,7 +964,7 @@ func _test_localization_and_settings() -> void:
 		var source_specifiers := specifiers.search_all(key).map(func(m): return m.get_string())
 		var english_specifiers := specifiers.search_all(messages[key]).map(func(m): return m.get_string())
 		_expect(source_specifiers == english_specifiers, "Format specifiers must match for \"%s\"" % key)
-	var settings_path := "user://test_settings.cfg"
+	var settings_path := "/tmp/little_laundry_test_settings_%d.cfg" % OS.get_process_id()
 	var settings := AppSettings.new()
 	settings.path = settings_path
 	settings.language = "en"

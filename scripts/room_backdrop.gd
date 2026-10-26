@@ -36,6 +36,22 @@ static func home_art_layout(viewport_size: Vector2) -> Dictionary:
 static func home_floor_y(viewport_size: Vector2) -> float:
 	return float(home_art_layout(viewport_size).floor_y)
 
+# Bottom edge of the painted skirting board, measured in source-art space.
+# Its perspective slopes toward the room corner: a horizontal floor line would
+# put the left plant on the wall when the landscape background is cover-cropped.
+static func home_floor_at(viewport_size: Vector2, screen_x: float) -> float:
+	var layout := home_art_layout(viewport_size)
+	var rect: Rect2 = layout.rect
+	var art_x := clampf((screen_x - rect.position.x) / rect.size.x, 0.0, 1.0)
+	var portrait := viewport_size.x < viewport_size.y
+	var corner_x := 0.583 if portrait else 0.475
+	var left_y := 0.590 if portrait else 0.730
+	var corner_y := 0.540 if portrait else 0.674
+	var right_y := 0.566 if portrait else 0.700
+	var edge_y := lerpf(left_y, corner_y, art_x / corner_x) if art_x <= corner_x else lerpf(corner_y, right_y, (art_x - corner_x) / (1.0 - corner_x))
+	# Place feet just in front of the board, on the visible wooden floor.
+	return rect.position.y + rect.size.y * (edge_y + 0.012)
+
 func _draw() -> void:
 	if room == "home":
 		var layout := home_art_layout(size)
