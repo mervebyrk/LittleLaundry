@@ -35,23 +35,24 @@ const RESUME_PAPER_BOTANICAL: Texture2D = preload("res://assets/art/ui/resume_pa
 const HOME_NAV_BOOK: Texture2D = preload("res://assets/art/home/nav_stain_book_v02.png")
 const HOME_NAV_CABINET: Texture2D = preload("res://assets/art/home/nav_cabinet_v02.png")
 const HOME_NAV_ROOM: Texture2D = preload("res://assets/art/home/nav_room_v02.png")
+const HOME_HERO: Texture2D = preload("res://assets/art/home/atelier_room_base_v01.png")
 const DragSource = preload("res://scripts/draggable_garment.gd")
 const BasketTarget = preload("res://scripts/drop_basket.gd")
 const FoldSwipePad = preload("res://scripts/swipe_pad.gd")
-const COFFEE_SHIRT_TEXTURE = preload("res://assets/reference/stain_coffee.svg")
+const COFFEE_SHIRT_TEXTURE = preload("res://assets/art/mobile/stain_coffee.svg")
 const CLEAN_WHITE_SHIRT_TEXTURE = preload("res://assets/generated/clean_white_shirt.png")
 const SILK_BLOUSE_TEXTURE = preload("res://assets/generated/silk_blouse.png")
 const TSHIRT_TEXTURE = preload("res://assets/generated/red_tshirt.png")
 const WOOL_SWEATER_TEXTURE = preload("res://assets/generated/wool_sweater.png")
 const JEANS_TEXTURE = preload("res://assets/generated/blue_jeans.png")
 const WASHER_TEXTURE = preload("res://assets/generated/washing_machine.png")
-const WINE_STAIN_TEXTURE = preload("res://assets/reference/stain_wine.svg")
-const GRASS_STAIN_TEXTURE = preload("res://assets/reference/stain_grass.svg")
-const OIL_STAIN_TEXTURE = preload("res://assets/reference/stain_oil.svg")
-const INK_STAIN_TEXTURE = preload("res://assets/reference/stain_ink.svg")
-const MUD_STAIN_TEXTURE = preload("res://assets/reference/stain_mud.svg")
-const SWEAT_STAIN_TEXTURE = preload("res://assets/reference/stain_sweat.svg")
-const RUST_STAIN_TEXTURE = preload("res://assets/reference/stain_rust.svg")
+const WINE_STAIN_TEXTURE = preload("res://assets/art/mobile/stain_wine.svg")
+const GRASS_STAIN_TEXTURE = preload("res://assets/art/mobile/stain_grass.svg")
+const OIL_STAIN_TEXTURE = preload("res://assets/art/mobile/stain_oil.svg")
+const INK_STAIN_TEXTURE = preload("res://assets/art/mobile/stain_ink.svg")
+const MUD_STAIN_TEXTURE = preload("res://assets/art/mobile/stain_mud.svg")
+const SWEAT_STAIN_TEXTURE = preload("res://assets/art/mobile/stain_sweat.svg")
+const RUST_STAIN_TEXTURE = preload("res://assets/art/mobile/stain_rust.svg")
 const DELIVERY_BASKET_TEXTURE = preload("res://assets/generated/delivery_basket.png")
 
 const CREAM := Design.CREAM
@@ -645,6 +646,11 @@ func _render() -> void:
 			_render_delivery()
 
 func _fit_task_dock() -> void:
+	# Wrapped labels need their real container width before their height can be
+	# measured. Measuring immediately reserved a mostly empty 34%-height panel.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree(): return
 	if task_scroll == null or not task_dock.visible: return
 	var view := get_viewport_rect().size
 	if view.x > view.y:
@@ -832,61 +838,95 @@ func _on_monetization_unavailable(message: String) -> void:
 # --- Home / resume ----------------------------------------------------------
 
 func _render_home() -> void:
+	var hub := VBoxContainer.new()
+	hub.name = "MobileLaundryHub"
+	hub.add_theme_constant_override("separation", 12)
+	content.add_child(hub)
 	var compact: bool = get_viewport_rect().size.y < 700
+	hub.add_theme_constant_override("separation", 8 if compact else 12)
 	var hero := PanelContainer.new()
-	hero.name = "MobileHomeHero"
-	hero.custom_minimum_size.y = 200 if compact else 278
-	hero.add_theme_stylebox_override("panel", _panel_style(Color("#f7dfbe"), 24, TILE_EDGE, 1, 18, 18))
-	content.add_child(hero)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	hero.add_child(row)
-	var copy := VBoxContainer.new()
-	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	copy.add_theme_constant_override("separation", 8)
-	row.add_child(copy)
-	copy.add_child(_small_label(tr("Aktif sipariş"), 12, RED, true))
-	var heading := _wrapping_label(tr("Biraz özen, tertemiz bir gün."), 21 if compact else 25, INK)
-	heading.add_theme_font_override("font", title_font)
-	copy.add_child(heading)
-	copy.add_child(_wrapping_label(_home_order_status(), 12, MUTED))
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	copy.add_child(spacer)
-	var first := _order_is_untouched()
-	var label := tr("Oynamaya başla") if first else (tr("Fişi aç") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et"))
-	var start := _button(label, APPLY_GREEN, Color.WHITE)
-	start.name = "HomeStart"
-	start.pressed.connect(_set_active_view.bind("game"))
-	copy.add_child(start)
-	var image := _texture_rect(_clean_stain_garment_texture(game.current_stain().garment), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-	image.name = "HomeGarmentPreview"
-	image.custom_minimum_size = Vector2(110 if compact else 135, 120)
-	row.add_child(image)
-	var details := HBoxContainer.new()
-	details.add_theme_constant_override("separation", 10)
-	content.add_child(details)
-	for pair in [[tr("Yıkama"), _home_timing_text() if game.phase == GameState.PHASE_WASH else tr("Yeni yük için hazır")], [tr("Dolap"), tr("%d ürün") % _unlocked_product_ids().size()]]:
-		var panel := PanelContainer.new()
-		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		panel.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, TILE_EDGE, 1, 12, 12))
-		details.add_child(panel)
-		var stack := VBoxContainer.new()
-		panel.add_child(stack)
-		stack.add_child(_small_label(pair[0], 14, INK, true))
-		stack.add_child(_wrapping_label(pair[1], 12, MUTED))
-	var extras := HBoxContainer.new()
-	extras.add_theme_constant_override("separation", 8)
-	content.add_child(extras)
-	for id in ["room", "store"]:
+	hero.name = "LaundryHero"
+	hero.clip_contents = true
+	hero.custom_minimum_size.y = 145 if compact else 235
+	hero.add_theme_stylebox_override("panel", _panel_style(SAGE_LIGHT, 24, TILE_EDGE, 1, 0, 0))
+	hub.add_child(hero)
+	# One container child owns the canvas. This keeps illustration anchors out
+	# of PanelContainer layout and prevents title/art from stacking at (0,0).
+	var canvas := Control.new()
+	hero.add_child(canvas)
+	var hero_art := _texture_rect(HOME_HERO, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	hero_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	canvas.add_child(hero_art)
+	var machine := _texture_rect(StationArea.WASHER_RENDER, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	machine.anchor_left = 0.53; machine.anchor_top = 0.26
+	machine.anchor_right = 0.94; machine.anchor_bottom = 0.98
+	canvas.add_child(machine)
+	var headline := _small_label(_home_headline(), 20, INK, true)
+	hub.add_child(headline)
+	var summary := _wrapping_label(_home_order_status(), 12, MUTED)
+	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hub.add_child(summary)
+	var enter_label := tr("Oyuna başla") if _order_is_untouched() else tr("Kaldığın yerden devam et")
+	var enter := _button(enter_label, APPLY_GREEN, Color.WHITE)
+	enter.name = "HomeStart"
+	enter.custom_minimum_size.y = 58
+	enter.pressed.connect(_set_active_view.bind("game"))
+	hub.add_child(enter)
+	var section := _small_label(tr("ATÖLYEYİ KEŞFET"), 12, GREEN, true)
+	section.name = "AreaButtonsTitle"
+	hub.add_child(section)
+	var areas := GridContainer.new()
+	areas.name = "HomeAreaButtons"
+	areas.columns = 2
+	areas.add_theme_constant_override("h_separation", 9); areas.add_theme_constant_override("v_separation", 9)
+	hub.add_child(areas)
+	var labels := {"care":"Bakım masası", "wash":"Yıkama odası", "dry":"Kurutma alanı", "fold":"Katlama masası"}
+	for id in ["care", "wash", "dry", "fold"]:
+		var area := _button(tr(labels[id]), CARD, INK)
+		area.name = "HomeArea_" + id
+		area.custom_minimum_size.y = 50 if compact else 62
+		area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		area.pressed.connect(_open_workshop_station.bind(id))
+		areas.add_child(area)
+	var tools := HBoxContainer.new(); tools.add_theme_constant_override("separation", 8); hub.add_child(tools)
+	for id in ["atlas", "closet", "room"]:
 		var button := _button(tr(NAV_LABELS[id]), PAPER)
-		button.name = "HomeAccess_" + id
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.disabled = not _view_unlocked(id)
-		button.pressed.connect(_set_active_view.bind(id))
-		extras.add_child(button)
+		button.name = "HubAccess_" + id; button.size_flags_horizontal = Control.SIZE_EXPAND_FILL; button.disabled = not _view_unlocked(id)
+		button.pressed.connect(_set_active_view.bind(id)); tools.add_child(button)
+
+func _current_station_id() -> String:
+	match game.phase:
+		GameState.PHASE_WASH: return "wash"
+		GameState.PHASE_DRY: return "dry"
+		GameState.PHASE_FOLD, GameState.PHASE_DELIVERY: return "fold"
+	return "care"
+
+func _open_workshop_station(id: String) -> void:
+	if id == _current_station_id():
+		_set_active_view("game")
+		return
+	# Players may inspect every space without bypassing the order's real phase.
+	_open_modal(tr({"care":"Bakım masası", "wash":"Yıkama odası", "dry":"Kurutma alanı", "fold":"Katlama alanı"}[id]))
+	var area := StationArea.new()
+	area.kind = "machine" if id == "wash" else id
+	area.capacity = game.drying_slots if id == "dry" else game.folding_slots if id == "fold" else 1
+	area.custom_minimum_size.y = 150
+	modal_stack.add_child(area)
+	var descriptions := {
+		"care": tr("Lekeyi incele, formülü uygula ve sepeti hazırla."),
+		"wash": tr("Açıktan koyuya: beyazlar, renkliler, koyular."),
+		"dry": tr("Beyazlar güneşte, renkliler gölgede; yün düz zeminde kurur."),
+		"fold": tr("Kıyafetin üzerinde ok yönünde kaydır."),
+	}
+	modal_stack.add_child(_wrapping_label(descriptions[id], 15, INK))
+	modal_stack.add_child(_wrapping_label(_home_order_status(), 14, MUTED))
+	var close := _button(tr("Siparişe dön"), APPLY_GREEN, Color.WHITE)
+	close.pressed.connect(func() -> void: modal_overlay.hide(); _set_active_view("game"))
+	modal_stack.add_child(close)
 
 func _home_headline() -> String:
+	if _order_is_untouched():
+		return tr("Yeni sipariş")
 	if game.phase == GameState.PHASE_DELIVERY:
 		return tr("Sipariş tamamlandı")
 	if game.phase == GameState.PHASE_WASH:
@@ -931,7 +971,7 @@ func _home_timing_text() -> String:
 # The home call to action is rendered directly in the task dock.
 
 func _order_is_untouched() -> bool:
-	return game.completed_orders == 0 and game.phase == GameState.PHASE_FEEL and game.stain_index == 0
+	return game.completed_orders == 0 and game.phase == GameState.PHASE_FEEL and game.stain_index == 0 and game.fabric_tests.is_empty() and not game.lamp_used
 
 # Room access is the compact home navigation, not a second dashboard.
 
@@ -967,7 +1007,7 @@ func _render_formula() -> void:
 		return
 	var answer := _formula_answer_name(stain, game.stain_step)
 	# The recipe strip takes its room from the garment, so the tools stay in view.
-	var art_height := maxf(120.0, _art_height() - 30.0) if fresh and not complete else _art_height()
+	var art_height := maxf(120.0, _art_height() - 70.0)
 	var art := _art_layer(_stain_garment_texture(stain), art_height, _stain_overlay_texture(stain.id), 1.0 - game.stain_progress / 100.0)
 	current_art = art
 	current_texture = _stain_garment_texture(stain)
@@ -988,7 +1028,7 @@ func _render_formula() -> void:
 	content.add_child(about)
 	about.add_child(_small_label(heading, 14, INK, false))
 	about.add_child(_pill(tr("Kumaş: %s") % tr(StainCatalog.FABRICS[stain.fabric].name), CARD, INK, 12))
-	if fresh and not complete:
+	if not complete:
 		content.add_child(_recipe_strip(stain, game.stain_step))
 	_progress_row(game.stain_progress)
 	if complete:
@@ -1493,7 +1533,14 @@ func _render_machine_area(jobs: Array[Dictionary], now: int) -> void:
 	var machines := HBoxContainer.new()
 	machines.name = "MachineArea"
 	machines.add_theme_constant_override("separation", 8)
-	content.add_child(machines)
+	var room := PanelContainer.new()
+	room.name = "WashingRoom"
+	room.add_theme_stylebox_override("panel", _panel_style(Color.TRANSPARENT, 20, Color.TRANSPARENT, 0, 8, 10))
+	content.add_child(room)
+	var architecture := StationArea.new()
+	architecture.kind = "architecture"
+	room.add_child(architecture)
+	room.add_child(machines)
 	var visible: Array[int] = game.wash_queue.visible_machines(now)
 	var assignments: Array[Dictionary] = StationArea.machine_assignments(jobs, WashQueue.MACHINES)
 	for index in visible:
@@ -1504,6 +1551,7 @@ func _render_machine_area(jobs: Array[Dictionary], now: int) -> void:
 		machines.add_child(column)
 		var art := StationArea.new()
 		art.kind = "machine"
+		art.room_background = false
 		art.running = busy
 		art.custom_minimum_size.y = maxf(78, minf(_art_height() - 58, (content.size.x / visible.size() - 8) * 1.2))
 		column.add_child(art)
@@ -1851,7 +1899,7 @@ func _book_page(stain_id: String, only_variant: String, brief := false) -> Panel
 	return card
 
 # The recipe as numbered rows: the product or move icon, its name and why.
-func _recipe_rows(stain: Dictionary) -> VBoxContainer:
+func _recipe_rows(stain: Dictionary, live := false) -> VBoxContainer:
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 6)
 	var recipe := CareHints.recipe(stain)
@@ -1860,7 +1908,11 @@ func _recipe_rows(stain: Dictionary) -> VBoxContainer:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		rows.add_child(row)
-		var number := _small_label(str(index + 1), 12, PAPER, true)
+		var done: bool = live and int(entry.step) < game.stain_step
+		var now: bool = live and int(entry.step) == game.stain_step
+		var number := _small_label("✓" if done else str(index + 1), 12, PAPER, true)
+		row.name = "NotebookStep_%d" % int(entry.step)
+		row.modulate.a = 0.75 if done else 1.0
 		var badge := PanelContainer.new()
 		badge.add_theme_stylebox_override("panel", _panel_style(TITLE_BG, 11, Color.TRANSPARENT, 0, 7, 2))
 		badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1871,7 +1923,12 @@ func _recipe_rows(stain: Dictionary) -> VBoxContainer:
 		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		copy.add_theme_constant_override("separation", 0)
 		row.add_child(copy)
-		var title := _wrapping_label(_recipe_step_name(stain, entry), 14, INK)
+		var step_title := _recipe_step_name(stain, entry)
+		if now:
+			step_title = tr("Şimdi · %s") % step_title
+			if entry.kind == "action" and int(entry.step) == GameState.STAIN_ACTION_TWO:
+				step_title += " · " + tr("%d / %d") % [game.stain_action_count, int(stain.action_repeats)]
+		var title := _wrapping_label(step_title, 14, GREEN if now else INK)
 		title.add_theme_font_override("font", bold_font)
 		copy.add_child(title)
 		copy.add_child(_wrapping_label(CareHints.stain_step_why(stain, entry.step), 12, MUTED))
@@ -1981,9 +2038,19 @@ func _add_demo_button(art: Control) -> void:
 # Reading the book is free: it never lowers a piece's percent.
 func _open_book_page() -> void:
 	var stain: Dictionary = game.current_stain()
-	_open_modal(tr("LEKE KİTABI"))
-	modal_stack.add_child(_book_page(stain.id, stain.variant, Responsive.metrics(get_viewport_rect().size).compact_height))
-	var close := _button(tr("Kitabı kapat"), APPLY_GREEN, Color.WHITE)
+	_open_modal(tr("Bakım defteri"))
+	modal_stack.add_child(_wrapping_label("%s · %s · %s" % [tr(stain.name), tr(stain.variant_label), tr(stain.garment_kind)], 18, INK))
+	modal_stack.add_child(_pill(tr("Kumaş: %s") % tr(StainCatalog.FABRICS[stain.fabric].name), SAGE_LIGHT, GREEN))
+	modal_stack.add_child(_wrapping_label(CareHints.principle_for(stain), 14, INK))
+	modal_stack.add_child(_recipe_rows(stain, true))
+	var watch := _button(tr("Nasıl yapıldığını izle"), CARD)
+	watch.name = "WatchRecipeLive"
+	watch.pressed.connect(_open_demo.bind(stain, false))
+	modal_stack.add_child(watch)
+	modal_stack.add_child(_wrapping_label(tr(stain.warning), 14, RED))
+	modal_stack.add_child(_wrapping_label(tr("Deftere bakmak doz veya can harcamaz."), 12, MUTED))
+	var close := _button(tr("Bakıma dön"), APPLY_GREEN, Color.WHITE)
+	close.name = "NotebookReturn"
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
 
@@ -3166,11 +3233,16 @@ func _station_surface(art: Control, kind: String) -> Control:
 	station.custom_minimum_size.y = art.custom_minimum_size.y
 	art.custom_minimum_size.y = 0
 	station.garment = art
+	station.active_texture = current_texture
+	if kind == "dry" and not game.current_drying_garment().is_empty():
+		station.drying_method = game.current_drying_garment().dry_method
 	station.add_child(art)
 	var done: int = game.dry_index if kind == "dry" else (game.fold_index if kind == "fold" else 0)
 	var garments: Array[Dictionary] = game.active_garments()
 	for index in range(maxi(0, done - station.capacity), done):
 		station.completed.append(_garment_texture(garments[index].name))
+		station.completed_sequences.append(garments[index].fold)
+		station.completed_colors.append(garments[index].color)
 	if kind == "care" and game.can_use_lamp():
 		var lamp := Button.new()
 		lamp.name = "StationLamp"
@@ -3212,8 +3284,13 @@ func _art_layer(texture: Texture2D, height: float, overlay: Texture2D = null, ov
 				if not is_instance_valid(layer) or not is_instance_valid(art):
 					return
 				var fitted := FoldCloth.fit_rect(texture.get_size(), Rect2(Vector2.ZERO, layer.size))
-				art.position = fitted.position + fitted.size * Vector2(0.55, 0.48)
-				art.size = fitted.size * Vector2(0.23, 0.23)
+				var stain_rect := Rect2(Vector2(0.50, 0.40), Vector2(0.22, 0.22))
+				if overlay == GRASS_STAIN_TEXTURE or overlay == MUD_STAIN_TEXTURE:
+					stain_rect = Rect2(Vector2(0.29, 0.54), Vector2(0.20, 0.23))
+				elif overlay == SWEAT_STAIN_TEXTURE:
+					stain_rect = Rect2(Vector2(0.27, 0.28), Vector2(0.14, 0.22))
+				art.position = fitted.position + fitted.size * stain_rect.position
+				art.size = fitted.size * stain_rect.size
 			layer.resized.connect(place_stain)
 			place_stain.call_deferred()
 		elif layer_texture == effect:
@@ -3349,7 +3426,7 @@ func _art_height() -> float:
 		return 140.0
 	if height < 820.0:
 		return 215.0
-	return 270.0
+	return 340.0
 
 func _garment_texture(garment_name: String) -> Texture2D:
 	match garment_name:
@@ -3410,15 +3487,16 @@ func _style_button(button: Button, color: Color, text_color := INK, border := Co
 	button.add_theme_font_override("font", bold_font)
 	button.add_theme_font_size_override("font_size", 14)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(state, text_color)
-	button.add_theme_color_override("font_disabled_color", MUTED)
+		var background := color.lightened(0.08) if state == "font_hover_color" else color.darkened(0.08) if state in ["font_pressed_color", "font_hover_pressed_color"] else color
+		button.add_theme_color_override(state, Design.readable_ink(background, text_color))
+	button.add_theme_color_override("font_disabled_color", INK)
 	var border_width := 1 if border.a > 0.0 else 0
 	var edge := border if border.a > 0.0 else color.darkened(0.2)
 	button.add_theme_stylebox_override("normal", _panel_style(color, radius, edge, border_width))
 	button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.08), radius, edge.darkened(0.08), maxi(border_width, 2)))
 	button.add_theme_stylebox_override("pressed", _panel_style(color.darkened(0.08), radius, edge.darkened(0.15), maxi(border_width, 2)))
 	button.add_theme_stylebox_override("disabled", _panel_style(Color("#e3dbcd"), radius, Color("#cfc5b5"), 1))
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.add_theme_stylebox_override("focus", _panel_style(Color.TRANSPARENT, radius, INK, 2, 0, 0))
 
 func _panel_style(color: Color, radius: int, border_color := Color.TRANSPARENT, border_width := 0, margin_x := 14, margin_y := 12) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -3483,4 +3561,4 @@ func _style_paper_button(button: Button) -> void:
 	button.add_theme_stylebox_override("hover", paper)
 	button.add_theme_stylebox_override("pressed", paper)
 	button.add_theme_stylebox_override("disabled", paper)
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.add_theme_stylebox_override("focus", _panel_style(Color.TRANSPARENT, 14, INK, 2, 0, 0))

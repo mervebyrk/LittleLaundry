@@ -342,11 +342,11 @@ func _test_home_entry() -> void:
 	main.runtime_timer.stop()
 	await _settle_ui()
 	_expect(main.active_view == "home" and main.current_art == null, "Startup must show a lobby, never an active garment")
-	_expect(main.content.has_node("MobileHomeHero") and not main.journey_row.visible, "The lobby must show the approved mobile hero without gameplay step indicators")
-	_expect((main.find_child("HomeStart", true, false) as Button).text == "Oynamaya başla", "First entry needs an explicit play action")
+	_expect(main.content.has_node("MobileLaundryHub") and not main.journey_row.visible, "The lobby must show the playable laundry hub without phase chips")
+	_expect((main.find_child("HomeStart", true, false) as Button).text == "Oyuna başla", "First entry needs one explicit start action")
 	for view_id in ["atlas", "closet"]:
 		_expect(main.nav_buttons[view_id].visible and main.nav_buttons[view_id].disabled, "Future mobile tab %s must be visible but locked" % view_id)
-	_expect((main.find_child("HomeAccess_room", true, false) as Button).disabled, "Room upgrades must remain progression locked")
+	_expect((main.find_child("HubAccess_room", true, false) as Button).disabled, "Room upgrades must remain progression locked")
 	main._set_active_view("room")
 	_expect(main.active_view == "home" and not main.view_transitioning, "Locked room must not bypass progression")
 	var before: Dictionary = SaveData.to_dictionary(main.game)
@@ -360,7 +360,7 @@ func _test_home_entry() -> void:
 	main.back_button.pressed.emit()
 	await create_timer(0.4).timeout
 	await _settle_ui()
-	_expect(main.current_art == null and (main.find_child("HomeStart", true, false) as Button).text == "Devam et", "Returning mid-fold must restore the garment-free resume lobby")
+	_expect(main.current_art == null and (main.find_child("HomeStart", true, false) as Button).text == "Kaldığın yerden devam et", "Returning mid-fold must restore the resumable home")
 	(main.find_child("HomeStart", true, false) as Button).pressed.emit()
 	await create_timer(0.4).timeout
 	await _settle_ui()
@@ -380,8 +380,8 @@ func _test_home_entry() -> void:
 				for control in [main.nav_row, main.find_child("HomeStart", true, false)]:
 					var bounds: Rect2 = control.get_global_rect()
 					_expect(bounds.position.x >= 0 and bounds.position.y >= 0 and bounds.end.x <= dimensions.x + 1 and bounds.end.y <= dimensions.y + 1, "Home controls must fit %s in %s: %s" % [dimensions, language, bounds])
-				var hero_bounds: Rect2 = main.content.get_node("MobileHomeHero").get_global_rect()
-				_expect(hero_bounds.position.x >= 0 and hero_bounds.end.x <= dimensions.x + 1, "Mobile hero must fit the content width at %s" % dimensions)
+				var hub_bounds: Rect2 = main.content.get_node("MobileLaundryHub").get_global_rect()
+				_expect(hub_bounds.position.x >= 0 and hub_bounds.end.x <= dimensions.x + 1, "Laundry hub must fit the content width at %s" % dimensions)
 				_expect(main.nav_buttons.room.disabled == (orders < 2), "Room link must follow unlock progress")
 	main.nav_buttons.closet.pressed.emit()
 	await create_timer(0.4).timeout
@@ -391,7 +391,7 @@ func _test_home_entry() -> void:
 	main.care_motion.duration_scale = 0.65
 	main._render()
 	await _settle_ui()
-	_expect(main.content.has_node("MobileHomeHero") and main.care_motion.duration_scale < 1.0, "Reduced motion must retain the mobile lobby and shorten task motion")
+	_expect(main.content.has_node("MobileLaundryHub") and main.care_motion.duration_scale < 1.0, "Reduced motion must retain the workshop and shorten task motion")
 	Localization.set_language("tr")
 	viewport.queue_free()
 	await process_frame
@@ -913,9 +913,9 @@ func _test_daily_product_ads_and_store() -> void:
 
 func _test_localization_and_settings() -> void:
 	Localization.set_language("tr")
-	_expect(Localization.text("Oynamaya başla") == "Oynamaya başla", "Turkish must not fall back to the English table")
+	_expect(Localization.text("Oyuna başla") == "Oyuna başla", "Turkish must not fall back to the English table")
 	Localization.set_language("en")
-	_expect(Localization.text("Oynamaya başla") == "Start playing" and Localization.text("Kahve") == "Coffee", "English should translate UI and data text")
+	_expect(Localization.text("Oyuna başla") == "Start playing" and Localization.text("Kahve") == "Coffee", "English should translate UI and data text")
 	_expect(CareHints.stain_principle("coffee").begins_with("Dried coffee"), "Hints should be translated when returned")
 	Localization.set_language("tr")
 	var messages: Dictionary = EnglishMessages.MESSAGES
@@ -1475,7 +1475,7 @@ func _test_new_stain_recipe() -> void:
 	main.demo_auto_key = ""
 	main._render()
 	await _settle_ui()
-	_expect(not main.demo_overlay.visible and main.content.find_child("RecipeStrip", true, false) == null, "A stain cleaned before is left to memory and the book")
+	_expect(not main.demo_overlay.visible and main.content.find_child("RecipeStrip", true, false) != null, "The always-on recipe tracker remains available after a known stain")
 	viewport.queue_free()
 	await process_frame
 

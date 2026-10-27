@@ -140,6 +140,10 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 						main.game.apply_formula()
 					else:
 						main.game.perform_stain_action(current.action_one if main.game.stain_step == main.GameState.STAIN_ACTION_ONE else current.action_two)
+		elif preview == "dry-wool":
+			main.game.completed_orders = 3
+			main.game.set_order(["wool_sweater"], [])
+			main.game.phase = "dry"
 		elif preview in ["program", "waiting"]:
 			main.game.phase = "wash"
 			main.game.select_wash_group("white")

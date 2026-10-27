@@ -158,8 +158,9 @@ func _button(text: String, color: Color, ink: Color) -> Button:
 	button.custom_minimum_size.y = 50
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		button.add_theme_stylebox_override(state, _style(color.darkened(0.06) if state == "pressed" else color, 16, 8))
-	for state in ["font_color", "font_hover_color", "font_pressed_color"]: button.add_theme_color_override(state, ink)
-	button.add_theme_color_override("font_disabled_color", D.MUTED)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(state, D.readable_ink(color.darkened(0.06) if state in ["font_pressed_color", "font_hover_pressed_color"] else color, ink))
+	button.add_theme_color_override("font_disabled_color", D.readable_ink(color, D.INK))
 	return button
 
 func _style(color: Color, radius: int, padding := 0) -> StyleBoxFlat:

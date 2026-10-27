@@ -47,6 +47,20 @@ func _run() -> void:
 			main._navigate_back()
 			expect(not main.product_sheet_open and main.active_view == "game", "Back must dismiss the picker before leaving the order")
 			expect(main.game.stock == stock_before and main.game.stain_step == step_before and main.game.coins == coins_before, "Browsing must preserve progress, stock and money")
+			main._open_book_page()
+			await settle()
+			expect(main.modal_overlay.visible, "Live care notebook must open")
+			expect(main.modal_stack.find_child("NotebookStep_0", true, false) != null, "Notebook must show real recipe steps")
+			expect(main.game.stock == stock_before and main.game.stain_step == step_before, "Reading must not spend doses or change recipe progress")
+			main.modal_overlay.hide()
+	var design = load("res://scripts/design_tokens.gd")
+	for background in [design.GREEN, design.PAPER, design.CARD, design.GOLD, design.RED]:
+		var button: Button = main._button("Contrast", background, Color.WHITE)
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var font_key: String = "font_color" if state == "normal" else "font_" + state + "_color"
+			var fill: StyleBoxFlat = button.get_theme_stylebox(state)
+			expect(design.contrast(fill.bg_color, button.get_theme_color(font_key)) >= 4.5, "Button %s must preserve readable contrast" % state)
+		button.free()
 	Localization.set_language("tr")
 	main._open_product_sheet()
 	var stock_before: int = main.game.stock.glycerin
@@ -62,7 +76,23 @@ func _run() -> void:
 	main.care_motion.cancel()
 	await settle()
 	main._set_active_view("home")
-	expect(main.active_view == "home" and main.content.has_node("MobileHomeHero"), "Reduced motion navigation must show the approved hero immediately")
+	expect(main.active_view == "home" and main.content.has_node("MobileLaundryHub"), "Reduced motion navigation must show the playable laundry hub immediately")
+	await settle()
+	var area_grid: Control = main.content.get_node("MobileLaundryHub/HomeAreaButtons")
+	expect(area_grid.get_child_count() == 4, "Home must expose all four workshop areas as explicit buttons")
+	var home_start: Button = main.content.get_node("MobileLaundryHub/HomeStart")
+	expect(home_start.text in [main.tr("Oyuna başla"), main.tr("Kaldığın yerden devam et")], "Home uses a clear start or continue CTA")
+	var phase_before: String = main.game.phase
+	var saved_stock: Dictionary = main.game.stock.duplicate()
+	for button in area_grid.get_children():
+		expect(button.size.y >= 48, "Area buttons must remain mobile-sized")
+	# An out-of-sequence area is inspectable but cannot skip the real order.
+	(area_grid.get_child(1) as Button).pressed.emit()
+	expect(main.modal_overlay.visible and main.active_view == "home", "An upcoming room must open its inspection")
+	expect(main.game.phase == phase_before and main.game.stock == saved_stock, "Room browsing must preserve the phase and doses")
+	main.modal_overlay.hide()
+	(area_grid.get_child(0) as Button).pressed.emit()
+	expect(main.active_view == "game", "The current room must open the playable station")
 	main._set_active_view("game")
 	expect(main.game.stain_step == State.STAIN_ACTION_ONE, "Navigation must resume the exact care step")
 	viewport.queue_free()

@@ -65,3 +65,18 @@ static func care_motion_duration(kind: String, finish_stack := false) -> float:
 		"reject":
 			return MOTION_REJECT
 	return MOTION_TASK
+
+# Contrast uses linear-light sRGB, including hover and pressed backgrounds.
+static func contrast(a: Color, b: Color) -> float:
+	var al := a.srgb_to_linear()
+	var bl := b.srgb_to_linear()
+	var la := al.r * 0.2126 + al.g * 0.7152 + al.b * 0.0722
+	var lb := bl.r * 0.2126 + bl.g * 0.7152 + bl.b * 0.0722
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+static func readable_ink(background: Color, preferred: Color) -> Color:
+	if contrast(background, preferred) >= 4.5:
+		return preferred
+	if contrast(background, INK) >= 4.5:
+		return INK
+	return Color.BLACK if contrast(background, Color.BLACK) > contrast(background, Color.WHITE) else Color.WHITE
