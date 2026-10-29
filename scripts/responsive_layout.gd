@@ -61,11 +61,3 @@ static func mobile_safe_insets(viewport_size: Vector2) -> Dictionary:
 		"right": maxf(0.0, (window_size.x - safe.end.x) * scale.x),
 		"bottom": maxf(0.0, (window_size.y - safe.end.y) * scale.y),
 	}
-
-# Product shelves use the available content width, including tablet/landscape caps.
-static func product_columns(content_width: float) -> int:
-	if content_width >= 900.0:
-		return 4
-	if content_width >= 600.0:
-		return 3
-	return 2

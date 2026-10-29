@@ -18,16 +18,6 @@ func _draw() -> void:
 	var c := size * 0.5
 	var stroke := maxf(1.6, s * 0.13)
 	match kind:
-		"home":
-			draw_polyline(PackedVector2Array([c+Vector2(-.4,-.05)*s,c+Vector2(0,-.42)*s,c+Vector2(.4,-.05)*s]),color,s*.08,true)
-			draw_rect(Rect2(c+Vector2(-.28,-.05)*s,Vector2(.56,.43)*s),color,false,s*.08)
-		"shirt":
-			draw_polyline(PackedVector2Array([c+Vector2(-.13,-.38)*s,c+Vector2(-.35,-.28)*s,c+Vector2(-.48,-.02)*s,c+Vector2(-.28,.08)*s,c+Vector2(-.22,-.02)*s,c+Vector2(-.22,.4)*s,c+Vector2(.22,.4)*s,c+Vector2(.22,-.02)*s,c+Vector2(.28,.08)*s,c+Vector2(.48,-.02)*s,c+Vector2(.35,-.28)*s,c+Vector2(.13,-.38)*s]),color,s*.07,true)
-		"cabinet":
-			draw_rect(Rect2(c+Vector2(-.36,-.4)*s,Vector2(.72,.8)*s),color,false,s*.07)
-			draw_line(c+Vector2(0,-.4)*s,c+Vector2(0,.4)*s,color,s*.07,true)
-			draw_circle(c+Vector2(-.1,.02)*s,s*.04,color)
-			draw_circle(c+Vector2(.1,.02)*s,s*.04,color)
 		"lock":
 			draw_arc(c + Vector2(0, -0.15) * s, s * 0.22, PI, TAU, 20, color, s * 0.09, true)
 			draw_rect(Rect2(c + Vector2(-0.32, -0.12) * s, Vector2(0.64, 0.5) * s), color)

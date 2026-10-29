@@ -5,12 +5,12 @@ extends RefCounted
 # Ekranlar yeni sisteme taşınırken yerel renk ve ölçü tanımları buraya alınır.
 
 const PAPER := Color("#fff9ef")
-const CREAM := Color("#f7e9dd")
-const INK := Color("#473a3f")
-const MUTED := Color("#806d71")
-const PLUM := Color("#537d69")
-const GREEN_DARK := Color("#365f4e")
-const GREEN := Color("#537d69")
+const CREAM := Color("#f6ebd9")
+const INK := Color("#463a57")
+const MUTED := Color("#716679")
+const PLUM := Color("#624c71")
+const GREEN_DARK := Color("#3f6f59")
+const GREEN := Color("#5d9678")
 const GOLD := Color("#d89d32")
 const RED := Color("#c75d53")
 const WOOD := Color("#b9784d")
@@ -30,10 +30,10 @@ const LAMP_GREEN := Color("#526f5b")
 const SAGE_LIGHT := Color("#dcebe1")
 const ERROR_LIGHT := Color("#f7e0da")
 const HONEY_LIGHT := Color("#fbe7b8")
-const TILE := Color("#fffdf8")
-const TILE_EDGE := Color("#ecdfd2")
-const CARD := Color("#f7e9dd")
-const BORDER := Color("#ecdfd2")
+const TILE := Color("#fcf1dc")
+const TILE_EDGE := Color("#e3cba6")
+const CARD := Color("#f0e8f3")
+const BORDER := Color("#d8c8db")
 const FUTURE := Color("#eadcc4")
 const TABLE_WOOD := Color("#dcae7e")
 const TRAY_WOOD := Color("#a6714b")
@@ -65,18 +65,3 @@ static func care_motion_duration(kind: String, finish_stack := false) -> float:
 		"reject":
 			return MOTION_REJECT
 	return MOTION_TASK
-
-# Contrast uses linear-light sRGB, including hover and pressed backgrounds.
-static func contrast(a: Color, b: Color) -> float:
-	var al := a.srgb_to_linear()
-	var bl := b.srgb_to_linear()
-	var la := al.r * 0.2126 + al.g * 0.7152 + al.b * 0.0722
-	var lb := bl.r * 0.2126 + bl.g * 0.7152 + bl.b * 0.0722
-	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
-
-static func readable_ink(background: Color, preferred: Color) -> Color:
-	if contrast(background, preferred) >= 4.5:
-		return preferred
-	if contrast(background, INK) >= 4.5:
-		return INK
-	return Color.BLACK if contrast(background, Color.BLACK) > contrast(background, Color.WHITE) else Color.WHITE

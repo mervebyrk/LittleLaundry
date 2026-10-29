@@ -54,12 +54,6 @@ func _sprite_rect(texture: Texture2D, anchor: Vector2, height_ratio: float, pivo
 	var drawn_size := texture.get_size() * (drawn_height / texture.get_height())
 	return Rect2(size * anchor - drawn_size * pivot, drawn_size)
 
-func prop_floor_y(anchor_x := 0.68) -> float:
-	# The same cover transform and painted perspective used by the backdrop.
-	# UI dock/slot dimensions never supply a separate vertical floor offset.
-	var screen_x := global_position.x + size.x * anchor_x
-	return Backdrop.home_floor_at(get_viewport_rect().size, screen_x) - global_position.y
-
 func _draw_rotated_sprite(texture: Texture2D, rect: Rect2, pivot: Vector2, angle: float) -> void:
 	var origin := rect.position + rect.size * pivot
 	draw_set_transform(origin, angle)
@@ -72,9 +66,14 @@ func _draw() -> void:
 	var phase := _ambient_time / Design.MOTION_AMBIENT_CYCLE * TAU
 	var sway := sin(phase) * deg_to_rad(0.8)
 	var breathe := (sin(phase * 0.5) + 1.0) * 0.5
-	var floor_y := prop_floor_y()
-	var table_floor_y := prop_floor_y(0.92)
-	var plant_floor_y := prop_floor_y(0.07)
+	# The backdrop is full-screen while this layer lives inside the responsive
+	# content column. Convert the shared background floor to local coordinates so
+	# every prop remains grounded when the task dock changes height.
+	var floor_y := Backdrop.home_floor_y(get_viewport_rect().size) - global_position.y
+	# The room Control is only the layout slot; the visible perspective floor can
+	# be well below it on tall tablets. Keep a lower bound for shallow landscape
+	# slots, but never pull props upward with an arbitrary upper clamp.
+	floor_y = maxf(floor_y, size.y * 0.78)
 
 	# Cover-cropping protects the composition across phones and tablets.
 	if draw_background:
@@ -86,14 +85,33 @@ func _draw() -> void:
 			Vector2(size.x * 0.18, size.y),
 		]), Color(1.0, 0.88, 0.60, 0.018 + breathe * 0.018))
 
-	# Draw the complete table behind the washer. Cropping its middle produced
-	# an exposed vertical cut and missing legs on wider screens.
+	# Props sit at different depths in the approved perspective: the table is
+	# closest to the viewer, the plant is just over the sill line, and the washer
+	# remains nearer the back wall. Landscape phones use restrained offsets so
+	# these layers never collide with the navigation row.
+	var depth_scale := 0.25 if get_viewport_rect().size.x > get_viewport_rect().size.y else 1.0
+	var table_floor_y := floor_y + size.y * 0.17 * depth_scale
+	var plant_floor_y := floor_y + size.y * 0.07 * depth_scale
+	var washer_floor_y := floor_y + size.y * 0.04 * depth_scale
+
 	_draw_ellipse(Vector2(size.x * 0.90, table_floor_y + 1.0), Vector2(size.x * 0.14, size.y * 0.018), Color(0.25, 0.17, 0.12, 0.16))
 	var table_rect := _sprite_rect(TABLE_TEXTURE, Vector2(0.92, table_floor_y / size.y), 0.56, Vector2(0.72, 0.955))
-	draw_texture_rect(TABLE_TEXTURE, table_rect, false)
+	# Only the right-hand part of the folding table enters this composition. The
+	# unused empty tabletop/left leg would otherwise emerge below the washer.
+	var table_crop := 0.58 if get_viewport_rect().size.x < 600.0 else 0.32
+	var table_source_size := TABLE_TEXTURE.get_size()
+	var table_visible_rect := Rect2(
+		table_rect.position + Vector2(table_rect.size.x * table_crop, 0),
+		Vector2(table_rect.size.x * (1.0 - table_crop), table_rect.size.y)
+	)
+	var table_source_rect := Rect2(
+		Vector2(table_source_size.x * table_crop, 0),
+		Vector2(table_source_size.x * (1.0 - table_crop), table_source_size.y)
+	)
+	draw_texture_rect_region(TABLE_TEXTURE, table_visible_rect, table_source_rect)
 
 	# The plant pivots at the pot base; the pot itself visually stays grounded.
-	_draw_ellipse(Vector2(size.x * 0.07, plant_floor_y + 1.0), Vector2(size.x * 0.075, size.y * 0.014), Color(0.25, 0.17, 0.12, 0.13))
+	_draw_ellipse(Vector2(size.x * 0.08, plant_floor_y + 1.0), Vector2(size.x * 0.075, size.y * 0.014), Color(0.25, 0.17, 0.12, 0.13))
 	var plant_pivot := Vector2(0.45, 0.965)
 	var plant_rect := _sprite_rect(PLANT_TEXTURE, Vector2(0.07, plant_floor_y / size.y), 0.54, plant_pivot)
 	_draw_rotated_sprite(PLANT_TEXTURE, plant_rect, plant_pivot, sway if motion_enabled else 0.0)
@@ -101,8 +119,8 @@ func _draw() -> void:
 	# Washer body is static; only the glass highlight/drum layer rotates.
 	# The approved composition places the washer in the right-hand visual third,
 	# leaving the window and plant as a clear group on the left.
-	_draw_ellipse(Vector2(size.x * 0.68, floor_y + 1.0), Vector2(size.x * 0.13, size.y * 0.020), Color(0.25, 0.17, 0.12, 0.18))
-	var washer_rect := _sprite_rect(WASHER_TEXTURE, Vector2(0.68, floor_y / size.y), 0.64, Vector2(0.50, 0.91))
+	_draw_ellipse(Vector2(size.x * 0.68, washer_floor_y + 1.0), Vector2(size.x * 0.13, size.y * 0.020), Color(0.25, 0.17, 0.12, 0.18))
+	var washer_rect := _sprite_rect(WASHER_TEXTURE, Vector2(0.68, washer_floor_y / size.y), 0.64, Vector2(0.50, 0.91))
 	draw_texture_rect(WASHER_TEXTURE, washer_rect, false)
 	var door_center := washer_rect.position + washer_rect.size * Vector2(0.50, 0.57)
 	var door_radius := washer_rect.size.x * 0.215
@@ -112,7 +130,7 @@ func _draw() -> void:
 		draw_circle(door_center + Vector2.from_angle(drum_angle) * door_radius * 0.44, door_radius * 0.10, Color(0.72, 0.83, 0.78, 0.38))
 
 	if cat_cushion:
-		_draw_cat_cushion(prop_floor_y(0.31), breathe)
+		_draw_cat_cushion(floor_y, breathe)
 
 func _draw_cat_cushion(floor_y: float, breathe: float) -> void:
 	var height_ratio := 0.205 * (1.0 + (breathe - 0.5) * 0.006 if motion_enabled else 1.0)

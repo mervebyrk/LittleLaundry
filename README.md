@@ -44,7 +44,7 @@ Geliştirme sürümünde (editörden çalıştırınca) ekranın sağ kenarında
 
 ## Responsive arayüz
 
-Güncel tasarım ve yeni detay sayfaları: [Ekran galerisi](docs/screen-gallery.md). Kıyafetlerde `assets/generated/` içindeki mevcut sıcak-pastel üretim renderları; lekelerde görünürlük ve gerçek zamanlı solma için ayrı prosedürel SVG katmanları kullanılır. v05 kaynak/lisans araştırması: [asset provenance](docs/design-v05/asset-provenance.md).
+Güncel vektör tasarım ve yeni detay sayfaları: [Ekran galerisi](docs/screen-gallery.md). Kıyafet, ürün, leke, sepet ve makine çizimleri ilk HTML tasarımından alınır; önceki suluboya seti arşivde korunur.
 
 - 320×568 küçük telefonlardan tablet ve yatay masaüstü pencerelerine kadar akışkan içerik genişliği
 - Dikey tabletlerde 760 px okunabilir sütun; yatay tabletlerde sahne ve görev panelini kullanan 1180 px'e kadar iki bölgeli tuval
@@ -82,7 +82,7 @@ Her adım ilk HTML tasarımındaki kalıbı izler: küçük üst gösterge, büy
 
 [Yeni giriş ekranı](docs/previews/home-home.png) · [Alanlar açıldıktan sonra](docs/previews/home-home-unlocked.png)
 
-Üretimde kullanılan hazır kıyafet renderları `assets/generated/` klasöründedir; görsel yön ve üretim notları `docs/visual-direction.md` dosyasında tutulur.
+İlk üretilen oyun görselleri `assets/generated/` klasöründedir. Görsel yön ve üretim notları `docs/visual-direction.md` dosyasında tutulur.
 
 ## Çalıştırma
 
@@ -145,14 +145,8 @@ swift tools/make_motion_gif.swift /tmp/laundry-fold-frames /tmp/laundry-fold.gif
 
 ## Sonraki üretim adımları
 
-- Mobil cihazda 3B ürünlerin malzeme ve performans ince ayarı
+- Ürün seçim ikonlarını ayrı şeffaf görsellerle geliştirmek
 - Kumaşa özgü ek sesler ve dokunsal geri bildirimleri zenginleştirmek
 - Çoklu sipariş kuyruğunu kurutma ve katlama istasyonu kapasitesine bağlamak
 - Test modundaki mağaza, reklam ve bildirim sistemlerine gerçek eklentileri bağlamak (bkz. `docs/economy-and-liveops.md`)
 - Mobil export profilleri
-
-Onaylı on ürünün ilk oyun entegrasyonu tamamlandı: Dolap detayında döndürülebilir 3B modeller, ürün seçiminde/mağazada/tariflerde saydam ikonlar ve ayrı ürün kataloğu kullanılır. Yapı, yeniden üretim komutları ve gerçek oyun önizlemeleri: [3B ürün entegrasyonu](docs/3d-product-integration.md).
-
-Çamaşırhane alanları v06: [Gerçek oyun ekranlarını incele](docs/newdesign/v06-visual-review.html) · [PDF eşlemesi ve kontroller](docs/newdesign/v06-laundry-workshop.md).
-
-Güncel v07: [Başlangıç ekranı, yeni Blender renderları ve gerçek oynanış incelemesi](docs/newdesign/v07-visual-review.html) · [Kontroller ve varlık kaynakları](docs/newdesign/v07-laundry-workshop.md).
