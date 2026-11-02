@@ -1700,14 +1700,20 @@ func _test_room_book_and_wash_ui() -> void:
 		_expect(main.content.get_child_count() > 2, "The %s tab of the stain book should render" % tab)
 	main.game.set_order(["white_shirt", "tshirt", "jeans"], [{"id": "coffee", "variant": "dried", "piece": 0}])
 	main.game.phase = GameState.PHASE_WASH
-	main.game.wash_index = 3
 	main.game.completed_orders = 3
+	main.game.wash_index = main.game.active_wash_order().size()
+	var started_at := int(Time.get_unix_time_from_system()) - 100
+	for group in main.game.active_wash_order():
+		main.game.wash_queue.start_job(3, group, main.game.load_program(group), started_at, 1)
+		started_at += 2
 	main.game.side_task_stain_index = 0
 	main.active_view = "game"
 	main._render()
 	await _settle_ui()
 	_expect(_has_text(main.task_actions, main.tr("Yıkama bitti")), "A finished wash with an open side job should say so instead of washing")
+	_expect(_find_button(main.task_actions, main.tr("Yan işi bırak ve kurutmaya geç")) != null, "Finished loads must offer a direct exit from optional work")
 	main.game.side_task_stain_index = -1
+	main.game.wash_queue.clear_order(3)
 	main.game.wash_index = 1
 	main.game.wash_queue.start_job(main.game.completed_orders, "white", "normal", int(Time.get_unix_time_from_system()))
 	main._render()

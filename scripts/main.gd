@@ -1412,8 +1412,12 @@ func _render_wash() -> void:
 	var wash_order: Array[String] = game.active_wash_order()
 	if side_care_open and ProgressionRules.feature_unlocked("side_care", game.completed_orders):
 		_render_side_care(now)
-		_task(tr("Makinen çalışmaya devam ediyor"), tr("Bu küçük iş bitince yıkamaya dönebilirsin."))
-		_primary(tr("Makineye dön"), _toggle_side_care)
+		if _wash_ready_for_drying(now):
+			_task(tr("Yıkama bitti"), tr("Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin."))
+			_primary(tr("Yan işi bırak ve kurutmaya geç"), _continue_to_drying)
+		else:
+			_task(tr("Makinen çalışmaya devam ediyor"), tr("Bu küçük iş bitince yıkamaya dönebilirsin."))
+			_primary(tr("Makineye dön"), _toggle_side_care)
 		return
 	_render_machine_area(jobs, now)
 	_wash_timer(jobs, now)
@@ -1454,9 +1458,12 @@ func _render_wash() -> void:
 				row.add_child(button)
 	else:
 		# All loads are clean but a side job is still open: say so instead of "washing".
-		if game.wash_queue.running_count(now) == 0 and not game.current_side_stain().is_empty():
-			_task(tr("Yıkama bitti"), tr("Kurutmaya geçmeden önce elindeki yan işi bitir ya da bırak."))
-			_primary(tr("Yan işe dön"), _toggle_side_care)
+		if _wash_ready_for_drying(now) and not game.current_side_stain().is_empty():
+			_task(tr("Yıkama bitti"), tr("Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin."))
+			_primary(tr("Yan işi bırak ve kurutmaya geç"), _continue_to_drying)
+			var resume := _button(tr("Yan işe dön"), CARD)
+			resume.pressed.connect(_toggle_side_care)
+			task_actions.add_child(resume)
 			return
 		if ProgressionRules.wash_boosted(game.completed_orders):
 			var boosted := ProgressionRules.duration_label(ProgressionRules.wash_duration_seconds(game.completed_orders))
@@ -1469,6 +1476,20 @@ func _render_wash() -> void:
 			_primary(tr("Çamaşırhaneye dön"), _set_active_view.bind("home"))
 		if game.wash_index < wash_order.size():
 			_machine_rental_offer(now)
+
+func _wash_ready_for_drying(now: int) -> bool:
+	var loads: int = game.active_wash_order().size()
+	return game.phase == GameState.PHASE_WASH and game.wash_index == loads and game.wash_queue.order_is_ready(game.completed_orders, loads, now)
+
+func _continue_to_drying() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	if not _wash_ready_for_drying(now):
+		return
+	# Side jobs remain optional; leaving one grants no reward or dose refund.
+	game.cancel_side_care()
+	side_care_open = false
+	game.refresh_time(now)
+	_queue_render()
 
 # One decision per screen: after a tap the choices stop taking input until the
 # screen redraws, so a quick double tap cannot count twice.

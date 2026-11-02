@@ -4,6 +4,8 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin.": "Finish the side job, or leave it and continue to drying.",
+	"Yan işi bırak ve kurutmaya geç": "Leave side job and continue to drying",
 	"Hazır": "Ready",
 	"Makine %d": "Machine %d",
 	"Boş": "Empty",
@@ -373,7 +375,6 @@ const MESSAGES := {
 	"Her üründen rafta en fazla %d paket bulunur.": "Each shelf holds at most %d packs of a product.",
 	"Kumaşı hisset · %d parçalık sepet": "Feel the fabric · %d-piece basket",
 	"Yıkama bitti": "Washing is done",
-	"Kurutmaya geçmeden önce elindeki yan işi bitir ya da bırak.": "Finish or drop your side job before moving on to drying.",
 	"Yan işe dön": "Back to the side job",
 	"Beyaz pamuk gömleği güneşte as.": "Hang the white cotton shirt in the sun.",
 	"%s · %d parça": "%s · %d pieces",
