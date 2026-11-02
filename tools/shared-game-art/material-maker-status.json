@@ -1,0 +1,10 @@
+{
+  "installed": true,
+  "usable": true,
+  "version": "1.3",
+  "application": "/Applications/Material Maker 1.3.app",
+  "launch_args": ["--video-driver", "GLES3"],
+  "tested_versions": ["1.8", "1.7", "1.5", "1.3"],
+  "verified_export": "warm_cotton_v01_albedo.png, 256x256, Godot 4 Standard target",
+  "reason": "Godot 3.5.2/GLES3 tabanli Material Maker 1.3 ile gercek PNG doku disari aktarimi dogrulandi. 1.8/1.7/1.5 paketleri bu Mac'te coktu. 1.5 kaynak surumu Godot 4.6 ile arayuzu acsa da OpenGL'de compute shader uretimi calismadi. Ortak baslatici 1.3 kullanir; yeni surumlere ozel dugumler desteklenmeyebilir. Legacy ihracat sirasinda upstream add_child ve cikis kaynak temizligi uyarilari kaydedildi; temel PNG uretimini engellemediler."
+}

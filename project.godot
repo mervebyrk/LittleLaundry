@@ -23,6 +23,10 @@ window/size/window_height_override=844
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/AsepriteWizard/plugin.cfg", "res://addons/laundry_art_tools/plugin.cfg")
+
 [internationalization]
 
 locale/fallback="tr"
