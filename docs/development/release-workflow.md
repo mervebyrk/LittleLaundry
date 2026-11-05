@@ -1,0 +1,92 @@
+# Release ve PR çalışma düzeni
+
+Bu süreç kullanıcı tarafından onaylanan geliştirme düzenidir. Birkaç ilişkili issue
+bir sürümde toplanır; her issue ayrı geliştirilir ve test edilmiş değişiklikler önce
+release branch'inde birleştirilir.
+
+```text
+main
+ └── release/v0.2.0
+      ├── issue/2-chapter-progression
+      ├── issue/3-order-generation
+      └── issue/6-save-migration
+```
+
+Şema hedef ilişkisini gösterir: #3, #2 release'e alındıktan sonra; #6 da #3 alındıktan
+sonra güncel release commitinden açılır. Üç issue eski main tabanından paralel açılmaz.
+
+## Branch adları ve upstream
+
+- Release: `release/v<major>.<minor>.<patch>`.
+- Issue: `issue/<github-numarasi>-<kisa-ingilizce-ad>`.
+- Yeni issue ve release branch'lerinde upstream boş kalır. Mevcut main'in takibi korunur.
+- Upstream yokluğu push yapılamayacağı anlamına gelmez. Yetkilendirilmiş push gerektiğinde
+  açık remote/branch belirtilir; `-u` veya `--set-upstream` kullanılmaz.
+- Yerel commit/merge, uzak sunucuya push, GitHub PR açma, main'e birleştirme ve release
+  etiketi birbirinden ayrı işlemlerdir; durumları ayrı raporlanır.
+
+Örnekler (komutlar kendi başına çalıştırılmış sayılmaz):
+
+```sh
+git branch --no-track release/v0.2.0 main
+git switch --no-track -c issue/2-chapter-progression release/v0.2.0
+# Issue değişiklikleri + uygun testler + commitler.
+git switch release/v0.2.0
+git merge --no-ff issue/2-chapter-progression
+# Sıradaki branch güncel release'ten açılır.
+git switch --no-track -c issue/3-order-generation release/v0.2.0
+```
+
+## Her issue için PR paketi
+
+Paket, Git bundle değildir. İncelemeyi sağlayan değişiklik ve belge kümesidir:
+
+1. Gerçek issue bağlantısı ve değişikliğin çözdüğü somut davranış.
+2. Issue branch'i, hedef release ve base/head commit bilgileri.
+3. Dahil edilen dosyalar ve kapsam dışında kalan bağımlılıklar.
+4. Çalıştırılmış test komutu, sonucu ve material sınırlılıklar; yapılmamış test başarısı yok.
+5. Kayda/ekonomiye/arayüze etkiler ve varsa göç davranışı.
+6. Önce alınması gereken paketler ve release'e alınma sırası.
+7. PR başlığı/gövdesi: `docs/releases/vX.Y.Z/pr-<issue>.md`.
+
+Issue başka bir işin devamını gerektiriyorsa pakette açıkça yazılır. Bir backend paketi
+hazır diye hedef UI veya tüm issue otomatik tamamlanmış sayılmaz.
+
+## Release manifesti
+
+`docs/releases/vX.Y.Z/README.md` sürüm kapsamını ve entegrasyon/test durumunu tutar.
+Durumlar: planlandı, geliştiriliyor, test edildi, release'e alındı, main'e alındı.
+Commit kimlikleri sonradan gerçek değerlerle doldurulur; tahmin edilmez.
+
+İlk sürüm:
+
+| Sıra | Issue | Branch | Amaç |
+|---|---|---|---|
+| 1 | #2 | issue/2-chapter-progression | Bölüm/hedef kuralları ve tamamlanma sözleşmesi |
+| 2 | #3 | issue/3-order-generation | Uygun ve garantili hedef siparişleri |
+| 3 | #6 | issue/6-save-migration | İlerleme kaydı, eski haklar ve kesintide güvenli göç |
+
+Bölüm haritası #16 ve görsel yenilemelerin bitmesi bu altyapı sürümünde otomatik
+vaat edilmez. UI, ekonomi ve yeni iş sürümleri ayrıca kapsamlandırılır.
+
+## Entegrasyon ve main'e teslim
+
+- Her issue tamamlandığında ilgili testler çalışır, PR paketi hazırlanır ve release'e
+  ayrı bir merge commit ile alınır. Issue commitleri kendi branch'inde kalır.
+- Release içinde bağımlı işler tamamlanınca toplu oyun/regresyon, kayıt ve Git durum
+  kontrolü yapılır. Her bir testi her küçük belge değişiminde tekrar çalıştırma.
+- Hazır release, main'e tek sürüm olarak birleştirilir. Main üzerindeki yerel kullanıcı
+  değişiklikleri önce korunur; sessiz stash/reset/force kullanılmaz.
+- `vX.Y.Z` etiketi sadece gerçekten main'e alınmış sürüm commitine verilir. Yerel
+  hazırlık sırasında main merge'i, push veya yayın yapılmış gibi raporlanmaz.
+- Uzak PR/push işlemi gerektiğinde açık hedef kullanılır; yeni branch'e upstream
+  eklenmez. Force push/destructive temizleme rutin adım değildir.
+
+## Kontrol listesi
+
+- [ ] Doğru issue ve güncel release tabanı.
+- [ ] Kullanıcı değişiklikleri korunuyor, ilgisiz dosya committe yok.
+- [ ] Issue/release upstream'i boş.
+- [ ] Gerekli testler geçti; kapsam ve sınırlılıklar PR paketinde.
+- [ ] Manifest gerçek entegrasyon durumuyla güncel.
+- [ ] Release regresyonu ve main'e alınma/yayın durumu birbirinden ayrılıyor.
