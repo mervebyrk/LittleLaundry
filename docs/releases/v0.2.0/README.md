@@ -17,7 +17,7 @@ entegre edilmeden yeni ilerleme kullanıcıya hazır ilan edilmez.
 ## Kontroller
 
 - [x] #2 backend testleri ve açık taslak PR paketi (release’e alınmadı; genel issue kapanmıyor).
-- [ ] #3 garantili bölüm odaklı üretim: model testi geçti; görünür UI testi ve açık PR bekliyor.
+- [ ] #3 garantili bölüm odaklı üretim ve görünür oynanış testleri geçti; taslak PR #22 açık, bağımlı kabuller tamamlanmadı.
 - [ ] #6 eski kayıt/kesinti/çift olay testleri.
 - [ ] Release birleşik gameplay regresyonu.
 - [ ] Yeni issue/release branch'lerinde upstream boş.

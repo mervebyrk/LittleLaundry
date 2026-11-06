@@ -58,13 +58,12 @@ Teslim öncesi/sonrası kayıt yüklemesi ilerleme ve tekrar sayım korumasını
 
 ## Ayrı maddelerde kalan kapsam
 
-#3 açık bölüm havuzunu ve eksik hedeflere uygun sipariş üretimini uygulayacak. Mevcut
-üretici ve eski sipariş sayısı tabanlı zorluk ayarları bu PR'da değiştirilmedi; bütün
-ilerleme zinciri üretimde garanti edilmiş sayılmaz. #6 eski kayıtların haklarının
+#3 / PR #22 açık bölüm havuzunu kullanarak eksik hedef siparişini garanti eder.
+İçerik ve üretim zorluğu bölüme bağlandı; eski UI özellik eşikleri bölüm açmaz. #6 eski kayıtların haklarının
 göçünü, kesintiye dayanıklı disk yazımını ve arşiv politikasını tamamlayacak. Mevcut
 eski ekipman/ürün hakları bu değişiklikle yeniden kilitlenmez. #16 tam bölüm haritasını,
 #19 genişletilmiş sonuç ekranını ele alacak. Tüm issue kabul maddeleri bu bağımlılıklar
-ve debug araçları bitmeden tamamlandı işaretlenmez.
+bitmeden tamamlandı işaretlenmez. Debug bölüm/hedef araçları #3 / PR #22 içinde eklendi.
 
 ## Doğrulama
 

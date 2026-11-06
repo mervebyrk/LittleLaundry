@@ -65,16 +65,23 @@ Her test kıyafetin üstünde yapılan bir harekettir; hareket sürerken kumaş 
 
 ## 4. Aşamalar ve zorluk
 
-Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`). İlk üç aşama oyunu öğretir, sonraki üçü zorluğu artırır.
+Bölümler belirli sipariş içerikleri teslim edilince açılır (`chapter_progression.gd`).
+Altın veya tamamlanan toplam iş sayısı bölüm hedefinin yerine geçmez. Yeni ana
+siparişler mevcut bölümün eksik hedefini garanti eder (`order_generator.gd`).
 
-| Aşama | Tamamlanan sipariş | Parça | Lekeli parça | Ürün seçeneği | Hareket seçeneği | Yük başına yıkama | Yeni olan |
-|---|---|---|---|---|---|---|---|
-| İlk Gün · Rehberli | 0 | 1 | 1 | 3 | 3 | 15 sn | Cevaplar baştan gösterilir |
-| Temel Bakım | 1 | 3 | 1 | 6 | 3 | 45 sn | Temizlik Dolabı |
-| Çamaşırhane Yönetimi | 2 | 5 | 1 | 10 | 3 | 90 sn | Çamaşır Odası, hızlı bakım işleri |
-| Keşif | 3–7 | 5 | 1 | 10 | 3 | 3 dk | Her siparişte yeni bir leke; Mağaza |
-| Usta | 8–14 | 5 | 1–2 | 10 | 4 | 3 dk | Kumaş varyantları (ipekte mürekkep, yünde yağ), taze kahve; ipek/yünde alkol ve limon tuzak olarak çıkar |
-| Uzman | 15+ | 6 | 2–3 | 10 | 4 | 3 dk | Sabitlenmiş şarap; "sıcak su uygula" tuzak hareketi |
+| Bölüm | Sepet hedefi | En fazla lekeli parça | İçerik |
+|---|---|---|---|
+| İlk müşteri | 1 | 1 | Kurumuş kahve, beyaz gömlek |
+| Renkli sepet | 2 | 1 | Pamukta yağ, taze şarap ve renkli ayırma |
+| Koyu kumaşlar | 3 | 1 | Kotta çim/çamur |
+| Hassas bakım | 3 | 1 | İpekte mürekkep, hassas yıkama ve gölge |
+| Kumaşa göre bakım | 4 | 2 | Yünde yağ, düz kurutma ve üç kumaş |
+| İleri lekeler | 5 | 3 | Ter, pas ve sabitlenmiş şarap |
+
+Ek lekeler yalnız açık ve daha önce temizlenmiş tariflerdir. Bir işte en fazla bir
+yeni tarif vardır. Ürün seçenekleri açık ürünlerle sınırlıdır; ileri risk seçenekleri
+bölümle açılır. Menü özelliklerinin eski sipariş sayısı eşikleri ayrı kalır; bunlar
+bölüm veya yeni içerik hakkı sayılmaz. İlk üç teslimin yıkama süreleri 15/45/90 saniyedir.
 
 - **Rehber yalnız ilk siparişte:** doğru ürün ve hareket yalnız ilk siparişte baştan vurgulanır. Sonrasında raf ve hareketler vurgusuz gelir.
 - **Yeni leke gösterimi:** oyuncunun henüz hiç temizlemediği bir leke varyantı (`cleaned_variants`) bakım tezgâhına ilk geldiğinde tarifi kısa bir canlandırmayla oynar: ürün lekeye iner, hareket (bastır-kaldır, ovma, suda bekletme, durulama, fırçalama, macun, güneş, bekleme) kıyafetin üstünde gösterilir ve leke adım adım solar (`stain_demo.gd`). Gösterim her lekeli parçada bir kez kendiliğinden açılır; kıyafetin sol üstündeki oynat düğmesiyle tekrar izlenir. O leke temizlenene kadar ekranda ikonlu bir **tarif şeridi** durur (yapılan adımlar işaretli, sıradaki altın çerçeveli) ve görev başlığı adımın adını söyler ("Tuz kullan"); raftaki ürün yine de oyuncu tarafından bulunur, vurgulanmaz. Bir kez temizlenen tarif artık hafızaya ve Leke Kitabı'na kalır. Aynı lekenin yeni bir varyantı (ör. sabitlenmiş şarap) kendi tarifiyle yeniden gösterilir.
@@ -85,11 +92,11 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 
 ### Sipariş üretici
 
-- İlk üç sipariş sabittir: kahve (beyaz gömlek), kırmızı şarap (3 parça), çim (kot, 5 parça).
-- Keşif aşamasında her sipariş, henüz görülmemiş bir sonraki lekeyi getirir: yağ, mürekkep, çamur, ter sarısı, pas.
-- Sonrasında lekeler, **en az temizlenenler daha sık gelecek** şekilde seçilir. Bir lekenin aşamasına uygun ama henüz görülmemiş bir varyantı varsa önce o gelir.
-- Lekeli parça, lekenin gerektirdiği kıyafet olarak sepette yer alır. Kalan parçalar 5 kıyafet türünden rastgele seçilir; aynı türden birden fazla parça olabilir. Sepet sırası karışır.
-- Her siparişin bir tohumu (seed) vardır ve kayda yazılır. Aynı tohum her zaman aynı sepeti ve aynı şık sıralarını üretir; oyuna dönünce sipariş değişmez (`order_generator.gd`).
+- Eksik hedefi karşılayan uygun tarif garanti edilir; kapalı kıyafetler dolgu olarak da gelmez.
+- Aktif sepet bölüm açılınca değişmez. Yeni sipariş ancak açıkça başlatıldığında üretilir.
+- Aynı bölüm/hedef/geçmiş ve seed aynı sepeti verir. Kayıttan dönüşte sepet yeniden üretilmez.
+- Bütün hedefler tamamlandıktan sonra açık tariflerle serbest tekrar yapılır; az temizlenen lekeler daha yüksek ağırlık alır.
+- Sıfır kaynak kurtarma/ürün alımı #5/#8, eski hakların göçü #6 kapsamında ayrıca tamamlanır.
 
 ## 5. Leke Kitabı
 
