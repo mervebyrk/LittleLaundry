@@ -3,7 +3,8 @@ extends RefCounted
 
 # Content completion is separate from gold and the legacy order-count ladder.
 # Only trusted, final delivery receipts enter this reducer. Integration with the
-# generator and disk migration belongs to issues #3 and #6 respectively.
+# chapter-aware generator and legacy disk migration belong to #3 and #6.
+# GameState builds receipts from actual care actions and saves current progress.
 const Catalog = preload("res://scripts/stain_catalog.gd")
 const CATALOG_VERSION := 1
 const CHAPTERS := [

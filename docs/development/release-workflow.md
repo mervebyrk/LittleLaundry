@@ -2,7 +2,7 @@
 
 Bu süreç kullanıcı tarafından onaylanan geliştirme düzenidir. Birkaç ilişkili issue
 bir sürümde toplanır; her issue ayrı geliştirilir ve test edilmiş değişiklikler önce
-release branch'inde birleştirilir.
+açık PR olarak release incelemesine sunulur; birleştirme kullanıcı incelemesinden sonra yapılır.
 
 ```text
 main
@@ -12,8 +12,9 @@ main
       └── issue/6-save-migration
 ```
 
-Şema hedef ilişkisini gösterir: #3, #2 release'e alındıktan sonra; #6 da #3 alındıktan
-sonra güncel release commitinden açılır. Üç issue eski main tabanından paralel açılmaz.
+Şema hedef ilişkisini gösterir. Bağımsız işler güncel release tabanından açılır.
+Bağımlı iş, önceki PR henüz açıkken onun issue branch'inden devam edebilir; PR gövdesi
+bağımlılığı ve alınma sırasını belirtir. Bunun için release'e erken merge yapılmaz.
 
 ## Branch adları ve upstream
 

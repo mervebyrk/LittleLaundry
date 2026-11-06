@@ -4,6 +4,9 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Bölüm %d · %s · %d/%d hedef": "Chapter %d · %s · %d/%d goals",
+	"Yeni bölüm açıldı!": "New chapter unlocked!",
+	"Tüm hedefler tamamlandı": "All goals completed",
 	"Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin.": "Finish the side job, or leave it and continue to drying.",
 	"Yan işi bırak ve kurutmaya geç": "Leave side job and continue to drying",
 	"Hazır": "Ready",
@@ -18,7 +21,6 @@ const MESSAGES := {
 	"Çamaşırhanen": "Your little laundry",
 	"Biraz özen, biraz huzur.": "A little care. A little calm.",
 	"İlk sepetin hazır": "Your first basket is ready",
-	"Birlikte öğrenelim.": "Let's learn together.",
 	"Oynamaya başla": "Start playing",
 	"Ürünler": "Products",
 	"Ekipman": "Equipment",

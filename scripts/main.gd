@@ -891,7 +891,9 @@ func _render_home() -> void:
 	task_dock.add_theme_stylebox_override("panel", _resume_paper_style(64 if not layout.wide else 42, 16, 10 if short_portrait else 14))
 	# One decision before play. No garment, care tools, route dots or tutorial wall.
 	var headline := tr("İlk sepetin hazır") if first else _home_headline()
-	var note := tr("Birlikte öğrenelim.") if first else _home_order_status()
+	var note := _chapter_progress_text()
+	if not first:
+		note += " · " + _home_order_status()
 	if game.phase == GameState.PHASE_WASH:
 		note = _home_timing_text()
 	var start_label := tr("Oynamaya başla") if first else (tr("Fişi aç") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et"))
@@ -1738,6 +1740,12 @@ func _render_delivery() -> void:
 		for garment_id in game.new_care_cards:
 			titles.append(tr(StainCatalog.CARE_CARDS[garment_id].title))
 		rows.add_child(_wrapping_label(tr("Bakım Defteri'ne yeni kart: %s") % ", ".join(titles), 13, GREEN))
+	rows.add_child(_wrapping_label(_chapter_progress_text(), 13, GREEN))
+	if not game.last_chapter_change.is_empty():
+		var previous: Dictionary = game.last_chapter_change.before
+		var current: Dictionary = game.last_chapter_change.after
+		if previous.chapter_id != current.chapter_id:
+			rows.add_child(_wrapping_label(tr("Yeni bölüm açıldı!"), 14, GREEN))
 	var paid: bool = game.last_payment > 0
 	var stain: Dictionary = game.current_stain()
 	_task(tr("Eline sağlık!") if paid else tr("Bu sefer kazanç yok"),
@@ -3447,3 +3455,13 @@ func _style_paper_button(button: Button) -> void:
 	button.add_theme_stylebox_override("pressed", paper)
 	button.add_theme_stylebox_override("disabled", paper)
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+func _chapter_progress_text() -> String:
+	var progress: Dictionary = game.chapter_summary(settings.language)
+	var text := tr("Bölüm %d · %s · %d/%d hedef") % [progress.index + 1, progress.title, progress.completed, progress.total]
+	if progress.finished:
+		return text + " · " + tr("Tüm hedefler tamamlandı")
+	for objective in progress.objectives:
+		if objective.completed < objective.required:
+			return text + "\n" + str(objective.text)
+	return text
