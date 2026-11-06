@@ -31,8 +31,8 @@ sonra güncel release commitinden açılır. Üç issue eski main tabanından pa
 git branch --no-track release/v0.2.0 main
 git checkout --no-track -b issue/2-chapter-progression release/v0.2.0
 # Issue değişiklikleri + uygun testler + commitler.
-git checkout release/v0.2.0
-git merge --no-ff issue/2-chapter-progression
+# GitHub üzerinde issue → release açık PR oluştur; otomatik merge yapma.
+# Kullanıcı önceki PR’ı birleştirdikten sonra release tabanını güncelle.
 # Sıradaki branch güncel release'ten açılır.
 git checkout --no-track -b issue/3-order-generation release/v0.2.0
 ```
@@ -87,8 +87,7 @@ vaat edilmez. UI, ekonomi ve yeni iş sürümleri ayrıca kapsamlandırılır.
 
 ## Entegrasyon ve main'e teslim
 
-- Her issue tamamlandığında ilgili testler çalışır, PR paketi hazırlanır ve release'e
-  ayrı bir merge commit ile alınır. Issue commitleri kendi branch'inde kalır.
+- Her issue tamamlandığında ilgili testler çalışır, PR paketi hazırlanır ve açık PR ile incelemeye sunulur. Kullanıcı onayından sonra release'e alınır. Issue commitleri kendi branch'inde kalır.
 - Release içinde bağımlı işler tamamlanınca toplu oyun/regresyon, kayıt ve Git durum
   kontrolü yapılır. Her bir testi her küçük belge değişiminde tekrar çalıştırma.
 - Hazır release, main'e tek sürüm olarak birleştirilir. Main üzerindeki yerel kullanıcı
