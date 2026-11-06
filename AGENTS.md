@@ -11,6 +11,9 @@
 - Release birleşimlerinden sonra toplu regresyon yap; release manifestinde hangi issue'nun gerçekten entegre olduğunu belirt. Hazır olunca release → main tek sürüm olarak alınır; versiyon etiketi ancak gerçekten main'e alınan committe oluşturulur.
 - Var olan kullanıcı değişikliklerini koru. Kirli main üzerinde issue uygulama; gerektiğinde temiz, ayrı worktree kullan. İlişkisiz araştırma/görsel dosyalarını issue commitine ekleme.
 - Bir iş başlamadan bütün gelecek branch'leri oluşturma. Önceki iş release'e alındıktan sonra sıradaki branch'i güncel release'ten aç; böylece eski tabandan başlayan paketler oluşmaz.
+- Her issue PR'ı açık kalır ve hedefi ilgili `release/vX.Y.Z` branch'idir. PR'ı veya release branch'ini otomatik birleştirme; inceleme ve kullanıcı onayı bekle.
+- Oynanışı etkileyen işlerde saf model testlerine ek olarak render edilmiş Godot arayüzünü gerçek `InputEvent` girdileriyle baştan sona çalıştır. Otomatik akışı "manuel test" diye adlandırma; ekran görüntülerini ve gerçek sonucu raporla. UI testi engellenirse engeli yaz, başarı varsayma.
+- Yalnız bütün kapsamı ve kabul maddeleri tamamlanan issue'yu `mervebyrk` kullanıcısına ata; issue gövdesine yapılanları ve gerçek test sonuçlarını ekledikten sonra kapat. Backend dilimi veya açık entegrasyon bağımlılığı bulunan issue açık kalır.
 
 ## İlk sürüm ve ürün sınırları
 
