@@ -5,7 +5,7 @@ Hedef: `release/v0.2.0`. Süreç: [release-workflow.md](../../development/releas
 | Sıra | Issue | Branch | Durum |
 |---|---|---|---|
 | 1 | #2 Bölüm/hedef | issue/2-chapter-progression | PR #21 açık; gerçek teslim/kayıt/özet bağlantısı test edildi; release’e alınmadı; issue açık |
-| 2 | #3 Sipariş üretimi | issue/3-order-generation | Sıradaki iş; #2 branch’inden bağımlı paket olarak açılabilir |
+| 2 | #3 Sipariş üretimi | issue/3-order-generation | Geliştirildi; #21 tabanlı açık PR paketi; üretici/testler hazır, bağımlı kabuller açık |
 | 3 | #6 Kayıt/göç | issue/6-save-migration | Planlandı; #3 bağımlılığı PR paketinde gösterilecek |
 
 ## Teslim sınırı
@@ -17,7 +17,7 @@ entegre edilmeden yeni ilerleme kullanıcıya hazır ilan edilmez.
 ## Kontroller
 
 - [x] #2 backend testleri ve açık taslak PR paketi (release’e alınmadı; genel issue kapanmıyor).
-- [ ] #3 garantili bölüm odaklı üretim ve testleri.
+- [ ] #3 garantili bölüm odaklı üretim: model testi geçti; görünür UI testi ve açık PR bekliyor.
 - [ ] #6 eski kayıt/kesinti/çift olay testleri.
 - [ ] Release birleşik gameplay regresyonu.
 - [ ] Yeni issue/release branch'lerinde upstream boş.
