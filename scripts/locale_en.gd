@@ -4,6 +4,11 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"%d farklı kumaş": "%d different fabrics",
+	"Önce Bölüm %d · %s": "First, chapter %d · %s",
+	"Kilit nedenini gör": "Why locked?",
+	"İçerikleri gör": "View content",
+
 	"İlerleme kaydı açılamadı. Dosya korunuyor; bölüm durumu gösterilmiyor.": "Progress could not be loaded. The file is preserved; chapter status is unavailable.",
 
 	"Bölümler": "Chapters",
@@ -13,7 +18,6 @@ const MESSAGES := {
 	"Henüz bölüm yok.": "There are no chapters yet.",
 	"Sipariş hedeflerini tamamla, sonraki bölüm açılsın.": "Complete order objectives to unlock the next chapter.",
 	"Hedefleri gör": "View objectives",
-	"Bölüm %d · %s": "Chapter %d · %s",
 	"Tamamlandı": "Completed",
 	"Mevcut bölüm": "Current chapter",
 	"%d/%d hedef": "%d/%d goals",

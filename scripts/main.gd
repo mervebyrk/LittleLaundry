@@ -185,6 +185,7 @@ var pending_purchase := ""
 var store_focus_product := ""
 var chapter_button: Button
 var selected_chapter := -1
+var expanded_chapter_goal := ""
 var chapter_map_origin := "home"
 var book_tab := "stains"
 var selected_book_stain := ""
@@ -755,6 +756,7 @@ func _open_chapter_map() -> void:
 	_set_active_view("chapters")
 
 func _select_chapter(index: int) -> void:
+	if selected_chapter != index: expanded_chapter_goal = ""
 	selected_chapter = index
 	(content.get_parent() as ScrollContainer).scroll_vertical = 0
 	_queue_render()
