@@ -70,6 +70,7 @@ static func jump_to_stage(game, stage: int) -> void:
 		return
 	var target := clampi(stage, 0, game.ChapterProgression.CHAPTERS.size() - 1)
 	game.chapters = game.ChapterProgression.new()
+	game.chapters.apply_permanent_unlocks(game.permanent_unlocks)
 	for index in range(target):
 		for objective in game.ChapterProgression.CHAPTERS[index].objectives:
 			while not game.chapters.chapter_complete(index):
@@ -91,6 +92,7 @@ static func complete_chapter_objective(game, objective_id: String) -> bool:
 # Overwrites every saved field with a brand-new game, as if the save were deleted.
 static func reset_progress(game) -> void:
 	SaveData.apply_dictionary(game, SaveData.to_dictionary(GameState.new()))
+	game.save_replace_requested = true
 	game.wash_queue.jobs.clear()
 	_done(game, "Geliştirici: ilerleme sıfırlandı; ilk rehberli siparişten başlıyorsun.")
 

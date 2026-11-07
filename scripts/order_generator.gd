@@ -126,11 +126,13 @@ static func eligible_content(chapters) -> Dictionary:
 
 # Required content is guaranteed, not probabilistic. Only the filler/known
 # practice recipe uses the seed. One stained piece introduces at most one recipe.
-static func generate_for_chapter(chapters, seed: int, clean_counts: Dictionary, known_fabrics: Array = [], cleaned_variants: Array = []) -> Dictionary:
+static func generate_for_chapter(chapters, seed: int, clean_counts: Dictionary, known_fabrics: Array = [], cleaned_variants: Array = [], free_play: bool = false) -> Dictionary:
 	var access := eligible_content(chapters)
 	var progress: Dictionary = chapters.summary()
 	var target: Dictionary = {}
 	for objective in progress.objectives:
+		if free_play:
+			break
 		if objective.completed < objective.required:
 			for definition in chapters.CHAPTERS[progress.index].objectives:
 				if definition.id == objective.id:

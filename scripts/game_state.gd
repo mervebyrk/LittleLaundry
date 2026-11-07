@@ -121,8 +121,16 @@ var stock := {
 var discovered_stains: Array[String] = []
 var completed_orders := 0
 var chapters = ChapterProgression.new()
+var save_warning := ""
+var save_blocked := false
+var save_replace_requested := false
+var migration_info: Dictionary = {}
+var legacy_free_play := false
+var save_extensions: Dictionary = {}
+var permanent_unlocks := {"products": [], "garments": [], "recipes": [], "features": []}
 # Independent of the random seed; persisted so resume/replay keeps the same identity.
 var order_job_id := ""
+var delivered_order_ids: Array[String] = []
 var order_objective_id := ""
 var order_chapter_id := ""
 var order_care := {"programs": {}, "drying": {}, "cleaned": []}
@@ -786,6 +794,15 @@ func dry_current(method: String) -> bool:
 
 func fold_current(direction: String) -> bool:
 	var garments := active_garments()
+	if delivered_order_ids.has(order_job_id):
+		var repaired := phase != PHASE_DELIVERY
+		phase = PHASE_DELIVERY
+		fold_index = garments.size()
+		fold_step = 0
+		if repaired:
+			changed.emit()
+			save_requested.emit()
+		return false
 	if phase != PHASE_FOLD or fold_index >= garments.size():
 		return false
 	var garment: Dictionary = garments[fold_index]
@@ -811,6 +828,7 @@ func fold_current(direction: String) -> bool:
 		last_payment = calculate_payment()
 		last_delivery_accepted = true
 		coins += last_payment
+		delivered_order_ids.append(order_job_id)
 		_record_chapter_delivery()
 		completed_orders += 1
 		recent_order_percents.append(order_percent())
@@ -1153,7 +1171,7 @@ func _start_order(seed: int) -> void:
 	for percent in recent_order_percents:
 		if percent >= EconomyRules.ASSIST_BELOW_PERCENT:
 			order_assist = false
-	var order := OrderGenerator.generate_for_chapter(chapters, seed, stain_clean_counts, known_fabrics, cleaned_variants)
+	var order := OrderGenerator.generate_for_chapter(chapters, seed, stain_clean_counts, known_fabrics, cleaned_variants, legacy_free_play)
 	if order.is_empty():
 		return
 	set_order(order.garments, order.stains)
@@ -1327,3 +1345,11 @@ func _record_chapter_delivery() -> void:
 		"kind": "main", "status": "delivered", "pieces": pieces})
 	if changed_progress:
 		last_chapter_change = {"before": before, "after": chapters.summary()}
+
+func set_legacy_free_play(enabled: bool) -> bool:
+	if not bool(migration_info.get("legacy_access", false)):
+		return false
+	legacy_free_play = enabled
+	changed.emit()
+	save_requested.emit()
+	return true

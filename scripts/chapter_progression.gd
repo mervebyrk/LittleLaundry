@@ -38,6 +38,8 @@ const CHAPTERS := [
 
 var _matched_jobs: Dictionary = {}
 var _processed_jobs: Dictionary = {}
+# Grandfathered legacy access is deliberately separate from objective receipts.
+var _permanent_unlocks := {"products": [], "garments": [], "recipes": [], "features": []}
 
 func current_index() -> int:
 	for index in range(CHAPTERS.size()):
@@ -78,9 +80,27 @@ func available(field: String) -> Array[String]:
 		return result
 	for index in range(current_index() + 1):
 		for value in CHAPTERS[index][field]:
-			if not result.has(value):
-				result.append(value)
+			if not result.has(value): result.append(value)
+	for value in _permanent_unlocks.get(field, []):
+		if not result.has(value): result.append(value)
 	return result
+
+func apply_permanent_unlocks(data: Dictionary) -> void:
+	_permanent_unlocks = {"products": [], "garments": [], "recipes": [], "features": []}
+	for field in ["products", "garments", "recipes", "features"]:
+		var values: Variant = data.get(field, [])
+		if values is Array:
+			for value in values:
+				var id := str(value)
+				if _valid_unlock(field, id) and not _permanent_unlocks[field].has(id): _permanent_unlocks[field].append(id)
+
+static func _valid_unlock(field: String, id: String) -> bool:
+	match field:
+		"products": return id in ["lemon", "salt", "vinegar", "baking_soda", "talc", "liquid_soap", "alcohol", "gall_soap", "glycerin", "oxygen_bleach"]
+		"garments": return not Catalog.garment(id).is_empty()
+		"recipes": return Catalog.has_variant(id.get_slice(":", 0), id.get_slice(":", 1))
+		"features": return id in ["closet", "room", "side_care", "offers", "store"]
+	return false
 
 func record_delivery(receipt: Dictionary) -> bool:
 	# Money, accepted offers, cancelled work and side jobs never count as main deliveries.
