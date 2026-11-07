@@ -185,7 +185,6 @@ var pending_purchase := ""
 var store_focus_product := ""
 var chapter_button: Button
 var selected_chapter := -1
-var expanded_chapter_goal := ""
 var chapter_map_origin := "home"
 var book_tab := "stains"
 var selected_book_stain := ""
@@ -594,10 +593,10 @@ func _render() -> void:
 	dev_button.visible = dev_tools_enabled and active_view != "dev" and not settings.dev_button_hidden
 	if active_view != "dev":
 		dev_reset_armed = false
-	chapter_button.visible = active_view in ["home", "game"]
+	chapter_button.visible = active_view == "game"
 	var progress: Dictionary = game.chapter_summary(settings.language)
 	chapter_button.text = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
-	title_label.visible = active_view not in ["home", "game"]
+	title_label.visible = active_view != "game"
 	chapter_button.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
 	journey_row.visible = active_view == "game"
 	feedback_panel.visible = active_view != "home" and Time.get_ticks_msec() < feedback_until
@@ -756,7 +755,6 @@ func _open_chapter_map() -> void:
 	_set_active_view("chapters")
 
 func _select_chapter(index: int) -> void:
-	if selected_chapter != index: expanded_chapter_goal = ""
 	selected_chapter = index
 	(content.get_parent() as ScrollContainer).scroll_vertical = 0
 	_queue_render()
@@ -1000,8 +998,41 @@ func _render_home() -> void:
 			task_actions.add_child(instruction)
 		start = _primary(start_label, _set_active_view.bind("game"))
 	start.name = "HomeStart"
-	# The approved home screen has one decision. The store remains available in
-	# the progression flow; duplicating it here made the resume card look broken.
+	var chapter_cta := _button("", HONEY_LIGHT)
+	chapter_cta.name = "HomeChapterCTA"
+	_style_button(chapter_cta, HONEY_LIGHT, INK, GOLD, 18)
+	chapter_cta.custom_minimum_size.y = 66
+	chapter_cta.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
+	chapter_cta.pressed.connect(_open_chapter_map)
+	var chapter_row := HBoxContainer.new()
+	chapter_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	chapter_row.offset_left = 14
+	chapter_row.offset_right = -14
+	chapter_row.offset_top = 6
+	chapter_row.offset_bottom = -6
+	chapter_row.add_theme_constant_override("separation", 10)
+	chapter_cta.add_child(chapter_row)
+	chapter_row.add_child(UiIcon.new("star", TITLE_BG, 24))
+	var chapter_copy := VBoxContainer.new()
+	chapter_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chapter_copy.alignment = BoxContainer.ALIGNMENT_CENTER
+	chapter_row.add_child(chapter_copy)
+	chapter_copy.add_child(_wrapping_label(tr("Bölümler"), 19, TITLE_BG))
+	var chapter: Dictionary = game.chapter_summary(settings.language)
+	chapter_copy.add_child(_wrapping_label("%s · %d/%d" % [chapter.title, chapter.completed, chapter.total], 12, INK))
+	chapter_row.add_child(UiIcon.new("right", TITLE_BG, 20))
+	_ignore_mouse(chapter_row)
+	chapter_row.minimum_size_changed.connect(func() -> void: chapter_cta.custom_minimum_size.y = maxf(66, chapter_row.get_combined_minimum_size().y + 12))
+	if layout.wide:
+		chapter_cta.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		chapter_cta.offset_left = 14
+		chapter_cta.offset_right = -14
+		chapter_cta.offset_top = -80
+		chapter_cta.offset_bottom = -10
+		room.add_child(chapter_cta)
+	else:
+		task_actions.add_child(chapter_cta)
+	# The resume action and chapter map have distinct visual roles.
 
 func _home_headline() -> String:
 	if game.phase == GameState.PHASE_DELIVERY:

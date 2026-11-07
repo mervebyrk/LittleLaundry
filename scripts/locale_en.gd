@@ -4,10 +4,13 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Hedefler teslimde tamamlanır.": "Objectives count when orders are delivered.",
+	"Tarif": "Recipe",
+	"Sıradaki sipariş için fişe dön.": "Return to the receipt for your next order.",
+	"Önce açık siparişini bitir.": "Finish your active order first.",
+
 	"%d farklı kumaş": "%d different fabrics",
 	"Önce Bölüm %d · %s": "First, chapter %d · %s",
-	"Kilit nedenini gör": "Why locked?",
-	"İçerikleri gör": "View content",
 
 	"İlerleme kaydı açılamadı. Dosya korunuyor; bölüm durumu gösterilmiyor.": "Progress could not be loaded. The file is preserved; chapter status is unavailable.",
 
@@ -25,21 +28,12 @@ const MESSAGES := {
 	"Bu bölümün içerikleri": "Content in this chapter",
 	"Bölüm bilgisi okunamadı.": "Chapter information could not be loaded.",
 	"Bütün bölümler": "All chapters",
-	"Açmak için önceki bölümlerin kalan hedeflerini tamamla:": "To unlock, complete the remaining objectives of earlier chapters:",
 	"Bu bölümde zorunlu hedef yok.": "This chapter has no required objectives.",
+	"Eksik hedef: %d": "Missing goals: %d",
+	"Tarifi göster": "View recipe",
 	"Kalan": "Remaining",
-	"%d/%d teslim": "%d/%d deliveries",
-	"Bakımı tamamla, yıka, kurut, katla ve siparişi teslim et.": "Complete care, wash, dry, fold and deliver the order.",
-	"Ayırma: %s": "Sorting: %s",
-	"Program: %s": "Program: %s",
-	"Kurutma: %s": "Drying: %s",
-	"En az %d farklı kumaşı aynı siparişte teslim et.": "Deliver at least %d different fabrics in one order.",
 	"Uygun aktif sipariş yok. İşler ekranından kontrol et.": "No suitable active order. Check the orders screen.",
-	"Bu sipariş teslim edildi. Sıradaki hedef siparişi için fişe dön.": "This order has been delivered. Return to the receipt for your next objective order.",
-	"Önce aktif siparişini bitir. Kalan hedefler için uygun siparişler sırayla gelir.": "Finish your active order first. Suitable orders for remaining objectives will follow in sequence.",
-	"Aktif sipariş bu hedefin içeriğini taşır; tamamlanınca teslimde sayılır.": "Your active order contains this objective; it counts when completed and delivered.",
 	"Bu siparişe git": "Go to this order",
-	"Aktif siparişe dön": "Return to active order",
 
 	"Bakım bilgisi ilgili bölümle açılır.": "Care instructions unlock with the corresponding chapter.",
 

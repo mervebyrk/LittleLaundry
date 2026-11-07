@@ -106,11 +106,6 @@ func has_fragment(fragment: String) -> bool:
 		if node is Label and node.text.contains(fragment): return true
 	return false
 
-func open_goal(id: String) -> void:
-	var details := by_name("ChapterGoalDetails_" + id)
-	if not details.visible:
-		await press(by_name("ChapterGoalToggle_" + id))
-
 func _run() -> void:
 	output = "/tmp/ll-chapter-map-playthrough"
 	DirAccess.make_dir_recursive_absolute(output)
@@ -125,7 +120,25 @@ func _run() -> void:
 	await wait_ui()
 	main.runtime_timer.stop()
 	var original: Dictionary = Save.to_dictionary(main.game)
-	await press(by_name("ChapterMapEntry"))
+	for language in ["tr", "en"]:
+		main._set_language(language)
+		for extent in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(768, 1024), Vector2i(844, 390)]:
+			root.content_scale_size = extent
+			root.size = extent
+			await wait_ui()
+			require(in_screen(by_name("HomeChapterCTA")) and in_screen(by_name("HomeStart")), "Home chapter and play actions fit: " + language + str(extent))
+			await press(by_name("HomeChapterCTA"))
+			require(main.active_view == "chapters", "Prominent home entry opens map: " + language + str(extent))
+			await press(main.back_button)
+			require(main.active_view == "home", "Map back returns directly home")
+	main._set_language("tr")
+	root.content_scale_size = Vector2i(390, 844)
+	root.size = Vector2i(390, 844)
+	await wait_ui()
+
+	require(by_name("HomeChapterCTA").is_visible_in_tree() and in_screen(by_name("HomeChapterCTA")), "Prominent chapter entry is visible on home")
+	await capture("00-home-entry")
+	await press(by_name("HomeChapterCTA"))
 	require(main.active_view == "chapters", "Home opens full chapter map by pointer")
 	for index in range(6):
 		require(by_name("ChapterCard_" + str(index)) != null, "Chapter card exists: " + str(index + 1))
@@ -133,34 +146,32 @@ func _run() -> void:
 	require(by_name("ChapterInspect_0").get_global_rect().size.x < main.get_viewport_rect().size.x * 0.6, "Chapter overview uses a two-column visual grid")
 	await capture("01-six-chapters")
 	await press(by_name("ChapterInspect_5"))
-	require(not by_name("ChapterGoalDetails_set_wine_delivery").visible, "Goal details start collapsed for mobile")
+	require(by_name("ChapterGoal_set_wine_delivery") != null, "Locked chapter presents flat goal rows")
 	var visible_prices := 0
 	for node in nodes(main.content):
 		if node is Button and node.is_visible_in_tree() and node.text.begins_with(main.tr("Ürün: %s · %d doz · %d altın").get_slice("%", 0)):
 			visible_prices += 1
 	require(visible_prices == 0, "Compact chapter detail has no repeated visible product prices")
 	await capture("02-compact-goals")
-	await press(by_name("ChapterContentToggle"))
-	require(by_name("ChapterContentDetails").visible, "Content preview remains available on demand")
-	await press(by_name("ChapterContentToggle"))
-	await press(by_name("ChapterLockReason"))
-	await press(by_name("ChapterGoalToggle_set_wine_delivery"))
-	require(contains_text(main, main.tr("Açmak için önceki bölümlerin kalan hedeflerini tamamla:")), "Locked chapter explains prerequisites")
+	require(by_name("ChapterContentPreview") != null, "Compact content preview is visible without an accordion")
+	require(has_fragment(main.tr("Eksik hedef: %d").get_slice("%", 0)), "Locked chapter explains prerequisites")
 	require(by_name("ChapterGoal_set_wine_delivery") != null and by_name("ChapterGo_set_wine_delivery") == null, "Future objective visible without a start action")
 	require(has_fragment(main.tr("Sabitlenmiş")), "Exact advanced wine variant is visible")
 	await capture("02-locked-advanced")
 	await press(by_name("ChapterAll"))
 	await press(by_name("ChapterInspect_0"))
-	await press(by_name("ChapterGoalToggle_coffee_delivery"))
 	await press(by_name("ChapterGo_coffee_delivery"))
 	require(main.active_view == "game", "Map objective returns to active job")
 	require(main.game.order_job_id == original.order_job_id and main.game.stain_step == original.stain_step and main.game.coins == original.coins, "Map navigation never replaces job, step or gold")
 	await press(by_name("ChapterMapEntry"))
 	await press(by_name("ChapterInspect_0"))
-	await press(by_name("ChapterGoalToggle_coffee_delivery"))
-	await click(main.tr("Tarifi ücretsiz aç"))
-	await click(main.tr("Kitabı kapat"))
-	require(main.active_view == "chapters", "Recipe help returns to map detail")
+	# The direct recipe control is optional: only show it when that recipe is already accessible.
+	var recipe_button := by_name("ChapterRecipe_coffee_delivery")
+	require(recipe_button != null, "Accessible recipe has a direct help action")
+	if recipe_button != null:
+		await press(recipe_button)
+		await click(main.tr("Kitabı kapat"))
+		require(main.active_view == "chapters", "Recipe help returns to map detail")
 	# Explicit receipt fixtures exercise 0/3, 2/3 (two objectives in one job), 3/3.
 	require(main.game.chapters.record_delivery(receipt("fixture-coffee", "coffee:dried", "white_shirt")), "Fixture opens chapter 2")
 	require(main.game.chapters.chapter_summary(1).completed == 0, "Chapter 2 starts at 0/3")
@@ -176,11 +187,9 @@ func _run() -> void:
 	require(not main.game.chapters.record_delivery(side), "Side job does not tick main delivery goal")
 	main._select_chapter(1)
 	await wait_ui()
-	await press(by_name("ChapterGoalToggle_oil_delivery"))
-	await press(by_name("ChapterGoalToggle_wine_delivery"))
-	require(not by_name("ChapterGoalDetails_oil_delivery").visible, "Only selected objective expands")
-	require(contains_text(by_name("ChapterGoal_oil_delivery"), main.tr("Tamamlandı") + " · " + main.tr("%d/%d teslim") % [1, 1]), "Completed oil goal has tick plus text/count")
-	require(contains_text(by_name("ChapterGoal_wine_delivery"), main.tr("Kalan") + " · " + main.tr("%d/%d teslim") % [0, 1]), "Unfinished wine goal stays unticked")
+	require(by_name("ChapterGoal_oil_delivery") != null and by_name("ChapterGoal_wine_delivery") != null, "Progressed chapter keeps all goals flat")
+	require(contains_text(by_name("ChapterGoal_oil_delivery"), "1/1"), "Completed oil goal has tick/count")
+	require(contains_text(by_name("ChapterGoal_wine_delivery"), "0/1"), "Unfinished wine goal stays unticked")
 	await capture("03-two-of-three")
 	var before_purchase: Dictionary = main.game.chapters.to_dictionary()
 	main.game.coins = 100
@@ -196,13 +205,11 @@ func _run() -> void:
 			main._select_chapter(1)
 			await wait_ui()
 			require(main.get_viewport_rect().size == Vector2(extent), "Exact logical viewport: " + str(extent))
-			await open_goal("wine_delivery")
 			var go := by_name("ChapterGo_wine_delivery")
 			await press(go)
 			require(main.active_view == "game" and main.game.order_job_id == original.order_job_id, "Responsive map action preserves job: " + language + str(extent))
 			await press(by_name("ChapterMapEntry"))
 			await press(by_name("ChapterInspect_1"))
-			await open_goal("wine_delivery")
 			var scroll := main.content.get_parent() as ScrollContainer
 			go = by_name("ChapterGo_wine_delivery")
 			scroll.ensure_control_visible(go)
@@ -247,7 +254,6 @@ func _run() -> void:
 	if large_action == null:
 		main._select_chapter(2)
 		await wait_ui()
-		await open_goal("grass_delivery")
 		for node in nodes(main.content):
 			if node is Label or node is Button:
 				node.add_theme_font_size_override("font_size", ceili(node.get_theme_font_size("font_size") * 1.35))

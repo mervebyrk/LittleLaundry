@@ -22,8 +22,7 @@ static func render(ui) -> void:
 	if ui.game.chapters.summary().finished:
 		ui.content.add_child(ui._wrapping_label(ui.tr("Bütün bölümler tamamlandı!"), 17, ui.GREEN))
 	for index in range(catalog.size()):
-		var progress: Dictionary = ui.game.chapters.chapter_summary(index, ui.settings.language)
-		_chapter_tile(ui, grid, progress)
+		_chapter_tile(ui, grid, ui.game.chapters.chapter_summary(index, ui.settings.language))
 	var back: Button = ui._button(ui.tr("Siparişe dön") if ui.chapter_map_origin == "game" else ui.tr("Çamaşırhaneye dön"), ui.PAPER)
 	back.pressed.connect(ui._set_active_view.bind(ui.chapter_map_origin))
 	ui.content.add_child(back)
@@ -92,17 +91,15 @@ static func _heading(ui, stack: VBoxContainer, progress: Dictionary) -> void:
 	row.add_child(ui._small_label(str(progress.index + 1), 20, ui.TITLE_BG, true))
 	row.add_child(ui._wrapping_label(progress.title, 18, ui.INK))
 	stack.add_child(ui._wrapping_label(ui.tr({"completed": "Tamamlandı", "current": "Mevcut bölüm", "locked": "Kilitli"}[progress.state]) + " · " + ui.tr("%d/%d hedef") % [progress.completed, progress.total], 14, ui.GREEN if progress.state == "completed" else ui.MUTED))
-	if progress.state == "current":
-		for objective in progress.objectives:
-			if objective.completed < objective.required:
-				stack.add_child(ui._wrapping_label(str(objective.text), 13, ui.INK))
-				break
 
 static func _short_objective(ui, objective: Dictionary) -> String:
 	var key: String = objective.get("recipe", "")
 	if not key.is_empty():
 		var recipe: Dictionary = ui.StainCatalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
-		return "%s · %s" % [ui.tr(recipe.name), ui.tr(recipe.variant_label)]
+		var parts: Array[String] = []
+		for value in [ui.tr(recipe.name), ui.tr(recipe.variant_label), ui.tr(ui.StainCatalog.FABRICS[recipe.fabric].name)]:
+			if not parts.has(value): parts.append(value)
+		return " · ".join(parts)
 	if objective.has("group"): return ui.tr(ui.GROUP_NAMES[objective.group])
 	if objective.has("program"): return ui.tr("Hassas") + " · " + ui.tr(ui.StainCatalog.DRY_NAMES[objective.dry_method])
 	if objective.has("dry_method"): return ui.tr(ui.StainCatalog.DRY_NAMES[objective.dry_method])
@@ -145,104 +142,71 @@ static func _detail(ui, index: int) -> void:
 	if progress.state == "locked":
 		var previous: Dictionary = ui.game.ChapterProgression.CHAPTERS[index - 1]
 		ui.content.add_child(ui._wrapping_label(ui.tr("Önce Bölüm %d · %s") % [index, previous.get(ui.settings.language, previous.tr)], 13, ui.MUTED))
-		var reason: Button = ui._button(ui.tr("Kilit nedenini gör"), ui.CARD)
-		reason.name = "ChapterLockReason"
-		ui.content.add_child(reason)
-		var requirements := VBoxContainer.new()
-		requirements.visible = false
-		ui.content.add_child(requirements)
-		requirements.add_child(ui._wrapping_label(ui.tr("Açmak için önceki bölümlerin kalan hedeflerini tamamla:"), 14, ui.INK))
+		var missing := 0
 		for prerequisite in range(index):
-			var required: Dictionary = ui.game.chapters.chapter_summary(prerequisite, ui.settings.language)
-			for objective in required.objectives:
-				if objective.completed < objective.required:
-					requirements.add_child(ui._wrapping_label("%s · %s" % [required.title, objective.text], 13, ui.MUTED))
-		reason.pressed.connect(func() -> void: requirements.visible = not requirements.visible)
+			for objective in ui.game.chapters.chapter_summary(prerequisite, ui.settings.language).objectives:
+				if objective.completed < objective.required: missing += objective.required - objective.completed
+		ui.content.add_child(ui._wrapping_label(ui.tr("Eksik hedef: %d") % missing, 13, ui.MUTED))
 	if progress.total == 0:
 		ui.content.add_child(ui._wrapping_label(ui.tr("Bu bölümde zorunlu hedef yok."), 14, ui.MUTED))
 	var definitions: Array = ui.game.ChapterProgression.CHAPTERS[index].objectives
+	var next_objective: Dictionary = {}
+	ui.content.add_child(ui._wrapping_label(ui.tr("Hedefler teslimde tamamlanır."), 13, ui.MUTED))
 	for offset in range(progress.objectives.size()):
 		var objective: Dictionary = progress.objectives[offset]
 		var definition: Dictionary = definitions[offset]
-		var stack := _card(ui, ui.content, "ChapterGoal_" + objective.id)
 		var complete: bool = objective.completed >= objective.required
-		var toggle: Button = ui._button("", ui.CARD)
-		toggle.name = "ChapterGoalToggle_" + objective.id
-		toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		toggle.add_theme_font_size_override("font_size", 16)
-		stack.add_child(toggle)
 		var row := HBoxContainer.new()
-		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		row.offset_left = 8
-		row.offset_right = -8
-		row.add_theme_constant_override("separation", 6)
-		toggle.add_child(row)
+		row.name = "ChapterGoal_" + objective.id
+		row.add_theme_constant_override("separation", 8)
+		ui.content.add_child(row)
 		row.add_child(ui.UiIcon.new("check" if complete else "ring", ui.GREEN if complete else ui.TITLE_BG, 18))
 		row.add_child(ui._wrapping_label(_short_objective(ui, definition), 15, ui.INK))
 		row.add_child(ui._small_label("%d/%d" % [objective.completed, objective.required], 12, ui.MUTED, true))
-		row.add_child(ui.UiIcon.new("down", ui.MUTED, 14))
-		ui._ignore_mouse(row)
-		row.minimum_size_changed.connect(func() -> void: toggle.custom_minimum_size.y = maxf(50, row.get_combined_minimum_size().y + 12))
-		var details := VBoxContainer.new()
-		details.name = "ChapterGoalDetails_" + objective.id
-		details.visible = ui.expanded_chapter_goal == objective.id
-		stack.add_child(details)
-		var state: String = ui.tr("Tamamlandı") if complete else ui.tr("Kalan")
-		details.add_child(ui._wrapping_label(state + " · " + ui.tr("%d/%d teslim") % [objective.completed, objective.required], 13, ui.GREEN if complete else ui.MUTED))
-		_conditions(ui, details, definition)
-		if progress.state == "current" and not complete:
-			_action(ui, details, definition)
-		toggle.pressed.connect(func() -> void:
-			ui.expanded_chapter_goal = "" if details.visible else str(objective.id)
-			ui._queue_render())
-	var preview: Button = ui._button(ui.tr("İçerikleri gör"), ui.CARD)
-	preview.name = "ChapterContentToggle"
-	ui.content.add_child(preview)
-	var contents := VBoxContainer.new()
-	contents.name = "ChapterContentDetails"
-	contents.visible = false
-	ui.content.add_child(contents)
-	add_preview(ui, contents, index)
-	preview.pressed.connect(func() -> void: contents.visible = not contents.visible)
-
-
-static func _conditions(ui, stack: VBoxContainer, objective: Dictionary) -> void:
-	stack.add_child(ui._wrapping_label(ui.tr("Bakımı tamamla, yıka, kurut, katla ve siparişi teslim et."), 13, ui.MUTED))
-	var key: String = objective.get("recipe", "")
-	if not key.is_empty():
-		var recipe: Dictionary = ui.StainCatalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
-		stack.add_child(ui._wrapping_label("%s · %s · %s · %s" % [ui.tr(recipe.name), ui.tr(recipe.variant_label), ui.tr(recipe.garment), ui.tr(ui.StainCatalog.FABRICS[recipe.fabric].name)], 14, ui.INK))
-		if ui._recipe_access(key):
-			var help: Button = ui._button(ui.tr("Tarifi ücretsiz aç"), ui.CARD)
+		if definition.has("recipe") and ui._recipe_access(str(definition.recipe)):
+			var recipe: Dictionary = ui.StainCatalog.variant(str(definition.recipe).get_slice(":", 0), str(definition.recipe).get_slice(":", 1))
+			var help: Button = ui._button(ui.tr("Tarif"), ui.CARD)
+			help.name = "ChapterRecipe_" + objective.id
+			help.tooltip_text = ui.tr("Tarifi göster")
 			help.pressed.connect(ui._open_recipe_help.bind(recipe))
-			stack.add_child(help)
-		for product_id in [recipe.product_one, recipe.product_two]:
-			if product_id.is_empty(): continue
-			var product: Dictionary = ui.GameState.PRODUCTS[product_id]
-			var product_button: Button = ui._button(ui.tr("Ürün: %s · %d doz · %d altın") % [ui.tr(product.name), ui.game.stock[product_id], product.price], ui.CARD)
-			product_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			product_button.pressed.connect(ui._open_recipe_product.bind(product_id))
-			stack.add_child(product_button)
-	if objective.has("group"):
-		stack.add_child(ui._wrapping_label(ui.tr("Ayırma: %s") % ui.tr(ui.GROUP_NAMES[objective.group]), 14, ui.INK))
-	if objective.has("program"):
-		stack.add_child(ui._wrapping_label(ui.tr("Program: %s") % ui.tr("Hassas" if objective.program == "delicate" else "Normal"), 14, ui.INK))
-	if objective.has("dry_method"):
-		stack.add_child(ui._wrapping_label(ui.tr("Kurutma: %s") % ui.tr(ui.StainCatalog.DRY_NAMES[objective.dry_method]), 14, ui.INK))
-	if objective.has("min_fabrics"):
-		stack.add_child(ui._wrapping_label(ui.tr("En az %d farklı kumaşı aynı siparişte teslim et.") % objective.min_fabrics, 14, ui.INK))
+			row.add_child(help)
+		ui.content.add_child(HSeparator.new())
+		if progress.state == "current" and not complete and next_objective.is_empty():
+			next_objective = definition
+	if not next_objective.is_empty():
+		_action(ui, ui.content, next_objective)
+	var contents := VBoxContainer.new()
+	contents.name = "ChapterContentPreview"
+	ui.content.add_child(contents)
+	contents.add_child(ui._wrapping_label(ui.tr("Bu bölümün içerikleri"), 13, ui.MUTED))
+	var strip := HBoxContainer.new()
+	strip.add_theme_constant_override("separation", 8)
+	contents.add_child(strip)
+	var chapter: Dictionary = ui.game.ChapterProgression.CHAPTERS[index]
+	for id in chapter.garments:
+		var garment: Dictionary = ui.StainCatalog.garment(id)
+		var art: TextureRect = ui._texture_rect(ui._garment_texture(garment.name), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.custom_minimum_size = Vector2(42, 42)
+		art.tooltip_text = ui.tr(garment.name)
+		strip.add_child(art)
+	for key in chapter.recipes:
+		var recipe: Dictionary = ui.StainCatalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
+		var art: TextureRect = ui._texture_rect(ui._stain_overlay_texture(recipe.id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.custom_minimum_size = Vector2(32, 32)
+		art.tooltip_text = ui.tr(recipe.name) + " · " + ui.tr(recipe.variant_label)
+		strip.add_child(art)
 
 static func _action(ui, stack: VBoxContainer, objective: Dictionary) -> void:
 	if ui.game.order_garments.is_empty():
 		stack.add_child(ui._wrapping_label(ui.tr("Uygun aktif sipariş yok. İşler ekranından kontrol et."), 14, ui.MUTED))
 		return
 	if ui.game.phase == ui.GameState.PHASE_DELIVERY:
-		stack.add_child(ui._wrapping_label(ui.tr("Bu sipariş teslim edildi. Sıradaki hedef siparişi için fişe dön."), 13, ui.MUTED))
+		stack.add_child(ui._wrapping_label(ui.tr("Sıradaki sipariş için fişe dön."), 13, ui.MUTED))
 	elif ui.game.order_objective_id != objective.id:
-		stack.add_child(ui._wrapping_label(ui.tr("Önce aktif siparişini bitir. Kalan hedefler için uygun siparişler sırayla gelir."), 13, ui.MUTED))
-	else:
-		stack.add_child(ui._wrapping_label(ui.tr("Aktif sipariş bu hedefin içeriğini taşır; tamamlanınca teslimde sayılır."), 13, ui.MUTED))
-	var go: Button = ui._button(ui.tr("Bu siparişe git") if ui.game.order_objective_id == objective.id else ui.tr("Aktif siparişe dön"), ui.APPLY_GREEN, Color.WHITE)
+		stack.add_child(ui._wrapping_label(ui.tr("Önce açık siparişini bitir."), 13, ui.MUTED))
+	var go: Button = ui._button(ui.tr("Bu siparişe git") if ui.game.order_objective_id == objective.id else ui.tr("Siparişe dön"), ui.APPLY_GREEN, Color.WHITE)
 	go.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	go.name = "ChapterGo_" + objective.id
 	go.pressed.connect(ui._set_active_view.bind("game"))
