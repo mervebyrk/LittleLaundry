@@ -344,8 +344,9 @@ func _test_home_entry() -> void:
 	_expect(main.active_view == "home" and main.current_art == null, "Startup must show a lobby, never an active garment")
 	_expect(main.content.has_node("HomeRoom") and not main.journey_row.visible, "The lobby must show the room without gameplay step indicators")
 	_expect((main.task_actions.find_child("HomeStart", true, false) as Button).text == "Oynamaya başla", "First entry needs an explicit play action")
-	for view_id in ["atlas", "closet", "room"]:
+	for view_id in ["closet", "room"]:
 		_expect(main.nav_buttons[view_id].visible and main.nav_buttons[view_id].disabled, "Future room %s must be visible but locked" % view_id)
+	_expect(main.nav_buttons["atlas"].visible and not main.nav_buttons["atlas"].disabled, "Free notebook is accessible from first entry")
 	main._set_active_view("room")
 	_expect(main.active_view == "home" and not main.view_transitioning, "Locked room must not bypass progression")
 	var before: Dictionary = SaveData.to_dictionary(main.game)
@@ -1295,7 +1296,7 @@ func _test_stain_book_ui() -> void:
 	main.active_view = "atlas"
 	main._render()
 	await _settle_ui()
-	_expect(_has_text(main.content, main.tr("Henüz tanışmadın · İlk karşılaşmada açılır.")), "Stains never met should stay as closed pages")
+	_expect((main.content.find_child("Recipe_wine_set", true, false) as Button).disabled and not (main.content.find_child("Recipe_coffee_dried", true, false) as Button).disabled, "Chapter access opens required teaching before discovery and keeps future variants locked")
 	viewport.queue_free()
 
 # Asking the queue about machines must never finish a load on the side: only

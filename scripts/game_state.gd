@@ -1209,8 +1209,20 @@ func _record_clean(stain_id: String, variant_id: String) -> void:
 		discovered_stains.append(stain_id)
 	stain_clean_counts[stain_id] = int(stain_clean_counts.get(stain_id, 0)) + 1
 	var key := StainCatalog.variant_key(stain_id, variant_id)
+	var prior_successes := recipe_success_count(key)
 	if not cleaned_variants.has(key):
 		cleaned_variants.append(key)
+	var counts: Dictionary = save_extensions.get("recipe_successes_v1", {}) if save_extensions.get("recipe_successes_v1", {}) is Dictionary else {}
+	counts[key] = mini(1000000, prior_successes + 1)
+	save_extensions["recipe_successes_v1"] = counts
+
+# Historical stain-wide totals cannot prove per-variant mastery. Old completed
+# variants provide one verified success, never invented repeat completions.
+func recipe_success_count(key: String) -> int:
+	var counts: Variant = save_extensions.get("recipe_successes_v1", {})
+	var value: Variant = counts.get(key, 0) if counts is Dictionary else 0
+	var count := int(value) if (value is int or value is float) and is_finite(float(value)) and value >= 0 and value <= 1000000 else 0
+	return maxi(1 if cleaned_variants.has(key) else 0, count)
 
 # A stain variant the player has never cleaned: the care screen shows its
 # recipe and plays it once instead of sending the player to the book.
