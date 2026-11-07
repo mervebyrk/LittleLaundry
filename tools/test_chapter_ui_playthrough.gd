@@ -206,6 +206,8 @@ func _run() -> void:
 	await capture("03-chapter-unlocked")
 	await resume_saved_session()
 	require(main.game.chapter_summary().index == 1, "Restart after payment retains unlocked chapter")
+	await click("Devam et")
+	require(main.game.pending_chapter_notice().is_empty(), "Chapter opening acknowledgement survives separately from payment")
 	await click("Yeni sipariş")
 	require(main.game.chapter_summary().index == 1 and main.game.coins == 42, "Next order preserves chapter without paying twice")
 	require(main.game.order_objective_id == "oil_delivery", "Next visible order guarantees the missing oil objective")

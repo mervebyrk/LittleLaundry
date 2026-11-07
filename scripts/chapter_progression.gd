@@ -62,7 +62,11 @@ func is_unlocked(chapter_id: String) -> bool:
 	return false
 
 func summary(language: String = "tr") -> Dictionary:
-	var index := current_index()
+	return chapter_summary(current_index(), language)
+
+# Read every chapter from the same receipts; the map never maintains its own counter.
+func chapter_summary(index: int, language: String = "tr") -> Dictionary:
+	if index < 0 or index >= CHAPTERS.size(): return {}
 	var chapter: Dictionary = CHAPTERS[index]
 	var objectives: Array[Dictionary] = []
 	var completed := 0
@@ -72,7 +76,7 @@ func summary(language: String = "tr") -> Dictionary:
 		if actual >= count:
 			completed += 1
 		objectives.append({"id": definition.id, "text": definition.get(language, definition.tr), "completed": actual, "required": count})
-	return {"chapter_id": chapter.id, "index": index, "title": chapter.get(language, chapter.tr), "completed": completed, "total": objectives.size(), "objectives": objectives, "finished": chapter_complete(CHAPTERS.size() - 1)}
+	return {"chapter_id": chapter.id, "index": index, "title": chapter.get(language, chapter.tr), "completed": completed, "total": objectives.size(), "objectives": objectives, "finished": chapter_complete(CHAPTERS.size() - 1), "state": "completed" if chapter_complete(index) else ("current" if index == current_index() else "locked")}
 
 func available(field: String) -> Array[String]:
 	var result: Array[String] = []
