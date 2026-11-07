@@ -15,5 +15,13 @@ seçebilir; yeni oyuncu bu istisnayı kullanamaz. Eksik geçmiş başarı veya a
 uydurulmaz. Bilinmeyen pasif içerikler arşivlenir. Açık sıfırlama yeni alanları ve
 yedeği de sıfırlar. Uyarılar ve eski erişim istisnası gerçek UI'da görünür.
 
-Test sonuçları son doğrulama loglarından yazılır. Ayrıntı:
+Doğrulama (2026-11-07):
+- Kayıt/göç: 308 kontrol geçti.
+- Görünür Godot penceresinde otomatik oynama: 75 kontrol geçti; yıkamada ve ödeme
+  sonrasında diskten yeniden açma, eski oyuncu tercihleri ve kayıt uyarısı dahil.
+- Mevcut regresyon: 37 grup geçti.
+- Üretici: 200 seed / 2048 sipariş geçti.
+
+Gerçek mağaza/ödeme adaptörleri #13, gelecekteki dört yan iş #14 kapsamındadır.
+Bu paket mevcut oyun sistemlerinin kayıt sözleşmesini tamamlar. Ayrıntı:
 `docs/development/save-migration.md`.
