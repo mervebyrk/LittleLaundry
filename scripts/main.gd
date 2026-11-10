@@ -1368,8 +1368,17 @@ func _render_restock_support(needed_product: String) -> void:
 	var needed: Dictionary = GameState.PRODUCTS[needed_product]
 	if game.stock[needed_product] > 0:
 		return
+	var quote: Dictionary = game.order_material_quote()
+	if int(quote.gold) > 0:
+		var missing: Array[String] = []
+		for item in quote.items:
+			if int(item.missing) > 0:
+				missing.append("%s × %d" % [tr(GameState.PRODUCTS[str(item.product_id)].name), int(item.missing)])
+		var summary := _wrapping_label(tr("Bu sipariş için eksik: %s\nTam paketlerle: %d altın") % [", ".join(missing), int(quote.gold)], 12, MUTED)
+		summary.name = "OrderMaterialQuote"
+		task_actions.add_child(summary)
 	var support := _button(tr("%s al · %d altın") % [tr(needed.name), needed.price], HONEY_LIGHT)
-	support.disabled = game.coins < int(needed.price)
+	support.disabled = game.coins < int(needed.price) or not game.product_unlocked(needed_product)
 	support.pressed.connect(game.buy_product.bind(needed_product))
 	task_actions.add_child(support)
 	var ads_left: int = game.product_ads_left()
@@ -2053,7 +2062,7 @@ func _open_recipe_product(product_id: String) -> void:
 	modal_stack.add_child(_wrapping_label(tr("%d / %d doz") % [game.stock[product_id], game.shelf_capacity(product_id)], 13, INK))
 	if unlocked:
 		var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
-		buy.disabled = game.coins < product.price or game.stock[product_id] + product.doses > game.shelf_capacity(product_id)
+		buy.disabled = game.coins < product.price or game.stock[product_id] + product.doses > game.shelf_capacity(product_id) or not game.product_unlocked(product_id)
 		buy.pressed.connect(func() -> void:
 			game.buy_product(product_id)
 			_open_recipe_product(product_id))
@@ -2270,7 +2279,7 @@ func _render_product_detail(product_id: String) -> void:
 	if product_id in StainCatalog.HARSH_PRODUCTS:
 		stack.add_child(_wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED))
 	var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
-	buy.disabled = game.coins < product.price or stock + product.doses > max_doses
+	buy.disabled = game.coins < product.price or stock + product.doses > max_doses or not game.product_unlocked(product_id)
 	buy.pressed.connect(game.buy_product.bind(product_id))
 	stack.add_child(buy)
 	if _view_unlocked("atlas"):

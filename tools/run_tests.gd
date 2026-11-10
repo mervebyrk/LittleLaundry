@@ -577,6 +577,8 @@ func _test_dry_fold_and_swipes() -> void:
 
 func _test_meta_progress_and_save_data() -> void:
 	var game := GameState.new()
+	# This fixture exercises legacy shelf/save behavior, with preserved product access.
+	game.legacy_free_play = true
 	_complete_stain(game)
 	_expect(game.discovered_stains.has("coffee"), "Completing coffee care should unlock its atlas entry")
 	game.coins = 100
@@ -1660,6 +1662,7 @@ func _test_feel_cards_and_equipment() -> void:
 	_expect(not game.lamp_used and game.phase == GameState.PHASE_FEEL and game.order_customer in StainCatalog.CUSTOMERS, "Each new order brings a customer and a fresh lamp use")
 	_expect(game.shelf_capacity("salt") == 12, "Shelves hold two packs by default")
 	_expect(game.buy_equipment("stain_drawer") and game.shelf_capacity("salt") == 18, "The stain drawer should raise shelves to three packs")
+	game.legacy_free_play = true # Shelf capacity fixture requires salt access.
 	game.stock.salt = 12
 	_expect(game.buy_product("salt") and game.stock.salt == 18, "A third pack should fit once the drawer is in the room")
 	var perfect := GameState.new()

@@ -876,8 +876,18 @@ func current_stain() -> Dictionary:
 	var entry: Dictionary = order_stains[clampi(stain_index, 0, order_stains.size() - 1)]
 	return StainCatalog.variant(entry.id, entry.variant)
 
+func product_unlocked(product_id: String) -> bool:
+	# ChapterProgression is the sole source of product rights. Gold refills stock;
+	# it never grants content access (including calls that bypass the UI).
+	return PRODUCTS.has(product_id) and (legacy_free_play or chapters.available("products").has(product_id))
+
 func buy_product(product_id: String) -> bool:
 	if not PRODUCTS.has(product_id):
+		return false
+	if not product_unlocked(product_id):
+		feedback = tr("Ürün ilgili bölümle açılır. Altın bölüm hedefinin yerine geçmez.")
+		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 	var product: Dictionary = PRODUCTS[product_id]
 	var package_doses: int = product.doses
@@ -1249,6 +1259,46 @@ func _penalize_wrong_move(action_id: String, stain: Dictionary) -> void:
 	else:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_MOVE)
 		feedback = tr("Bu hareket olmadı. %s") % tr(stain.warning)
+
+# Remaining material demand comes from the real recipes and persisted step.
+# Cash cost rounds each missing product up to a whole shop package; consumed
+# dose value stays fractional and must never be presented as the checkout cost.
+func order_material_quote() -> Dictionary:
+	var demand := {}
+	if phase in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]:
+		for index in range(stain_index, order_stains.size()):
+			var entry: Dictionary = order_stains[index]
+			var recipe := StainCatalog.variant(str(entry.id), str(entry.variant))
+			var steps: Array[String] = [str(recipe.product_one), str(recipe.product_two)]
+			var first_step := 0
+			if index == stain_index and phase != PHASE_FEEL:
+				if stain_step > STAIN_PRODUCT_TWO:
+					first_step = 2
+				elif stain_step > STAIN_PRODUCT_ONE:
+					first_step = 1
+			for step in range(first_step, steps.size()):
+				var product_id := steps[step]
+				if PRODUCTS.has(product_id):
+					demand[product_id] = int(demand.get(product_id, 0)) + 1
+	var items: Array[Dictionary] = []
+	var cash := 0
+	var dose_value := 0.0
+	# Keep the quote and its UI stable rather than exposing Dictionary iteration order.
+	for product_id in PRODUCTS:
+		if not demand.has(product_id):
+			continue
+		var product: Dictionary = PRODUCTS[product_id]
+		var needed := int(demand[product_id])
+		var owned := int(stock[product_id])
+		var missing := maxi(0, needed - owned)
+		var packs := ceili(float(missing) / int(product.doses))
+		var price := packs * int(product.price)
+		dose_value += float(needed) * int(product.price) / int(product.doses)
+		cash += price
+		items.append({"product_id": product_id, "needed": needed, "stock": owned,
+			"missing": missing, "packs": packs, "gold": price,
+			"unlocked": product_unlocked(product_id)})
+	return {"items": items, "gold": cash, "dose_value": dose_value}
 
 func _use_dose(product_id: String) -> void:
 	if not dev_infinite_stock:

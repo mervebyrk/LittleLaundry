@@ -4,6 +4,7 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Bu sipariş için eksik: %s\nTam paketlerle: %d altın": "Missing for this order: %s\nFull packages: %d gold",
 	"Hedefler teslimde tamamlanır.": "Objectives count when orders are delivered.",
 	"Tarif": "Recipe",
 	"Sıradaki sipariş için fişe dön.": "Return to the receipt for your next order.",

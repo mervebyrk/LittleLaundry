@@ -10,6 +10,8 @@ Hedef: `release/v0.2.0`. Süreç: [release-workflow.md](../../development/releas
 | 4 | #4 Tarif defteri | issue/4-chapter-notebook | Test edildi; PR #24 açık; issue kapalı; release’e alınmadı |
 | 5 | #16 Bölüm haritası | issue/16-chapter-map | PR #25 açık; belirgin ana giriş, mobil kartlar ve düz hedef listesi test edildi; kullanıcı geri bildirimi uygulandı; release’e alınmadı |
 
+| 6 | #5 Malzeme/altın ekonomisi | issue/5-gold-stock-economy | Erişim ve kalan tarif maliyeti dilimi test edildi; genel ekonomi kabulleri açık; release’e alınmadı |
+
 ## Teslim sınırı
 
 Bu release birleşik oyuncu testini veya yeni görselleri tamamlanmış saymaz. #2'nin
