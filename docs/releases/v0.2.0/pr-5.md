@@ -1,72 +1,70 @@
-# PR paketi — #5 malzeme erişimi, maliyet ve sıfır kaynak kurtarma işi
+# PR paketi — #5 malzeme erişimi ve makine beklerken çorap işi
 
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/5
 PR: https://github.com/mervebyrk/LittleLaundry/pull/27
 Branch: `issue/5-gold-stock-economy` → `release/v0.2.0`; upstream yok.
 Taban: #25 / `issue/16-chapter-map` / `54dc784`.
 Birleşim sırası: #21 → #22 → #23 → #24 → #25 → bu paket.
-PR taslak kalır; release/main otomatik birleştirilmez.
+PR taslak/açık kalır; release/main otomatik birleştirilmez.
 
-## Oyuncunun gördüğü değişiklik
+## Oyuncunun gördüğü son davranış
 
 Satın alma oyun katmanında da bölüm erişimini denetler. Kilitli/bilinmeyen ürün,
 yetersiz altın veya dolu raf işlemi altın/stoğu değiştirmez. Eski kayıtların
 korunmuş ürün hakları bölüm motorundan okunur. Kalan gerçek tarif adımlarından
-ürün ihtiyacı çıkarılır. Boş ürün adımı sayılmaz; kullanılmış doz yeniden istenmez.
-Eksik dozlar tam ürün paketlerine yuvarlanır. Stok bittiğinde bakım ekranı eksik
-dozları ve tam paket altın bedelini TR/EN gösterir; kesirli doz değeri ayrı tutulur.
+ürün ihtiyacı çıkarılır; boş ve kullanılmış ürün adımları yeniden sayılmaz.
+Stok bittiğinde eksik dozlar ve tam paket altın bedeli TR/EN gösterilir;
+kesirli doz değeri kasada ödenecek tutardan ayrı tutulur.
 
-Ana ekranda ve boş stok desteğinde **Çorap eşle** girişi vardır. Başlangıçtan,
-makine çalışmıyorken ve sıfır can/altın/stokla erişilir; reklam/mağaza/ağ gerekmez.
-Üç çorabın eşini dokunarak seçmek gerekir. Çizgi, benek ve zikzak desenleri ile
-metin adları renk dışında da ayrım sağlar. Yanlış eşin cezası yoktur. İşe dönmek
-küçük işi silmez; ana siparişin kimliği, bakımı, kalitesi, stoğu ve bölüm hedefleri
-korunur. Yatay ekranda ek düğme dock'u büyütmek yerine oda alanını paylaşır.
+Kullanıcının son düzeltmesiyle **Çorap eşle** ana ekrandan ve boş stok desteğinden
+kaldırıldı. Yalnız mevcut siparişin çalışan makinesini beklerken isteğe bağlı iş
+olarak sunulur. Makineyi başlatmadan veya bitmiş yükte UI dışı çağrıyla da yeni
+iş başlatılamaz/eş ilerletilemez. Kapatılan işi aynı bekleyişte yeniden açmak
+adımı sıfırlamaz. Makine bitince seçenekler durur ve kısa bir kayıt bilgisiyle
+İşe dön düğmesi sunulur; ana kurutmaya dönülür. Yarım iş sonraki aktif yıkamada
+aynı kimlik ve adımdan sürdürülebilir.
 
-## Geçici ekonomi ve kayıt sözleşmesi
+Çorap kataloğu **8 tür, 8 desen, 5 renk ve 3 boy** içerir. Her kimliğin desen/boy
+birleşimi farklıdır; eşleşme sadece renkle tanımlanmaz. Hedef ve seçenekler aynı
+kataloğu kullanır. Üç benzersiz seçenekten yalnız biri tam eştir; doğru seçeneğin
+yeri de kayıtlı iş kimliği ve adıma göre değişir. Çizgi, benek, zikzak, puantiye,
+kare, dalga, yıldız ve kesik çizgi desenleri kodla çizilir; glyph/font gerektirmez.
 
-- Üç eşleşme bitince aynı cüzdana **5 altın**, yalnız bir kez verilir. Nihai süre/
-  ödül dengesi #15'te doğrulanacak; bu değer onaylanmış nihai ekonomi değildir.
-- Günlük sınır veya reklam koşulu yoktur. On tamamlanmış iş, ilk iki gerekli
-  paketin toplam 50 altın bedeline ulaşır. On ürünün her paketi sonlu sayıda işle
-  alınabilir; bölüm erişimi ayrıca korunur, altınla bölüm açılmaz.
-- `extensions.recovery_sock_job_v1` kimlik/adım/durum/ödülü v9 atomik kayıtla tutar.
-  Son eşleşme ödülü ve tamamlandı durumu aynı snapshot'tadır. Kimlik ve adım bağlı
-  olaylar eski çift dokunmayı/önceki iş olayını reddeder. Kayıt formatı yükseltilmedi.
-- Yeni iş oyuncunun açık Başla/Yeni küçük iş eylemiyle başlar. Kapatıp açmak,
-  kayıttan devam veya ekran yenileme yeniden teklif/ödül üretmez. Korunan bozuk/
-  gelecek kayıtta yeni kalıcı ilerleme başlatılmaz.
-- Bu tek erişilebilir kurtarma işi, #14'ün dört tür/rastgele müşteri teklifi,
-  ekipman filtreleri ve ortak #8 akışının tamamlandığı anlamına gelmez.
+## Ödül, kayıt ve sınırlar
 
-## Kalan kapsam
+- Üç eşleşme tamamlanınca aynı cüzdana bir kez **5 altın** verilir. Bu geçici
+  prototip değeridir; nihai süre/ödül dengesi #15'te açıktır.
+- Kimlik ve beklenen adımla bağlı düğme olayları çift/eskimiş olayı reddeder.
+  Ödül ve tamamlandı durumu v9 atomik snapshot'ta birlikte saklanır.
+- `extensions.recovery_sock_job_v1` korunur. Eski yarım işin kimliği/adımı ve
+  kazanılmış altın kaybolmaz; görseller aynı kimlikten deterministik üretilir.
+  Yeni kayıt sürümü veya ikinci para eklenmez.
+- Ana sipariş, kalite, stok ve bölüm hedefleri küçük işten etkilenmez. Reklam,
+  malzeme ve can harcanmaz. Korunan bozuk/gelecek kayıtta yeni ilerleme başlatılmaz.
+- Önceki sürekli açık kurtarma işi kararı son kullanıcı geri bildirimiyle
+  kaldırıldı. Çorap işi artık makine yokken sıfır kaynak çıkmazını çözüyor diye
+  sunulmaz. Bu ekonomi gereksinimi #5'te ayrıca açık kalır.
+- Bu tek iş #14'ün dört rastgele müşteri türü/teklif akışının veya #8 ortak yan iş
+  altyapısının bütünü değildir. #13 altın reklam/IAP dönüşümü, başlangıç stok seti,
+  kabul öncesi tam malzeme planı, net gelir ve uzun dönem denge henüz tamamlanmadı.
 
-#5 açık kalır. Yeni oyuncu başlangıç setinin bölüm bazlı düzenlenmesi, görev
-kabulünden önce bütün malzeme planı, normal leke yan işinin net geliri ve ana
-sipariş gelirleriyle uzun dönem denge simülasyonu henüz tamamlanmadı. Reklam/IAP
-sağlayıcılarının yalnız altın ödülüne taşınması #13 ile, dört ek iş #14 ve nihai
-ödül dengesi #15 ile doğrulanmalıdır. Eski doğrudan doz/can ödülleri bu paketle
-altına dönüştürülmüş sayılmaz. Fiziksel telefon veya insan oyuncu hız testi yapılmadı.
+## Son gerçek doğrulama
 
-## Gerçek doğrulama
+- `tools/test_recovery_job.gd`: **60 kontrol geçti**. Makine/phase/zaman koşulu,
+  yabancı sipariş makinesi, doğru/yanlış/çift olay, v1 JSON devamı, makine bitişi,
+  sonraki yıkamada aynı işe devam, tek ödeme, sekiz tür/üç seçenek konumu ve
+  renk dışı görsel kimlik doğrulandı.
+- `tools/test_recovery_ui.gd`: gerçek macOS penceresinde **70 pointer kontrolü
+  geçti**. TR/EN, önceden ayrılmış sepet fixture'ı üzerinden gerçek program
+  düğmeleriyle makineyi başlatma; ana ekranda giriş olmaması; farklı çoraplar,
+  diskten devam, ödeme ve gerçek runtime tick ile biten makinede durma/kurutmaya
+  dönüş. Timer sınırında yalnız bitiş saati kısaltılan fixture kullanılır.
+- `tools/test_recovery_layout_ui.gd`: **112 kontrol geçti**. TR/EN 320×568,
+  390×844, 844×390, 768×1024 mantıksal viewport; gizli ana giriş, bekleme teklifine
+  pointer ile girme, görsel eşleştirme, kapatıp devam ve ekran görüntüleri.
+- `tools/run_tests.gd`: **37 regresyon grubu geçti**.
 
-Son kurtarma diliminde:
-- `tools/test_recovery_job.gd`: **85 kontrol geçti**. Sıfır kaynak, yanlış eş,
-  çift olay, her adım/ödül sonrası JSON devamı, ana işin korunması, on işten ilk
-  paketlere erişim, satın alınan ürünle ana bakımın sürmesi, bütün on ürünün
-  sonlu erişim maliyeti ve bozuk extension/protected-save davranışı.
-- `tools/test_recovery_ui.gd`: gerçek macOS penceresinde **79 kontrol geçti**.
-  TR/EN, reklam/mağaza kapalı, sıfır kaynak, gerçek pointer ile eşleme; birinci
-  çiftte atomik disk kaydı ve yeniden açma; on işten 50 altın, UI'dan gerçek
-  paket satın alma ve aynı ana işe dönüş. Fixture gerçek kişisel kayıt değildir.
-- `tools/test_recovery_layout_ui.gd`: **128 kontrol geçti**; gerçek pointer ile
-  TR/EN 320×568, 390×844, 844×390 ve 768×1024 mantıksal viewport, ana girişler,
-  eşleştirme, kapatıp devam ve ekran görüntüleri. macOS fiziksel pencereyi
-  sınırlayabildiği için mantıksal viewport ayrıca kontrol edilir.
-- `tools/run_tests.gd`: yatay ana ekran taşması düzeltildikten sonra **37 regresyon
-  grubu geçti**. Loglar `/tmp/ll-recovery-*-final*.log`; görseller
-  `/tmp/ll-recovery-ui/` ve `/tmp/ll-recovery-layout/`.
-
-Önceki erişim/maliyet diliminde 151 model kontrolü, 37 regresyon grubu,
-77 gerçek pointer ilk sipariş ve 18 TR/EN satın alma kontrolü geçmişti.
-Bu eski sayılar yeni kurtarma testlerinin yerine kullanılmaz.
+Loglar `/tmp/ll-sock-wait-*.log`, görseller `/tmp/ll-sock-wait-ui/` ve
+`/tmp/ll-sock-wait-layout/`. Kişisel kayıt kullanılmadı. Fiziksel telefon veya insan
+oyuncu hız testi yapılmadı. Eski sürekli açık kurtarma testleri son davranışa
+uyarlandı; eski 10 işten sıfır kaynak çıkışı bu sürüm için başarı iddiası değildir.

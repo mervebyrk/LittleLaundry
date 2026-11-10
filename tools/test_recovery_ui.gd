@@ -23,60 +23,66 @@ func create_scene(language: String) -> void:
 	await wait_ui()
 	main.monetization.rewarded_ads_available = false
 	main.monetization.store_available = false
+func start_wash_fixture(language: String) -> void:
+	# Explicit pre-sorted basket fixture. Starting the washer uses real UI inputs.
+	main.game.phase = "wash"
+	main.game.dev_wash_seconds = 120
+	main._queue_render()
+	await wait_ui()
+	require(named("RecoveryEntry") == null, "No home sock shortcut")
+	await tap("HomeStart")
+	require(named("RecoveryEntry") == null, "No offer before washer starts")
+	await click("Beyazlar" if language == "tr" else "Whites")
+	await click("Normal")
+	require(main.game.recovery_available(), "Actual program starts running machine")
 func _run() -> void:
-	output = "/tmp/ll-recovery-ui"
+	output = "/tmp/ll-sock-wait-ui"
 	DirAccess.make_dir_recursive_absolute(output)
-	root.size = Vector2i(390, 760)
+	root.size = Vector2i(390,760)
 	for language in ["tr", "en"]:
 		await create_scene(language)
-		main.game.coins = 0
-		main.game.hearts = 0
-		main.game.next_life_at = int(Time.get_unix_time_from_system()) + 7200
-		main.game.phase = "formula"
-		main.game.announced_rules = {"product": 0}
-		for id in main.game.PRODUCTS: main.game.stock[id] = 0
 		var job_id: String = main.game.order_job_id
-		var chapters: Dictionary = main.game.chapter_summary()
-		main._queue_render()
-		await wait_ui()
+		var chapter: Dictionary = main.game.chapter_summary()
+		await start_wash_fixture(language)
 		await tap("RecoveryEntry")
 		await tap("RecoveryStart")
-		var recovery_id: String = main.game.recovery_job().id
-		var target: int = main.game.recovery_pattern()
-		await tap("RecoveryChoice_" + str((target + 1) % 3))
-		require(main.game.coins == 0 and main.game.recovery_job().step == 0, "Wrong pair costs nothing")
-		await tap("RecoveryChoice_" + str(target))
-		if language == "tr":
-			var path := output + "/partial.json"
-			require(Save.save_to_disk(main.game, path), "Atomic disk save at pair one")
-			main.queue_free()
-			await process_frame
-			await create_scene(language)
-			require(Save.load_from_disk(main.game, path), "Reload unfinished job")
-			main._queue_render()
-			await wait_ui()
-			await tap("RecoveryEntry")
-			require(main.game.recovery_job().id == recovery_id and main.game.recovery_job().step == 1, "Same job and step after disk restart")
-		for step in range(1, 3): await tap("RecoveryChoice_" + str(main.game.recovery_pattern()))
-		require(main.game.coins == 5 and main.game.hearts == 0, "Three real matches earn five gold at zero lives")
-		await capture(language + "-earned")
-		if language == "tr":
-			for job in range(9):
-				await tap("RecoveryStart")
-				for step in range(3): await tap("RecoveryChoice_" + str(main.game.recovery_pattern()))
-			require(main.game.coins == 50, "Ten real jobs earn full initial materials cost")
-		await tap("RecoveryBack")
-		require(main.game.order_job_id == job_id and main.game.chapter_summary() == chapters, "Recovery preserves main order and objectives")
-		await tap("HomeStart")
-		require(main.active_view == "game" and main.game.phase == "formula", "Return to original main care stage")
-		await tap("RecoveryEntry")
-		await tap("RecoveryBack")
-		require(main.game.order_job_id == job_id, "Restock recovery entry preserves main order")
-		if language == "tr":
-			await click("Gliserin al")
-			require(main.game.coins == 20 and main.game.stock.glycerin == 4, "Recovery gold buys real package through UI")
-			await capture("tr-material-purchased")
+		var id: String = main.game.recovery_job().id
+		var options: Array[String] = main.game.recovery_sock_options()
+		var correct: String = main.game.recovery_sock_id()
+		var wrong := options[0] if options[0] != correct else options[1]
+		await tap("RecoveryChoice_" + wrong)
+		require(main.game.recovery_job().step == 0, "Incorrect visual identity does not advance")
+		await tap("RecoveryChoice_" + correct)
+		await capture(language + "-varied-socks")
+		var path: String = output + "/" + language + "-pending.json"
+		require(Save.save_to_disk(main.game,path), "Save mid-wash sock task")
 		main.queue_free()
 		await process_frame
-	print("Recovery pointer UI: %d checks, %d failures" % [checks, failures])
+		await create_scene(language)
+		require(Save.load_from_disk(main.game,path), "Load pending sock task")
+		main._queue_render()
+		await wait_ui()
+		require(named("RecoveryEntry") == null, "Pending task still has no home shortcut")
+		await tap("HomeStart")
+		await tap("RecoveryEntry")
+		require(main.game.recovery_job().id == id and main.game.recovery_job().step == 1, "Same task resumes on waiting screen")
+		for step in range(1,3): await tap("RecoveryChoice_" + main.game.recovery_sock_id())
+		require(main.game.coins == 17, "Final match awards five gold exactly once")
+		await tap("RecoveryStart")
+		await tap("RecoveryChoice_" + main.game.recovery_sock_id())
+		var pending: Dictionary = main.game.recovery_job()
+		# Time-boundary fixture: shorten only the machine clock and wait for real tick.
+		for machine in main.game.wash_queue.jobs: machine.finishes_at = int(Time.get_unix_time_from_system()) + 1
+		await wait_ui(2.5)
+		require(main.game.phase == "dry", "Real timer tick advances main work to drying")
+		require(main.game.recovery_job() == pending and main.game.coins == 17, "Machine completion preserves unfinished work and gold")
+		require(named("RecoveryStart") == null, "No new task after washer finishes")
+		for sock in main.game.recovery_sock_options(): require(named("RecoveryChoice_" + sock) == null, "Finished washer pauses choice controls")
+		await capture(language + "-wash-finished")
+		await tap("RecoveryBack")
+		require(main.active_view == "game" and main.game.phase == "dry" and not main.modal_overlay.visible, "Back returns to main drying stage")
+		require(named("RecoveryEntry") == null and main.game.order_job_id == job_id and main.game.chapter_summary() == chapter, "No dry-stage offer or main objective mutation")
+		main.queue_free()
+		await process_frame
+	print("Wash-only sock UI: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

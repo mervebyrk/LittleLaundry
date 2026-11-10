@@ -175,6 +175,8 @@ var demo_primary: Button
 var demo_stain := {}
 var demo_recipe: Array[Dictionary] = []
 var demo_first_time := false
+var recovery_sheet_open := false
+var recovery_was_available := false
 var demo_origin := ""
 var demo_auto_key := ""
 @export var auto_demo := true
@@ -860,6 +862,8 @@ func _on_life_lost() -> void:
 
 func _on_runtime_tick() -> void:
 	game.refresh_time()
+	if recovery_sheet_open and modal_overlay.visible and recovery_was_available != game.recovery_available():
+		_open_recovery_job()
 	var now := int(Time.get_unix_time_from_system())
 	for entry in countdowns:
 		if is_instance_valid(entry.label):
@@ -1027,30 +1031,12 @@ func _render_home() -> void:
 	if layout.wide:
 		chapter_cta.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		chapter_cta.offset_left = 14
-		chapter_cta.anchor_right = 0.55
-		chapter_cta.offset_right = -5
+		chapter_cta.offset_right = -14
 		chapter_cta.offset_top = -80
 		chapter_cta.offset_bottom = -10
 		room.add_child(chapter_cta)
 	else:
 		task_actions.add_child(chapter_cta)
-	# Recovery stays accessible with no lives, stock, machine, network or ads.
-	var recovery := _recovery_entry()
-	if layout.wide:
-		recovery.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		recovery.anchor_left = 0.55
-		recovery.offset_left = 5
-		recovery.offset_right = -14
-		recovery.offset_top = -80
-		recovery.offset_bottom = -10
-		room.add_child(recovery)
-	else:
-		recovery.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		recovery.offset_left = 14
-		recovery.offset_right = -14
-		recovery.offset_top = -58
-		recovery.offset_bottom = -8
-		room.add_child(recovery)
 	# The resume action and chapter map have distinct visual roles.
 
 func _home_headline() -> String:
@@ -1400,7 +1386,6 @@ func _render_restock_support(needed_product: String) -> void:
 	support.disabled = game.coins < int(needed.price) or not game.product_unlocked(needed_product)
 	support.pressed.connect(game.buy_product.bind(needed_product))
 	task_actions.add_child(support)
-	task_actions.add_child(_recovery_entry())
 	var ads_left: int = game.product_ads_left()
 	if ads_left > 0 and monetization.rewarded_ads_available:
 		var ad := _button(tr("Reklam izle · 1 doz"), CARD)
@@ -1592,6 +1577,8 @@ func _render_wash() -> void:
 			_task(tr("Yıkanıyor…"), tr("Yük %s içinde biter.") % boosted, tr("İlk siparişlerde makine hızlı çalışır; bu yük %s sürer. Sonra her yük %s sürer ve oyun kapalıyken de yıkanır. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % [boosted, _full_wash_label()])
 		else:
 			_task(tr("Yıkanıyor…"), tr("Mola verebilirsin; oyun kapalıyken de yıkanır."), tr("Her yük %s sürer. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % _full_wash_label())
+		if game.recovery_available(now):
+			task_actions.add_child(_recovery_entry())
 		if ProgressionRules.feature_unlocked("side_care", game.completed_orders) and (game.can_start_side_care(now) or not game.current_side_stain().is_empty()):
 			_primary(tr("Beklerken leke işi yap"), _toggle_side_care)
 		else:
@@ -3068,6 +3055,7 @@ func _build_modal_overlay() -> void:
 	modal_overlay.hide()
 
 func _open_modal(caption: String) -> void:
+	recovery_sheet_open = false
 	_clear(modal_stack)
 	modal_stack.add_theme_constant_override("separation", 14)
 	help_overlay.hide()
@@ -3682,12 +3670,14 @@ func _chapter_progress_text() -> String:
 func _recovery_entry() -> Button:
 	var entry := _button(tr("Çorap eşle · +%d altın") % EconomyRules.RECOVERY_SOCK_REWARD, HONEY_LIGHT)
 	entry.name = "RecoveryEntry"
-	entry.disabled = game.save_blocked
+	entry.disabled = not game.recovery_available()
 	entry.pressed.connect(_open_recovery_job)
 	return entry
 
 func _open_recovery_job(mismatch: bool = false) -> void:
 	_open_modal(tr("KÜÇÜK İŞ · ÇORAP EŞLE"))
+	recovery_sheet_open = true
+	recovery_was_available = game.recovery_available()
 	modal_stack.add_theme_constant_override("separation", 10)
 	var task: Dictionary = game.recovery_job()
 	var active: bool = task.get("status") == "active"
@@ -3695,9 +3685,11 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 	var reward := _wrapping_label(tr("+%d altın") % EconomyRules.RECOVERY_SOCK_REWARD, 28, GREEN)
 	reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_stack.add_child(reward)
-	if active:
+	if not recovery_was_available:
+		modal_stack.add_child(_wrapping_label(tr("Makine bitti. Çorap işin sonraki yıkama için saklandı."), 15, INK))
+	elif active:
 		var target := CenterContainer.new()
-		var sock := RecoverySock.new(game.recovery_pattern())
+		var sock := RecoverySock.new(game.recovery_sock_id())
 		sock.custom_minimum_size = Vector2(68, 80)
 		target.add_child(sock)
 		modal_stack.add_child(target)
@@ -3707,12 +3699,12 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		var options := HBoxContainer.new()
 		options.add_theme_constant_override("separation", 8)
 		modal_stack.add_child(options)
-		var names := [tr("Çizgili"), tr("Benekli"), tr("Zikzaklı")]
-		for pattern in range(3):
+		for sock_id in game.recovery_sock_options():
+			var sock_name := tr(str(RecoverySock.definition(sock_id).name))
 			var choice := _button("", CARD)
-			choice.name = "RecoveryChoice_" + str(pattern)
-			choice.tooltip_text = names[pattern]
-			choice.accessibility_name = names[pattern]
+			choice.name = "RecoveryChoice_" + str(sock_id)
+			choice.tooltip_text = sock_name
+			choice.accessibility_name = sock_name
 			choice.custom_minimum_size = Vector2(0, 98)
 			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var body := VBoxContainer.new()
@@ -3721,14 +3713,14 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 			body.offset_right = -4
 			body.offset_top = 4
 			body.offset_bottom = -4
-			var image := RecoverySock.new(pattern)
+			var image := RecoverySock.new(sock_id)
 			image.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			body.add_child(image)
-			var name_label := _small_label(names[pattern], 11, INK, true)
+			var name_label := _small_label(sock_name, 11, INK, true)
 			body.add_child(name_label)
 			choice.add_child(body)
 			_ignore_mouse(body)
-			choice.pressed.connect(_match_recovery_sock.bind(str(task.id), int(task.step), pattern))
+			choice.pressed.connect(_match_recovery_sock.bind(str(task.id), int(task.step), sock_id))
 			options.add_child(choice)
 		if mismatch:
 			modal_stack.add_child(_wrapping_label(tr("Desenleri karşılaştır, yeniden dene."), 13, RED))
@@ -3743,9 +3735,11 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		modal_stack.add_child(start)
 	var back := _button(tr("İşe dön"), CARD)
 	back.name = "RecoveryBack"
-	back.pressed.connect(func() -> void: modal_overlay.hide())
+	back.pressed.connect(func() -> void:
+		recovery_sheet_open = false
+		modal_overlay.hide())
 	modal_stack.add_child(back)
 
-func _match_recovery_sock(job_id: String, step: int, pattern: int) -> void:
-	var matched: bool = game.match_recovery_sock(job_id, step, pattern)
+func _match_recovery_sock(job_id: String, step: int, sock_id: String) -> void:
+	var matched: bool = game.match_recovery_sock(job_id, step, sock_id)
 	_open_recovery_job(not matched)

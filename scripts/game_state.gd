@@ -5,6 +5,7 @@ const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
+const SockCatalog = preload("res://scripts/recovery_sock.gd")
 const ChapterProgression = preload("res://scripts/chapter_progression.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
 
@@ -1438,7 +1439,7 @@ func acknowledge_chapter_notice() -> bool:
 	save_requested.emit()
 	return true
 
-# Always-available material-free job; independent of the main order and life clock.
+# Optional material-free job, available only during this order's active wash.
 # Coins and the completed status share the same atomic save snapshot (#6).
 func recovery_job() -> Dictionary:
 	var raw: Variant = save_extensions.get("recovery_sock_job_v1", {})
@@ -1451,8 +1452,15 @@ func recovery_job() -> Dictionary:
 	if raw.get("status") != ("completed" if step == 3 else "active"): return {}
 	return {"version": 1, "id": str(raw.id), "step": step, "status": str(raw.status), "reward": int(raw.reward)}
 
-func start_recovery_job() -> bool:
-	if save_blocked or recovery_job().get("status") == "active": return false
+func recovery_available(now: int = -1) -> bool:
+	if save_blocked or phase != PHASE_WASH: return false
+	var current_time := _resolve_time(now)
+	for job in wash_queue.jobs_for_order(completed_orders):
+		if str(job.status) == "running" and int(job.finishes_at) > current_time: return true
+	return false
+
+func start_recovery_job(now: int = -1) -> bool:
+	if not recovery_available(now) or recovery_job().get("status") == "active": return false
 	save_extensions["recovery_sock_job_v1"] = {"version": 1,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
 		"status": "active", "reward": EconomyRules.RECOVERY_SOCK_REWARD}
@@ -1460,17 +1468,31 @@ func start_recovery_job() -> bool:
 	save_requested.emit()
 	return true
 
-func recovery_pattern() -> int:
+# The UUID and saved step determine visuals and choice order. Existing v1 jobs
+# retain their identity, progress and reward; expanding art never resets them.
+func recovery_sock_id() -> String:
 	var task := recovery_job()
-	if task.get("status") != "active": return -1
-	return (str(task.id).hash() % 3 + int(task.step)) % 3
+	if task.get("status") != "active": return ""
+	var ids := SockCatalog.ids()
+	return ids[(str(task.id).hash() + int(task.step) * 3) % ids.size()]
+
+func recovery_sock_options() -> Array[String]:
+	var task := recovery_job()
+	if task.get("status") != "active": return []
+	var ids := SockCatalog.ids()
+	var target := recovery_sock_id()
+	var index := ids.find(target)
+	var result: Array[String] = [target, ids[(index + 1) % ids.size()], ids[(index + 4) % ids.size()]]
+	var rotation := (str(task.id).hash() + int(task.step)) % 3
+	for turn in range(rotation): result.push_back(result.pop_front())
+	return result
 
 # Bind both identity and expected step to buttons: an old double-tap must not
 # advance a new pair or grant a second reward, even across reload/new jobs.
-func match_recovery_sock(job_id: String, expected_step: int, pattern: int) -> bool:
+func match_recovery_sock(job_id: String, expected_step: int, sock_id: String, now: int = -1) -> bool:
 	var task := recovery_job()
-	if save_blocked or task.get("status") != "active" or task.id != job_id or int(task.step) != expected_step: return false
-	if pattern != recovery_pattern(): return false
+	if not recovery_available(now) or task.get("status") != "active" or task.id != job_id or int(task.step) != expected_step: return false
+	if sock_id != recovery_sock_id(): return false
 	task.step = int(task.step) + 1
 	if int(task.step) == 3:
 		task.status = "completed"

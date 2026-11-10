@@ -10,7 +10,7 @@ Hedef: `release/v0.2.0`. Süreç: [release-workflow.md](../../development/releas
 | 4 | #4 Tarif defteri | issue/4-chapter-notebook | Test edildi; PR #24 açık; issue kapalı; release’e alınmadı |
 | 5 | #16 Bölüm haritası | issue/16-chapter-map | PR #25 açık; belirgin ana giriş, mobil kartlar ve düz hedef listesi test edildi; kullanıcı geri bildirimi uygulandı; release’e alınmadı |
 
-| 6 | #5 Malzeme/altın ekonomisi | issue/5-gold-stock-economy | PR #27 taslak açık; erişim/maliyet ve sıfır kaynak çorap işi test edildi; genel ekonomi kabulleri açık; release’e alınmadı |
+| 6 | #5 Malzeme/altın ekonomisi | issue/5-gold-stock-economy | PR #27 taslak açık; erişim/maliyet ve yalnız makine beklerken sekiz tür çorap işi test edildi; genel ekonomi kabulleri açık; release’e alınmadı |
 
 ## Teslim sınırı
 

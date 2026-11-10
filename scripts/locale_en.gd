@@ -4,6 +4,13 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Puantiyeli": "Polka dot",
+	"Kareli": "Checked",
+	"Dalgalı": "Wavy",
+	"Yıldızlı": "Starred",
+	"Kesik çizgi": "Dashed",
+	"Makine bitti. Çorap işin sonraki yıkama için saklandı.": "The wash is finished. Your sock job is saved for the next wash.",
+
 	"Çorap eşle · +%d altın": "Match socks · +%d gold",
 	"KÜÇÜK İŞ · ÇORAP EŞLE": "SMALL JOB · MATCH SOCKS",
 	"+%d altın": "+%d gold",
