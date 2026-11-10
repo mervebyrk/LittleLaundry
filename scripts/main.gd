@@ -1037,7 +1037,77 @@ func _render_home() -> void:
 		room.add_child(chapter_cta)
 	else:
 		task_actions.add_child(chapter_cta)
+	if not game.order_material_quote().items.is_empty():
+		var materials := _button(tr("Malzemeler"), PAPER)
+		materials.name = "HomeMaterials"
+		materials.disabled = game.save_blocked
+		materials.tooltip_text = tr("Bu sepetin doz planını gör")
+		materials.pressed.connect(_open_home_materials_plan)
+		materials.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		if layout.wide:
+			chapter_cta.anchor_right = 0.55
+			chapter_cta.offset_right = -5
+			materials.anchor_left = 0.55
+			materials.offset_left = 5
+			materials.offset_right = -14
+			materials.offset_top = -80
+			materials.offset_bottom = -10
+		else:
+			materials.offset_left = 14
+			materials.offset_right = -14
+			materials.offset_top = -58
+			materials.offset_bottom = -8
+		room.add_child(materials)
 	# The resume action and chapter map have distinct visual roles.
+
+func _open_home_materials_plan() -> void:
+	if game.save_blocked: return
+	_open_modal(tr("Sepet malzeme planı"))
+	var quote: Dictionary = game.order_material_quote()
+	for item in quote.items:
+		var product_id: String = item.product_id
+		var product: Dictionary = GameState.PRODUCTS[product_id]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var copy := VBoxContainer.new()
+		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		copy.add_child(_wrapping_label(tr(product.name), 15, INK))
+		copy.add_child(_wrapping_label(tr("Gereken: %d · Rafta: %d doz") % [item.needed, item.stock], 12, MUTED))
+		row.add_child(copy)
+		if int(item.missing) > 0:
+			copy.add_child(_wrapping_label(tr("Eksik: %d doz · %d paket") % [item.missing, item.packs], 12, RED))
+			var buy := _button(tr("Al · %d altın") % int(product.price), HONEY_LIGHT)
+			buy.name = "MaterialPlanBuy_" + product_id
+			buy.disabled = game.save_blocked or not game.product_unlocked(product_id) or game.coins < int(product.price) or game.stock[product_id] + int(product.doses) > game.shelf_capacity(product_id)
+			buy.pressed.connect(_buy_material_plan.bind(product_id))
+			row.add_child(buy)
+		modal_stack.add_child(row)
+	if quote.items.is_empty():
+		modal_stack.add_child(_wrapping_label(tr("Bu sepet için kalan malzeme gerekmiyor."), 14, MUTED))
+	var total := _wrapping_label(tr("Eksikleri tamamlama: %d altın") % int(quote.gold), 16, GREEN if int(quote.gold) == 0 else INK)
+	total.name = "MaterialPlanTotal"
+	modal_stack.add_child(total)
+	if game.coins < int(quote.gold):
+		modal_stack.add_child(_wrapping_label(tr("Bakiye: %d · Gereken ek altın: %d") % [game.coins, int(quote.gold) - game.coins], 13, RED))
+	var resume := _button(tr("Devam et"), APPLY_GREEN, Color.WHITE)
+	resume.name = "MaterialPlanPlay"
+	resume.pressed.connect(func() -> void:
+		modal_overlay.hide()
+		_set_active_view("game"))
+	modal_stack.add_child(resume)
+	var close := _button(tr("Kapat"), CARD)
+	close.name = "MaterialPlanClose"
+	close.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(close)
+
+func _buy_material_plan(product_id: String) -> void:
+	# An old queued button must not buy an unnecessary extra pack after refresh.
+	var quote: Dictionary = game.order_material_quote()
+	for item in quote.items:
+		if str(item.product_id) == product_id and int(item.missing) > 0:
+			game.buy_product(product_id)
+			break
+	_open_home_materials_plan()
 
 func _home_headline() -> String:
 	if game.phase == GameState.PHASE_DELIVERY:
@@ -1318,6 +1388,7 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 	var product: Dictionary = GameState.PRODUCTS[product_id]
 	var stock: int = game.stock[product_id]
 	var tile := Button.new()
+	tile.name = "ProductTile_" + product_id
 	tile.custom_minimum_size = Vector2(0, 102)
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.tooltip_text = tr(CareHints.PRODUCT_NOTES.get(product_id, ""))
@@ -1383,7 +1454,7 @@ func _render_restock_support(needed_product: String) -> void:
 		summary.name = "OrderMaterialQuote"
 		task_actions.add_child(summary)
 	var support := _button(tr("%s al · %d altın") % [tr(needed.name), needed.price], HONEY_LIGHT)
-	support.disabled = game.coins < int(needed.price) or not game.product_unlocked(needed_product)
+	support.disabled = game.coins < int(needed.price) or not game.product_unlocked(needed_product) or game.stock[needed_product] + int(needed.doses) > game.shelf_capacity(needed_product)
 	support.pressed.connect(game.buy_product.bind(needed_product))
 	task_actions.add_child(support)
 	var ads_left: int = game.product_ads_left()

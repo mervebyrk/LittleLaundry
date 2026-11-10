@@ -10,6 +10,24 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 func _init() -> void:
 	var game = Game.new()
+	var expected_starter := {"glycerin": 4, "liquid_soap": 6}
+	for id in Game.PRODUCTS:
+		check(game.stock.has(id) and game.stock[id] == int(expected_starter.get(id, 0)), "Fresh starter stock is explicit: " + id)
+	var saved := Save.to_dictionary(game)
+	saved.stock.glycerin = 19
+	saved.stock.salt = 7
+	var restored = Game.new()
+	check(Save.apply_dictionary(restored, saved) and restored.stock.glycerin == 19 and restored.stock.salt == 7, "Valid saved stock overlays fresh defaults")
+	var zero_save: Dictionary = Save.to_dictionary(game)
+	for product_id in Game.PRODUCTS: zero_save.stock[product_id] = 0
+	check(Save.apply_dictionary(restored, JSON.parse_string(JSON.stringify(zero_save))) and restored.stock.glycerin == 0 and restored.stock.liquid_soap == 0, "Saved zero doses are not silently replenished")
+	var old_save: Dictionary = Save.to_dictionary(game)
+	old_save.version = 7
+	for product_id in Game.PRODUCTS: old_save.stock[product_id] = int(Game.PRODUCTS[product_id].doses)
+	check(Save.apply_dictionary(restored, old_save) and restored.stock.lemon == 2 and restored.stock.oxygen_bleach == 5, "Legacy stocked products survive new starter defaults")
+	var other = Game.new()
+	other.stock.glycerin = 0
+	check(game.stock.glycerin == 4, "Fresh instances do not share mutable stock")
 	game.coins = 1000
 	for id in Game.PRODUCTS:
 		game.stock[id] = 0

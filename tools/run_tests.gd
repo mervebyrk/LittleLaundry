@@ -258,7 +258,7 @@ func _test_sort_and_wash_flow() -> void:
 	_expect(game.completed_orders == 1, "Delivery should advance the order rotation")
 
 func _test_wrong_actions() -> void:
-	var game := GameState.new()
+	var game := _stocked_fixture()
 	_full_basket(game)
 	_feel(game)
 	game.toggle_product("vinegar")
@@ -620,7 +620,7 @@ func _test_meta_progress_and_save_data() -> void:
 
 func _test_all_stain_formulas() -> void:
 	for variant in _all_variants():
-		var game := GameState.new()
+		var game := _stocked_fixture()
 		game.set_order([variant.garment_type], [{"id": variant.id, "variant": variant.variant, "piece": 0}])
 		var stain: Dictionary = game.current_stain()
 		_complete_stain(game)
@@ -720,19 +720,19 @@ func _test_machine_rental() -> void:
 	_expect(not queue.start_job(0, "dark", "normal", 120, 180).is_empty() and WashQueue.machine_of(queue.jobs[2]) == 0, "A leftover load in a rented machine must not block the owned machine")
 
 func _test_quality_lives_and_delivery() -> void:
-	var poor := GameState.new()
+	var poor := _stocked_fixture()
 	_full_basket(poor)
 	poor.piece_quality.assign([10, 20, 10, 20, 30])
 	_fold_last_piece(poor)
 	_expect(poor.phase == GameState.PHASE_DELIVERY and poor.last_delivery_accepted and poor.completed_orders == 1, "Every delivery should be accepted; there is no rewash")
 	_expect(poor.last_payment == 0 and poor.coins == 12 and poor.hearts == EconomyRules.MAX_LIVES - 1, "An order below 20 percent pays nothing and costs a life")
-	var partial := GameState.new()
+	var partial := _stocked_fixture()
 	_full_basket(partial)
 	partial.piece_quality.assign([100, 50, 100, 100, 100])
 	_fold_last_piece(partial)
 	_expect(partial.last_payment == 30 + 5 + 30, "Fully cleaned pieces pay full price and the rest pay their percent")
 	_expect(partial.receipt().size() == 5 and partial.receipt()[0].stained and partial.receipt()[1].payment == 5, "The receipt should list every piece with its pay")
-	var silk := GameState.new()
+	var silk := _stocked_fixture()
 	silk.set_order(["silk_blouse"], [{"id": "ink", "variant": "silk", "piece": 0}])
 	_feel(silk)
 	silk.toggle_product("alcohol")
@@ -741,7 +741,7 @@ func _test_quality_lives_and_delivery() -> void:
 	silk.toggle_product("vinegar")
 	silk.apply_formula()
 	_expect(silk.hearts == EconomyRules.MAX_LIVES - 1, "Ordinary wrong products must not cost a life")
-	var game := GameState.new()
+	var game := _stocked_fixture()
 	game.hearts = 0
 	game.next_life_at = 2100
 	_expect(not game.reset(2050), "Zero lives should temporarily block a new order")
@@ -890,7 +890,7 @@ func _test_learning_wash_boost() -> void:
 	_expect(jobs.size() == 1 and int(jobs[0].finishes_at) - now == EconomyRules.WASH_DURATION_SECONDS, "Mastery orders should keep the full wash time")
 
 func _test_daily_product_ads_and_store() -> void:
-	var game := GameState.new()
+	var game := _stocked_fixture()
 	var now := 1_000_000
 	for attempt in range(EconomyRules.PRODUCT_AD_DAILY_LIMIT):
 		game.stock.alcohol = 0
@@ -1230,7 +1230,7 @@ func _test_orders_and_difficulty() -> void:
 			if entry.id == "rust":
 				favored += 1
 	_expect(favored > 30, "Stains cleaned the fewest times should come back most often")
-	var game := GameState.new()
+	var game := _stocked_fixture()
 	game.completed_orders = 8
 	game.set_order(["silk_blouse", "white_shirt", "jeans", "tshirt", "wool_sweater"], [{"id": "ink", "variant": "silk", "piece": 0}, {"id": "mud", "variant": "denim", "piece": 2}])
 	var products: Array[String] = game.formula_product_options()
@@ -1244,7 +1244,7 @@ func _test_orders_and_difficulty() -> void:
 	_expect(game.formula_product_options().size() == 6, "Temel Bakım should show six products")
 	game.completed_orders = 8
 	_expect(game.product_options_for(game.current_stain(), GameState.STAIN_PRODUCT_ONE, 3, true, 1).has("alcohol"), "From Usta on, harsh products should tempt the player on silk")
-	var multi := GameState.new()
+	var multi := _stocked_fixture()
 	multi.set_order(["white_shirt", "jeans", "tshirt"], [{"id": "coffee", "variant": "fresh", "piece": 0}, {"id": "mud", "variant": "denim", "piece": 1}])
 	_expect(multi.stain_step == GameState.STAIN_PRODUCT_TWO, "A one-step stain should start at its only product")
 	_complete_stain(multi)
@@ -1254,14 +1254,14 @@ func _test_orders_and_difficulty() -> void:
 	multi.continue_from_formula()
 	_expect(multi.flip_garment() and multi.phase == GameState.PHASE_SORT, "The last stained piece should lead to sorting")
 	_expect(multi.seen_stains.has("coffee:fresh") and multi.seen_stains.has("mud:denim") and multi.stain_clean_counts.get("mud") == 1, "Every stain met should open its book page and count its clean")
-	var hot := GameState.new()
+	var hot := _stocked_fixture()
 	hot.set_order(["white_shirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
 	_feel(hot)
 	hot.toggle_product("glycerin")
 	hot.apply_formula()
 	hot.perform_stain_action("hot_water")
 	_expect(hot.piece_quality[0] == 100 - EconomyRules.PENALTY_HOT_WATER and hot.hearts == EconomyRules.MAX_LIVES - 1, "Hot water should cost more than an ordinary wrong move, and a life")
-	var struggling := GameState.new()
+	var struggling := _stocked_fixture()
 	struggling.completed_orders = 8
 	struggling.recent_order_percents.assign([40, 55])
 	struggling.reset(1000)
@@ -1269,7 +1269,7 @@ func _test_orders_and_difficulty() -> void:
 	struggling.recent_order_percents.assign([40, 90])
 	struggling.reset(1000)
 	_expect(not struggling.order_assist, "A good order should switch the help off again")
-	var mixed := GameState.new()
+	var mixed := _stocked_fixture()
 	mixed.set_order(["white_shirt", "tshirt", "silk_blouse"], [{"id": "coffee", "variant": "dried", "piece": 0}])
 	_expect(mixed.load_program("colored") == "delicate", "A load with silk needs the delicate program")
 	mixed.set_order(["white_shirt", "tshirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
@@ -1371,7 +1371,7 @@ func _test_sheets_fit_small_screens() -> void:
 # A wrong product or drying spot costs a life, but only after the player has
 # been told: the order in which the rule is announced only warns.
 func _test_told_life_rules() -> void:
-	var game := GameState.new()
+	var game := _stocked_fixture()
 	_feel(game)
 	game.toggle_product("vinegar")
 	game.apply_formula()
@@ -1383,7 +1383,7 @@ func _test_told_life_rules() -> void:
 	game.toggle_product("vinegar")
 	game.apply_formula()
 	_expect(game.hearts == EconomyRules.MAX_LIVES - 1 and game.feedback.contains(tr("1 can gitti.")), "After the announcing order every wrong product costs a life")
-	var dry := GameState.new()
+	var dry := _stocked_fixture()
 	dry.completed_orders = 3
 	dry.set_order(["wool_sweater"], [{"id": "oil", "variant": "wool", "piece": 0}])
 	dry.phase = GameState.PHASE_DRY
@@ -1393,7 +1393,7 @@ func _test_told_life_rules() -> void:
 	dry.completed_orders = 4
 	dry.dry_current("sun")
 	_expect(dry.hearts == EconomyRules.MAX_LIVES - 1 and dry.dry_current("flat"), "Later, hanging wet wool costs a life")
-	var restored := GameState.new()
+	var restored := _stocked_fixture()
 	SaveData.apply_dictionary(restored, SaveData.to_dictionary(dry))
 	_expect(restored.announced_rules == {"drying": 3} and restored.rule_armed("drying"), "Announced rules should survive a reload")
 	var viewport := SubViewport.new()
@@ -1611,7 +1611,7 @@ func _test_fabric_traits() -> void:
 # Hisset comes only for a new fabric, allows two of the four tests, and a
 # wrong fabric costs a life (the fabric stays new until named correctly).
 func _test_fabric_choice_rules() -> void:
-	var game := GameState.new()
+	var game := _stocked_fixture()
 	game.completed_orders = 3
 	game.set_order(["silk_blouse", "white_shirt", "tshirt"], [{"id": "ink", "variant": "silk", "piece": 0}, {"id": "ink", "variant": "cotton", "piece": 1}, {"id": "oil", "variant": "cotton", "piece": 2}])
 	_expect(game.perform_fabric_test("light") and game.perform_fabric_test("palm") and game.fabric_tests_left() == 0, "The player picks two of the four tests")
@@ -1631,14 +1631,14 @@ func _test_fabric_choice_rules() -> void:
 	game.flip_garment()
 	_expect(game.phase == GameState.PHASE_FORMULA and game.fabric_tests.is_empty() and game.receipt()[2].wrong_guess == "", "A known fabric skips Hisset")
 	var saved := SaveData.to_dictionary(game)
-	var restored := GameState.new()
+	var restored := _stocked_fixture()
 	SaveData.apply_dictionary(restored, saved)
 	_expect(restored.known_fabrics == ["cotton"], "Known fabrics should survive saving")
 	game.phase = GameState.PHASE_DELIVERY
 	game.completed_orders = 0
 	game.reset(1000)
 	_expect(game.current_stain().fabric == "cotton" and game.phase == GameState.PHASE_FORMULA, "A new order on a known fabric starts at the stain")
-	var lamp := GameState.new()
+	var lamp := _stocked_fixture()
 	lamp.set_order(["jeans"], [{"id": "mud", "variant": "denim", "piece": 0}])
 	lamp.coins = 1000
 	lamp.buy_equipment("magnifier_lamp")
@@ -1742,3 +1742,11 @@ func _complete_stain(game) -> void:
 		game.apply_formula()
 	while game.stain_step == GameState.STAIN_ACTION_TWO:
 		game.perform_stain_action(stain.action_two)
+
+# Non-onboarding unit fixtures isolate care rules from the starter economy.
+# Fresh defaults and paid progression are covered by dedicated starter tests.
+func _stocked_fixture() -> LaundryGameState:
+	var game := GameState.new()
+	for product_id in GameState.PRODUCTS:
+		game.stock[product_id] = int(GameState.PRODUCTS[product_id].doses)
+	return game

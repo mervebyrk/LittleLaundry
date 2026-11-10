@@ -108,16 +108,18 @@ var charged_wash_mistakes: Array[String] = []
 var stain_action_count := 0
 var selected_product := ""
 var stock := {
-	"lemon": 2,
-	"salt": 6,
-	"vinegar": 5,
-	"baking_soda": 5,
-	"talc": 5,
+	# Fresh games only receive the two products used by the fixed first basket.
+	# Keep every v9 key: SaveData overlays a valid saved value onto this schema.
+	"lemon": 0,
+	"salt": 0,
+	"vinegar": 0,
+	"baking_soda": 0,
+	"talc": 0,
 	"liquid_soap": 6,
-	"alcohol": 4,
-	"gall_soap": 6,
+	"alcohol": 0,
+	"gall_soap": 0,
 	"glycerin": 4,
-	"oxygen_bleach": 5,
+	"oxygen_bleach": 0,
 }
 var discovered_stains: Array[String] = []
 var completed_orders := 0

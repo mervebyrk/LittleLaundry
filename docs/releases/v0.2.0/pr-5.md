@@ -30,6 +30,21 @@ kataloğu kullanır. Üç benzersiz seçenekten yalnız biri tam eştir; doğru 
 yeri de kayıtlı iş kimliği ve adıma göre değişir. Çizgi, benek, zikzak, puantiye,
 kare, dalga, yıldız ve kesik çizgi desenleri kodla çizilir; glyph/font gerektirmez.
 
+## Başlangıç seti ve işe başlamadan malzeme planı
+
+Yeni kurulumda yalnız **4 doz gliserin ve 6 doz sıvı sabun** vardır; diğer sekiz
+ürün sıfır dozla başlar. On ürün anahtarı v9 şemasında korunur. Geçerli mevcut
+kayıt veya eski v7 stokları, kapasiteyi aşan korunmuş stoklar ve kaydedilmiş sıfır
+dozlar değiştirilmez; başlangıç seti her yüklemede tekrar dağıtılmaz.
+
+Ana ekranda kalan bakım malzemesi olan sepette isteğe bağlı **Malzemeler** girişi
+vardır. Gereken/raftaki/eksik doz, tam paket sayısı ve gerçek toplam altın görülür.
+Yetersiz bakiye ve gereken ek altın açıklanır. Açmak/kapatmak stok/para/iş kimliğini
+değiştirmez; satın alma yalnız açık Al eylemiyle, mevcut bölüm/bakiye/kapasite
+kurallarıyla yapılır. Alımdan sonra kalan tutar güncellenir. Devam et açık işi
+kaldığı aşamadan açar; başka sepet üretmez. Bu görünüm yeni bir kabul/red sistemi
+değildir. Çorap işi ana ekrana veya stok yardımına geri getirilmedi.
+
 ## Ödül, kayıt ve sınırlar
 
 - Üç eşleşme tamamlanınca aynı cüzdana bir kez **5 altın** verilir. Bu geçici
@@ -45,26 +60,36 @@ kare, dalga, yıldız ve kesik çizgi desenleri kodla çizilir; glyph/font gerek
   kaldırıldı. Çorap işi artık makine yokken sıfır kaynak çıkmazını çözüyor diye
   sunulmaz. Bu ekonomi gereksinimi #5'te ayrıca açık kalır.
 - Bu tek iş #14'ün dört rastgele müşteri türü/teklif akışının veya #8 ortak yan iş
-  altyapısının bütünü değildir. #13 altın reklam/IAP dönüşümü, başlangıç stok seti,
-  kabul öncesi tam malzeme planı, net gelir ve uzun dönem denge henüz tamamlanmadı.
+  altyapısının bütünü değildir. #13 altın reklam/IAP dönüşümü, gelecek bölümün toplu ilk paket önizlemesi,
+  ana iş rezerv politikası, net gelir ve kapsamlı uzun dönem denge henüz tamamlanmadı.
 
-## Son gerçek doğrulama
+## Son malzeme planı diliminin gerçek doğrulaması
 
-- `tools/test_recovery_job.gd`: **60 kontrol geçti**. Makine/phase/zaman koşulu,
-  yabancı sipariş makinesi, doğru/yanlış/çift olay, v1 JSON devamı, makine bitişi,
-  sonraki yıkamada aynı işe devam, tek ödeme, sekiz tür/üç seçenek konumu ve
-  renk dışı görsel kimlik doğrulandı.
-- `tools/test_recovery_ui.gd`: gerçek macOS penceresinde **70 pointer kontrolü
-  geçti**. TR/EN, önceden ayrılmış sepet fixture'ı üzerinden gerçek program
-  düğmeleriyle makineyi başlatma; ana ekranda giriş olmaması; farklı çoraplar,
-  diskten devam, ödeme ve gerçek runtime tick ile biten makinede durma/kurutmaya
-  dönüş. Timer sınırında yalnız bitiş saati kısaltılan fixture kullanılır.
-- `tools/test_recovery_layout_ui.gd`: **112 kontrol geçti**. TR/EN 320×568,
-  390×844, 844×390, 768×1024 mantıksal viewport; gizli ana giriş, bekleme teklifine
-  pointer ile girme, görsel eşleştirme, kapatıp devam ve ekran görüntüleri.
-- `tools/run_tests.gd`: **37 regresyon grubu geçti**.
+- `tools/test_gold_materials.gd`: **165 kontrol geçti**. Başlangıç seti, mevcut/v7
+  stokların ve kaydedilmiş sıfırın korunması, bağımsız yeni oyun stokları, on ürünün
+  altı bölüm erişimi, tüm tariflerin doz/paket maliyeti ve JSON sonrası hesap.
+- `tools/test_starter_economy.gd`: gerçek GameState bakım/yıkama/teslim işlemleriyle
+  **altı bölüm 10 teslimde** tamamlandı. Paketlere **184 altın** harcandı, son bakiye
+  **498**; reklam, IAP, yan iş ve sonsuz stok kullanılmadı. Bu bir doğru bakım
+  senaryosudur, tüm seed/kalite koşullarının nihai ekonomi dengesi değildir.
+- `tools/test_gold_materials_ui.gd`: gerçek macOS penceresinde **48 kontrol geçti**.
+  TR/EN, planı açıp para harcamadan kapatma, iki eksik paketin 50 altın toplamı,
+  pointer ile 30+20 altın satın alma, güncellenen toplam, tarif videosundan devam
+  ve alınan dozu bakımda kullanma; yenileme sonrası eski alım olayı gereksiz paket
+  satın almaz. Scroll sonrası hover bir karede yerleşir;
+  test pointer hareketi ile basmayı ayrı karelerde gönderir.
+- `tools/test_material_plan_layout_ui.gd`: **88 kontrol geçti**. TR/EN 320×568,
+  390×844, 844×390, 768×1024 mantıksal viewport; ana girişler ve çakışmama, yetersiz
+  bakiye, gerçek pointer aç/kapat, para/sepetin korunması ve çorap kısayolunun olmaması.
+- `tools/test_chapter_ui_playthrough.gd`: **77 gerçek pointer kontrolü geçti**;
+  yeni setle ilk bakım/yıkama/kurutma/teslim, 30 altın ve bölüm açma, diskten devam.
+- `tools/test_save_migration.gd`: **308 kayıt/göç kontrolü geçti**.
+- `tools/run_tests.gd`: **37 regresyon grubu geçti**. Başlangıç dışı bakım testleri,
+  ihtiyacı olan ürünlerle açık stok fixture'ı kullanır; yeni başlangıç ve ücretli
+  ilerleme testleri ayrı olup ücretsiz stok enjeksiyonu kullanmaz.
 
-Loglar `/tmp/ll-sock-wait-*.log`, görseller `/tmp/ll-sock-wait-ui/` ve
-`/tmp/ll-sock-wait-layout/`. Kişisel kayıt kullanılmadı. Fiziksel telefon veya insan
-oyuncu hız testi yapılmadı. Eski sürekli açık kurtarma testleri son davranışa
-uyarlandı; eski 10 işten sıfır kaynak çıkışı bu sürüm için başarı iddiası değildir.
+Loglar `/tmp/ll-material-plan-*.log`, `/tmp/ll-starter-economy.log`; görseller
+`/tmp/ll-material-plan-ui/` ve `/tmp/ll-material-plan-layout/`. Kişisel kayıt
+kullanılmadı; fiziksel telefon/insan oyuncu hızı testi yapılmadı.
+Önceki çorap diliminde 60 model, 70 gerçek pointer ve 112 dört boyut kontrolü
+geçmişti. Bunlar yeni malzeme planı testlerinin yerine sayılmaz.

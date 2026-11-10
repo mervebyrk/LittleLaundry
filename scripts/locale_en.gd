@@ -4,6 +4,16 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Kapat": "Close",
+	"Malzemeler": "Materials",
+	"Bu sepetin doz planını gör": "See the dose plan for this basket",
+	"Sepet malzeme planı": "Basket materials",
+	"Gereken: %d · Rafta: %d doz": "Needed: %d · Stock: %d doses",
+	"Eksik: %d doz · %d paket": "Missing: %d doses · %d packs",
+	"Bu sepet için kalan malzeme gerekmiyor.": "No more materials needed for this basket.",
+	"Eksikleri tamamlama: %d altın": "Restock total: %d gold",
+	"Bakiye: %d · Gereken ek altın: %d": "Balance: %d · Extra gold needed: %d",
+
 	"Puantiyeli": "Polka dot",
 	"Kareli": "Checked",
 	"Dalgalı": "Wavy",
