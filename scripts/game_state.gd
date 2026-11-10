@@ -1437,3 +1437,46 @@ func acknowledge_chapter_notice() -> bool:
 	changed.emit()
 	save_requested.emit()
 	return true
+
+# Always-available material-free job; independent of the main order and life clock.
+# Coins and the completed status share the same atomic save snapshot (#6).
+func recovery_job() -> Dictionary:
+	var raw: Variant = save_extensions.get("recovery_sock_job_v1", {})
+	if not raw is Dictionary or raw.is_empty(): return {}
+	if raw.get("version") != 1 or not raw.get("id") is String or str(raw.id).length() != 32: return {}
+	if not raw.get("step") is int and not raw.get("step") is float: return {}
+	var step := int(raw.step)
+	if float(raw.step) != step or step < 0 or step > 3: return {}
+	if raw.get("reward") != EconomyRules.RECOVERY_SOCK_REWARD: return {}
+	if raw.get("status") != ("completed" if step == 3 else "active"): return {}
+	return {"version": 1, "id": str(raw.id), "step": step, "status": str(raw.status), "reward": int(raw.reward)}
+
+func start_recovery_job() -> bool:
+	if save_blocked or recovery_job().get("status") == "active": return false
+	save_extensions["recovery_sock_job_v1"] = {"version": 1,
+		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
+		"status": "active", "reward": EconomyRules.RECOVERY_SOCK_REWARD}
+	changed.emit()
+	save_requested.emit()
+	return true
+
+func recovery_pattern() -> int:
+	var task := recovery_job()
+	if task.get("status") != "active": return -1
+	return (str(task.id).hash() % 3 + int(task.step)) % 3
+
+# Bind both identity and expected step to buttons: an old double-tap must not
+# advance a new pair or grant a second reward, even across reload/new jobs.
+func match_recovery_sock(job_id: String, expected_step: int, pattern: int) -> bool:
+	var task := recovery_job()
+	if save_blocked or task.get("status") != "active" or task.id != job_id or int(task.step) != expected_step: return false
+	if pattern != recovery_pattern(): return false
+	task.step = int(task.step) + 1
+	if int(task.step) == 3:
+		task.status = "completed"
+		coins += int(task.reward)
+	save_extensions["recovery_sock_job_v1"] = task
+	changed.emit()
+	save_requested.emit()
+	feedback_event.emit(true, "complete" if int(task.step) == 3 else "light")
+	return true

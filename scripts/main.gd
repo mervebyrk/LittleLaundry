@@ -16,6 +16,7 @@ const NotificationService = preload("res://scripts/notification_service.gd")
 const DevTools = preload("res://scripts/dev_tools.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
 const UiIcon = preload("res://scripts/ui_icon.gd")
+const RecoverySock = preload("res://scripts/recovery_sock.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
 const HomeRoom = preload("res://scripts/home_room.gd")
 const StationArea = preload("res://scripts/station_area.gd")
@@ -1026,12 +1027,30 @@ func _render_home() -> void:
 	if layout.wide:
 		chapter_cta.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		chapter_cta.offset_left = 14
-		chapter_cta.offset_right = -14
+		chapter_cta.anchor_right = 0.55
+		chapter_cta.offset_right = -5
 		chapter_cta.offset_top = -80
 		chapter_cta.offset_bottom = -10
 		room.add_child(chapter_cta)
 	else:
 		task_actions.add_child(chapter_cta)
+	# Recovery stays accessible with no lives, stock, machine, network or ads.
+	var recovery := _recovery_entry()
+	if layout.wide:
+		recovery.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		recovery.anchor_left = 0.55
+		recovery.offset_left = 5
+		recovery.offset_right = -14
+		recovery.offset_top = -80
+		recovery.offset_bottom = -10
+		room.add_child(recovery)
+	else:
+		recovery.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		recovery.offset_left = 14
+		recovery.offset_right = -14
+		recovery.offset_top = -58
+		recovery.offset_bottom = -8
+		room.add_child(recovery)
 	# The resume action and chapter map have distinct visual roles.
 
 func _home_headline() -> String:
@@ -1381,6 +1400,7 @@ func _render_restock_support(needed_product: String) -> void:
 	support.disabled = game.coins < int(needed.price) or not game.product_unlocked(needed_product)
 	support.pressed.connect(game.buy_product.bind(needed_product))
 	task_actions.add_child(support)
+	task_actions.add_child(_recovery_entry())
 	var ads_left: int = game.product_ads_left()
 	if ads_left > 0 and monetization.rewarded_ads_available:
 		var ad := _button(tr("Reklam izle · 1 doz"), CARD)
@@ -3049,6 +3069,7 @@ func _build_modal_overlay() -> void:
 
 func _open_modal(caption: String) -> void:
 	_clear(modal_stack)
+	modal_stack.add_theme_constant_override("separation", 14)
 	help_overlay.hide()
 	modal_scroll.scroll_vertical = 0
 	modal_stack.add_child(_small_label(caption, 13, MUTED, true))
@@ -3656,3 +3677,75 @@ func _chapter_progress_text() -> String:
 		if objective.completed < objective.required:
 			return text + "\n" + str(objective.text)
 	return text
+
+# A small independent sheet; closing it preserves both this job and the main order.
+func _recovery_entry() -> Button:
+	var entry := _button(tr("Çorap eşle · +%d altın") % EconomyRules.RECOVERY_SOCK_REWARD, HONEY_LIGHT)
+	entry.name = "RecoveryEntry"
+	entry.disabled = game.save_blocked
+	entry.pressed.connect(_open_recovery_job)
+	return entry
+
+func _open_recovery_job(mismatch: bool = false) -> void:
+	_open_modal(tr("KÜÇÜK İŞ · ÇORAP EŞLE"))
+	modal_stack.add_theme_constant_override("separation", 10)
+	var task: Dictionary = game.recovery_job()
+	var active: bool = task.get("status") == "active"
+	var completed: bool = task.get("status") == "completed"
+	var reward := _wrapping_label(tr("+%d altın") % EconomyRules.RECOVERY_SOCK_REWARD, 28, GREEN)
+	reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(reward)
+	if active:
+		var target := CenterContainer.new()
+		var sock := RecoverySock.new(game.recovery_pattern())
+		sock.custom_minimum_size = Vector2(68, 80)
+		target.add_child(sock)
+		modal_stack.add_child(target)
+		var progress := _wrapping_label(tr("Eşini bul · %d/3") % int(task.step), 16, INK)
+		progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		modal_stack.add_child(progress)
+		var options := HBoxContainer.new()
+		options.add_theme_constant_override("separation", 8)
+		modal_stack.add_child(options)
+		var names := [tr("Çizgili"), tr("Benekli"), tr("Zikzaklı")]
+		for pattern in range(3):
+			var choice := _button("", CARD)
+			choice.name = "RecoveryChoice_" + str(pattern)
+			choice.tooltip_text = names[pattern]
+			choice.accessibility_name = names[pattern]
+			choice.custom_minimum_size = Vector2(0, 98)
+			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var body := VBoxContainer.new()
+			body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			body.offset_left = 4
+			body.offset_right = -4
+			body.offset_top = 4
+			body.offset_bottom = -4
+			var image := RecoverySock.new(pattern)
+			image.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			body.add_child(image)
+			var name_label := _small_label(names[pattern], 11, INK, true)
+			body.add_child(name_label)
+			choice.add_child(body)
+			_ignore_mouse(body)
+			choice.pressed.connect(_match_recovery_sock.bind(str(task.id), int(task.step), pattern))
+			options.add_child(choice)
+		if mismatch:
+			modal_stack.add_child(_wrapping_label(tr("Desenleri karşılaştır, yeniden dene."), 13, RED))
+	else:
+		modal_stack.add_child(_wrapping_label(tr("İş tamamlandı. Altının eklendi.") if completed else tr("3 çifti eşle. Malzeme ve can gerekmez."), 15, INK))
+		var start := _button(tr("Yeni küçük iş") if completed else tr("Başla"), APPLY_GREEN, Color.WHITE)
+		start.name = "RecoveryStart"
+		start.disabled = game.save_blocked
+		start.pressed.connect(func() -> void:
+			game.start_recovery_job()
+			_open_recovery_job())
+		modal_stack.add_child(start)
+	var back := _button(tr("İşe dön"), CARD)
+	back.name = "RecoveryBack"
+	back.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(back)
+
+func _match_recovery_sock(job_id: String, step: int, pattern: int) -> void:
+	var matched: bool = game.match_recovery_sock(job_id, step, pattern)
+	_open_recovery_job(not matched)

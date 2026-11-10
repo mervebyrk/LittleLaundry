@@ -31,6 +31,9 @@ const REWARDED_AD_COOLDOWN_SECONDS := 10 * 60
 # many times per local calendar day; after that the player is sent to the store.
 const PRODUCT_AD_DAILY_LIMIT := 3
 const SIDE_CARE_REWARD := 12
+# A deliberately small, always-available provisional reward. It is earned only
+# by three sock matches; it is not an ad or a substitute for an order.
+const RECOVERY_SOCK_REWARD := 5
 const PENALTY_WRONG_FABRIC := 5
 
 # One-time laundry room equipment.

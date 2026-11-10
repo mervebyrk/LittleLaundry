@@ -4,6 +4,20 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Çorap eşle · +%d altın": "Match socks · +%d gold",
+	"KÜÇÜK İŞ · ÇORAP EŞLE": "SMALL JOB · MATCH SOCKS",
+	"+%d altın": "+%d gold",
+	"Eşini bul · %d/3": "Find the match · %d/3",
+	"Çizgili": "Striped",
+	"Benekli": "Spotted",
+	"Zikzaklı": "Zigzag",
+	"Desenleri karşılaştır, yeniden dene.": "Compare the patterns and try again.",
+	"İş tamamlandı. Altının eklendi.": "Job complete. Gold added.",
+	"3 çifti eşle. Malzeme ve can gerekmez.": "Match 3 pairs. No materials or lives needed.",
+	"Yeni küçük iş": "New small job",
+	"Başla": "Start",
+	"İşe dön": "Back to work",
+
 	"Bu sipariş için eksik: %s\nTam paketlerle: %d altın": "Missing for this order: %s\nFull packages: %d gold",
 	"Hedefler teslimde tamamlanır.": "Objectives count when orders are delivered.",
 	"Tarif": "Recipe",
