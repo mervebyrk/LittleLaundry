@@ -11,7 +11,7 @@ Hedef: `release/v0.2.0`. Süreç: [release-workflow.md](../../development/releas
 | 5 | #16 Bölüm haritası | issue/16-chapter-map | PR #25 açık; belirgin ana giriş, mobil kartlar ve düz hedef listesi test edildi; kullanıcı geri bildirimi uygulandı; release’e alınmadı |
 
 | 6 | #5 Malzeme/altın ekonomisi | issue/5-gold-stock-economy | PR #27 taslak açık; başlangıç seti, malzeme planı, ücretli ana iş ilerlemesi, stok çıkmazında raf işi ve yalnız makine beklerken çorap işi test edildi; genel ekonomi kabulleri açık; release’e alınmadı |
-| 7 | #15 Ödül/net hesap | issue/15-reward-net-calculation | Test edilmiş ilk dilim; 12 tarif tablosu, kesirli sarf ledgerı ve isteğe bağlı kazanç detayı; genel denge kapsamı açık, taslak PR; release’e alınmadı |
+| 7 | #15 Ödül/net hesap | issue/15-reward-net-calculation | Test edilmiş ilk dilim; 12 tarif tablosu, kesirli sarf ledgerı ve isteğe bağlı kazanç detayı; genel denge kapsamı açık, PR #28 taslak/açık; release’e alınmadı |
 
 Son #5 dilimi, gelecek bölüm temel tarif malzeme tahmini ve TR/EN salt-okunur sekmelerini
 ekledi. 178 model, 66 gerçek InputEvent UI, dört boyutta 120 yerleşim kontrolü ve
