@@ -1583,3 +1583,56 @@ func match_recovery_sock(job_id: String, expected_step: int, sock_id: String, no
 	save_requested.emit()
 	feedback_event.emit(true, "complete" if int(task.step) == 3 else "light")
 	return true
+
+# Material-free recovery work; payment and completion share an atomic snapshot.
+func supply_sort_job() -> Dictionary:
+	var raw: Variant = save_extensions.get("supply_sort_job_v1", {})
+	if not raw is Dictionary or raw.get("version") != 1: return {}
+	if not raw.get("id") is String or str(raw.id).length() != 32 or not str(raw.id).is_valid_hex_number(false): return {}
+	if not raw.get("step") is int and not raw.get("step") is float: return {}
+	var step := int(raw.step)
+	if float(raw.step) != step or step < 0 or step > 3: return {}
+	if raw.get("reward") != EconomyRules.RECOVERY_SORT_REWARD: return {}
+	if raw.get("status") != ("completed" if step == 3 else "active"): return {}
+	return {"version": 1, "id": str(raw.id), "step": step, "reward": int(raw.reward), "status": str(raw.status)}
+
+func supply_sort_available(now: int = -1) -> bool:
+	if save_blocked or phase not in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]: return false
+	var current_time := _resolve_time(now)
+	for job in wash_queue.jobs:
+		if str(job.status) == "running" and int(job.finishes_at) > current_time: return false
+	# A pending task can finish even if another source adds gold.
+	if supply_sort_job().get("status") == "active": return true
+	var quote := order_material_quote()
+	if int(quote.gold) <= coins: return false
+	for item in quote.items:
+		if int(item.missing) > 0 and not product_unlocked(item.product_id): return false
+	return not quote.items.is_empty()
+
+func start_supply_sort(now: int = -1) -> bool:
+	if not supply_sort_available(now) or supply_sort_job().get("status") == "active": return false
+	save_extensions["supply_sort_job_v1"] = {"version": 1,
+		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
+		"status": "active", "reward": EconomyRules.RECOVERY_SORT_REWARD}
+	changed.emit()
+	save_requested.emit()
+	return true
+
+func supply_sort_item() -> String:
+	var job := supply_sort_job()
+	if job.get("status") != "active": return ""
+	return ["shirt", "towel", "trousers"][(str(job.id).hash() + int(job.step)) % 3]
+
+func shelve_supply_item(job_id: String, expected_step: int, shelf: String, now: int = -1) -> bool:
+	var job := supply_sort_job()
+	if not supply_sort_available(now) or job.get("status") != "active" or job.id != job_id or int(job.step) != expected_step: return false
+	if shelf != supply_sort_item(): return false
+	job.step = int(job.step) + 1
+	if int(job.step) == 3:
+		job.status = "completed"
+		coins += int(job.reward)
+	save_extensions["supply_sort_job_v1"] = job
+	changed.emit()
+	save_requested.emit()
+	feedback_event.emit(true, "complete" if int(job.step) == 3 else "light")
+	return true

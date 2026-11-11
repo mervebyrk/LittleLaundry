@@ -34,6 +34,8 @@ const SIDE_CARE_REWARD := 12
 # A deliberately small, always-available provisional reward. It is earned only
 # by three sock matches; it is not an ad or a substitute for an order.
 const RECOVERY_SOCK_REWARD := 5
+# Provisional payment for three correctly shelved clean items; balance follows #15.
+const RECOVERY_SORT_REWARD := 5
 const PENALTY_WRONG_FABRIC := 5
 
 # One-time laundry room equipment.

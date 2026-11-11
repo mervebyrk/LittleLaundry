@@ -4,6 +4,15 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Malzemelere dön": "Back to supplies",
+	"3 temiz parçayı ayır. Malzeme ve can harcanmaz.": "Sort 3 clean items. No supplies or lives spent.",
+	"Şekle bak, yeniden dene.": "Check the shape and try again.",
+	"Pantolonlar": "Trousers",
+	"Havlular": "Towels",
+	"Üstler": "Tops",
+	"Doğru rafa yerleştir · %d/3": "Choose the right shelf · %d/3",
+	"RAF DÜZENLE": "SORT SHELVES",
+	"Raf düzenle · +%d altın": "Sort shelves · +%d gold",
 	"Bu iş": "This job",
 	"Bölüm planı": "Chapter plan",
 	"Bölüm %d · %s": "Chapter %d · %s",
@@ -434,7 +443,6 @@ const MESSAGES := {
 	"%s için komşu çamaşırhaneden 1 doz geldi.": "A neighboring laundry sent 1 dose of %s.",
 	"Altınla paket alabilir, reklam izleyerek 1 doz alabilir ya da mağazadan rafı doldurabilirsin.": "Buy a pack with gold, watch an ad for 1 dose, or fill the shelf in the store.",
 	"Reklam izle · 1 doz": "Watch ad · 1 dose",
-	"Ücretsiz yardım · 1 doz": "Free help · 1 dose",
 	"Raflarını ve altınını buradan tamamlayabilirsin.": "Top up your shelves and gold here.",
 	"Bildirim al": "Get notifications",
 	"Yıkama bittiğinde ve canların dolduğunda.": "When a wash finishes and when your lives are full.",

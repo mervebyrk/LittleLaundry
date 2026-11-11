@@ -68,7 +68,7 @@ değildir. Çorap işi ana ekrana veya stok yardımına geri getirilmedi.
   malzeme ve can harcanmaz. Korunan bozuk/gelecek kayıtta yeni ilerleme başlatılmaz.
 - Önceki sürekli açık kurtarma işi kararı son kullanıcı geri bildirimiyle
   kaldırıldı. Çorap işi artık makine yokken sıfır kaynak çıkmazını çözüyor diye
-  sunulmaz. Bu ekonomi gereksinimi #5'te ayrıca açık kalır.
+  sunulmaz. Bu çıkış artık ayrı raf düzenleme işiyle sağlanır (aşağıdaki dilim).
 - Bu tek iş #14'ün dört rastgele müşteri türü/teklif akışının veya #8 ortak yan iş
   altyapısının bütünü değildir. #13 altın reklam/IAP dönüşümü, yan işin ana rezervi tüketmemesi sözleşmesi,
   net gelir ve kapsamlı uzun dönem denge henüz tamamlanmadı. Gelecek bölüm temel
@@ -120,3 +120,48 @@ Loglar `/tmp/ll-material-plan-*.log`, `/tmp/ll-starter-economy.log`; görseller
 kullanılmadı; fiziksel telefon/insan oyuncu hızı testi yapılmadı.
 Önceki çorap diliminde 60 model, 70 gerçek pointer ve 112 dört boyut kontrolü
 geçmişti. Bunlar yeni malzeme planı testlerinin yerine sayılmaz.
+
+
+## Sıfır kaynak çıkışı — raf düzenleme
+
+- Kalan ana bakım malzemelerinin tam paket bütçesi bakiyeyi aşıyorsa ve çalışan
+  makine yoksa `Malzemeler` planında ve stok bekleyen bakım ekranında **Raf düzenle**
+  sunulur. Başlangıç stoğu yeterliyken bu kurtarma işi sunulmaz; çorap ana ekrana dönmez.
+- Üç temiz parçayı (üst, havlu, pantolon) şekline göre doğru rafa yerleştirince
+  **5 altın** ödenir. Yanlış raf ilerletmez, can/altın/doz harcamaz. Bu geçici ödülün
+  süre/net gelir dengesi #15'te kalır; tüketim sıfır olduğu için bu işte net=brüt.
+- Her işin rastgele kimliği ve beklenen adımı vardır; eski/çift düğme olayı ilerleme
+  veya ikinci ödül vermez. `extensions.supply_sort_job_v1` ile yarım iş, görsel sıra,
+  tamamlanma ve altın aynı mevcut v9 snapshot'ında saklanır. Yeni kayıt sürümü yok.
+- Mevcut sepet, bakım kalitesi, stok, canlar ve bölüm hedefleri değişmez. Korunan
+  kayıtta işlem yapılamaz; makine çalışırken veya bakım dışındayken iş ilerletilemez.
+  Kabul edilmiş yarım iş, başka kaynaktan altın gelse bile bitirilebilir.
+- Sıfır stok ve altınla 10 iş / 30 doğru yerleştirme 50 altın getirir; gliserin
+  (30) ve sabun (20) paketleri alınır. Tam bütçe karşılanınca yeni kurtarma işi
+  sunulmaz. Bu bir genel sınırsız yan iş mağazası veya #14 rastgele müşteri sistemi değildir.
+- Sağlayıcı yokken verilen `Ücretsiz yardım · 1 doz` arayüz alternatifi kaldırıldı;
+  karşılıksız doz yerine gerçek iş sunulur. Eski helper API/testleri korunur;
+  #13'ün reklam/IAP'yi yalnız altına dönüştürme entegrasyonu bu dilimde tamamlanmadı.
+
+### Bu dilimin doğrulaması
+
+- `tools/test_supply_sort.gd`: **165 kontrol geçti**. Sıfır kaynak, 10 işte pakete
+  ulaşma, her adımda JSON yeniden yükleme, yanlış raf/çift olay/eski iş kimliği,
+  ana siparişin korunması, sonlu kurtarma kapısı, bozuk adım ve korunan kayıt.
+- `tools/test_supply_sort_ui.gd`: **214 gerçek InputEvent kontrolü geçti**. TR/EN,
+  sağlayıcılar kapalı, 0 can/altın/stok ve günlük reklam hakkı bitmiş fixture'da
+  yanlış/doğru raf, diskten aynı işe dönüş, 10 iş, iki paket satın alma ve gerçek
+  bakımda gliserin dozunu kullanma oynandı. Başlangıç fixture'ı bakım aşamasıdır;
+  yeni müşteri teslimi veya uçak modu/fiziksel telefon testi iddia edilmez.
+- `tools/test_supply_sort_layout_ui.gd`: **128 kontrol geçti**; TR/EN dört boyutta
+  320×568, 390×844, 844×390, 768×1024; görsel raflar, pointer, kapat/devam ve
+  stok bekleyen gerçek bakım ekranındaki giriş doğrulandı.
+- `tools/test_recovery_job.gd`: **60 kontrol geçti**; çorap işi hâlâ yalnız makinede.
+- `tools/test_gold_materials.gd`: **178 kontrol geçti**.
+- `tools/run_tests.gd`: **37 regresyon grubu geçti**, hata kaydı yok.
+- Görseller `/tmp/ll-supply-sort-ui/`, `/tmp/ll-supply-sort-layout/`; loglar
+  `/tmp/ll-supply-sort-*.log`. Native ekran görüntüleri incelendi; insan testi değildir.
+
+#5 açık/taslak kalır: genel yan iş rezerv/tüketim sözleşmesi, reklam/IAP altın
+entegrasyonu (#13), tüm kalite/seed/süre koşullarında net gelir ve uzun dönem
+fiyat dengesi (#15), dolap/refund kapsamının kalan kabulleri tamamlanmadı.
