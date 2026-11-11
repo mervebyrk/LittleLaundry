@@ -4,6 +4,16 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Bu iş": "This job",
+	"Bölüm planı": "Chapter plan",
+	"Bölüm %d · %s": "Chapter %d · %s",
+	"Temel tarif bütçesi: %d altın": "Base recipe budget: %d gold",
+	"Giriş ücreti değil. Bölüm içi kazançlarla hazırlanabilirsin.": "No entry fee. Earnings during the chapter can fund supplies.",
+	"Gereken %d · İş sonrası %d doz": "Need %d · After this job: %d doses",
+	"%d paket · %d altın": "%d packs · %d gold",
+	"Ek paket yok": "No extra pack",
+	"Mevcut iş önce ayrılır; alınacak paketlerin fazlası hesaba katılır. Ek lekeler bu tahmine dahil değil.": "Current work comes first, including leftovers from needed packs. Extra stains are not included.",
+
 	"Kapat": "Close",
 	"Malzemeler": "Materials",
 	"Bu sepetin doz planını gör": "See the dose plan for this basket",

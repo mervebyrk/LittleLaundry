@@ -1263,45 +1263,124 @@ func _penalize_wrong_move(action_id: String, stain: Dictionary) -> void:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_MOVE)
 		feedback = tr("Bu hareket olmadı. %s") % tr(stain.warning)
 
-# Remaining material demand comes from the real recipes and persisted step.
-# Cash cost rounds each missing product up to a whole shop package; consumed
-# dose value stays fractional and must never be presented as the checkout cost.
-func order_material_quote() -> Dictionary:
-	var demand := {}
-	if phase in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]:
-		for index in range(stain_index, order_stains.size()):
-			var entry: Dictionary = order_stains[index]
-			var recipe := StainCatalog.variant(str(entry.id), str(entry.variant))
-			var steps: Array[String] = [str(recipe.product_one), str(recipe.product_two)]
-			var first_step := 0
-			if index == stain_index and phase != PHASE_FEEL:
-				if stain_step > STAIN_PRODUCT_TWO:
-					first_step = 2
-				elif stain_step > STAIN_PRODUCT_ONE:
-					first_step = 1
-			for step in range(first_step, steps.size()):
-				var product_id := steps[step]
-				if PRODUCTS.has(product_id):
-					demand[product_id] = int(demand.get(product_id, 0)) + 1
+# Material forecasting is deliberately pure: current work can reserve doses before
+# a future chapter is costed, without changing stock, gold, or chapter access.
+static func material_quote_for_demand(demand: Dictionary, owned_stock: Dictionary = {}) -> Dictionary:
 	var items: Array[Dictionary] = []
 	var cash := 0
 	var dose_value := 0.0
-	# Keep the quote and its UI stable rather than exposing Dictionary iteration order.
+	# Keep output stable rather than exposing Dictionary iteration order.
 	for product_id in PRODUCTS:
-		if not demand.has(product_id):
+		var needed := maxi(0, int(demand.get(product_id, 0)))
+		if needed == 0:
 			continue
 		var product: Dictionary = PRODUCTS[product_id]
-		var needed := int(demand[product_id])
-		var owned := int(stock[product_id])
+		var owned := maxi(0, int(owned_stock.get(product_id, 0)))
 		var missing := maxi(0, needed - owned)
 		var packs := ceili(float(missing) / int(product.doses))
 		var price := packs * int(product.price)
 		dose_value += float(needed) * int(product.price) / int(product.doses)
 		cash += price
 		items.append({"product_id": product_id, "needed": needed, "stock": owned,
-			"missing": missing, "packs": packs, "gold": price,
-			"unlocked": product_unlocked(product_id)})
-	return {"items": items, "gold": cash, "dose_value": dose_value}
+			"missing": missing, "packs": packs, "gold": price})
+	return {"items": items, "gold": cash, "dose_value": dose_value, "demand": demand.duplicate()}
+
+static func material_demand_for_recipes(recipe_keys: Array) -> Dictionary:
+	var demand := {}
+	for raw_key in recipe_keys:
+		var key := str(raw_key)
+		if not StainCatalog.has_variant(key.get_slice(":", 0), key.get_slice(":", 1)):
+			continue
+		var recipe := StainCatalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
+		for product_id in [str(recipe.get("product_one", "")), str(recipe.get("product_two", ""))]:
+			if PRODUCTS.has(product_id):
+				demand[product_id] = int(demand.get(product_id, 0)) + 1
+	return demand
+
+static func material_quote_for_recipes(recipe_keys: Array, owned_stock: Dictionary = {}) -> Dictionary:
+	return material_quote_for_demand(material_demand_for_recipes(recipe_keys), owned_stock)
+
+# Remaining material demand comes from the real recipes and persisted step.
+func order_material_demand() -> Dictionary:
+	var demand := {}
+	if phase not in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]:
+		return demand
+	for index in range(stain_index, order_stains.size()):
+		var entry: Dictionary = order_stains[index]
+		var recipe := StainCatalog.variant(str(entry.id), str(entry.variant))
+		var steps: Array[String] = [str(recipe.product_one), str(recipe.product_two)]
+		var first_step := 0
+		if index == stain_index and phase != PHASE_FEEL:
+			if stain_step > STAIN_PRODUCT_TWO:
+				first_step = 2
+			elif stain_step > STAIN_PRODUCT_ONE:
+				first_step = 1
+		for step in range(first_step, steps.size()):
+			var product_id := steps[step]
+			if PRODUCTS.has(product_id):
+				demand[product_id] = int(demand.get(product_id, 0)) + 1
+	return demand
+
+# Cash cost rounds each missing product up to a whole shop package; consumed
+# dose value stays fractional and must never be presented as the checkout cost.
+func order_material_quote() -> Dictionary:
+	var quote := material_quote_for_demand(order_material_demand(), stock)
+	for item in quote.items:
+		item["unlocked"] = product_unlocked(str(item.product_id))
+	return quote
+
+# Recipe-less sorting/program goals can share these deliveries. Multiple filters
+# on the same recipe are not extra garments; count the largest required count.
+static func material_demand_for_objectives(objectives: Array) -> Dictionary:
+	var counts := {}
+	for objective in objectives:
+		if not objective is Dictionary or not objective.has("recipe"): continue
+		var key := str(objective.recipe)
+		counts[key] = maxi(int(counts.get(key, 0)), maxi(1, int(objective.get("count", 1))))
+	var recipes: Array = []
+	for key in counts:
+		for repetition in range(int(counts[key])): recipes.append(key)
+	return material_demand_for_recipes(recipes)
+
+# A read-only base-recipe forecast. Current work is serviced first, including
+# leftover doses from any whole packs it needs; do not charge those packs again.
+# null means actual remaining main demand; an explicit {} means no reserve.
+func chapter_material_quote(index: int, reserve: Variant = null) -> Dictionary:
+	if index < 0 or index >= ChapterProgression.CHAPTERS.size(): return {}
+	if reserve != null and not reserve is Dictionary: return {}
+	var current_reserve: Dictionary = order_material_demand() if reserve == null else reserve.duplicate()
+	var current_quote := material_quote_for_demand(current_reserve, stock)
+	var replenishment := {}
+	for item in current_quote.items:
+		replenishment[item.product_id] = int(item.packs) * int(PRODUCTS[item.product_id].doses)
+	var future_available := {}
+	for product_id in PRODUCTS:
+		future_available[product_id] = maxi(0, int(stock.get(product_id, 0)) + int(replenishment.get(product_id, 0)) - maxi(0, int(current_reserve.get(product_id, 0))))
+	var chapter: Dictionary = ChapterProgression.CHAPTERS[index]
+	var demand := material_demand_for_objectives(chapter.objectives)
+	var quote := material_quote_for_demand(demand, future_available)
+	quote["index"] = index
+	quote["chapter_id"] = chapter.id
+	quote["reserve"] = current_reserve.duplicate()
+	quote["main_gold"] = int(current_quote.gold)
+	quote["future_available"] = future_available
+	for item in quote.items:
+		item["current_stock"] = int(stock.get(item.product_id, 0))
+		item["reserved"] = int(current_reserve.get(item.product_id, 0))
+		item["planned_restock"] = int(replenishment.get(item.product_id, 0))
+		item["unlocked"] = product_unlocked(item.product_id)
+	return quote
+
+func upcoming_chapter_material_quote(language: String = "tr") -> Dictionary:
+	if chapters.summary().finished: return {}
+	var index: int = chapters.current_index() + 1
+	# After a chapter-unlocking receipt, the next playable work is in the newly
+	# opened chapter. Do not accidentally preview the chapter after that one.
+	if phase == PHASE_DELIVERY and order_chapter_id != str(ChapterProgression.CHAPTERS[chapters.current_index()].id):
+		index = chapters.current_index()
+	var quote := chapter_material_quote(index)
+	if not quote.is_empty(): quote["title"] = ChapterProgression.CHAPTERS[index].get(language, ChapterProgression.CHAPTERS[index].tr)
+	return quote
 
 func _use_dose(product_id: String) -> void:
 	if not dev_infinite_stock:

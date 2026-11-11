@@ -12,6 +12,10 @@ Hedef: `release/v0.2.0`. Süreç: [release-workflow.md](../../development/releas
 
 | 6 | #5 Malzeme/altın ekonomisi | issue/5-gold-stock-economy | PR #27 taslak açık; başlangıç seti, malzeme planı, ücretli ana iş ilerlemesi ve yalnız makine beklerken çorap işi test edildi; genel ekonomi kabulleri açık; release’e alınmadı |
 
+Son #5 dilimi, gelecek bölüm temel tarif malzeme tahmini ve TR/EN salt-okunur sekmelerini
+ekledi. 178 model, 66 gerçek InputEvent UI, dört boyutta 120 yerleşim kontrolü ve
+37 regresyon grubu geçti. PR açık/taslak kalır; release’e alınmadı.
+
 ## Teslim sınırı
 
 Bu release birleşik oyuncu testini veya yeni görselleri tamamlanmış saymaz. #2'nin

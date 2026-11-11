@@ -1037,7 +1037,7 @@ func _render_home() -> void:
 		room.add_child(chapter_cta)
 	else:
 		task_actions.add_child(chapter_cta)
-	if not game.order_material_quote().items.is_empty():
+	if not game.order_material_quote().items.is_empty() or not game.upcoming_chapter_material_quote().is_empty():
 		var materials := _button(tr("Malzemeler"), PAPER)
 		materials.name = "HomeMaterials"
 		materials.disabled = game.save_blocked
@@ -1060,9 +1060,27 @@ func _render_home() -> void:
 		room.add_child(materials)
 	# The resume action and chapter map have distinct visual roles.
 
-func _open_home_materials_plan() -> void:
+func _open_home_materials_plan(show_upcoming: bool = false) -> void:
 	if game.save_blocked: return
 	_open_modal(tr("Sepet malzeme planı"))
+	var upcoming: Dictionary = game.upcoming_chapter_material_quote(settings.language)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	var current := _button(tr("Bu iş"), SAGE_LIGHT if not show_upcoming else CARD)
+	current.name = "MaterialPlanCurrent"
+	current.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	current.pressed.connect(_open_home_materials_plan.bind(false))
+	tabs.add_child(current)
+	var next := _button(tr("Bölüm planı"), SAGE_LIGHT if show_upcoming else CARD)
+	next.name = "MaterialPlanUpcoming"
+	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	next.disabled = upcoming.is_empty()
+	next.pressed.connect(_open_home_materials_plan.bind(true))
+	tabs.add_child(next)
+	modal_stack.add_child(tabs)
+	if show_upcoming and not upcoming.is_empty():
+		_render_upcoming_materials(upcoming)
+		return
 	var quote: Dictionary = game.order_material_quote()
 	for item in quote.items:
 		var product_id: String = item.product_id
@@ -1095,6 +1113,31 @@ func _open_home_materials_plan() -> void:
 		modal_overlay.hide()
 		_set_active_view("game"))
 	modal_stack.add_child(resume)
+	var close := _button(tr("Kapat"), CARD)
+	close.name = "MaterialPlanClose"
+	close.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(close)
+
+# This is a preparation forecast, never a chapter entry charge or early shop.
+func _render_upcoming_materials(quote: Dictionary) -> void:
+	var title := _wrapping_label(tr("Bölüm %d · %s") % [int(quote.index) + 1, quote.title], 17, INK)
+	title.name = "MaterialPlanFutureChapter"
+	modal_stack.add_child(title)
+	var total := _wrapping_label(tr("Temel tarif bütçesi: %d altın") % int(quote.gold), 19, GREEN)
+	total.name = "MaterialPlanFutureTotal"
+	modal_stack.add_child(total)
+	modal_stack.add_child(_wrapping_label(tr("Giriş ücreti değil. Bölüm içi kazançlarla hazırlanabilirsin."), 12, MUTED))
+	for item in quote.items:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var copy := VBoxContainer.new()
+		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		copy.add_child(_wrapping_label(tr(GameState.PRODUCTS[item.product_id].name), 14, INK))
+		copy.add_child(_wrapping_label(tr("Gereken %d · İş sonrası %d doz") % [item.needed, item.stock], 11, MUTED))
+		row.add_child(copy)
+		row.add_child(_wrapping_label(tr("%d paket · %d altın") % [item.packs, item.gold] if int(item.packs) > 0 else tr("Ek paket yok"), 12, INK))
+		modal_stack.add_child(row)
+	modal_stack.add_child(_wrapping_label(tr("Mevcut iş önce ayrılır; alınacak paketlerin fazlası hesaba katılır. Ek lekeler bu tahmine dahil değil."), 11, MUTED))
 	var close := _button(tr("Kapat"), CARD)
 	close.name = "MaterialPlanClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())
@@ -3099,6 +3142,8 @@ func _dev_reset_progress() -> void:
 
 func _build_modal_overlay() -> void:
 	modal_overlay = Control.new()
+	# Home branding sits at z=2; sheets must cover it and keep tabs readable.
+	modal_overlay.z_index = 3
 	modal_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(modal_overlay)
 	var shade := ColorRect.new()

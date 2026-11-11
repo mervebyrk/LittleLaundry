@@ -1,5 +1,15 @@
 # PR paketi — #5 malzeme erişimi ve makine beklerken çorap işi
 
+## Gelecek bölüm malzeme tahmini (bu dilim)
+
+Mevcut işin kalan gerçek tarif dozları önce rezerve edilir; ihtiyaç duyulan tam
+paketlerin elde kalan dozları gelecek bölümün temel tarif bütçesinde kullanılır.
+Tahmin salt-okunurdur: bölüm ücreti veya erken satın alma yoktur, ekstra lekeler
+dahil değildir. Aynı tarif hedefleri en yüksek `count` ile birleştirilir; geçersiz
+varyantlar yok sayılır. Bölüm açıldıktan sonra önizleme yeni açık bölümü hedefler.
+Kilitli ürünlerde satın alma düğmesi gösterilmez. TR/EN sekmeleri gerçek düğme
+girdileriyle eklendi.
+
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/5
 PR: https://github.com/mervebyrk/LittleLaundry/pull/27
 Branch: `issue/5-gold-stock-economy` → `release/v0.2.0`; upstream yok.
@@ -60,14 +70,31 @@ değildir. Çorap işi ana ekrana veya stok yardımına geri getirilmedi.
   kaldırıldı. Çorap işi artık makine yokken sıfır kaynak çıkmazını çözüyor diye
   sunulmaz. Bu ekonomi gereksinimi #5'te ayrıca açık kalır.
 - Bu tek iş #14'ün dört rastgele müşteri türü/teklif akışının veya #8 ortak yan iş
-  altyapısının bütünü değildir. #13 altın reklam/IAP dönüşümü, gelecek bölümün toplu ilk paket önizlemesi,
-  ana iş rezerv politikası, net gelir ve kapsamlı uzun dönem denge henüz tamamlanmadı.
+  altyapısının bütünü değildir. #13 altın reklam/IAP dönüşümü, yan işin ana rezervi tüketmemesi sözleşmesi,
+  net gelir ve kapsamlı uzun dönem denge henüz tamamlanmadı. Gelecek bölüm temel
+  tarif önizlemesi ve mevcut işe öncelik veren salt okunur rezerv hesabı bu dilimde eklendi.
 
 ## Son malzeme planı diliminin gerçek doğrulaması
 
 - `tools/test_gold_materials.gd`: **165 kontrol geçti**. Başlangıç seti, mevcut/v7
   stokların ve kaydedilmiş sıfırın korunması, bağımsız yeni oyun stokları, on ürünün
   altı bölüm erişimi, tüm tariflerin doz/paket maliyeti ve JSON sonrası hesap.
+- Güncel `tools/test_gold_materials.gd`: **178 kontrol geçti**. Tekrarlı/bozuk hedef,
+  mevcut işin paket artıkları, salt okunur tahmin, açık boş rezerv, sınır indeksler,
+  teslimde yeni açılan bölümün hedeflenmesi ve son bölüm sonrası boş tahmin doğrulandı.
+- Güncel `tools/test_gold_materials_ui.gd`: **66 gerçek InputEvent kontrolü geçti**.
+  TR/EN sekmeler, 63 altın temel bütçe, harcamasız önizleme, mevcut işe dönüş,
+  paket satın alma ve gerçek bakımda dozu kullanma doğrulandı. Ana ekran logosunun
+  sekmeleri örtmesi ekran görüntüsünde görüldü ve modal katman sırası düzeltildi.
+- Güncel `tools/test_material_plan_layout_ui.gd`: **120 kontrol geçti**;
+  TR/EN 320×568, 390×844, 844×390, 768×1024 pencerelerde iki plan açılıp kapandı.
+  Mevcut iş için alınacak paket artığı nedeniyle sabun ikinci kez ücretlenmez.
+- Güncel `tools/run_tests.gd`: **37 regresyon grubu geçti**, hata kaydı yok.
+- İlk sandbox/native denemeleri başarısızdı. Geçici worktree dosyaları kaybolduğu
+  için bu ara sonuçlar geçersiz sayıldı; değişiklikler kalıcı bir kopyaya korunarak
+  kaynaklar yeniden içe aktarıldı ve yukarıdaki doğrulamalar tekrar çalıştırıldı.
+  Loglar `/tmp/ll-forecast-*-final.log`; gerçek pencere otomasyonu kullanıldı,
+  insan oyuncu veya fiziksel telefon testi yapılmadı.
 - `tools/test_starter_economy.gd`: gerçek GameState bakım/yıkama/teslim işlemleriyle
   **altı bölüm 10 teslimde** tamamlandı. Paketlere **184 altın** harcandı, son bakiye
   **498**; reklam, IAP, yan iş ve sonsuz stok kullanılmadı. Bu bir doğru bakım

@@ -104,5 +104,55 @@ func _init() -> void:
 	var resumed = Game.new()
 	Save.apply_dictionary(resumed, JSON.parse_string(JSON.stringify(snapshot)))
 	check(resumed.order_material_quote() == game.order_material_quote(), "Quote survives save reload without new state")
+	# Future chapter forecasts are pure, recipe-based, and reserve whole-pack leftovers.
+	var before_forecast := Save.to_dictionary(game)
+	var duplicate_objectives: Array = [
+		{"recipe": "coffee:dried", "count": 1},
+		{"recipe": "coffee:dried", "count": 3},
+		{"recipe": "not-a-recipe:variant", "count": 9},
+		{"recipe": "coffee:dried", "count": 2},
+	]
+	var objective_demand := Game.material_demand_for_objectives(duplicate_objectives)
+	check(objective_demand.glycerin == 3 and objective_demand.liquid_soap == 3 and objective_demand.size() == 2,
+		"Duplicate objectives use max count and invalid variants are ignored")
+	var reserve_game := Game.new()
+	reserve_game.stock.glycerin = 0
+	reserve_game.stock.liquid_soap = 0
+	reserve_game.set_order(["white_shirt"], [{"id": "coffee", "variant": "dried", "piece": 0}])
+	reserve_game.phase = Game.PHASE_FEEL
+	var future := reserve_game.chapter_material_quote(0)
+	check(future.gold == 0 and future.items.size() == 2, "Chapter base forecast is covered by the current job's planned packs")
+	check(future.items.any(func(item): return item.product_id == "glycerin" and item.reserved == 1 and item.planned_restock == 4),
+		"Forecast reserves current doses and counts a leftover full-pack balance")
+	var forecast_snapshot := Save.to_dictionary(reserve_game)
+	var forecast_copy := reserve_game.chapter_material_quote(0)
+	check(forecast_copy.gold == future.gold and Save.to_dictionary(reserve_game) == forecast_snapshot,
+		"Forecast is read-only and does not charge or unlock anything")
+	check(Game.material_demand_for_objectives([{"recipe": "coffee:dried", "count": 2}]).glycerin == 2,
+		"All-complete recipe forecast still reports base recipe demand")
+	var unlocked := Game.new()
+	var matched_after_unlock := {"coffee_delivery": ["receipt-1"]}
+	var processed_after_unlock := ["receipt-1"]
+	check(unlocked.chapters.apply_dictionary({"version": 1, "matched_jobs": matched_after_unlock, "processed_jobs": processed_after_unlock}),
+		"Unlock fixture is accepted for post-receipt forecast")
+	unlocked.order_chapter_id = "first_customer"
+	unlocked.phase = Game.PHASE_DELIVERY
+	var after_unlock := unlocked.upcoming_chapter_material_quote("en")
+	check(after_unlock.index == 1 and after_unlock.title == "Colored basket",
+		"After an unlock receipt, forecast targets the newly opened chapter")
+	check(unlocked.product_unlocked("baking_soda") == false and unlocked.chapter_material_quote(2).items.any(func(item): return item.product_id == "baking_soda" and not item.unlocked),
+		"Locked future products remain forecast-only and cannot be purchased")
+	check(Save.to_dictionary(game) == before_forecast, "Forecast helpers do not mutate unrelated game state")
+	check(reserve_game.chapter_material_quote(0, {}).gold == 50, "Explicit empty reserve does not assume current-job purchases")
+	check(reserve_game.chapter_material_quote(-1).is_empty() and reserve_game.chapter_material_quote(6).is_empty(), "Out-of-range chapters have no forecast")
+	var complete_matches := {}
+	var complete_ids: Array[String] = []
+	for chapter in unlocked.chapters.CHAPTERS:
+		for objective in chapter.objectives:
+			var job := "forecast-final-" + str(objective.id)
+			complete_matches[objective.id] = [job]
+			complete_ids.append(job)
+	check(unlocked.chapters.apply_dictionary({"version": 1, "matched_jobs": complete_matches, "processed_jobs": complete_ids}), "Completed chapter fixture accepted")
+	check(unlocked.upcoming_chapter_material_quote().is_empty(), "Completed final chapter does not invent a seventh chapter")
 	print("Gold materials: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
