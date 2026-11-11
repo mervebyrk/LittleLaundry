@@ -118,6 +118,9 @@ static func order_payment(prices: Array, percents: Array) -> int:
 		total += piece_payment(int(prices[index]), int(percents[index]))
 	return total
 
+static func net_reward(gross: int, material_cost: float) -> float:
+	return float(gross) - maxf(0.0, material_cost)
+
 static func upgrade_cost(station_id: String, current_slots: int) -> int:
 	if not STATION_UPGRADE_COSTS.has(station_id):
 		return -1

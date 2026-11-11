@@ -153,6 +153,12 @@ static func apply_dictionary(game, data: Dictionary) -> bool:
 	var saved_job: String = str(data.get("order_job_id", ""))
 	if not saved_job.is_empty():
 		game.order_job_id = saved_job
+	# set_order initializes a fresh ledger; loading must restore saved evidence,
+	# or remove it for legacy saves rather than inventing zero consumption.
+	if data.get("extensions", {}).has("order_economy_v1"):
+		game.save_extensions["order_economy_v1"] = data.extensions.order_economy_v1.duplicate(true) if data.extensions.order_economy_v1 is Dictionary else {}
+	else:
+		game.save_extensions.erase("order_economy_v1")
 	game.delivered_order_ids.clear()
 	var delivered_seen: Dictionary = {}
 	for value in data.get("delivered_order_ids", []):
