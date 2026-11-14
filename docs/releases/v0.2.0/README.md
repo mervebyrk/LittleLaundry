@@ -49,5 +49,5 @@ Can sözleşmesi bulgusu #29'a açıldı. #15 ve PR #28 taslak/açık; release'e
 `fix/29-comprehensive-regression`, taban5759606 / PR #28 bağımlılığı. #29 kullanıcı
 kararına göre zararsız yanlış üründe can cezasını kaldırır; #30 eski sepetten kalan
 alım olayını sipariş kimliğiyle reddeder.13 model grubu ve12 native UI grubu
-(1187 pointer/UI-durum kontrolü) geçti. Paket: [pr-fix-29.md](pr-fix-29.md).
+(1187 pointer/UI-durum kontrolü) geçti. PR #31 açık. Paket: [pr-fix-29.md](pr-fix-29.md).
 Kanıt: [results.json](../../testing/fix29/results.json). Release'e alınmadı.

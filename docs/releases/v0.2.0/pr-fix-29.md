@@ -6,6 +6,9 @@ ise yeni müşterinin sepetinde altın harcayabiliyordu; düğme artık sipariş
 bağlıdır ve eski olay hiçbir alım/pencere açma işlemi yapmaz.
 
 İlgili maddeler: #29 ve #30.
+PR: https://github.com/mervebyrk/LittleLaundry/pull/31
+Uygulama commit’i: `7fb605a`.
+Test kanıtları: `docs/testing/fix29/` (aynı fix branchinde).
 Branch: `fix/29-comprehensive-regression`; upstream yok.
 Hedef: `release/v0.2.0`; çalışma tabanı `5759606` / açık PR #28.
 Bağımlılık sırası: #21 → #22 → #23 → #24 → #25 → #27 → #28 → bu fix.
