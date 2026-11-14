@@ -53,7 +53,7 @@ alım olayını sipariş kimliğiyle reddeder.13 model grubu ve12 native UI grub
 Kanıt: [results.json](../../testing/fix29/results.json). Release'e alınmadı.
 
 
-## #26 mobil sonuç düzeni
+## #26 mobil sonuç düzeni — PR #32 taslak/açık
 
 `issue/26-mobile-results-layout`, taban3efa398 / açık PR #31 bağımlılığı. Sonuç
 başlık/gerçek altın/kısa bölüm/3 önizlemeye indirildi; fiş tek pencerede, devam
