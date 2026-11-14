@@ -54,7 +54,11 @@
     "test_order_economy:27 checks",
     "build_result_ui_fixtures:0 failures, real deliveries"
   ],
-  "human_review": "pending user response; no measured success rate",
+  "human_review": {
+    "response": "Evet, üçü de açık ve anlaşılır.",
+    "scope": "One user preview observation: gold, unlocked chapter and continue action are clear.",
+    "no_measured_success_rate": true
+  },
   "limits": [
     "Logical macOS viewports, not physical phones.",
     "40 result combinations = 4 viewports x TR/EN x 5 receipt states; 135 percent text on small English view.",
