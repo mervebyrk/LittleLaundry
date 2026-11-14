@@ -17,6 +17,7 @@ const DevTools = preload("res://scripts/dev_tools.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
 const UiIcon = preload("res://scripts/ui_icon.gd")
 const SupplySortArt = preload("res://scripts/supply_sort_art.gd")
+const DeliveryResultsUi = preload("res://scripts/delivery_results_ui.gd")
 const RecoverySock = preload("res://scripts/recovery_sock.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
 const HomeRoom = preload("res://scripts/home_room.gd")
@@ -579,7 +580,7 @@ func _render() -> void:
 	# The approved home composition starts directly below the status bar. Centering
 	# its room inside the remaining scroll height pushed the logo halfway down the
 	# window on tall phones and made the whole screen look vertically detached.
-	content.alignment = BoxContainer.ALIGNMENT_CENTER if active_view == "game" else BoxContainer.ALIGNMENT_BEGIN
+	content.alignment = BoxContainer.ALIGNMENT_CENTER if active_view == "game" and game.phase != GameState.PHASE_DELIVERY else BoxContainer.ALIGNMENT_BEGIN
 	task_dock.visible = active_view in ["home", "game"]
 	if task_dock.visible:
 		task_dock.add_theme_stylebox_override("panel", _panel_style(PAPER, Design.RADIUS_CARD, Design.BORDER, 1, 16, 14))
@@ -597,13 +598,13 @@ func _render() -> void:
 	dev_button.visible = dev_tools_enabled and active_view != "dev" and not settings.dev_button_hidden
 	if active_view != "dev":
 		dev_reset_armed = false
-	chapter_button.visible = active_view == "game"
+	chapter_button.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
 	var progress: Dictionary = game.chapter_summary(settings.language)
 	chapter_button.text = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
-	title_label.visible = active_view != "game"
+	title_label.visible = active_view != "game" or game.phase == GameState.PHASE_DELIVERY
 	chapter_button.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
-	journey_row.visible = active_view == "game"
-	feedback_panel.visible = active_view != "home" and Time.get_ticks_msec() < feedback_until
+	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
+	feedback_panel.visible = active_view != "home" and not (active_view == "game" and game.phase == GameState.PHASE_DELIVERY) and Time.get_ticks_msec() < feedback_until
 	_render_nav()
 	_render_feedback()
 	if not game.save_warning.is_empty():
@@ -637,7 +638,8 @@ func _render() -> void:
 		return
 	title_label.text = tr(PHASE_TITLES.get(game.phase, "Little Laundry"))
 	_render_journey()
-	content.add_child(_wrapping_label(_chapter_progress_text(), 12, MUTED))
+	if game.phase != GameState.PHASE_DELIVERY:
+		content.add_child(_wrapping_label(_chapter_progress_text(), 12, MUTED))
 	match game.phase:
 		GameState.PHASE_FEEL:
 			_render_feel()
@@ -1933,71 +1935,20 @@ func _render_fold() -> void:
 	_primary(direction_name, _animate_fold.bind(direction))
 
 func _render_delivery() -> void:
-	_stage([], _art_layer(DELIVERY_BASKET_TEXTURE, minf(86, _art_height() * 0.28)))
-	var receipt := PanelContainer.new()
-	receipt.add_theme_stylebox_override("panel", _panel_style(PAPER, 18, Color("#d5c3d8"), 1, 18, 14))
-	content.add_child(receipt)
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 8)
-	receipt.add_child(rows)
-	# Every piece pays its price times its percent; the whole order pays nothing below the minimum.
-	var receipt_rows: Array[Dictionary] = game.receipt()
-	var customer := _small_label(tr("%s · %d parça") % [game.order_customer, receipt_rows.size()], 15, INK, true)
-	customer.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	rows.add_child(customer)
-	for row in receipt_rows:
-		var status: String = tr("%s lekesi çıktı") % tr(row.stain) if row.stained else tr("Temiz geldi")
-		if not row.wrong_guess.is_empty():
-			status += " · " + tr("kumaş %s, sen %s dedin") % [tr(row.fabric), tr(row.wrong_guess)]
-		elif row.percent < 100:
-			status += " · " + tr("bakım hatası")
-		rows.add_child(_receipt_piece_row(tr(row.name), status, tr("%%%d · %d / %d altın") % [row.percent, row.payment, row.price], GREEN if row.percent >= 100 else INK))
-	var full: int = game.full_price()
-	rows.add_child(_receipt_row(tr("Sipariş temizliği"), "%%%d" % game.order_percent(), INK))
-	rows.add_child(_receipt_row(tr("Tam ücret · eksik"), tr("%d · -%d altın") % [full, full - game.last_payment], MUTED))
-	rows.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN if game.last_payment > 0 else RED))
-	var economy := _button(tr("Kazanç detayı"), CARD)
-	economy.name = "ReceiptEconomy"
-	economy.pressed.connect(_open_order_economy)
-	rows.add_child(economy)
-	if game.order_lives_lost > 0:
-		rows.add_child(_receipt_row(tr("Kaybedilen can"), str(game.order_lives_lost), RED))
-	if not game.new_care_cards.is_empty():
-		var titles: Array[String] = []
-		for garment_id in game.new_care_cards:
-			titles.append(tr(StainCatalog.CARE_CARDS[garment_id].title))
-		rows.add_child(_wrapping_label(tr("Bakım Defteri'ne yeni kart: %s") % ", ".join(titles), 13, GREEN))
-	rows.add_child(_wrapping_label(_chapter_progress_text(), 13, GREEN))
-	var pending_notice: Dictionary = game.pending_chapter_notice()
-	if not pending_notice.is_empty():
-		rows.add_child(_wrapping_label(tr("Bütün bölümler tamamlandı!") if pending_notice.finished else tr("Yeni bölüm açıldı!"), 17, GREEN))
-		ChapterMapUi.add_preview(self, rows, pending_notice.index, pending_notice.finished)
-	var paid: bool = game.last_payment > 0
-	var stain: Dictionary = game.current_stain()
-	_task(tr("Eline sağlık!") if paid else tr("Bu sefer kazanç yok"),
-		tr("Kazancın altınlarına eklendi.") if paid else tr("Sipariş %%%d'nin altında kaldığı için ödeme alınmadı.") % EconomyRules.MIN_PAID_ORDER_PERCENT,
-		CareHints.principle_for(stain) + "\n\n" + tr("Kusursuz parça tam ücret alır, her hata ücretten biraz götürür. Emin değilsen Leke Kitabı'na bak; bakmak ücretini düşürmez."))
-	if not pending_notice.is_empty():
-		var continue_notice := _primary(tr("Devam et"), game.acknowledge_chapter_notice)
-		continue_notice.name = "ChapterUnlockContinue"
-		return
-	var replay := _primary(tr("Yeni sipariş"), game.reset)
-	replay.disabled = game.hearts <= 0
-	if game.hearts <= 0:
-		var timer := _small_label("", 13, MUTED, false)
-		task_actions.add_child(timer)
-		var remaining: int = game.seconds_until_next_life()
-		var prefix := tr("Ücretsiz can: ")
-		timer.text = prefix + _format_duration(remaining)
-		countdowns.append({"label": timer, "ends_at": int(Time.get_unix_time_from_system()) + remaining, "prefix": prefix})
-	if monetization.rewarded_ads_available and game.can_claim_rewarded_ad("life_refill"):
-		var support := _button(tr("Reklam izle · +1 can"), CARD)
-		support.pressed.connect(monetization.request_rewarded_ad.bind("life_refill"))
-		task_actions.add_child(support)
+	DeliveryResultsUi.render(self)
+
+func _continue_delivery(expected_job_id: String) -> void:
+	if active_view != "game" or modal_overlay.visible or game.phase != GameState.PHASE_DELIVERY or game.order_job_id != expected_job_id: return
+	if game.save_blocked: return
+	if not game.pending_chapter_notice().is_empty(): game.acknowledge_chapter_notice()
+	if game.hearts > 0:
+		game.reset()
+	else:
+		_set_active_view("home")
 
 func _receipt_row(left: String, right: String, right_color: Color) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	var left_label := _small_label(left, 14, MUTED, false)
+	var left_label := _wrapping_label(left, 14, MUTED)
 	left_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	left_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left_label)
@@ -2657,8 +2608,9 @@ func _wash_queue_row(order_jobs: Array[Dictionary], now: int) -> void:
 		else:
 			queue.add_child(_pill(prefix + tr("bitti"), SAGE_LIGHT, GREEN, 12))
 
-func _receipt_piece_row(title_text: String, status: String, value: String, value_color: Color) -> HBoxContainer:
-	var row := HBoxContainer.new()
+func _receipt_piece_row(title_text: String, status: String, value: String, value_color: Color) -> BoxContainer:
+	var row := BoxContainer.new()
+	row.vertical = get_viewport_rect().size.x < 360
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	copy.add_theme_constant_override("separation", 0)
@@ -2666,7 +2618,9 @@ func _receipt_piece_row(title_text: String, status: String, value: String, value
 	# The name and status wrap so a long status never pushes the page past a small screen.
 	copy.add_child(_wrapping_label(title_text, 14, INK))
 	copy.add_child(_wrapping_label(status, 11, MUTED))
-	var price := _small_label(value, 13, value_color, true)
+	var price := _wrapping_label(value, 13, value_color)
+	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	price.add_theme_font_override("font",bold_font)
 	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(price)
 	return row
@@ -3922,8 +3876,27 @@ func _shelve_supply(job_id: String, step: int, shelf: String) -> void:
 	var accepted: bool = game.shelve_supply_item(job_id, step, shelf)
 	_open_supply_sort(not accepted)
 
-func _open_order_economy() -> void:
-	_open_modal(tr("Kazanç detayı"))
+func _open_order_economy(expected_job_id: String = "") -> void:
+	if game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return
+	_open_modal(tr("Fiş ayrıntıları"))
+	modal_stack.add_child(_wrapping_label(tr("%s · %d parça") % [game.order_customer,game.receipt().size()],16,INK))
+	for piece in game.receipt():
+		var status: String = tr("%s lekesi çıktı") % tr(piece.stain) if piece.stained else tr("Temiz geldi")
+		if not piece.wrong_guess.is_empty():
+			status += " · " + tr("kumaş %s, sen %s dedin") % [tr(piece.fabric),tr(piece.wrong_guess)]
+		elif piece.percent < 100: status += " · " + tr("bakım hatası")
+		modal_stack.add_child(_receipt_piece_row(tr(piece.name),status,tr("%%%d · %d / %d altın") % [piece.percent,piece.payment,piece.price],INK))
+	modal_stack.add_child(_receipt_row(tr("Sipariş temizliği"),"%%%d" % game.order_percent(),INK))
+	var full: int = game.full_price()
+	modal_stack.add_child(_receipt_row(tr("Tam ücret · eksik"),tr("%d · -%d altın") % [full,full-game.last_payment],MUTED))
+	if game.last_payment <= 0:
+		modal_stack.add_child(_wrapping_label(tr("Sipariş %%%d'nin altında kaldığı için ödeme alınmadı.") % EconomyRules.MIN_PAID_ORDER_PERCENT,13,MUTED))
+	if game.order_lives_lost > 0: modal_stack.add_child(_receipt_row(tr("Kaybedilen can"),str(game.order_lives_lost),RED))
+	if not game.new_care_cards.is_empty():
+		var titles: Array[String] = []
+		for id in game.new_care_cards: titles.append(tr(StainCatalog.CARE_CARDS[id].title))
+		modal_stack.add_child(_wrapping_label(tr("Bakım Defteri'ne yeni kart: %s") % ", ".join(titles),13,GREEN))
+	modal_stack.add_child(_wrapping_label(tr("Kazanç detayı"),16,INK))
 	var receipt: Dictionary = game.order_economy_receipt()
 	modal_stack.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN))
 	if not receipt.is_empty() and receipt.get("known",false):
@@ -3943,6 +3916,7 @@ func _open_order_economy() -> void:
 		var unknown := _wrapping_label(tr("Bu kayıtta tam sarf geçmişi yok. Net kazanç hesaplanamıyor."),14,MUTED)
 		unknown.name = "ReceiptEconomyUnknown"
 		modal_stack.add_child(unknown)
+	modal_stack.add_child(_wrapping_label(tr("Kusursuz parça tam ücret alır, her hata ücretten biraz götürür. Emin değilsen Leke Kitabı'na bak; bakmak ücretini düşürmez."),12,MUTED))
 	var close := _button(tr("Kapat"),CARD)
 	close.name = "ReceiptEconomyClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())

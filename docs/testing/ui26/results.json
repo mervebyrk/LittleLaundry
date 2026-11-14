@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-15",
+  "branch": "issue/26-mobile-results-layout",
+  "base": "3efa398",
+  "native": [
+    {
+      "test": "test_chapter_ui_playthrough.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "PASS: actual UI chapter playthrough; checks=97; display=macOS"
+      ]
+    },
+    {
+      "test": "test_chapter_map_ui.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "PASS: 130 chapter map UI/receipt/persistence checks"
+      ]
+    },
+    {
+      "test": "test_order_economy_ui.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Order economy pointer UI: 56 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_material_plan_layout_ui.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Material plan layout: 120 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_delivery_results_ui.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Delivery results UI: 524 checks, 0 failures"
+      ]
+    }
+  ],
+  "model": [
+    "run_tests:37 groups",
+    "test_order_economy:27 checks",
+    "build_result_ui_fixtures:0 failures, real deliveries"
+  ],
+  "human_review": "pending user response; no measured success rate",
+  "limits": [
+    "Logical macOS viewports, not physical phones.",
+    "40 result combinations = 4 viewports x TR/EN x 5 receipt states; 135 percent text on small English view.",
+    "No live purchase/ad provider testing."
+  ]
+}
