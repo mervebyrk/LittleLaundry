@@ -175,7 +175,7 @@ func _init() -> void:
 	check(rows[3].order_seeds == rows[7].order_seeds,"Recovery and fresh matched-seed controls generate identical orders")
 	check(rows[4].order_seeds == rows[8].order_seeds.slice(0,rows[4].deliveries),"Mistake scenario shares generated order seeds with its correct-care control")
 	check(rows[6].order_seeds[0] == rows[9].order_seeds[0],"Zero-life recovery matches the same initial order with five-life control")
-	var text := "# Ödül/net senaryo simülasyonu — v1\n\nKaynak tabanı: 933a06e. Üretim kodu değiştirilmedi. Başlangıç fixture'ından sonra gerçek GameState bakım, satın alma, raf, yıkama/kurutma/katlama/teslim eylemleri kullanılır; faz/adım geri alınmaz, ödül elle eklenmez. Üç ana koşuda oyun kendi siparişlerini ve hedeflerini üretir; sabit kahve set_order fixture'ı yoktur.\n\n"
+	var text := "# Ödül/net senaryo simülasyonu — v1\n\nÇalıştırma: fix/29-comprehensive-regression, taban5759606. Kullanıcı kararıyla zararsız yanlış üründe yalnız kalite/doz cezası uygulanır. Başlangıç fixture'ından sonra gerçek GameState bakım, satın alma, raf, yıkama/kurutma/katlama/teslim eylemleri kullanılır; faz/adım geri alınmaz, ödül elle eklenmez. Üç ana koşuda oyun kendi siparişlerini ve hedeflerini üretir; sabit kahve set_order fixture'ı yoktur.\n\n"
 	text += "| Senaryo | Seed | İlk altın | Paket nakdi | Raf iş/altın | Ana brüt | Sarf C | Ana net | Son cüzdan | Teslim | Bölüm | Sonuç |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n"
 	for item in rows:
 		text += "| %s | %d | %d | %d | %d / %d | %d | %.6f | %.6f | %d | %d | %d | %s |\n" % [item.mode,item.seed,item.start_gold,item.pack_cash,item.recovery_jobs,item.recovery_gold,item.gross,item.cost,item.net,item.wallet,item.deliveries,item.chapter,item.status]
@@ -184,7 +184,7 @@ func _init() -> void:
 	var high_wallet := maxi(int(rows[0].wallet),maxi(int(rows[1].wallet),int(rows[2].wallet)))
 	text += "- Üç gerçek tohumda yalnız ana işler altı bölümü tamamladı; son cüzdan %d–%d altın. Bu üç örnektir, bütün tohumların denge kanıtı değildir.\n" % [low_wallet,high_wallet]
 	text += "- Sıfır stok/altın koşusu bölüm sonuna kadar %d gerçek raf işi / %d altınla %d teslim yaptı.\n" % [rows[3].recovery_jobs,rows[3].recovery_gold,rows[3].deliveries]
-	text += "- Sipariş başına bir yanlış doz: %d teslim, %d altın, %d can; sonuç %s. Can sözleşmesi incelemesi #29'da izlenir. Aktif eylemler süre0 kabul edildiği için bu her insan oyuncuda aynı sonuç veya kalıcı kilitlenme iddiası değildir.\n" % [rows[4].deliveries,rows[4].wallet,rows[4].hearts,rows[4].status]
+	text += "- Sipariş başına bir yanlış doz: %d teslim, %d altın, %d can; sonuç %s. Onaylanan ürün/can düzeltmesi #29'da izlenir. Aktif eylemler süre0 kabul edildiği için bu her insan oyuncuda aynı sonuç veya kalıcı kilitlenme iddiası değildir.\n" % [rows[4].deliveries,rows[4].wallet,rows[4].hearts,rows[4].status]
 	text += "- Ödemesiz teslim: sarf %.6f, net %.6f. Sıfır kaynak/can koşusu %d gerçek raf işiyle paketi alıp mevcut siparişi teslim eder; sonraki siparişte can kapısını atlamaz.\n" % [rows[5].cost,rows[5].net,rows[6].recovery_jobs]
 	text += "- Eş tohumlu kontroller de çalışır: seed404 doğru başlangıç cüzdanı%d, sıfır kaynak cüzdanı%d; seed505 doğru bakım%d teslim/%d can, hatalı bakım%d teslim/%d can. Başlangıç altın/stok koşulları tabloda ayrı verilir; farklar yalnız stok etkisi diye yorumlanmaz.\n" % [rows[7].wallet,rows[3].wallet,rows[8].deliveries,rows[8].hearts,rows[4].deliveries,rows[4].hearts]
 	text += "\n## Denetlenebilir sipariş üretimi\n\n"

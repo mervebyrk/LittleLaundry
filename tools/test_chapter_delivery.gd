@@ -9,7 +9,9 @@ func check(value: bool, message: String) -> void:
 
 # Public game actions only, with an explicit clock for timed machine completion.
 func finish_care(game) -> void:
-	while game.phase in [Game.PHASE_FEEL, Game.PHASE_FORMULA, Game.PHASE_PREPARE]:
+	for care_tick in range(512):
+		if game.phase not in [Game.PHASE_FEEL, Game.PHASE_FORMULA, Game.PHASE_PREPARE]: return
+		var before := [game.phase, game.stain_index, game.stain_step, game.stain_action_count, game.stock.duplicate()]
 		if game.phase == Game.PHASE_FEEL:
 			game.perform_fabric_test("pinch")
 			game.identify_fabric(game.current_stain().fabric)
@@ -27,6 +29,11 @@ func finish_care(game) -> void:
 					game.apply_formula()
 				Game.STAIN_ACTION_TWO: game.perform_stain_action(stain.action_two)
 				Game.STAIN_COMPLETE: game.continue_from_formula()
+		var after := [game.phase, game.stain_index, game.stain_step, game.stain_action_count, game.stock.duplicate()]
+		if before == after:
+			check(false,"Care helper cannot progress; missing stock or invalid action: " + game.feedback)
+			return
+	check(false,"Care helper exceeded its finite step limit")
 
 func finish_basket(game) -> void:
 	for garment in game.active_garments():
@@ -86,6 +93,9 @@ func _init() -> void:
 	deliver(wrong)
 	check(wrong.chapter_summary().index == 0, "Real delivery of wrong variant does not open chapter")
 	var chain = Game.new()
+	# This goal-only fixture is stocked explicitly; the starter-economy test
+	# separately proves real paid progression without injected supplies.
+	for product_id in Game.PRODUCTS: chain.stock[product_id] = int(Game.PRODUCTS[product_id].doses)
 	chain.dev_infinite_stock = true
 	finish_care(chain)
 	finish_basket(chain)

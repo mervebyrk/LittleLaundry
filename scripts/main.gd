@@ -1098,7 +1098,7 @@ func _open_home_materials_plan(show_upcoming: bool = false) -> void:
 			var buy := _button(tr("Al · %d altın") % int(product.price), HONEY_LIGHT)
 			buy.name = "MaterialPlanBuy_" + product_id
 			buy.disabled = game.save_blocked or not game.product_unlocked(product_id) or game.coins < int(product.price) or game.stock[product_id] + int(product.doses) > game.shelf_capacity(product_id)
-			buy.pressed.connect(_buy_material_plan.bind(product_id))
+			buy.pressed.connect(_buy_material_plan.bind(product_id,game.order_job_id))
 			row.add_child(buy)
 		modal_stack.add_child(row)
 	if quote.items.is_empty():
@@ -1145,7 +1145,9 @@ func _render_upcoming_materials(quote: Dictionary) -> void:
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
 
-func _buy_material_plan(product_id: String) -> void:
+func _buy_material_plan(product_id: String, expected_job_id: String = "") -> void:
+	# A sheet from a replaced basket must not buy for a new customer or reopen it.
+	if expected_job_id != game.order_job_id: return
 	# An old queued button must not buy an unnecessary extra pack after refresh.
 	var quote: Dictionary = game.order_material_quote()
 	for item in quote.items:
@@ -1859,9 +1861,8 @@ func _render_dry() -> void:
 		row.add_child(card)
 	_maybe_rule_notice.call_deferred()
 
-# Wrong products and wrong drying cost a life, but never by surprise: the
-# first time the player reaches that choice a card tells the rule. Tapping
-# "Anladım" announces it, and that order only warns (GameState.announce_rule).
+# Product teaching explains dose/quality and fabric damage. The existing
+# drying life rule is still announced before it can take effect.
 # Showing the card changes nothing, so it returns until it is acknowledged.
 func _maybe_rule_notice() -> void:
 	if active_view != "game" or care_motion.busy or view_transitioning or demo_overlay.visible or modal_overlay.visible:
@@ -1873,12 +1874,12 @@ func _maybe_rule_notice() -> void:
 		rule = "drying"
 	if rule.is_empty() or game.announced_rules.has(rule):
 		return
-	_open_modal(tr("CANINI KORU"))
+	_open_modal(tr("ÜRÜN SEÇİMİ") if rule == "product" else tr("CANINI KORU"))
 	var icon := CenterContainer.new()
 	icon.add_child(UiIcon.new("heart", RED, 40))
 	modal_stack.add_child(icon)
-	var title_text := tr("Yanlış ürün can götürür") if rule == "product" else tr("Yanlış kurutma can götürür")
-	var body_text := tr("Lekeye yaramayan ürün kumaşı yıpratır. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış ürün 1 can götürür.")
+	var title_text := tr("Yanlış ürün doz ve kalite kaybettirir") if rule == "product" else tr("Yanlış kurutma can götürür")
+	var body_text := tr("Lekeye uygun olmayan ürün 1 doz harcar ve kaliteyi düşürür; can eksiltmez. İpek veya yüne zarar veren sert ürünler ise can kaybettirebilir.")
 	var tip_text := tr("Emin değilsen önce Leke Kitabı'na bak; bakmak ücretsiz.")
 	if rule == "drying":
 		body_text = tr("Yanlış yerde kuruyan kıyafet bozulur: renkliler güneşte solar, yün asılınca uzar, beyaz gömlek güneş görmezse sararır. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış kurutma 1 can götürür.")

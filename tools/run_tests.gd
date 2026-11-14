@@ -749,8 +749,8 @@ func _test_quality_lives_and_delivery() -> void:
 	_expect(game.hearts == 1, "A life should regenerate for free when its timer completes")
 	_test_life_rules()
 
-# A life goes only for a ruined garment or a lost order, at most
-# MAX_LIVES_LOST_PER_ORDER per order.
+# Damage/lost-order lives are capped per order; the separate teaching test
+# also covers the existing drying rule and harmless-product exemption.
 func _test_life_rules() -> void:
 	var game := GameState.new()
 	game.completed_orders = 3
@@ -1368,21 +1368,21 @@ func _test_sheets_fit_small_screens() -> void:
 	viewport.queue_free()
 	await process_frame
 
-# A wrong product or drying spot costs a life, but only after the player has
-# been told: the order in which the rule is announced only warns.
+# Product acknowledgement must never arm a life penalty. The existing drying
+# rule only takes effect after its announcing order.
 func _test_told_life_rules() -> void:
 	var game := _stocked_fixture()
 	_feel(game)
 	game.toggle_product("vinegar")
 	game.apply_formula()
-	_expect(game.hearts == EconomyRules.MAX_LIVES and game.announced_rules.get("product") == 0 and game.feedback.contains(tr("Bu seferlik uyarı: bundan sonra yanlış ürün 1 can götürür.")), "The first wrong product only warns and announces the rule")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and game.announced_rules.get("product") == 0 and not game.rule_armed("product"), "Wrong product records acknowledgement without arming life loss")
 	game.toggle_product("salt")
 	game.apply_formula()
 	_expect(game.hearts == EconomyRules.MAX_LIVES, "The order that announced a rule stays a warning-only order")
 	game.completed_orders = 1
 	game.toggle_product("vinegar")
 	game.apply_formula()
-	_expect(game.hearts == EconomyRules.MAX_LIVES - 1 and game.feedback.contains(tr("1 can gitti.")), "After the announcing order every wrong product costs a life")
+	_expect(game.hearts == EconomyRules.MAX_LIVES and not game.rule_armed("product"), "Even after the announcing order harmless products do not cost lives")
 	var dry := _stocked_fixture()
 	dry.completed_orders = 3
 	dry.set_order(["wool_sweater"], [{"id": "oil", "variant": "wool", "piece": 0}])

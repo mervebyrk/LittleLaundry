@@ -4,6 +4,7 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"ÜRÜN SEÇİMİ": "PRODUCT CHOICE",
 	"Bu kayıtta tam sarf geçmişi yok. Net kazanç hesaplanamıyor.": "Complete supply history is unavailable for this save. Net earnings cannot be calculated.",
 	"Kullanılan dozların değeri. Altınından tekrar düşülmez.": "Value of consumed doses. No additional gold is deducted.",
 	"%s altın": "%s gold",
@@ -826,18 +827,17 @@ const MESSAGES := {
 	"Limonu yalnız beyaz pamukta kullan.": "Use lemon on white cotton only.",
 	"Önce %s yükü yıkanmalı.": "The %s load has to go first.",
 	"Bu yük %s program istiyor.": "This load needs the %s program.",
-	"Bu seferlik uyarı: bundan sonra yanlış ürün 1 can götürür.": "Just a warning this time: from now on a wrong product costs 1 life.",
 	"Bu seferlik uyarı: bundan sonra yanlış kurutma 1 can götürür.": "Just a warning this time: from now on drying in the wrong spot costs 1 life.",
 	"CANINI KORU": "MIND YOUR LIVES",
-	"Yanlış ürün can götürür": "A wrong product costs a life",
+	"Yanlış ürün doz ve kalite kaybettirir": "Wrong products cost supplies and quality",
 	"Yanlış kurutma can götürür": "Wrong drying costs a life",
-	"Lekeye yaramayan ürün kumaşı yıpratır. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış ürün 1 can götürür.": "A product that doesn't suit the stain wears the fabric. In this order a wrong pick only gets a warning; from the next order on, every wrong product costs 1 life.",
+	"Lekeye uygun olmayan ürün 1 doz harcar ve kaliteyi düşürür; can eksiltmez. İpek veya yüne zarar veren sert ürünler ise can kaybettirebilir.": "An unsuitable product uses 1 dose and lowers quality, without losing a life. Harsh products that damage silk or wool can still cost a life.",
 	"Emin değilsen önce Leke Kitabı'na bak; bakmak ücretsiz.": "Not sure? Check the Stain Book first; looking is free.",
 	"Yanlış yerde kuruyan kıyafet bozulur: renkliler güneşte solar, yün asılınca uzar, beyaz gömlek güneş görmezse sararır. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış kurutma 1 can götürür.": "Clothes dried in the wrong spot get ruined: colors fade in the sun, wool stretches when hung, a white shirt yellows without sun. In this order a wrong pick only gets a warning; from the next order on, every wrong drying costs 1 life.",
 	"Kararsız kalırsan ? düğmesine dokun.": "Unsure? Tap the ? button.",
 	"Anladım": "Got it",
 	"Lekeye yanlış ürün": "Wrong product on a stain",
-	"Kumaş yıpranır: parça -%d ve 1 can gider. İlk seferinde yalnız uyarılırsın.": "The fabric wears: piece -%d and 1 life lost. The first time, you only get a warning.",
+	"Uygun olmayan ürün 1 doz harcar ve kaliteyi %d azaltır; can eksiltmez.": "An unsuitable product uses 1 dose and reduces quality by %d; it does not cost a life.",
 	"Yanlış yerde kurutmak": "Drying in the wrong spot",
 	"Renk solar, yün uzar, beyaz sararır: parça -%d ve 1 can gider. İlk seferinde yalnız uyarılırsın.": "Colors fade, wool stretches, whites yellow: piece -%d and 1 life lost. The first time, you only get a warning.",
 }

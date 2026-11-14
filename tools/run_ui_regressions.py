@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Run shipped rendered InputEvent flows sequentially, with real completion gates."""
+import argparse
+import json
+from pathlib import Path
+from run_model_regressions import run_test
+
+TESTS = {
+    "test_product_life_policy_ui.gd": r"Product policy pointer UI: \d+ checks, 0 failures",
+    "test_stale_material_purchase_ui.gd": r"Stale material purchase UI: \d+ checks, 0 failures",
+    "test_chapter_ui_playthrough.gd": r"PASS: actual UI chapter playthrough;",
+    "test_notebook_ui.gd": r"PASS: \d+ notebook UI/catalogue/persistence checks",
+    "test_chapter_map_ui.gd": r"PASS: \d+ chapter map UI/receipt/persistence checks",
+    "test_gold_materials_ui.gd": r"Material plan pointer UI: \d+ checks, 0 failures",
+    "test_material_plan_layout_ui.gd": r"Material plan layout: \d+ checks, 0 failures",
+    "test_recovery_ui.gd": r"Wash-only sock UI: \d+ checks, 0 failures",
+    "test_recovery_layout_ui.gd": r"Wash-only sock layout: \d+ checks, 0 failures",
+    "test_supply_sort_ui.gd": r"Supply sort pointer UI: \d+ checks, 0 failures",
+    "test_supply_sort_layout_ui.gd": r"Supply sort layout: \d+ checks, 0 failures",
+    "test_order_economy_ui.gd": r"Order economy pointer UI: \d+ checks, 0 failures",
+}
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--godot", default="/Applications/Godot.app/Contents/MacOS/Godot")
+    parser.add_argument("--output", default="/tmp/ll-fix29-ui")
+    parser.add_argument("--timeout", type=int, default=360)
+    parser.add_argument("--tests", nargs="*", choices=list(TESTS))
+    args = parser.parse_args()
+    args.native = True
+    Path(args.output).mkdir(parents=True, exist_ok=True)
+    results = []
+    for name in (args.tests or TESTS):
+        result = run_test(name, TESTS[name], args)
+        results.append(result)
+        Path(args.output, "summary.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+        print(("PASS " if result["passed"] else "FAIL ") + name, flush=True)
+        if not result["passed"]:
+            print(json.dumps(result), flush=True)
+    raise SystemExit(0 if all(item["passed"] for item in results) else 1)

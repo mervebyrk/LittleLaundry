@@ -1,6 +1,6 @@
 # Ödül/net senaryo simülasyonu — v1
 
-Kaynak tabanı: 933a06e. Üretim kodu değiştirilmedi. Başlangıç fixture'ından sonra gerçek GameState bakım, satın alma, raf, yıkama/kurutma/katlama/teslim eylemleri kullanılır; faz/adım geri alınmaz, ödül elle eklenmez. Üç ana koşuda oyun kendi siparişlerini ve hedeflerini üretir; sabit kahve set_order fixture'ı yoktur.
+Çalıştırma: fix/29-comprehensive-regression, taban5759606. Kullanıcı kararıyla zararsız yanlış üründe yalnız kalite/doz cezası uygulanır. Başlangıç fixture'ından sonra gerçek GameState bakım, satın alma, raf, yıkama/kurutma/katlama/teslim eylemleri kullanılır; faz/adım geri alınmaz, ödül elle eklenmez. Üç ana koşuda oyun kendi siparişlerini ve hedeflerini üretir; sabit kahve set_order fixture'ı yoktur.
 
 | Senaryo | Seed | İlk altın | Paket nakdi | Raf iş/altın | Ana brüt | Sarf C | Ana net | Son cüzdan | Teslim | Bölüm | Sonuç |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
@@ -8,7 +8,7 @@ Kaynak tabanı: 933a06e. Üretim kodu değiştirilmedi. Başlangıç fixture'ın
 | perfect-main-only | 202 | 12 | 192 | 0 / 0 | 670 | 144.433333 | 525.566667 | 490 | 10 | 6 | completed |
 | perfect-main-only | 303 | 12 | 174 | 0 / 0 | 670 | 149.150000 | 520.850000 | 508 | 10 | 6 | completed |
 | zero-stock-recovery | 404 | 0 | 204 | 12 / 60 | 670 | 150.883333 | 519.116667 | 526 | 10 | 6 | completed |
-| one-mistake-per-order | 505 | 12 | 131 | 0 / 0 | 254 | 71.116667 | 182.883333 | 135 | 6 | 5 | life-blocked |
+| one-mistake-per-order | 505 | 12 | 214 | 0 / 0 | 739 | 195.316667 | 543.683333 | 537 | 11 | 6 | completed |
 | unpaid-first-order | 606 | 12 | 0 | 0 / 0 | 0 | 10.833333 | -10.833333 | 12 | 1 | 2 | one-delivery |
 | zero-all-one-order | 707 | 0 | 50 | 10 / 50 | 30 | 10.833333 | 19.166667 | 30 | 1 | 2 | life-blocked |
 | perfect-main-only | 404 | 12 | 154 | 0 / 0 | 670 | 150.883333 | 519.116667 | 528 | 10 | 6 | completed |
@@ -19,9 +19,9 @@ Kaynak tabanı: 933a06e. Üretim kodu değiştirilmedi. Başlangıç fixture'ın
 
 - Üç gerçek tohumda yalnız ana işler altı bölümü tamamladı; son cüzdan 478–508 altın. Bu üç örnektir, bütün tohumların denge kanıtı değildir.
 - Sıfır stok/altın koşusu bölüm sonuna kadar 12 gerçek raf işi / 60 altınla 10 teslim yaptı.
-- Sipariş başına bir yanlış doz: 6 teslim, 135 altın, 0 can; sonuç life-blocked. Can sözleşmesi incelemesi #29'da izlenir. Aktif eylemler süre0 kabul edildiği için bu her insan oyuncuda aynı sonuç veya kalıcı kilitlenme iddiası değildir.
+- Sipariş başına bir yanlış doz: 11 teslim, 537 altın, 5 can; sonuç completed. Onaylanan ürün/can düzeltmesi #29'da izlenir. Aktif eylemler süre0 kabul edildiği için bu her insan oyuncuda aynı sonuç veya kalıcı kilitlenme iddiası değildir.
 - Ödemesiz teslim: sarf 10.833333, net -10.833333. Sıfır kaynak/can koşusu 10 gerçek raf işiyle paketi alıp mevcut siparişi teslim eder; sonraki siparişte can kapısını atlamaz.
-- Eş tohumlu kontroller de çalışır: seed404 doğru başlangıç cüzdanı528, sıfır kaynak cüzdanı526; seed505 doğru bakım11 teslim/5 can, hatalı bakım6 teslim/0 can. Başlangıç altın/stok koşulları tabloda ayrı verilir; farklar yalnız stok etkisi diye yorumlanmaz.
+- Eş tohumlu kontroller de çalışır: seed404 doğru başlangıç cüzdanı528, sıfır kaynak cüzdanı526; seed505 doğru bakım11 teslim/5 can, hatalı bakım11 teslim/5 can. Başlangıç altın/stok koşulları tabloda ayrı verilir; farklar yalnız stok etkisi diye yorumlanmaz.
 
 ## Denetlenebilir sipariş üretimi
 
@@ -33,8 +33,8 @@ Kaynak tabanı: 933a06e. Üretim kodu değiştirilmedi. Başlangıç fixture'ın
   Can=5, yanlış doz=0, model saati ilerlemesi=3683 sn (aktif süre ölçümü değil).
 - zero-stock-recovery / 404: seed dizisi `[3105661821, 2011231611, 103363153, 849175716, 1307955167, 116945392, 1513579342, 3979180552, 1962813554, 1280864517]`; tarif dizisi `["coffee:dried", "oil:cotton", "wine:fresh", "grass:denim", "mud:denim", "ink:silk", "oil:wool,grass:denim", "sweat:cotton,grass:denim,oil:cotton", "rust:cotton,ink:silk,sweat:cotton", "wine:set,wine:fresh,mud:denim"]`.
   Can=5, yanlış doz=0, model saati ilerlemesi=3457 sn (aktif süre ölçümü değil).
-- one-mistake-per-order / 505: seed dizisi `[3381001921, 3398013036, 1260826900, 2027478159, 1140727579, 2384515834]`; tarif dizisi `["coffee:dried", "oil:cotton", "wine:fresh", "grass:denim", "mud:denim", "ink:silk"]`.
-  Can=0, yanlış doz=6, model saati ilerlemesi=1420 sn (aktif süre ölçümü değil).
+- one-mistake-per-order / 505: seed dizisi `[3381001921, 3398013036, 1260826900, 2027478159, 1140727579, 2384515834, 2294036476, 1575664607, 1678897155, 452072282, 4028998646]`; tarif dizisi `["coffee:dried", "oil:cotton", "wine:fresh", "grass:denim", "mud:denim", "ink:silk", "oil:wool,oil:cotton", "ink:silk,wine:fresh", "sweat:cotton,mud:denim,grass:denim", "rust:cotton,mud:denim,coffee:dried", "wine:set,grass:denim,sweat:cotton"]`.
+  Can=5, yanlış doz=11, model saati ilerlemesi=3954 sn (aktif süre ölçümü değil).
 - unpaid-first-order / 606: seed dizisi `[3494754703]`; tarif dizisi `["coffee:dried"]`.
   Can=4, yanlış doz=0, model saati ilerlemesi=16 sn (aktif süre ölçümü değil).
 - zero-all-one-order / 707: seed dizisi `[1649368218]`; tarif dizisi `["coffee:dried"]`.
@@ -55,4 +55,4 @@ Kaynak tabanı: 933a06e. Üretim kodu değiştirilmedi. Başlangıç fixture'ın
 - Test-only saat alt sınıfı yalnız _resolve_time kaynağını değiştirir; tüm örtük çağrılar aynı monoton çizgidedir. Her yıkama gerçek bitiş zamanına ilerletilir, doğal can yenilenmesi bastırılmaz; aktif eylemler için süre tahmini eklenmez. Bu bir süre ölçümü veya insan oynanışı değildir. Yavaş/erişilebilir oynama, net altın/dakika, kira/kapasite, dört rastgele iş ve provider fiyatları bu raporda yoktur.
 - Her döngü sınırlıdır (40 sipariş, bakımda500 adım, eksik paket başına100 raf işi); başarısız alım ilerlemeden dönmez. wallet-blocked/life-blocked sonuçları hata gizlemek için para eklenmeden raporlanır.
 
-Doğrulama: 10 senaryo iki kez çalıştı; 2792 invariant kontrolü, 0 hata. Rapor ancak hatasız koşuda yazılır.
+Doğrulama: 10 senaryo iki kez çalıştı; 2970 invariant kontrolü, 0 hata. Rapor ancak hatasız koşuda yazılır.

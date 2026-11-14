@@ -97,9 +97,9 @@ var fabric_tests: Array[String] = []
 var known_fabrics: Array[String] = []
 # Lives lost in this order; capped by MAX_LIVES_LOST_PER_ORDER.
 var order_lives_lost := 0
-# A wrong product and a wrong drying spot cost a life, but only once the
-# player has been told: rule id -> completed_orders of the order it was
-# announced in. That order only warns; every later order charges the life.
+# Historical rule keys are kept for saved acknowledgements. Product notices
+# are informational: harmless wrong products only spend a dose and quality.
+# The existing announced drying-life rule is unchanged by the product fix.
 const TOLD_LIFE_RULES: Array[String] = ["product", "drying"]
 var announced_rules := {}
 # Wash mistakes already charged in this order ("order:white", "program:colored").
@@ -209,7 +209,8 @@ func apply_formula() -> bool:
 		return false
 	if selected_product != expected:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_PRODUCT)
-		feedback = tr("%s işe yaramadı, bir doz gitti. Başka bir ürün dene.") % tr(PRODUCTS[selected_product].name) + _told_rule_life("product")
+		announce_rule("product")
+		feedback = tr("%s işe yaramadı, bir doz gitti. Başka bir ürün dene.") % tr(PRODUCTS[selected_product].name)
 		selected_product = ""
 		changed.emit()
 		feedback_event.emit(false, "error")
@@ -1407,18 +1408,17 @@ func announce_rule(rule: String) -> void:
 	if rule in TOLD_LIFE_RULES and not announced_rules.has(rule):
 		announced_rules[rule] = completed_orders
 
-# True once the order in which the rule was announced is over.
+# Only drying can arm a life rule; product acknowledgement stays informational.
 func rule_armed(rule: String) -> bool:
-	return announced_rules.has(rule) and completed_orders > int(announced_rules[rule])
+	return rule == "drying" and announced_rules.has(rule) and completed_orders > int(announced_rules[rule])
 
 # The life a told rule costs, as the note for the feedback line. Before the
 # rule is armed the mistake only warns (and announces it, if the card was missed).
 func _told_rule_life(rule: String) -> String:
+	if rule != "drying": return ""
 	if rule_armed(rule):
 		return _life_note(_lose_life(_resolve_time(-1)))
 	announce_rule(rule)
-	if rule == "product":
-		return " " + tr("Bu seferlik uyarı: bundan sonra yanlış ürün 1 can götürür.")
 	return " " + tr("Bu seferlik uyarı: bundan sonra yanlış kurutma 1 can götürür.")
 
 # Returns true the first time a wash mistake happens in this order.
