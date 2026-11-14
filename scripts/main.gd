@@ -3877,7 +3877,7 @@ func _shelve_supply(job_id: String, step: int, shelf: String) -> void:
 	_open_supply_sort(not accepted)
 
 func _open_order_economy(expected_job_id: String = "") -> void:
-	if game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return
+	if active_view != "game" or game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return
 	_open_modal(tr("Fiş ayrıntıları"))
 	modal_stack.add_child(_wrapping_label(tr("%s · %d parça") % [game.order_customer,game.receipt().size()],16,INK))
 	for piece in game.receipt():

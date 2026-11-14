@@ -12,7 +12,9 @@ func _run() -> void:
 	output = "/tmp/ll-ui26-results"
 	DirAccess.make_dir_recursive_absolute(output)
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
-	for extent in [Vector2i(320,568),Vector2i(390,844),Vector2i(844,390),Vector2i(768,1024)]:
+	var extents: Array[Vector2i] = [Vector2i(320,568),Vector2i(390,844),Vector2i(844,390),Vector2i(768,1024)]
+	if OS.get_cmdline_user_args().has("--flow-only"): extents.clear()
+	for extent in extents:
 		root.content_scale_size = extent
 		root.size = extent
 		for language in ["tr","en"]:
@@ -82,8 +84,11 @@ func _run() -> void:
 	await load_result("zero-life")
 	var zero_id: String = main.game.order_job_id
 	var zero_gold: int = main.game.coins
+	var old_details: Callable = named("ReceiptEconomy").pressed.get_connections()[0].callable
 	await tap("ChapterUnlockContinue")
 	require(main.active_view == "home" and main.game.order_job_id == zero_id and main.game.coins == zero_gold,"Zero-life continue safely returns home without a new order")
+	old_details.call()
+	require(not main.modal_overlay.visible and main.active_view == "home","Old receipt event cannot reopen a sheet after returning home")
 	await tap("HomeStart")
 	require(named("DeliveryLifeWait") != null and named("ChapterUnlockContinue") == null,"Returning shows life timer without repeating unlock")
 	main.queue_free()

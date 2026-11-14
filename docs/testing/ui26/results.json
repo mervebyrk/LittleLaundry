@@ -59,5 +59,10 @@
     "Logical macOS viewports, not physical phones.",
     "40 result combinations = 4 viewports x TR/EN x 5 receipt states; 135 percent text on small English view.",
     "No live purchase/ad provider testing."
-  ]
+  ],
+  "focused_flow": {
+    "checks": 21,
+    "failures": 0,
+    "covers": "old receipt callback after returning home, continue replay, zero-life and disk"
+  }
 }
