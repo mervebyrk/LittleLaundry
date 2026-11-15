@@ -97,7 +97,7 @@ ve birleşmiş release kabulü açık. Release/main'e merge yapılmadı.
 
 ## #5 ilk-release satın alma/iptal sınırı
 
-`issue/5-safe-material-purchases`, tabane7bdc38 / PR #35. Bütün ürün alımları
+`issue/5-safe-material-purchases`, PR #36 taslak/açık; tabane7bdc38 / PR #35. Bütün ürün alımları
 sepet kimliği ve korumalı kayıt kontrolü kullanır; UI kaynağı görünür/etkin
 olmalıdır. Aynı sepette kapatılmış panelin veya eski düğmenin olayı para harcamaz.
 74 yeni model kontrolü,17 model grubu; native alım74,plan eski olay/iptal28,

@@ -1,6 +1,8 @@
 # #5 — Bütün ürün alımlarında sepet kimliği ve korumalı kayıt sınırı
 
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/5
+PR: https://github.com/mervebyrk/LittleLaundry/pull/36
+Uygulama commit: `78b9e46`.
 Branch: `issue/5-safe-material-purchases`; upstream yok.
 Hedef: `release/v0.2.0`; çalışma tabanı `e7bdc38` / PR #35.
 Önceki #5 PR #27 korunur. Bu devam paketi #35 ve önceki açık PR zincirine bağımlıdır;
