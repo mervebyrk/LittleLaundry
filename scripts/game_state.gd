@@ -1,6 +1,7 @@
 class_name LaundryGameState
 extends RefCounted
 
+const RewardRules = preload("res://scripts/reward_rules.gd")
 const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
@@ -428,6 +429,7 @@ func set_order(garment_ids: Array, stains: Array) -> void:
 	for _piece in order_garments:
 		piece_quality.append(100)
 	order_quality = 100
+	save_extensions["reward_quote_v1"] = RewardRules.quote(order_job_id,"main",_order_stained_flags())
 	stain_index = 0
 	charged_wash_mistakes.clear()
 	_begin_stain()
@@ -455,10 +457,14 @@ func delicate_names_in(group: String) -> Array[String]:
 	return names
 
 func receipt() -> Array[Dictionary]:
+	var accepted := order_reward_quote()
+	var final := order_reward_result() if phase == PHASE_DELIVERY else {}
 	var rows: Array[Dictionary] = []
 	for garment in active_garments():
-		var price := EconomyRules.piece_price(garment.stained)
+		var price: int = accepted.prices[garment.piece]
 		var percent: int = piece_quality[garment.piece] if garment.piece < piece_quality.size() else 100
+		if not final.is_empty(): percent = int(final.percents[garment.piece])
+		var amount: int = int(final.payments[garment.piece]) if not final.is_empty() else EconomyRules.piece_payment(price,percent)
 		var stain_name := ""
 		var wrong_guess := ""
 		for entry in order_stains:
@@ -467,7 +473,7 @@ func receipt() -> Array[Dictionary]:
 				var guess := str(entry.get("guess", ""))
 				if StainCatalog.FABRICS.has(guess) and guess != garment.fabric:
 					wrong_guess = StainCatalog.FABRICS[guess].name
-		rows.append({"name": garment.name, "stained": garment.stained, "stain": stain_name, "fabric": StainCatalog.FABRICS[garment.fabric].name, "wrong_guess": wrong_guess, "percent": percent, "price": price, "payment": EconomyRules.piece_payment(price, percent)})
+		rows.append({"name": garment.name, "stained": garment.stained, "stain": stain_name, "fabric": StainCatalog.FABRICS[garment.fabric].name, "wrong_guess": wrong_guess, "percent": percent, "price": price, "payment": amount})
 	return rows
 
 func full_price() -> int:
@@ -845,8 +851,8 @@ func fold_current(direction: String) -> bool:
 		if last_payment > 0:
 			feedback = tr("Sipariş teslim edildi: %%%d temizlik, %d altın.") % [order_percent(), last_payment]
 		else:
-			feedback = tr("Sipariş %%%d temizlikle teslim edildi; %%%d altındaki siparişe ödeme yapılmaz.") % [order_percent(), EconomyRules.MIN_PAID_ORDER_PERCENT]
-		var failed := order_percent() < EconomyRules.MIN_PAID_ORDER_PERCENT
+			feedback = tr("Sipariş %%%d temizlikle teslim edildi; %%%d altındaki siparişe ödeme yapılmaz.") % [order_percent(), int(order_reward_quote().minimum_percent)]
+		var failed := order_percent() < int(order_reward_quote().minimum_percent)
 		if failed:
 			feedback += _life_note(_lose_life(_resolve_time(-1)))
 		save_requested.emit()
@@ -872,10 +878,46 @@ func current_folding_garment() -> Dictionary:
 	return garments[fold_index]
 
 func calculate_payment() -> int:
-	var prices: Array = []
-	for garment in active_garments():
-		prices.append(EconomyRules.piece_price(garment.stained))
-	return EconomyRules.order_payment(prices, piece_quality)
+	return int(RewardRules.settle(order_reward_quote(),piece_quality).get("gross",0))
+
+func _order_stained_flags() -> Array:
+	var flags: Array = []
+	for index in range(order_garments.size()): flags.append(_piece_is_stained(index))
+	return flags
+
+func order_reward_quote() -> Dictionary:
+	var accepted := RewardRules.validate_quote(save_extensions.get("reward_quote_v1"),order_job_id,"main",_order_stained_flags())
+	# Older/corrupt optional snapshots cannot manufacture an agreed price.
+	return accepted if not accepted.is_empty() else RewardRules.quote(order_job_id,"main",_order_stained_flags(),RewardRules.CURRENT_BALANCE_VERSION,"legacy_estimate")
+
+func ensure_order_reward_quote() -> void:
+	save_extensions["reward_quote_v1"] = order_reward_quote()
+
+func order_reward_result() -> Dictionary:
+	if phase != PHASE_DELIVERY: return {}
+	var ledger := order_economy_ledger()
+	var raw: Variant = ledger.get("receipt",{}).get("reward",{})
+	var result := RewardRules.validate_result(raw,order_reward_quote(),last_payment)
+	if result.is_empty(): return {}
+	result["known"] = bool(ledger.known)
+	if result.known:
+		result["cost"] = float(ledger.cost)
+		result["net"] = float(ledger.receipt.net)
+	return result
+
+func small_reward_quote(kind: String) -> Dictionary:
+	var job := recovery_job() if kind == "socks" else (supply_sort_job() if kind == "supply_sort" else {})
+	if job.is_empty(): return {}
+	return RewardRules.quote(str(job.id),kind,[],int(job.balance_version))
+
+func small_reward_result(kind: String) -> Dictionary:
+	var job := recovery_job() if kind == "socks" else (supply_sort_job() if kind == "supply_sort" else {})
+	if job.get("status") != "completed": return {}
+	var result := RewardRules.settle(small_reward_quote(kind))
+	result["known"] = true
+	result["cost"] = 0.0
+	result["net"] = float(result.gross)
+	return result
 
 func current_stain() -> Dictionary:
 	if order_stains.is_empty():
@@ -1536,9 +1578,10 @@ func recovery_job() -> Dictionary:
 	if not raw.get("step") is int and not raw.get("step") is float: return {}
 	var step := int(raw.step)
 	if float(raw.step) != step or step < 0 or step > 3: return {}
-	if raw.get("reward") != EconomyRules.RECOVERY_SOCK_REWARD: return {}
+	var balance := RewardRules.saved_balance_version(raw.get("balance_version",1))
+	if balance < 0 or raw.get("reward") != RewardRules.flat_reward("socks",balance): return {}
 	if raw.get("status") != ("completed" if step == 3 else "active"): return {}
-	return {"version": 1, "id": str(raw.id), "step": step, "status": str(raw.status), "reward": int(raw.reward)}
+	return {"version": 1, "id": str(raw.id), "step": step, "status": str(raw.status), "reward": int(raw.reward),"balance_version":balance}
 
 func recovery_available(now: int = -1) -> bool:
 	if save_blocked or phase != PHASE_WASH: return false
@@ -1551,7 +1594,7 @@ func start_recovery_job(now: int = -1) -> bool:
 	if not recovery_available(now) or recovery_job().get("status") == "active": return false
 	save_extensions["recovery_sock_job_v1"] = {"version": 1,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
-		"status": "active", "reward": EconomyRules.RECOVERY_SOCK_REWARD}
+		"status": "active", "reward": RewardRules.flat_reward("socks"), "balance_version":RewardRules.CURRENT_BALANCE_VERSION}
 	changed.emit()
 	save_requested.emit()
 	return true
@@ -1584,7 +1627,7 @@ func match_recovery_sock(job_id: String, expected_step: int, sock_id: String, no
 	task.step = int(task.step) + 1
 	if int(task.step) == 3:
 		task.status = "completed"
-		coins += int(task.reward)
+		coins += int(RewardRules.settle(RewardRules.quote(str(task.id),"socks",[],int(task.balance_version))).gross)
 	save_extensions["recovery_sock_job_v1"] = task
 	changed.emit()
 	save_requested.emit()
@@ -1599,9 +1642,10 @@ func supply_sort_job() -> Dictionary:
 	if not raw.get("step") is int and not raw.get("step") is float: return {}
 	var step := int(raw.step)
 	if float(raw.step) != step or step < 0 or step > 3: return {}
-	if raw.get("reward") != EconomyRules.RECOVERY_SORT_REWARD: return {}
+	var balance := RewardRules.saved_balance_version(raw.get("balance_version",1))
+	if balance < 0 or raw.get("reward") != RewardRules.flat_reward("supply_sort",balance): return {}
 	if raw.get("status") != ("completed" if step == 3 else "active"): return {}
-	return {"version": 1, "id": str(raw.id), "step": step, "reward": int(raw.reward), "status": str(raw.status)}
+	return {"version": 1, "id": str(raw.id), "step": step, "reward": int(raw.reward), "status": str(raw.status),"balance_version":balance}
 
 func supply_sort_available(now: int = -1) -> bool:
 	if save_blocked or phase not in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]: return false
@@ -1620,7 +1664,7 @@ func start_supply_sort(now: int = -1) -> bool:
 	if not supply_sort_available(now) or supply_sort_job().get("status") == "active": return false
 	save_extensions["supply_sort_job_v1"] = {"version": 1,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
-		"status": "active", "reward": EconomyRules.RECOVERY_SORT_REWARD}
+		"status": "active", "reward": RewardRules.flat_reward("supply_sort"), "balance_version":RewardRules.CURRENT_BALANCE_VERSION}
 	changed.emit()
 	save_requested.emit()
 	return true
@@ -1637,7 +1681,7 @@ func shelve_supply_item(job_id: String, expected_step: int, shelf: String, now: 
 	job.step = int(job.step) + 1
 	if int(job.step) == 3:
 		job.status = "completed"
-		coins += int(job.reward)
+		coins += int(RewardRules.settle(RewardRules.quote(str(job.id),"supply_sort",[],int(job.balance_version))).gross)
 	save_extensions["supply_sort_job_v1"] = job
 	changed.emit()
 	save_requested.emit()
@@ -1678,7 +1722,7 @@ func _freeze_order_economy() -> void:
 	var ledger := order_economy_ledger()
 	if ledger.is_empty():
 		ledger = {"version":1,"job_id":order_job_id,"known":false,"cost":0.0,"consumed":{},"receipt":{}}
-	ledger.receipt = {"known":ledger.known,"gross":last_payment,"cost":float(ledger.cost),"net":EconomyRules.net_reward(last_payment,float(ledger.cost))}
+	ledger.receipt = {"known":ledger.known,"gross":last_payment,"cost":float(ledger.cost),"net":EconomyRules.net_reward(last_payment,float(ledger.cost)),"reward":RewardRules.settle(order_reward_quote(),piece_quality)}
 	save_extensions["order_economy_v1"] = ledger
 
 func order_economy_receipt() -> Dictionary:
