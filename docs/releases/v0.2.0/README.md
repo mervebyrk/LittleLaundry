@@ -66,10 +66,10 @@ release'e alınmadı.
 
 ## #17 ana ekran düzeltmesi — 15 Kasım 2026
 
-`issue/17-mobile-home-layout`, taban `766d080` / PR #32 bağımlılığı.
+`issue/17-mobile-home-layout`, PR #33 taslak/açık; taban `766d080` / PR #32 bağımlılığı.
 Devam eylemi tek sütunda, bölüm/malzeme kısayolları aynı container içinde;
 eski kayıt modu Ayarlar'da. Başlık oda içinde, alt görsel menü kompakt.
 352 ana ekran ve120 mevcut malzeme yerleşim kontrolü gerçek native/InputEvent
-ile geçti. Paket: [pr-17.md](pr-17.md); görseller: `docs/testing/ui17/`.
+ile geçti. Malzeme alımı66 ve tam sipariş/kayıt/göç98 kontrol /0 hata. Paket: [pr-17.md](pr-17.md); görseller: `docs/testing/ui17/`.
 Bu, #17'nin acil düzeltme dilimidir; genel gezinme/mağaza/teklif kapsamı açık.
 Release/main'e alınmadı; kullanıcı incelemesi beklenir.
