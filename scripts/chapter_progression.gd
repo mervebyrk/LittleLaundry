@@ -8,31 +8,31 @@ extends RefCounted
 const Catalog = preload("res://scripts/stain_catalog.gd")
 const CATALOG_VERSION := 1
 const CHAPTERS := [
-	{"id": "first_customer", "tr": "İlk müşteri", "en": "First customer", "objectives": [
-		{"id": "coffee_delivery", "tr": "Kahve lekeli gömleği teslim et", "en": "Deliver the coffee-stained shirt", "recipe": "coffee:dried", "garment": "white_shirt"}],
+	{"id": "first_customer", "order": 0, "previous": "", "theme": "first_customer", "required_equipment": [], "job_types": ["main"], "tr": "İlk müşteri", "en": "First customer", "objectives": [
+		{"id": "coffee_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Kahve lekeli gömleği teslim et", "en": "Deliver the coffee-stained shirt", "recipe": "coffee:dried", "garment": "white_shirt"}],
 		"products": ["glycerin", "liquid_soap"], "garments": ["white_shirt"], "recipes": ["coffee:dried"]},
-	{"id": "colored_basket", "tr": "Renkli sepet", "en": "Colored basket", "objectives": [
-		{"id": "oil_delivery", "tr": "Yağ lekeli tişörtü teslim et", "en": "Deliver the oil-stained T-shirt", "recipe": "oil:cotton"},
-		{"id": "wine_delivery", "tr": "Şarap lekeli gömleği teslim et", "en": "Deliver the wine-stained shirt", "recipe": "wine:fresh"},
-		{"id": "colored_delivery", "tr": "Renkli ayırma içeren siparişi teslim et", "en": "Deliver an order with colored sorting", "group": "colored"}],
+	{"id": "colored_basket", "order": 1, "previous": "first_customer", "theme": "colored_basket", "required_equipment": [], "job_types": ["main"], "tr": "Renkli sepet", "en": "Colored basket", "objectives": [
+		{"id": "oil_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Yağ lekeli tişörtü teslim et", "en": "Deliver the oil-stained T-shirt", "recipe": "oil:cotton"},
+		{"id": "wine_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Şarap lekeli gömleği teslim et", "en": "Deliver the wine-stained shirt", "recipe": "wine:fresh"},
+		{"id": "colored_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Renkli ayırma içeren siparişi teslim et", "en": "Deliver an order with colored sorting", "group": "colored"}],
 		"products": ["talc", "salt", "oxygen_bleach"], "garments": ["tshirt"], "recipes": ["oil:cotton", "wine:fresh", "coffee:fresh"]},
-	{"id": "dark_fabrics", "tr": "Koyu kumaşlar", "en": "Dark fabrics", "objectives": [
-		{"id": "grass_delivery", "tr": "Çim lekeli kotu teslim et", "en": "Deliver the grass-stained jeans", "recipe": "grass:denim"},
-		{"id": "mud_delivery", "tr": "Çamurlu kotu teslim et", "en": "Deliver the muddy jeans", "recipe": "mud:denim"}],
+	{"id": "dark_fabrics", "order": 2, "previous": "colored_basket", "theme": "dark_fabrics", "required_equipment": [], "job_types": ["main"], "tr": "Koyu kumaşlar", "en": "Dark fabrics", "objectives": [
+		{"id": "grass_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Çim lekeli kotu teslim et", "en": "Deliver the grass-stained jeans", "recipe": "grass:denim"},
+		{"id": "mud_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Çamurlu kotu teslim et", "en": "Deliver the muddy jeans", "recipe": "mud:denim"}],
 		"products": ["alcohol", "gall_soap", "baking_soda"], "garments": ["jeans"], "recipes": ["grass:denim", "mud:denim", "ink:cotton"]},
-	{"id": "delicate_care", "tr": "Hassas bakım", "en": "Delicate care", "objectives": [
-		{"id": "silk_ink_delivery", "tr": "Mürekkepli ipeği teslim et", "en": "Deliver the ink-stained silk", "recipe": "ink:silk", "garment": "silk_blouse"},
-		{"id": "delicate_delivery", "tr": "Hassas program ve gölgede kurutmayı tamamla", "en": "Complete delicate washing and shade drying", "program": "delicate", "dry_method": "shade"}],
+	{"id": "delicate_care", "order": 3, "previous": "dark_fabrics", "theme": "delicate_care", "required_equipment": [], "job_types": ["main"], "tr": "Hassas bakım", "en": "Delicate care", "objectives": [
+		{"id": "silk_ink_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Mürekkepli ipeği teslim et", "en": "Deliver the ink-stained silk", "recipe": "ink:silk", "garment": "silk_blouse"},
+		{"id": "delicate_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Hassas program ve gölgede kurutmayı tamamla", "en": "Complete delicate washing and shade drying", "program": "delicate", "dry_method": "shade"}],
 		"products": [], "garments": ["silk_blouse"], "recipes": ["ink:silk"]},
-	{"id": "fabric_care", "tr": "Kumaşa göre bakım", "en": "Fabric care", "objectives": [
-		{"id": "wool_oil_delivery", "tr": "Yağ lekeli yünü teslim et", "en": "Deliver the oil-stained wool", "recipe": "oil:wool"},
-		{"id": "flat_delivery", "tr": "Düz kurutmalı siparişi teslim et", "en": "Deliver an order with flat drying", "dry_method": "flat"},
-		{"id": "mixed_delivery", "tr": "Üç kumaşlı sepeti teslim et", "en": "Deliver a basket with three fabrics", "min_fabrics": 3}],
+	{"id": "fabric_care", "order": 4, "previous": "delicate_care", "theme": "fabric_care", "required_equipment": [], "job_types": ["main"], "tr": "Kumaşa göre bakım", "en": "Fabric care", "objectives": [
+		{"id": "wool_oil_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Yağ lekeli yünü teslim et", "en": "Deliver the oil-stained wool", "recipe": "oil:wool"},
+		{"id": "flat_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Düz kurutmalı siparişi teslim et", "en": "Deliver an order with flat drying", "dry_method": "flat"},
+		{"id": "mixed_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Üç kumaşlı sepeti teslim et", "en": "Deliver a basket with three fabrics", "min_fabrics": 3}],
 		"products": [], "garments": ["wool_sweater"], "recipes": ["oil:wool"]},
-	{"id": "advanced_stains", "tr": "İleri lekeler", "en": "Advanced stains", "objectives": [
-		{"id": "sweat_delivery", "tr": "Ter sarısını temizleyip teslim et", "en": "Deliver the sweat-stained garment", "recipe": "sweat:cotton"},
-		{"id": "rust_delivery", "tr": "Pas lekesini temizleyip teslim et", "en": "Deliver the rust-stained garment", "recipe": "rust:cotton"},
-		{"id": "set_wine_delivery", "tr": "Sabitlenmiş şarabı temizleyip teslim et", "en": "Deliver the set wine-stained garment", "recipe": "wine:set"}],
+	{"id": "advanced_stains", "order": 5, "previous": "fabric_care", "theme": "advanced_stains", "required_equipment": [], "job_types": ["main"], "tr": "İleri lekeler", "en": "Advanced stains", "objectives": [
+		{"id": "sweat_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Ter sarısını temizleyip teslim et", "en": "Deliver the sweat-stained garment", "recipe": "sweat:cotton"},
+		{"id": "rust_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Pas lekesini temizleyip teslim et", "en": "Deliver the rust-stained garment", "recipe": "rust:cotton"},
+		{"id": "set_wine_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Sabitlenmiş şarabı temizleyip teslim et", "en": "Deliver the set wine-stained garment", "recipe": "wine:set"}],
 		"products": ["vinegar", "lemon"], "garments": [], "recipes": ["sweat:cotton", "rust:cotton", "wine:set"]},
 ]
 
@@ -102,14 +102,14 @@ static func _valid_unlock(field: String, id: String) -> bool:
 	match field:
 		"products": return id in ["lemon", "salt", "vinegar", "baking_soda", "talc", "liquid_soap", "alcohol", "gall_soap", "glycerin", "oxygen_bleach"]
 		"garments": return not Catalog.garment(id).is_empty()
-		"recipes": return Catalog.has_variant(id.get_slice(":", 0), id.get_slice(":", 1))
+		"recipes": return id.count(":") == 1 and Catalog.has_variant(id.get_slice(":", 0), id.get_slice(":", 1))
 		"features": return id in ["closet", "room", "side_care", "offers", "store"]
 	return false
 
 func record_delivery(receipt: Dictionary) -> bool:
 	# Money, accepted offers, cancelled work and side jobs never count as main deliveries.
 	var job_id: String = str(receipt.get("job_id", ""))
-	if job_id.is_empty() or receipt.get("status", "") != "delivered" or receipt.get("kind", "") != "main":
+	if job_id.is_empty() or receipt.get("status", "") != "delivered" or receipt.get("kind", "") != "main" or receipt.get("step", "delivery") != "delivery":
 		return false
 	if _processed_jobs.has(job_id):
 		return false
@@ -134,8 +134,12 @@ func record_delivery(receipt: Dictionary) -> bool:
 	return changed
 
 static func matches_objective(objective: Dictionary, pieces: Array) -> bool:
+	# First-release goals are completed main deliveries, never offer/side events.
+	if objective.get("event", "delivered") != "delivered" or objective.get("step", "delivery") != "delivery" or objective.get("job_type", "main") != "main":
+		return false
 	var fabrics: Array[String] = []
 	for piece in pieces:
+		if not piece is Dictionary: return false
 		var fabric := str(piece.get("fabric", ""))
 		if not fabric.is_empty() and not fabrics.has(fabric):
 			fabrics.append(fabric)
@@ -191,34 +195,86 @@ func apply_dictionary(data: Dictionary) -> bool:
 	return true
 
 # Validate content prerequisites before a generator or UI consumes the catalog.
-static func validation_errors() -> Array[String]:
+# Accept a candidate catalog so authoring errors can be tested before shipping.
+# Existing IDs/version and the persisted counter format remain unchanged.
+static func validation_errors(definitions: Array = CHAPTERS) -> Array[String]:
 	var errors: Array[String] = []
 	var ids: Dictionary = {}
 	var unlocked := {"products": [], "garments": [], "recipes": []}
-	for chapter in CHAPTERS:
-		if ids.has(chapter.id):
-			errors.append("Duplicate chapter: " + chapter.id)
-		ids[chapter.id] = true
+	var previous := ""
+	if definitions.is_empty(): errors.append("Empty chapter catalog")
+	for index in range(definitions.size()):
+		var chapter: Variant = definitions[index]
+		if not chapter is Dictionary:
+			errors.append("Invalid chapter definition")
+			continue
+		var id := str(chapter.get("id", ""))
+		if id.is_empty() or ids.has(id): errors.append("Invalid chapter id: " + id)
+		ids[id] = true
+		if chapter.get("order") != index or chapter.get("previous") != previous:
+			errors.append("Invalid chapter sequence: " + id)
+		previous = id
+		for field in ["tr", "en", "theme"]:
+			if not chapter.get(field) is String or str(chapter.get(field, "")).strip_edges().is_empty():
+				errors.append("Missing chapter text/theme: " + id + ":" + field)
+		if chapter.get("job_types") != ["main"] or chapter.get("required_equipment") != []:
+			errors.append("Unsupported required job/equipment in first release: " + id)
+		var valid_lists := true
 		for field in unlocked:
-			unlocked[field].append_array(chapter[field])
-		for key in chapter.recipes:
-			var stain_id: String = key.get_slice(":", 0)
-			var variant_id: String = key.get_slice(":", 1)
-			if not Catalog.has_variant(stain_id, variant_id):
-				errors.append("Unknown recipe: " + key)
+			if not chapter.get(field) is Array:
+				errors.append("Invalid access list: " + id + ":" + field)
+				valid_lists = false
 				continue
-			var recipe: Dictionary = Catalog.variant(stain_id, variant_id)
-			if not unlocked.garments.has(recipe.garment_type):
-				errors.append("Recipe needs a locked garment: " + key)
+			for value in chapter[field]:
+				if not value is String or not _valid_unlock(field, str(value)):
+					errors.append("Unknown content: " + str(value))
+				elif not unlocked[field].has(value): unlocked[field].append(value)
+		if not valid_lists: continue
+		var witnesses: Array[Dictionary] = []
+		for key in unlocked.recipes:
+			var recipe: Dictionary = Catalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
+			var ready: bool = unlocked.garments.has(recipe.garment_type)
 			for product in [recipe.product_one, recipe.product_two]:
-				if not product.is_empty() and not unlocked.products.has(product):
-					errors.append("Recipe needs a locked product: " + key)
+				if not product.is_empty() and not unlocked.products.has(product): ready = false
+			if not ready:
+				errors.append("Recipe needs locked content: " + key + " in " + id)
+				continue
+			var garment: Dictionary = Catalog.garment(recipe.garment_type)
+			witnesses.append({"recipe": key, "garment": garment.id, "fabric": garment.fabric, "group": garment.group,
+				"program": "delicate" if garment.delicate else "normal", "dry_method": garment.dry_method})
+		if not chapter.get("objectives") is Array or chapter.objectives.is_empty():
+			errors.append("Missing objectives: " + id)
+			continue
+		var fabrics: Array[String] = []
+		for garment_id in unlocked.garments:
+			var fabric: String = Catalog.garment(garment_id).fabric
+			if not fabrics.has(fabric): fabrics.append(fabric)
 		for objective in chapter.objectives:
-			if ids.has(objective.id) or int(objective.get("count", 1)) < 1:
-				errors.append("Invalid objective: " + objective.id)
-			ids[objective.id] = true
-			if objective.has("recipe") and not unlocked.recipes.has(objective.recipe):
-				errors.append("Objective needs a locked recipe: " + objective.id)
+			if not objective is Dictionary:
+				errors.append("Invalid objective definition: " + id)
+				continue
+			var goal := str(objective.get("id", ""))
+			var count: Variant = objective.get("count")
+			if goal.is_empty() or ids.has(goal) or not count is int or int(count) < 1:
+				errors.append("Invalid objective id/count: " + goal)
+			ids[goal] = true
+			for field in ["tr", "en"]:
+				if not objective.get(field) is String or str(objective.get(field, "")).strip_edges().is_empty():
+					errors.append("Missing objective text: " + goal)
+			for field in objective:
+				if field not in ["id", "tr", "en", "event", "step", "job_type", "count", "count_policy", "recipe", "garment", "group", "program", "dry_method", "min_fabrics"]:
+					errors.append("Unsupported objective filter: " + goal + ":" + str(field))
+			if objective.get("event") != "delivered" or objective.get("step") != "delivery" or objective.get("job_type") != "main" or objective.get("count_policy") != "distinct_jobs_per_objective":
+				errors.append("Unsupported completion contract: " + goal)
+			var needed: Variant = objective.get("min_fabrics", 0)
+			if not needed is int or int(needed) < 0 or int(needed) > fabrics.size():
+				errors.append("Unreachable fabric count: " + goal)
+			var filters: Dictionary = objective.duplicate()
+			filters.erase("min_fabrics")
+			var possible := false
+			for piece in witnesses:
+				if matches_objective(filters, [piece]): possible = true
+			if not possible: errors.append("No eligible main order for objective: " + goal)
 	return errors
 
 # Explicit developer operation; production events still require real deliveries.
