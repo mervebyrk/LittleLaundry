@@ -1,7 +1,8 @@
 # #18 — Üç çalışma aşaması ve hazırlık kaydı
 
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/18
-Branch: `issue/18-three-stage-workflow`; upstream yok.
+PR: https://github.com/mervebyrk/LittleLaundry/pull/40
+Branch: `issue/18-three-stage-workflow`; upstream yok. Kod commit: `99d153e`.
 Hedef: `release/v0.2.0`; taban `338f92b` / PR #39.
 Bağımlılık sırası: önceki açık zincir → #39 → bu paket. Otomatik merge yok.
 

@@ -129,7 +129,7 @@ yeni iş/gerçek sağlayıcı ve birleşmiş release kabulleri açık; merge yap
 - #17: `issue/17-three-tab-navigation`, `338f92b`, PR #39 açık/taslak.
   İşler/Atölye/Kitap, ayrı yalnız-altın mağazası ve kaynak görünüme dönüşler
   test edildi; kanıt `docs/testing/navigation/`. Release'e alınmadı.
-- #18: `issue/18-three-stage-workflow`, PR paketi
+- #18: `issue/18-three-stage-workflow`, `99d153e`, PR #40 açık/taslak. PR paketi
   [pr-18-work-stages.md](pr-18-work-stages.md). #39 tabanlı üç aşamalı gösterge ve
   hazırlık kaydı dilimi; genel issue kapsamı açık. Release'e alınmadı.
 
