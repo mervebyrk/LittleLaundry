@@ -1,6 +1,8 @@
 # #15 — Sürümlü RewardQuote/Result ve sabit kabul ücreti
 
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/15
+PR: https://github.com/mervebyrk/LittleLaundry/pull/37
+Uygulama commit: `5e2ce1b`.
 Branch: `issue/15-versioned-reward-quotes`; upstream yok.
 Hedef `release/v0.2.0`; taban `eb69e06` / PR #36. Önceki #15 PR #28 korunur.
 Bu bağımlı devam PR'ıdır; önceki zincir → #36 → bu paket. Otomatik merge yok.

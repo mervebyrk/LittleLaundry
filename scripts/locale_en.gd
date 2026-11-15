@@ -4,6 +4,20 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"İlk teklif bu kayıtta yok. Ödenen tutar kayıtlı teslimden alınır.": "The original quote is missing. Payment comes from the saved delivery.",
+	"En fazla %d altın · Kaliteye bağlı": "Up to %d gold · Depends on care quality",
+	"Tahmini: %d altın · Kaliteye bağlı": "Estimate: %d gold · Depends on care quality",
+	"En fazla %d": "Up to %d",
+	"Tahmini %d": "Estimate %d",
+	"Sipariş kazancı": "Order earnings",
+	"En fazla %d altın": "Up to %d gold",
+	"Tahmini en fazla %d altın": "Estimated maximum: %d gold",
+	"İlk teklif bu kayıtta yok; tutar mevcut tarifenin tahminidir.": "The original quote is missing; this amount estimates the current tariff.",
+	"Ücret, teslimdeki bakım kalitesine göre değişir.": "Payment depends on care quality at delivery.",
+	"Ödeme için en az yüzde %d temizlik gerekir.": "At least %d percent care quality is required for payment.",
+	"Tarif ve ipuçları ücretsizdir.": "Recipes and hints are free.",
+	"Malzeme alımı ayrı; net kazanç kullanılan dozlara göre değişir.": "Supplies are purchased separately; net earnings depend on the doses used.",
+
 	"+%d içerik": "+%d more",
 	"Bölüm %d · %d/%d hedef": "Chapter %d \u00b7 %d/%d goals",
 	"Ödeme yapılmadı.": "No payment was made.",

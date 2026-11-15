@@ -2,7 +2,9 @@ extends RefCounted
 # Presentation reads the final receipt; it never calculates or grants a reward.
 static func render(ui) -> void:
 	var notice: Dictionary = ui.game.pending_chapter_notice()
-	var paid: bool = ui.game.last_payment > 0
+	var result: Dictionary = ui.game.order_reward_result()
+	var payment: int = int(result.gross) if not result.is_empty() else ui.game.last_payment
+	var paid: bool = payment > 0
 	var compact: bool = ui.get_viewport_rect().size.y < 640
 	var panel := PanelContainer.new()
 	panel.name = "DeliveryResultCard"
@@ -23,7 +25,7 @@ static func render(ui) -> void:
 	reward.alignment = BoxContainer.ALIGNMENT_CENTER
 	reward.add_theme_constant_override("separation",8)
 	reward.add_child(ui.UiIcon.new("coin",ui.GOLD,28))
-	var gold: Label = ui._small_label(ui.tr("%d altın") % ui.game.last_payment,32 if compact else 38,ui.GREEN if paid else ui.RED,true)
+	var gold: Label = ui._small_label(ui.tr("%d altın") % payment,32 if compact else 38,ui.GREEN if paid else ui.RED,true)
 	gold.name = "DeliveryResultGold"
 	gold.size_flags_horizontal = Control.SIZE_FILL
 	gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
