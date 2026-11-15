@@ -31,6 +31,13 @@ func _run() -> void:
 		await tap("HomeMaterials")
 		await tap("MaterialPlanBuy_glycerin")
 		require(main.game.coins == 20 and main.game.stock.glycerin == 4,"Current basket pointer purchase still works")
+		var pending: Callable = named("MaterialPlanBuy_liquid_soap").pressed.get_connections()[0].callable
+		await tap("MaterialPlanClose")
+		var current_stock: Dictionary = main.game.stock.duplicate()
+		pending.call()
+		await wait_ui()
+		require(main.game.coins == 20 and main.game.stock == current_stock,"Closing current plan cancels pending purchase without charge")
+		require(not main.modal_overlay.visible,"Cancelled plan cannot reopen itself")
 		await capture(language+"-current-basket")
 		main.queue_free()
 		await process_frame

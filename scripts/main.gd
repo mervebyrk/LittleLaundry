@@ -1013,7 +1013,7 @@ func _open_home_materials_plan(show_upcoming: bool = false) -> void:
 			var buy := _button(tr("Al · %d altın") % int(product.price), HONEY_LIGHT)
 			buy.name = "MaterialPlanBuy_" + product_id
 			buy.disabled = game.save_blocked or not game.product_unlocked(product_id) or game.coins < int(product.price) or game.stock[product_id] + int(product.doses) > game.shelf_capacity(product_id)
-			buy.pressed.connect(_buy_material_plan.bind(product_id,game.order_job_id))
+			buy.pressed.connect(_buy_material_plan.bind(product_id,game.order_job_id,weakref(buy)))
 			row.add_child(buy)
 		modal_stack.add_child(row)
 	if quote.items.is_empty():
@@ -1060,14 +1060,16 @@ func _render_upcoming_materials(quote: Dictionary) -> void:
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
 
-func _buy_material_plan(product_id: String, expected_job_id: String = "") -> void:
+func _buy_material_plan(product_id: String, expected_job_id: String = "", source: WeakRef = null) -> void:
 	# A sheet from a replaced basket must not buy for a new customer or reopen it.
 	if expected_job_id != game.order_job_id: return
+	if not modal_overlay.visible or (source != null and not _live_purchase_source(source)): return
+	if source != null: source.get_ref().disabled = true
 	# An old queued button must not buy an unnecessary extra pack after refresh.
 	var quote: Dictionary = game.order_material_quote()
 	for item in quote.items:
 		if str(item.product_id) == product_id and int(item.missing) > 0:
-			game.buy_product(product_id)
+			game.buy_product(product_id, expected_job_id)
 			break
 	_open_home_materials_plan()
 
@@ -1414,8 +1416,9 @@ func _render_restock_support(needed_product: String) -> void:
 		summary.name = "OrderMaterialQuote"
 		task_actions.add_child(summary)
 	var support := _button(tr("%s al · %d altın") % [tr(needed.name), needed.price], HONEY_LIGHT)
-	support.disabled = game.coins < int(needed.price) or not game.product_unlocked(needed_product) or game.stock[needed_product] + int(needed.doses) > game.shelf_capacity(needed_product)
-	support.pressed.connect(game.buy_product.bind(needed_product))
+	support.name = "RestockBuy_" + needed_product
+	support.disabled = game.save_blocked or game.coins < int(needed.price) or not game.product_unlocked(needed_product) or game.stock[needed_product] + int(needed.doses) > game.shelf_capacity(needed_product)
+	support.pressed.connect(_buy_product_from_ui.bind(needed_product, game.order_job_id, weakref(support)))
 	task_actions.add_child(support)
 	var ads_left: int = game.product_ads_left()
 	if ads_left > 0 and monetization.rewarded_ads_available:
@@ -2042,6 +2045,17 @@ func _book_page(stain_id: String, only_variant: String, brief := false) -> Panel
 	return card
 
 # Product details are read-only until the player explicitly buys a gold package.
+func _live_purchase_source(source: WeakRef) -> bool:
+	var button = source.get_ref()
+	return is_instance_valid(button) and button is BaseButton and button.is_visible_in_tree() and not button.disabled
+
+func _buy_product_from_ui(product_id: String, expected_job_id: String, source: WeakRef, refresh_recipe: bool = false) -> void:
+	if game.save_blocked or expected_job_id != game.order_job_id or not _live_purchase_source(source): return
+	# Debounce the old widget; a new displayed quote can sell another full pack.
+	source.get_ref().disabled = true
+	game.buy_product(product_id, expected_job_id)
+	if refresh_recipe: _open_recipe_product(product_id)
+
 func _open_recipe_product(product_id: String) -> void:
 	_open_modal(tr(GameState.PRODUCTS[product_id].name))
 	modal_stack.add_child(_wrapping_label(tr(CareHints.PRODUCT_NOTES.get(product_id, "")), 14, INK))
@@ -2050,10 +2064,9 @@ func _open_recipe_product(product_id: String) -> void:
 	modal_stack.add_child(_wrapping_label(tr("%d / %d doz") % [game.stock[product_id], game.shelf_capacity(product_id)], 13, INK))
 	if unlocked:
 		var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
-		buy.disabled = game.coins < product.price or game.stock[product_id] + product.doses > game.shelf_capacity(product_id) or not game.product_unlocked(product_id)
-		buy.pressed.connect(func() -> void:
-			game.buy_product(product_id)
-			_open_recipe_product(product_id))
+		buy.name = "RecipeProductBuy_" + product_id
+		buy.disabled = game.save_blocked or game.coins < product.price or game.stock[product_id] + product.doses > game.shelf_capacity(product_id) or not game.product_unlocked(product_id)
+		buy.pressed.connect(_buy_product_from_ui.bind(product_id, game.order_job_id, weakref(buy), true))
 		modal_stack.add_child(buy)
 		if game.coins < product.price:
 			modal_stack.add_child(_wrapping_label(tr("Altın için sipariş tamamla."), 13, MUTED))
@@ -2234,6 +2247,7 @@ func _render_closet() -> void:
 		var stock: int = game.stock[product_id]
 		stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 12, RED if stock <= 0 else GREEN, false))
 		var inspect := _button(tr("İncele"), CARD)
+		inspect.name = "ClosetInspect_" + product_id
 		inspect.pressed.connect(_select_closet_product.bind(product_id))
 		stack.add_child(inspect)
 
@@ -2267,8 +2281,9 @@ func _render_product_detail(product_id: String) -> void:
 	if product_id in StainCatalog.HARSH_PRODUCTS:
 		stack.add_child(_wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED))
 	var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
-	buy.disabled = game.coins < product.price or stock + product.doses > max_doses or not game.product_unlocked(product_id)
-	buy.pressed.connect(game.buy_product.bind(product_id))
+	buy.name = "ClosetBuy_" + product_id
+	buy.disabled = game.save_blocked or game.coins < product.price or stock + product.doses > max_doses or not game.product_unlocked(product_id)
+	buy.pressed.connect(_buy_product_from_ui.bind(product_id, game.order_job_id, weakref(buy)))
 	stack.add_child(buy)
 	if _view_unlocked("atlas"):
 		var book := _button(tr("Tarifleri gör"), CARD)

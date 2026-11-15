@@ -1,0 +1,47 @@
+[
+  {
+    "test": "test_purchase_routes_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Purchase routes UI: 74 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_stale_material_purchase_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Stale material purchase UI: 28 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_gold_materials_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Material plan pointer UI: 66 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_supply_sort_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Supply sort pointer UI: 214 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_notebook_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: 87 notebook UI/catalogue/persistence checks"
+    ]
+  }
+]

@@ -7,7 +7,7 @@ altın/stok, sade ana ekran ve bakım→makine→teslim akışı. Yeni özellik 
 | Sıra | Kabul paketi | Durum |
 |---|---|---|
 | 1 | #2/#3 — hedefe uygun ana sipariş, gerçek teslim, sonraki bölüm ve güvenli devam | İlk-release katalog/ortak erişim ve6 bölüm native kabulü test edildi; açık bağımlı PRlar, release'e alınmadı |
-| 2 | #5 — stok/altın çıkmazı, ana rezerv, satın alma/iptal uçları | Yapılmış bileşenler var; ortak kabul açık |
+| 2 | #5 — stok/altın çıkmazı, ana rezerv, satın alma/iptal uçları | Tek sepet rezerv sınırı, sıfır kaynak kurtarması ve bütün alım/iptal yolları test edildi; açık PR incelemesi ve genel ekonomi kabulleri bekliyor |
 | 3 | #15/#19 — kabul edilen kazanç, gerçek ödeme ve ilk ücret tablosu | Maliyet/fiş hazır; ödül sözleşmesi/denge açık |
 | 4 | #17/#18 — sade ana ekran ve tutarlı çalışma akışı | Ana ekran düzeltildi; ortak çalışma ekranı açık |
 | 5 | Birleşmiş release regresyonu ve kullanıcı oynanış/görünüm onayı | Bekliyor; issue PR'ları otomatik birleştirilmeyecek |
