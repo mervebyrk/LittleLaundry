@@ -1,6 +1,8 @@
 # #19 — Aynı teklifin ana ekran, çalışma ve sonuç/fiş sunumu
 
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/19
+PR: https://github.com/mervebyrk/LittleLaundry/pull/38
+Uygulama commit: `917404a`.
 Branch: `issue/19-visible-reward-contract`; upstream yok.
 Hedef `release/v0.2.0`; taban `5e2ce1b` / açık PR #37. Önceki açık zincir →
 #36 → #37 → bu PR; release/main'e otomatik merge yapılmaz.

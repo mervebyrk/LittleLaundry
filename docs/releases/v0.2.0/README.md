@@ -115,7 +115,7 @@ teslim sonucu ve maliyet/net donmuştur. Mevcut30/10 ana ücretleri ve5 küçük
 ödülü değişmedi. Eski küçük iş sürümü korunur; ilk ana teklif eksikse tahmin
 olarak ayrılır.147 yeni kontrol ve18 model grubu geçti.
 
-#19 `issue/19-visible-reward-contract`, taban5e2ce1b /#37. Home'daki mevcut
+#19 `issue/19-visible-reward-contract`, PR #38 taslak/açık; taban5e2ce1b /#37. Home'daki mevcut
 kısa satır fiyat üst sınırını, çalışma ekranındaki küçük düğme ücretsiz
 ayrıntıyı gösterir. Sonuç/fiş aynı donmuş sonuçtan okur; eski gerçek ödeme
 yeniden hesaplanmaz. Native/InputEvent teklif208,ilk sipariş98,sonuç525,
