@@ -899,6 +899,7 @@ func _render_home() -> void:
 	content.add_child(room)
 	var title_card := PanelContainer.new()
 	title_card.name = "HomeTitleCard"
+	title_card.tooltip_text = tr("Biraz özen, biraz huzur.")
 	title_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	var title_width := 180.0 if layout.compact_height else 210.0
 	title_card.offset_left = -title_width * 0.5
@@ -2837,7 +2838,7 @@ func _set_setting(setting_id: String, enabled: bool) -> void:
 			settings.dev_infinite_stock = enabled
 		"dev_button":
 			settings.dev_button_hidden = not enabled
-			dev_button.visible = dev_tools_enabled and active_view != "dev" and enabled
+			dev_button.visible = dev_tools_enabled and active_view not in ["home", "dev"] and enabled
 	_apply_dev_boosts()
 	_save_settings()
 	_queue_render()
