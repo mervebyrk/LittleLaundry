@@ -77,7 +77,7 @@ Release/main'e alınmadı; kullanıcı incelemesi beklenir.
 
 ## İlk release kabul devamı — #2
 
-Onaylanan kapsam: [scope.md](scope.md). `issue/2-chapter-release-acceptance`,
+Onaylanan kapsam: [scope.md](scope.md). `issue/2-chapter-release-acceptance`, PR #34 taslak/açık;
 #33/a6ea814 tabanlı #21 devam paketi; bölüm tanımları ve erişilebilirlik doğrulaması
 güçlendirildi.63 katalog kontrolü,98 native ilk-sipariş kontrolü ve bütün model
 grupları geçti. Paket: [pr-2-release-acceptance.md](pr-2-release-acceptance.md).
@@ -86,7 +86,7 @@ grupları geçti. Paket: [pr-2-release-acceptance.md](pr-2-release-acceptance.md
 
 ## #3 ilk-release ortak erişim ve tam zincir kabulü
 
-`issue/3-release-order-access`, taban874fc8b / PR #34. Üretici, defter, giysi ve
+`issue/3-release-order-access`, PR #35 taslak/açık; taban874fc8b / PR #34. Üretici, defter, giysi ve
 ürün satın alma kapıları ortak bölüm erişimini kullanır.199 yeni erişim kontrolü
 ve bütün16 model grubu geçti. Native/InputEvent altı bölüm10 siparişte903/0;
 defter87, malzeme alımı66 kontrol hatasız. Yalnız test animasyonu ve yıkama süresi

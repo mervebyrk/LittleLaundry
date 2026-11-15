@@ -1,6 +1,8 @@
 # #3 — İlk release için ortak sipariş/defter/ürün erişimi ve bölüm zinciri
 
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/3
+PR: https://github.com/mervebyrk/LittleLaundry/pull/35
+Uygulama commit: `1cc6456`.
 Branch: `issue/3-release-order-access`; upstream yok.
 Hedef: `release/v0.2.0`; çalışma tabanı `874fc8b` / açık PR #34.
 Önceki üretici PR #22 korunur; bu paket bağımlı devamıdır. Sıra: önceki açık
