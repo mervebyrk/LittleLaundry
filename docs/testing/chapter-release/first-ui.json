@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_chapter_ui_playthrough.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: actual UI chapter playthrough; checks=98; display=macOS"
+    ]
+  }
+]
