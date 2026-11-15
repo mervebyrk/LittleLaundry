@@ -1907,7 +1907,7 @@ func _open_book_tab(tab: String) -> void:
 
 # Chapter access grants teaching immediately; discovery is a separate badge.
 func _recipe_access(key: String) -> bool:
-	return game.chapters.available("recipes").has(key)
+	return game.chapters.eligible_content().recipes.has(key)
 
 func _recipe_chapter(key: String) -> int:
 	for index in range(game.ChapterProgression.CHAPTERS.size()):
@@ -2046,7 +2046,7 @@ func _open_recipe_product(product_id: String) -> void:
 	_open_modal(tr(GameState.PRODUCTS[product_id].name))
 	modal_stack.add_child(_wrapping_label(tr(CareHints.PRODUCT_NOTES.get(product_id, "")), 14, INK))
 	var product: Dictionary = GameState.PRODUCTS[product_id]
-	var unlocked: bool = game.chapters.available("products").has(product_id)
+	var unlocked: bool = game.chapters.eligible_content().products.has(product_id)
 	modal_stack.add_child(_wrapping_label(tr("%d / %d doz") % [game.stock[product_id], game.shelf_capacity(product_id)], 13, INK))
 	if unlocked:
 		var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
@@ -2276,7 +2276,7 @@ func _render_product_detail(product_id: String) -> void:
 		stack.add_child(book)
 
 func _unlocked_product_ids() -> Array[String]:
-	return game.chapters.available("products")
+	return game.chapters.eligible_content().products
 
 func _render_room() -> void:
 	_lead(tr("Altınınla çamaşırhanende yeni alanlar aç."))
@@ -2594,7 +2594,7 @@ func _render_care_cards() -> void:
 		if not selected_care_card.is_empty() and garment.id != selected_care_card:
 			continue
 		var data: Dictionary = StainCatalog.CARE_CARDS[garment.id]
-		if selected_care_card.is_empty() and game.chapters.available("garments").has(garment.id):
+		if selected_care_card.is_empty() and game.chapters.eligible_content().garments.has(garment.id):
 			var thumbnail := _texture_rect(_garment_texture(garment.name), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 			thumbnail.custom_minimum_size = Vector2(48, 56)
 			var open := _choice_card(tr(garment.name), tr("Bakım kartını aç"), PAPER, false, thumbnail)
@@ -2603,7 +2603,7 @@ func _render_care_cards() -> void:
 			continue
 		var card := PanelContainer.new()
 		content.add_child(card)
-		if not game.chapters.available("garments").has(garment.id):
+		if not game.chapters.eligible_content().garments.has(garment.id):
 			card.add_theme_stylebox_override("panel", _panel_style(Color("#e8e1d4"), 16, TILE_EDGE, 2, 14, 12))
 			var closed := HBoxContainer.new()
 			closed.add_theme_constant_override("separation", 10)
@@ -2633,7 +2633,7 @@ func _render_care_cards() -> void:
 		stack.add_child(_wrapping_label(tr("Sık hata: %s") % tr(data.miss), 12, RED))
 
 func _select_care_card(garment_id: String) -> void:
-	selected_care_card = garment_id if game.chapters.available("garments").has(garment_id) else ""
+	selected_care_card = garment_id if game.chapters.eligible_content().garments.has(garment_id) else ""
 	(content.get_parent() as ScrollContainer).scroll_vertical = 0
 	_queue_render()
 

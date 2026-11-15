@@ -82,3 +82,14 @@ Onaylanan kapsam: [scope.md](scope.md). `issue/2-chapter-release-acceptance`,
 güçlendirildi.63 katalog kontrolü,98 native ilk-sipariş kontrolü ve bütün model
 grupları geçti. Paket: [pr-2-release-acceptance.md](pr-2-release-acceptance.md).
 #2 geniş kapsamı ve release birleşim kabulü açık; hiçbir PR merge edilmedi.
+
+
+## #3 ilk-release ortak erişim ve tam zincir kabulü
+
+`issue/3-release-order-access`, taban874fc8b / PR #34. Üretici, defter, giysi ve
+ürün satın alma kapıları ortak bölüm erişimini kullanır.199 yeni erişim kontrolü
+ve bütün16 model grubu geçti. Native/InputEvent altı bölüm10 siparişte903/0;
+defter87, malzeme alımı66 kontrol hatasız. Yalnız test animasyonu ve yıkama süresi
+hızlandırıldı; ekonomi/ilerleme atlanmadı. Paket: [pr-3-release-access.md](pr-3-release-access.md).
+Kanıt: `docs/testing/order-release/`. #3 geniş kapsamı/ertelenen yan iş sözleşmesi
+ve birleşmiş release kabulü açık. Release/main'e merge yapılmadı.

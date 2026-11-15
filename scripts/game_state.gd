@@ -495,7 +495,7 @@ func formula_product_options() -> Array[String]:
 	var traps := ProgressionRules.fabric_traps(completed_orders) if order_chapter_id.is_empty() else chapters.current_index() >= 4
 	var options := product_options_for(current_stain(), stain_step, count, traps, 100 + stain_index * 10 + stain_step)
 	if not order_chapter_id.is_empty():
-		var allowed: Array[String] = chapters.available("products")
+		var allowed: Array[String] = chapters.eligible_content().products
 		var filtered: Array[String] = []
 		for product in options:
 			if allowed.has(product):
@@ -886,7 +886,7 @@ func current_stain() -> Dictionary:
 func product_unlocked(product_id: String) -> bool:
 	# ChapterProgression is the sole source of product rights. Gold refills stock;
 	# it never grants content access (including calls that bypass the UI).
-	return PRODUCTS.has(product_id) and (legacy_free_play or chapters.available("products").has(product_id))
+	return PRODUCTS.has(product_id) and (legacy_free_play or chapters.eligible_content().products.has(product_id))
 
 func buy_product(product_id: String) -> bool:
 	if not PRODUCTS.has(product_id):

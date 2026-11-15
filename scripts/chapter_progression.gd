@@ -89,6 +89,26 @@ func available(field: String) -> Array[String]:
 		if not result.has(value): result.append(value)
 	return result
 
+# Shared by generator, recipe teaching and product purchase gates. Temporary
+# balance/stock shortages never remove required content or revoke access.
+func eligible_content() -> Dictionary:
+	var garments: Array[String] = available("garments")
+	var products: Array[String] = available("products")
+	var recipes: Array[String] = []
+	for key in available("recipes"):
+		if not Catalog.has_variant(key.get_slice(":", 0), key.get_slice(":", 1)):
+			continue
+		var recipe: Dictionary = Catalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
+		if not garments.has(recipe.garment_type):
+			continue
+		var ready := true
+		for product in [recipe.product_one, recipe.product_two]:
+			if not product.is_empty() and not products.has(product):
+				ready = false
+		if ready:
+			recipes.append(key)
+	return {"garments": garments, "products": products, "recipes": recipes}
+
 func apply_permanent_unlocks(data: Dictionary) -> void:
 	_permanent_unlocks = {"products": [], "garments": [], "recipes": [], "features": []}
 	for field in ["products", "garments", "recipes", "features"]:
