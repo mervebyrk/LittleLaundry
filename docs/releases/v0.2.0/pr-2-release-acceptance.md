@@ -3,7 +3,7 @@
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/2
 Branch: `issue/2-chapter-release-acceptance`; upstream yok.
 Hedef: `release/v0.2.0`. Önceki #2 PR #21 korunur; bu paket devamıdır.
-Çalışma tabanı önceki açık PR zincirinin sonu #33'tür; release'e erken merge yok.
+Çalışma tabanı `a6ea814`, önceki açık PR zincirinin sonu #33'tür; release'e erken merge yok.
 
 ## Değişiklik
 
@@ -38,3 +38,5 @@ release'in son kabul testi yapılmış sayılmaz. Kanıt: `docs/testing/chapter-
 release birleşim testi ayrı kalır. #14'ün üç yeni işi ve zorunlu yan iş hedefleri
 sonraki sürüme ertelendi; #2'nin geniş kapsamlı issue'su tüm bağımlılıklar bitmeden
 kapatılmaz. Bu PR ilk-release katalog dilimini incelemeye sunar.
+
+Son birleşik çalışma tabanı: 15 model grubu /0 başarısızlık;37 genel regresyon grubu da geçti. Uygulama commit: `82e571c`.
