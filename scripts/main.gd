@@ -595,7 +595,7 @@ func _render() -> void:
 	back_button.visible = active_view != "home"
 	back_button.tooltip_text = tr("Çamaşırhaneye dön")
 	settings_button.visible = active_view == "home"
-	dev_button.visible = dev_tools_enabled and active_view != "dev" and not settings.dev_button_hidden
+	dev_button.visible = dev_tools_enabled and active_view not in ["home", "dev"] and not settings.dev_button_hidden
 	if active_view != "dev":
 		dev_reset_armed = false
 	chapter_button.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
@@ -668,8 +668,8 @@ func _render_nav() -> void:
 	var compact: bool = layout.compact_height
 	var viewport_size := get_viewport_rect().size
 	var dense_phone := compact and not bool(layout.wide) and (viewport_size.x < 360.0 or viewport_size.y < 640.0)
-	var nav_height := 82 if dense_phone or (compact and layout.wide) else (92 if compact else (146 if layout.tablet else 120))
-	var destination_art_size := 50 if dense_phone or (compact and layout.wide) else (58 if compact else (100 if layout.tablet else 68))
+	var nav_height := 76 if dense_phone or (compact and layout.wide) else (100 if layout.tablet else 88)
+	var destination_art_size := 40 if dense_phone or (compact and layout.wide) else (60 if layout.tablet else 48)
 	var destination_art := {
 		"atlas": HOME_NAV_BOOK,
 		"closet": HOME_NAV_CABINET,
@@ -883,185 +883,97 @@ func _on_monetization_unavailable(message: String) -> void:
 # --- Home / resume ----------------------------------------------------------
 
 func _render_home() -> void:
-	if bool(game.migration_info.get("legacy_access", false)):
-		task_actions.add_child(_wrapping_label(tr("Eski içerik hakların korundu. Bölüm hedefleri zorunlu değil."), 13, INK))
-		var mode := _button(tr("Bölüm hedeflerini takip et") if game.legacy_free_play else tr("Eski içeriklerle serbest oyna"), PAPER)
-		mode.tooltip_text = tr("Seçimin sonraki siparişlerde geçerli; açık sepet değişmez.")
-		mode.pressed.connect(game.set_legacy_free_play.bind(not game.legacy_free_play))
-		task_actions.add_child(mode)
-	var first := _order_is_untouched()
 	var layout: Dictionary = Responsive.metrics(get_viewport_rect().size)
-	var compact: bool = layout.compact_height
-	var viewport_size := get_viewport_rect().size
-	var short_portrait: bool = compact and not bool(layout.wide) and (viewport_size.x < 360.0 or viewport_size.y < 640.0)
+	var first := _order_is_untouched()
+	# Every home control belongs to a container. Room art is the only free layer;
+	# actions never anchor into the independently scrolling illustration.
 	var room := HomeRoom.new()
 	room.name = "HomeRoom"
-	if layout.wide:
-		room.custom_minimum_size.y = 168 if compact else clampf(viewport_size.y * 0.49, 360.0, 500.0)
-	elif short_portrait:
-		room.custom_minimum_size.y = 210
-	else:
-		room.custom_minimum_size.y = clampf(viewport_size.y * 0.44, 300.0, 350.0)
+	room.custom_minimum_size.y = 116 if layout.compact_height else 180
 	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	room.washing = game.phase == GameState.PHASE_WASH and not game.wash_queue.jobs_for_order(game.completed_orders).is_empty()
 	room.cat_cushion = game.has_equipment("cat_cushion")
 	room.motion_enabled = not settings.reduced_motion
 	room.draw_background = false
 	content.add_child(room)
-
-	# The approved title card is real UI over the scene, not baked text. This
-	# keeps localization crisp and allows the art to crop safely on every device.
 	var title_card := PanelContainer.new()
-	home_title_card = title_card
 	title_card.name = "HomeTitleCard"
-	var short_wide: bool = compact and bool(layout.wide)
-	var title_width := clampf(layout.content_width * (0.64 if layout.wide else 0.43), 150.0 if not layout.wide else 300.0, 480.0 if layout.wide else 310.0)
-	var floating_portrait_title := not bool(layout.wide) and not short_portrait
-	if floating_portrait_title:
-		title_card.position = Vector2((get_viewport_rect().size.x - title_width) * 0.5, 70)
-		title_card.size = Vector2(title_width, 130)
-		title_card.z_index = 2
-		add_child(title_card)
-	else:
-		title_card.anchor_left = 0.5
-		title_card.anchor_right = 0.5
-		title_card.offset_left = -title_width * 0.5
-		title_card.offset_right = title_width * 0.5
-		title_card.offset_top = 0 if compact else 4
-		title_card.offset_bottom = 78 if short_wide else 112
-		room.add_child(title_card)
-	# Keep the same botanical title treatment in portrait and landscape. The
-	# container changes shape, while the live type stays independent of the art.
-	title_card.add_theme_stylebox_override("panel", _paper_title_style(18, 8))
+	title_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	var title_width := 180.0 if layout.compact_height else 210.0
+	title_card.offset_left = -title_width * 0.5
+	title_card.offset_right = title_width * 0.5
+	title_card.offset_top = 8
+	title_card.add_theme_stylebox_override("panel", _paper_title_style(16, 10))
+	room.add_child(title_card)
 	var title_stack := VBoxContainer.new()
-	title_stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	title_stack.add_theme_constant_override("separation", -4)
+	title_stack.add_theme_constant_override("separation", 0)
 	title_card.add_child(title_stack)
-	# Restore the hierarchy of the approved first mock-up: the game name is the
-	# hero, while the room name and quiet tagline support it.
-	var brand := _small_label("Little Laundry" if layout.wide else "Little\nLaundry", 20 if short_wide else (24 if short_portrait else 28), TITLE_BG, true)
-	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var brand := _small_label("Little Laundry", 22 if layout.compact_height else 26, TITLE_BG, true)
 	brand.add_theme_font_override("font", display_font)
-	brand.add_theme_constant_override("line_spacing", -8)
+	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_stack.add_child(brand)
-	var greeting := _small_label("— %s —" % tr("Çamaşırhanen"), 11 if short_wide else (12 if short_portrait else 14), TITLE_BG, true)
+	var greeting := _small_label(tr("Çamaşırhanen"), 12, MUTED, false)
 	greeting.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	greeting.add_theme_font_override("font", display_font)
 	title_stack.add_child(greeting)
-	if not short_portrait and not short_wide:
-		var subtitle := _small_label(tr("Biraz özen, biraz huzur."), 11, MUTED, false)
-		subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title_stack.add_child(subtitle)
 
-	task_dock.custom_minimum_size.y = 104 if compact and not layout.wide else (0 if layout.wide else (154 if layout.tablet else 120))
-	task_dock.add_theme_stylebox_override("panel", _resume_paper_style(64 if not layout.wide else 42, 16, 10 if short_portrait else 14))
-	# One decision before play. No garment, care tools, route dots or tutorial wall.
-	var headline := tr("İlk sepetin hazır") if first else _home_headline()
-	var note := _chapter_progress_text()
-	if not first:
-		note += " · " + _home_order_status()
+	# A quiet, opaque surface keeps live text readable over the room illustration.
+	task_dock.custom_minimum_size.y = 0
+	task_dock.add_theme_stylebox_override("panel", _panel_style(PAPER, 22, TILE_EDGE, 1, 16, 14))
+	task_actions.add_theme_constant_override("separation", 8)
+	var heading := _wrapping_label(tr("İlk sepetin hazır") if first else _home_headline(), 17, TITLE_BG)
+	heading.name = "HomeResumeHeading"
+	heading.add_theme_font_override("font", bold_font)
+	task_actions.add_child(heading)
+	var note := _home_order_status()
 	if game.phase == GameState.PHASE_WASH:
 		note = _home_timing_text()
+	var status := _wrapping_label(note, 12, MUTED)
+	status.name = "HomeResumeStatus"
+	task_actions.add_child(status)
 	var start_label := tr("Oynamaya başla") if first else (tr("Fişi aç") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et"))
-	var start: Button
-	if not layout.wide and not short_portrait:
-		# The approved portrait card reads left-to-right: botanical cue and status,
-		# then the single green action. This also removes excess card height.
-		var resume_row := HBoxContainer.new()
-		resume_row.add_theme_constant_override("separation", 10)
-		resume_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		task_actions.alignment = BoxContainer.ALIGNMENT_CENTER
-		task_actions.add_child(resume_row)
-		# The branch grows with the card width. Reserve that visual footprint from
-		# medium phones upward so live copy never crosses the leaves.
-		var branch_clearance := clampf((float(layout.content_width) - 358.0) * 0.30, 0.0, 62.0)
-		if branch_clearance > 0.0:
-			var botanical_clearance := Control.new()
-			botanical_clearance.custom_minimum_size.x = branch_clearance
-			botanical_clearance.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			resume_row.add_child(botanical_clearance)
-		var copy := VBoxContainer.new()
-		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		copy.alignment = BoxContainer.ALIGNMENT_CENTER
-		copy.add_theme_constant_override("separation", 2)
-		var heading := _wrapping_label(headline, 15, TITLE_BG)
-		heading.add_theme_font_override("font", bold_font)
-		copy.add_child(heading)
-		var status := _wrapping_label(note, 11, MUTED)
-		copy.add_child(status)
-		resume_row.add_child(copy)
-		start = _button(start_label, APPLY_GREEN, Color.WHITE)
-		start.custom_minimum_size = Vector2(220 if layout.tablet else 118, 80 if layout.tablet else 68)
-		start.size_flags_vertical = Control.SIZE_SHRINK_END
-		start.add_theme_font_size_override("font_size", 15)
-		start.pressed.connect(_set_active_view.bind("game"))
-		resume_row.add_child(start)
-	else:
-		task_actions.add_child(_small_label(headline, 18, TITLE_BG, true))
-		# The smallest portrait class reserves this row for the actual room artwork;
-		# the headline plus primary action already communicates the next step.
-		if not short_portrait:
-			var instruction := _wrapping_label(note, 13, MUTED)
-			instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			task_actions.add_child(instruction)
-		start = _primary(start_label, _set_active_view.bind("game"))
+	var start := _primary(start_label, _set_active_view.bind("game"))
 	start.name = "HomeStart"
+	var shortcuts := HBoxContainer.new()
+	shortcuts.name = "HomeShortcuts"
+	shortcuts.add_theme_constant_override("separation", 8)
+	task_actions.add_child(shortcuts)
+	var chapter: Dictionary = game.chapter_summary(settings.language)
 	var chapter_cta := _button("", HONEY_LIGHT)
 	chapter_cta.name = "HomeChapterCTA"
-	_style_button(chapter_cta, HONEY_LIGHT, INK, GOLD, 18)
-	chapter_cta.custom_minimum_size.y = 66
+	chapter_cta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chapter_cta.custom_minimum_size.y = 60
+	_style_button(chapter_cta, HONEY_LIGHT, INK, GOLD, 14)
 	chapter_cta.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
 	chapter_cta.pressed.connect(_open_chapter_map)
+	shortcuts.add_child(chapter_cta)
 	var chapter_row := HBoxContainer.new()
 	chapter_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	chapter_row.offset_left = 14
-	chapter_row.offset_right = -14
+	chapter_row.offset_left = 10
+	chapter_row.offset_right = -10
 	chapter_row.offset_top = 6
 	chapter_row.offset_bottom = -6
-	chapter_row.add_theme_constant_override("separation", 10)
+	chapter_row.add_theme_constant_override("separation", 8)
 	chapter_cta.add_child(chapter_row)
-	chapter_row.add_child(UiIcon.new("star", TITLE_BG, 24))
+	chapter_row.add_child(UiIcon.new("star", TITLE_BG, 20))
 	var chapter_copy := VBoxContainer.new()
 	chapter_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chapter_copy.alignment = BoxContainer.ALIGNMENT_CENTER
+	chapter_copy.add_theme_constant_override("separation", 0)
 	chapter_row.add_child(chapter_copy)
-	chapter_copy.add_child(_wrapping_label(tr("Bölümler"), 19, TITLE_BG))
-	var chapter: Dictionary = game.chapter_summary(settings.language)
-	chapter_copy.add_child(_wrapping_label("%s · %d/%d" % [chapter.title, chapter.completed, chapter.total], 12, INK))
-	chapter_row.add_child(UiIcon.new("right", TITLE_BG, 20))
+	chapter_copy.add_child(_wrapping_label(tr("Bölümler"), 16, TITLE_BG))
+	chapter_copy.add_child(_wrapping_label("%d · %d/%d" % [chapter.index + 1, chapter.completed, chapter.total], 12, MUTED))
 	_ignore_mouse(chapter_row)
-	chapter_row.minimum_size_changed.connect(func() -> void: chapter_cta.custom_minimum_size.y = maxf(66, chapter_row.get_combined_minimum_size().y + 12))
-	if layout.wide:
-		chapter_cta.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		chapter_cta.offset_left = 14
-		chapter_cta.offset_right = -14
-		chapter_cta.offset_top = -80
-		chapter_cta.offset_bottom = -10
-		room.add_child(chapter_cta)
-	else:
-		task_actions.add_child(chapter_cta)
+	chapter_row.minimum_size_changed.connect(func() -> void: chapter_cta.custom_minimum_size.y = maxf(60, chapter_row.get_combined_minimum_size().y + 12))
 	if not game.order_material_quote().items.is_empty() or not game.upcoming_chapter_material_quote().is_empty():
 		var materials := _button(tr("Malzemeler"), PAPER)
 		materials.name = "HomeMaterials"
+		materials.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		materials.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		materials.disabled = game.save_blocked
 		materials.tooltip_text = tr("Bu sepetin doz planını gör")
 		materials.pressed.connect(_open_home_materials_plan)
-		materials.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		if layout.wide:
-			chapter_cta.anchor_right = 0.55
-			chapter_cta.offset_right = -5
-			materials.anchor_left = 0.55
-			materials.offset_left = 5
-			materials.offset_right = -14
-			materials.offset_top = -80
-			materials.offset_bottom = -10
-		else:
-			materials.offset_left = 14
-			materials.offset_right = -14
-			materials.offset_top = -58
-			materials.offset_bottom = -8
-		room.add_child(materials)
-	# The resume action and chapter map have distinct visual roles.
+		shortcuts.add_child(materials)
 
 func _open_home_materials_plan(show_upcoming: bool = false) -> void:
 	if game.save_blocked: return
@@ -2840,6 +2752,14 @@ func _store_item_name(store_id: String) -> String:
 # --- Settings ------------------------------------------------------------------
 
 func _render_settings() -> void:
+	if bool(game.migration_info.get("legacy_access", false)):
+		content.add_child(_wrapping_label(tr("Eski içerik hakların korundu. Bölüm hedefleri zorunlu değil."), 13, INK))
+		var mode := _button(tr("Bölüm hedeflerini takip et") if game.legacy_free_play else tr("Eski içeriklerle serbest oyna"), PAPER)
+		mode.name = "LegacyPlayMode"
+		mode.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mode.tooltip_text = tr("Seçimin sonraki siparişlerde geçerli; açık sepet değişmez.")
+		mode.pressed.connect(game.set_legacy_free_play.bind(not game.legacy_free_play))
+		content.add_child(mode)
 	content.add_child(_section_title("Dil · Language"))
 	var languages := HBoxContainer.new()
 	languages.add_theme_constant_override("separation", 8)
