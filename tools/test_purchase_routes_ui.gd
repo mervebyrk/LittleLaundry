@@ -5,7 +5,8 @@ func open_route(route: String) -> String:
 			await tap("HomeStart")
 			return "RestockBuy_glycerin"
 		"closet":
-			await press(main.nav_buttons.closet)
+			await press(main.nav_buttons.workshop)
+			await tap("WorkshopProducts")
 			if named("ClosetBuy_glycerin") == null: await tap("ClosetInspect_glycerin")
 			return "ClosetBuy_glycerin"
 		_: # Focused recipe-product detail fixture, then real pointer actions.

@@ -6,6 +6,7 @@ from pathlib import Path
 from run_model_regressions import run_test
 
 TESTS = {
+    "test_mobile_navigation_ui.gd": r"Mobile navigation UI: \d+ checks, 0 failures",
     "test_legacy_reward_receipt_ui.gd": r"Legacy reward receipt UI: \d+ checks, 0 failures",
     "test_reward_quote_ui.gd": r"Reward quote UI: \d+ checks, 0 failures",
     "test_purchase_routes_ui.gd": r"Purchase routes UI: \d+ checks, 0 failures",

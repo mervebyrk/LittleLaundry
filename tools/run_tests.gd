@@ -344,8 +344,8 @@ func _test_home_entry() -> void:
 	_expect(main.active_view == "home" and main.current_art == null, "Startup must show a lobby, never an active garment")
 	_expect(main.content.has_node("HomeRoom") and not main.journey_row.visible, "The lobby must show the room without gameplay step indicators")
 	_expect((main.task_actions.find_child("HomeStart", true, false) as Button).text == "Oynamaya başla", "First entry needs an explicit play action")
-	for view_id in ["closet", "room"]:
-		_expect(main.nav_buttons[view_id].visible and main.nav_buttons[view_id].disabled, "Future room %s must be visible but locked" % view_id)
+	for view_id in ["home","workshop","atlas"]:
+		_expect(main.nav_buttons[view_id].visible and not main.nav_buttons[view_id].disabled,"Primary navigation is available: " + view_id)
 	_expect(main.nav_buttons["atlas"].visible and not main.nav_buttons["atlas"].disabled, "Free notebook is accessible from first entry")
 	main._set_active_view("room")
 	_expect(main.active_view == "home" and not main.view_transitioning, "Locked room must not bypass progression")
@@ -383,8 +383,10 @@ func _test_home_entry() -> void:
 				var scene_bounds: Rect2 = main.content.get_node("HomeRoom").get_global_rect()
 				var scene_area: Rect2 = main.content.get_parent().get_global_rect()
 				_expect(scene_bounds.position.y >= scene_area.position.y - 1 and scene_bounds.end.y <= scene_area.end.y + 1, "Home illustration must be fully visible without scrolling at %s in %s" % [dimensions, language])
-				_expect(main.nav_buttons.room.disabled == (orders < 2), "Room link must follow unlock progress")
-	main.nav_buttons.closet.pressed.emit()
+				_expect(main._view_unlocked("room") == (orders >= 2), "Equipment retains its existing unlock progress")
+	main.nav_buttons.workshop.pressed.emit()
+	await create_timer(0.4).timeout
+	main.content.find_child("WorkshopProducts",true,false).pressed.emit()
 	await create_timer(0.4).timeout
 	_expect(main.active_view == "closet", "Unlocked lobby shortcut must open its room")
 	main.active_view = "home"
@@ -1071,35 +1073,21 @@ func _test_store_ads_and_settings_ui() -> void:
 	main.game.coins = 0
 	main._render()
 	await _settle_ui()
-	for attempt in range(EconomyRules.PRODUCT_AD_DAILY_LIMIT):
-		var ad_button := _find_button(main.task_actions, "Reklam izle")
-		_expect(ad_button != null, "An empty product should offer a rewarded ad (attempt %d)" % (attempt + 1))
-		if ad_button == null:
-			break
-		ad_button.pressed.emit()
-		await _settle_ui()
-		_expect(main.modal_overlay.visible and main.pending_ad_placement == "product_refill:glycerin", "The mock ad should open before any reward")
-		_expect(main.mock_ad_claim.disabled, "The reward must stay locked until the ad ends")
-		main.mock_ad_ready_at = 0
-		main._finish_mock_ad(true)
-		await _settle_ui()
-		_expect(main.game.stock.glycerin == 1, "A finished mock ad should grant one dose")
-		main.game.stock.glycerin = 0
-		main._render()
-		await _settle_ui()
-	_expect(_find_button(main.task_actions, "Reklam izle") == null, "Ads should stop after the daily limit")
-	var store_button := _find_button(main.task_actions, "Mağazaya git")
-	_expect(store_button != null, "After the daily ads the player should be sent to the store")
+	_expect(_find_button(main.task_actions,"Reklam izle") == null,"Stock UI never offers direct ad doses")
+	var store_button: Button = main.task_actions.find_child("RestockGold",true,false)
+	_expect(store_button != null,"Missing material offers optional gold separately")
 	if store_button != null:
 		store_button.pressed.emit()
 		await _settle_view_swap()
-		_expect(main.active_view == "store" and main.store_focus_product == "glycerin", "The store should open focused on the missing product")
-		main.monetization.request_purchase("shelf_glycerin")
+		_expect(main.active_view == "store" and main.store_focus_product == "glycerin","Gold store remembers the originating order")
+		_expect(main.content.find_child("GoldOffer_gold_250",true,false) != null,"Gold pack is reachable")
+		_expect(not main.monetization.request_purchase("shelf_glycerin"),"New direct resource purchases are rejected")
+		main.monetization.request_purchase("gold_250")
 		await _settle_ui()
-		_expect(main.modal_overlay.visible and main.pending_purchase == "shelf_glycerin", "A store item should open the test purchase sheet")
+		_expect(main.modal_overlay.visible and main.pending_purchase == "gold_250","Gold uses the explicit test purchase sheet")
 		main._finish_mock_purchase(true)
 		await _settle_ui()
-		_expect(main.game.stock.glycerin == main.game.shelf_capacity("glycerin"), "Confirming the test purchase should fill the shelf")
+		_expect(main.game.coins == 250 and main.game.stock.glycerin == 0,"Mock gold purchase grants only gold")
 	main.game.stock.salt = 0
 	main._on_rewarded_ad_requested("product_refill:salt")
 	main._finish_mock_ad(true)

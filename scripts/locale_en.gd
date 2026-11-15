@@ -4,6 +4,20 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Altınla paket alabilir veya raf işinden altın kazanabilirsin.": "Buy a pack with gold, or earn gold by sorting supplies.",
+	"İşler": "Jobs",
+	"Atölye": "Workshop",
+	"Altın al": "Get gold",
+	"Altınla temizlik dozu al.": "Buy cleaning doses with gold.",
+	"Kalıcı ekipman ve kapasite.": "Permanent equipment and capacity.",
+	"İsteğe bağlı altın paketleri.": "Optional gold packs.",
+	"İki sipariş tesliminden sonra açılır.": "Opens after two deliveries.",
+	"Ürünler altınla alınır. Burada yalnız altın paketleri bulunur.": "Supplies cost gold. Only gold packs are sold here.",
+	"Test mağazası: gerçek ödeme alınmaz.": "Test store: no real payment is taken.",
+	"Test işlemi": "Test purchase",
+	"Fiyat bekleniyor": "Awaiting price",
+	"Geliştir": "Upgrade",
+
 	"İlk teklif bu kayıtta yok. Ödenen tutar kayıtlı teslimden alınır.": "The original quote is missing. Payment comes from the saved delivery.",
 	"En fazla %d altın · Kaliteye bağlı": "Up to %d gold · Depends on care quality",
 	"Tahmini: %d altın · Kaliteye bağlı": "Estimate: %d gold · Depends on care quality",
@@ -113,7 +127,6 @@ const MESSAGES := {
 
 	"Bakım bilgisi ilgili bölümle açılır.": "Care instructions unlock with the corresponding chapter.",
 
-	"Ücretsiz tarifler": "Free recipes",
 	"Altın için sipariş tamamla.": "Complete orders to earn gold.",
 	"Raf dolu; önce mevcut dozları kullan.": "Shelf full; use your existing doses first.",
 
@@ -167,7 +180,6 @@ const MESSAGES := {
 	"Oynamaya başla": "Start playing",
 	"Ürünler": "Products",
 	"Ekipman": "Equipment",
-	"%d sipariş sonra": "In %d order(s)",
 	"Önce raftan bir ürün seç.": "Pick a product from the shelf first.",
 	"%s bitmiş.": "%s is out.",
 	"%s lekesi tamamen çıktı!": "%s stain fully removed!",
@@ -225,7 +237,6 @@ const MESSAGES := {
 	"BİTTİ": "OUT",
 	"%d doz": "%d left",
 	"%s al · %d altın": "Buy %s · %d gold",
-	"Mağazaya git": "Go to the store",
 	"Leke çıktı!": "Stain removed!",
 	"Şimdi kıyafeti yıkamaya hazırlayalım.": "Now let's get the garment ready to wash.",
 	"Hazırla": "Prepare",
@@ -266,7 +277,6 @@ const MESSAGES := {
 	"Kazancın altınlarına eklendi.": "Your earnings were added to your gold.",
 	"Yeni sipariş": "New order",
 	"Ücretsiz can: ": "Free life in: ",
-	"Reklam izle · +1 can": "Watch ad · +1 life",
 	"Biten ürününü seç, rafını tamamla.": "Pick a product that ran out and restock its shelf.",
 	"%d / %d doz": "%d / %d doses",
 	"Paket: %d doz": "Pack: %d doses",
@@ -276,7 +286,6 @@ const MESSAGES := {
 	"Tümü açıldı": "All unlocked",
 	"Alan aç · %d altın": "Unlock · %d gold",
 	"Siparişe dön": "Back to the order",
-	"Temizlik ürünleri": "Cleaning products",
 	"Siparişin için gerekli": "Needed for your order",
 	"Raf dolu": "Shelf full",
 	"Rafı doldur · +%d doz": "Fill shelf · %d more",
@@ -466,8 +475,6 @@ const MESSAGES := {
 	"Çamaşırhane Yönetimi": "Running the Laundry",
 	"Reklam ödülü: +1 doz %s.": "Ad reward: +1 dose of %s.",
 	"%s için komşu çamaşırhaneden 1 doz geldi.": "A neighboring laundry sent 1 dose of %s.",
-	"Altınla paket alabilir, reklam izleyerek 1 doz alabilir ya da mağazadan rafı doldurabilirsin.": "Buy a pack with gold, watch an ad for 1 dose, or fill the shelf in the store.",
-	"Reklam izle · 1 doz": "Watch ad · 1 dose",
 	"Raflarını ve altınını buradan tamamlayabilirsin.": "Top up your shelves and gold here.",
 	"Bildirim al": "Get notifications",
 	"Yıkama bittiğinde ve canların dolduğunda.": "When a wash finishes and when your lives are full.",
@@ -487,8 +494,6 @@ const MESSAGES := {
 	"LEKE KİTABI": "STAIN BOOK",
 	"Kitabı kapat": "Close the book",
 	"Kitap": "Book",
-	"Leke kitabı": "Stain book",
-	"Leke sırları": "Stain secrets",
 	"Kurumuş": "Dried",
 	"Taze": "Fresh",
 	"Sabitlenmiş": "Set",

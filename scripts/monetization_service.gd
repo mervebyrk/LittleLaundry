@@ -37,18 +37,21 @@ const MOCK_PRICES := {
 	"shelf_oxygen_bleach": {"tr": "34,99 TL", "en": "$0.89"},
 }
 
+const NEW_PURCHASE_IDS: Array[String] = ["gold_250","gold_700"]
+var localized_prices: Dictionary = {}
 var mock_mode := true
 var store_available := true
 var rewarded_ads_available := true
 var _mock_transactions := 0
 
 func price_text(product_id: String) -> String:
+	if not mock_mode: return str(localized_prices.get(product_id,""))
 	var prices: Dictionary = MOCK_PRICES.get(product_id, {})
 	var language := "en" if TranslationServer.get_locale().begins_with("en") else "tr"
 	return str(prices.get(language, ""))
 
 func request_purchase(product_id: String) -> bool:
-	if not EconomyRules.STORE_PRODUCTS.has(product_id):
+	if product_id not in NEW_PURCHASE_IDS:
 		return false
 	if not store_available:
 		service_unavailable.emit(tr("Mağaza şu an kullanılamıyor."))
