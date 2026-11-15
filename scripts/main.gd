@@ -1,5 +1,6 @@
 extends Control
 
+const WorkFlowUi = preload("res://scripts/work_flow_ui.gd")
 const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
 const Design = preload("res://scripts/design_tokens.gd")
@@ -476,7 +477,7 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	task_actions.add_child(row)
-	var heading := _wrapping_label(title, 22, INK)
+	var heading := _wrapping_label(title, 18 if get_viewport_rect().size.y < 700 else 22, INK)
 	heading.add_theme_font_override("font", title_font)
 	row.add_child(heading)
 	help_button = _button("?", CARD)
@@ -485,11 +486,11 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 	help_button.pressed.connect(_show_help)
 	row.add_child(help_button)
 	if not instruction.is_empty():
-		task_actions.add_child(_wrapping_label(instruction, 14, MUTED))
+		task_actions.add_child(_wrapping_label(instruction, 12 if get_viewport_rect().size.y < 700 else 14, MUTED))
 
 func _primary(label: String, action: Callable) -> Button:
 	var button := _button(label, APPLY_GREEN, Color.WHITE)
-	button.custom_minimum_size.y = 52
+	button.custom_minimum_size.y = 44 if get_viewport_rect().size.y < 700 else 52
 	button.add_theme_font_size_override("font_size", 16)
 	button.pressed.connect(action)
 	task_actions.add_child(button)
@@ -588,7 +589,7 @@ func _render() -> void:
 	content.alignment = BoxContainer.ALIGNMENT_CENTER if active_view == "game" and game.phase != GameState.PHASE_DELIVERY else BoxContainer.ALIGNMENT_BEGIN
 	task_dock.visible = active_view in ["home", "game"]
 	if task_dock.visible:
-		task_dock.add_theme_stylebox_override("panel", _panel_style(PAPER, Design.RADIUS_CARD, Design.BORDER, 1, 16, 14))
+		task_dock.add_theme_stylebox_override("panel", _panel_style(PAPER, Design.RADIUS_CARD, Design.BORDER, 1, 16, 8 if get_viewport_rect().size.y < 700 else 14))
 		task_dock.custom_minimum_size.y = 0
 	coins_label.text = str(game.coins)
 	hearts_label.text = "%d/%d" % [game.hearts, EconomyRules.MAX_LIVES]
@@ -698,9 +699,14 @@ func _render_feedback() -> void:
 
 func _render_journey() -> void:
 	_clear(journey_row)
-	var current := PHASE_ORDER.find(game.phase)
-	for index in range(PHASE_ORDER.size()):
-		journey_row.add_child(UiIcon.new("dot" if index <= current else "ring", TITLE_BG if index == current else Color("#ac96b4"), 7))
+	var current := WorkFlowUi.stage(game.phase)
+	var titles := [tr("Bakım"), tr("Makine"), tr("Teslim")]
+	for index in range(titles.size()):
+		var pill := PanelContainer.new()
+		pill.name = "WorkStage_%d" % index
+		pill.add_theme_stylebox_override("panel", _panel_style(PAPER if index == current else Color.TRANSPARENT, 12, GOLD if index == current else Color.TRANSPARENT, 1, 8, 4))
+		pill.add_child(_small_label(("✓ " if index < current else "") + titles[index], 12, INK if index == current else MUTED, false))
+		journey_row.add_child(pill)
 
 func _set_active_view(view_id: String) -> void:
 	if care_motion.busy or view_transitioning or not _view_unlocked(view_id):
@@ -1093,7 +1099,9 @@ func _sync_hint_state() -> void:
 		hint_key = key
 		hint_misses = 0
 		feel_test = ""
-	if game.phase != GameState.PHASE_PREPARE:
+	if game.phase == GameState.PHASE_PREPARE:
+		prep_done = WorkFlowUi.restore_prepare(game, CareHints.prep_steps_for(game.current_stain().garment))
+	else:
 		prep_done.clear()
 
 func _is_guided() -> bool:
@@ -1452,17 +1460,21 @@ func _render_prepare() -> void:
 	_primary(tr(info.title), _animate_prepare.bind(step_id))
 
 func _complete_prep_step(step_id: String) -> void:
+	if game.phase != GameState.PHASE_PREPARE: return
+	var steps := CareHints.prep_steps_for(game.current_stain().garment)
+	if step_id != steps[mini(prep_done.size(), steps.size() - 1)]: return
 	if step_id == "flip":
 		feedback_fx.play(true, "complete", feedback_panel, self)
 		game.flip_garment()
 		return
 	if not prep_done.has(step_id):
 		prep_done.append(step_id)
+	WorkFlowUi.save_prepare(game, prep_done)
 	game.feedback = tr("%s: tamam.") % tr(CareHints.PREP_STEPS[step_id].title)
 	feedback_tone = "good"
 	toned_feedback = game.feedback
 	feedback_fx.play(true, "light", feedback_panel, self)
-	_queue_render()
+	game.changed.emit()
 
 func _render_sort() -> void:
 	var garment: Dictionary = game.current_garment()

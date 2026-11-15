@@ -123,3 +123,14 @@ yeniden hesaplanmaz. Native/InputEvent teklif208,ilk sipariş98,sonuç525,
 Paketler: [#15](pr-15-reward-contract.md), [#19](pr-19-visible-rewards.md).
 Kanıt: `docs/testing/reward-contract/`, `docs/testing/reward-ui/`. Geniş denge/
 yeni iş/gerçek sağlayıcı ve birleşmiş release kabulleri açık; merge yapılmadı.
+
+## Son gezinme ve çalışma ekranı paketleri
+
+- #17: `issue/17-three-tab-navigation`, `338f92b`, PR #39 açık/taslak.
+  İşler/Atölye/Kitap, ayrı yalnız-altın mağazası ve kaynak görünüme dönüşler
+  test edildi; kanıt `docs/testing/navigation/`. Release'e alınmadı.
+- #18: `issue/18-three-stage-workflow`, PR paketi
+  [pr-18-work-stages.md](pr-18-work-stages.md). #39 tabanlı üç aşamalı gösterge ve
+  hazırlık kaydı dilimi; genel issue kapsamı açık. Release'e alınmadı.
+
+İki paket de upstream'sizdir. Release/main birleşimi ve etiket oluşturulmadı.
