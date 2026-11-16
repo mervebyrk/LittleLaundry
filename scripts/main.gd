@@ -440,7 +440,8 @@ func _build_help_overlay() -> void:
 	stack.add_child(help_scroll)
 	help_text = _wrapping_label("", 16, INK)
 	help_scroll.add_child(help_text)
-	var close := _button("Anladım, devam et", APPLY_GREEN, Color.WHITE)
+	var close := _button(tr("Anladım, devam et"), APPLY_GREEN, Color.WHITE)
+	close.name = "WorkHelpClose"
 	close.pressed.connect(func() -> void: help_overlay.hide())
 	stack.add_child(close)
 	help_overlay.hide()
@@ -479,6 +480,7 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 	task_actions.add_child(row)
 	var heading := _wrapping_label(title, 18 if get_viewport_rect().size.y < 700 else 22, INK)
 	heading.add_theme_font_override("font", title_font)
+	heading.name = "WorkTaskTitle"
 	row.add_child(heading)
 	help_button = _button("?", CARD)
 	help_button.custom_minimum_size = Vector2.ONE * Design.TOUCH_MIN
@@ -486,10 +488,13 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 	help_button.pressed.connect(_show_help)
 	row.add_child(help_button)
 	if not instruction.is_empty():
-		task_actions.add_child(_wrapping_label(instruction, 12 if get_viewport_rect().size.y < 700 else 14, MUTED))
+		var line := _wrapping_label(instruction, 12 if get_viewport_rect().size.y < 700 else 14, MUTED)
+		line.name = "WorkInstruction"
+		task_actions.add_child(line)
 
 func _primary(label: String, action: Callable) -> Button:
 	var button := _button(label, APPLY_GREEN, Color.WHITE)
+	button.name = "WorkPrimary"
 	button.custom_minimum_size.y = 44 if get_viewport_rect().size.y < 700 else 52
 	button.add_theme_font_size_override("font_size", 16)
 	button.pressed.connect(action)
@@ -649,7 +654,9 @@ func _render() -> void:
 	if game.phase != GameState.PHASE_DELIVERY:
 		var progress_row := HBoxContainer.new()
 		progress_row.add_theme_constant_override("separation",8)
-		progress_row.add_child(_wrapping_label(_chapter_progress_text(),12,MUTED))
+		var objective := _wrapping_label(_work_objective_text(),12,MUTED)
+		objective.name = "WorkObjective"
+		progress_row.add_child(objective)
 		RewardQuoteUi.add_chip(self,progress_row)
 		content.add_child(progress_row)
 	match game.phase:
@@ -1114,8 +1121,8 @@ func _hint_level(revealed: bool) -> int:
 func _render_formula() -> void:
 	var stain: Dictionary = game.current_stain()
 	# Only the guided first order highlights the answers. A stain the player
-	# has never cleaned shows its recipe above the tools (and plays it once),
-	# so nobody has to dig through the book for a stain they have never seen.
+	# has never cleaned plays its free recipe demo once. The full recipe stays
+	# available from the book without crowding the active garment and tools.
 	var fresh: bool = game.is_new_stain()
 	var level := _hint_level(_is_guided())
 	var show_answer := level >= CareHints.LEVEL_REVEAL
@@ -1123,8 +1130,8 @@ func _render_formula() -> void:
 	var picking: bool = game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]
 	var complete: bool = game.stain_step == GameState.STAIN_COMPLETE
 	var answer := _formula_answer_name(stain, game.stain_step)
-	# The recipe strip takes its room from the garment, so the tools stay in view.
-	var art_height := maxf(100.0, _art_height() - 64.0) if fresh and not complete else _art_height()
+	# The active garment keeps its room; full instructions live in free help.
+	var art_height := _art_height()
 	var art := _art_layer(_stain_garment_texture(stain), art_height, _stain_overlay_texture(stain.id), 1.0 - game.stain_progress / 100.0)
 	current_art = art
 	current_texture = _stain_garment_texture(stain)
@@ -1145,9 +1152,6 @@ func _render_formula() -> void:
 	content.add_child(about)
 	about.add_child(_small_label(heading, 14, INK, false))
 	about.add_child(_pill(tr("Kumaş: %s") % tr(StainCatalog.FABRICS[stain.fabric].name), CARD, INK, 12))
-	if fresh and not complete:
-		content.add_child(_recipe_strip(stain, game.stain_step))
-	_progress_row(game.stain_progress)
 	if complete:
 		_render_formula_complete(stain)
 		return
@@ -1162,17 +1166,19 @@ func _render_formula() -> void:
 			_render_restock_support(needed)
 			return
 		var task_title: String = tr("%s kullan") % answer if named else tr("Doğru ürünü seç")
-		var line: String = why if named else clue
+		var line: String = tr("Bir ürün seç; her uygulama 1 doz harcar.") if named else clue
 		if not game.selected_product.is_empty():
 			task_title = tr("Lekeye uygula")
-			line = tr("Seçtin: %s. Şimdi Uygula'ya dokun.") % tr(GameState.PRODUCTS[game.selected_product].name)
-		_task(task_title, line, help + "\n\n" + tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar."))
+			line = tr("Uygula'ya dokun · 1 doz.")
+		_task(task_title, line, help + "\n\n" + why + "\n\n" + tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar."))
 		_product_tray(needed, show_answer)
 		_maybe_rule_notice.call_deferred()
 	else:
 		var move_title: String = tr(CareHints.ACTION_NAMES[action]) if named else tr("Doğru hareketi seç")
-		var move_line: String = tr(CareHints.ACTION_NOTES.get(action, "")) if named else clue
-		_task(move_title, move_line, help + "\n\n" + tr("Hareketi seç. Tekrar gerekiyorsa kalan sayı düğmede yazar."))
+		var move_line: String = tr("Giyside hareketi yap veya düğmeye dokun.") if named else clue
+		if action in ["soften", "soak", "sprinkle"]:
+			move_line = tr("Süre temsili; beklemeden dokunabilirsin.")
+		_task(move_title, move_line, help + "\n\n" + why + "\n\n" + tr(CareHints.ACTION_NOTES.get(action, "")) + "\n\n" + tr("Hareketi seç. Tekrar gerekiyorsa kalan sayı düğmede yazar."))
 		_action_choices(action, 1 if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_repeats, show_answer)
 		if show_answer:
 			var surface := RubSurface.new()
@@ -1180,6 +1186,11 @@ func _render_formula() -> void:
 			surface.activated.connect(_animate_care.bind(action))
 			art.add_child(surface)
 			_add_touch_cue(art)
+	# Gesture surfaces fill the garment; keep free help controls above them
+	# in input order as well as drawing order. Canvas z_index alone cannot do this.
+	for control_name in ["WorkBook", "DemoReplay"]:
+		var control := art.get_node_or_null(NodePath(control_name))
+		if control != null: art.move_child(control, art.get_child_count() - 1)
 	# A brand-new stain opens with its recipe film, once per stained piece.
 	var first_step: bool = game.stain_progress == 0 and game.selected_product.is_empty()
 	if fresh and auto_demo and first_step:
@@ -2152,6 +2163,7 @@ func _recipe_step_name(stain: Dictionary, entry: Dictionary) -> String:
 # The book sits on the garment scene, so the tool dock keeps its height on short screens.
 func _add_book_button(art: Control) -> void:
 	var book := _button("", PAPER)
+	book.name = "WorkBook"
 	book.custom_minimum_size = Vector2(48, 48)
 	book.tooltip_text = tr("Leke Kitabı")
 	book.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -2365,7 +2377,7 @@ func _render_feel() -> void:
 	current_art = art
 	current_texture = _stain_garment_texture(stain)
 	_stage([], art)
-	var heading := tr("Kumaşı hisset") + " · " + tr(stain.garment_kind) + " · " + tr("%d test hakkı") % game.fabric_tests_left()
+	var heading := tr(stain.garment_kind) + " · " + tr("%d test hakkı") % game.fabric_tests_left()
 	if game.order_stains.size() > 1:
 		heading = tr("Leke %d / %d") % [game.stain_index + 1, game.order_stains.size()] + " · " + heading
 	content.add_child(_small_label(heading, 14, INK, false))
@@ -2391,13 +2403,13 @@ func _render_feel() -> void:
 		probe.performed.connect(_on_fabric_tested)
 		art.add_child(probe)
 		_add_touch_cue(art)
-	var instruction := tr("Bu kumaşı ilk kez görüyorsun. Bir test seç ve kıyafetin üstünde dene.")
+	var instruction := tr("Bir test seç ve giyside dene.")
 	if not feel_test.is_empty():
 		instruction = tr(FEEL_TEST_GESTURES[feel_test])
 	elif tests_left == 0:
 		instruction = tr("Testler bitti. Bulduklarına göre kumaşı seç; yanlışı 1 can götürür.")
 	elif tested:
-		instruction = tr("Bir test daha yapabilirsin ya da kumaşı hemen seç.")
+		instruction = tr("Kumaşı seç veya bir test daha yap.")
 	var explanation := tr("Sık: pamuk ve ipek ince, yün ve kot kalın.\nSu damlat: pamuk ve kot emer; ipek ve yünde boncuklanır.\nAvuçla: ipek serin, yün sıcak, pamuk ve kot ılık.\nIşığa tut: yalnız ipek parlar.") + "\n\n" + tr("Her yeni kumaşta 2 test hakkın var; hangilerini seçeceğin sana kalmış. Doğru bildiğin kumaş bir daha sorulmaz, yanlış tahmin 1 can götürür.") + "\n\n" + tr("Kumaşı bilmek önemli: ipekte ve yünde alkol ya da limon kullanma.")
 	_task(tr("Kumaşı hisset"), instruction, explanation)
 	if game.can_use_lamp():
@@ -2432,7 +2444,7 @@ func _feel_test_button(test_id: String, nudge: bool) -> Button:
 	elif nudge:
 		border = APPLY_GREEN
 	_style_button(button, SAGE_LIGHT if done else CARD, INK, border)
-	button.custom_minimum_size.y = 58
+	button.custom_minimum_size.y = 44 if get_viewport_rect().size.y < 700 else 58
 	var stack := VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.add_theme_constant_override("separation", 0)
@@ -3488,7 +3500,7 @@ func _reference_texture(asset_id: String) -> Texture2D:
 func _art_height() -> float:
 	var height := get_viewport_rect().size.y
 	if height < 700.0:
-		return 140.0
+		return 112.0
 	if height < 820.0:
 		return 240.0
 	return 310.0
@@ -3626,6 +3638,13 @@ func _style_paper_button(button: Button) -> void:
 	button.add_theme_stylebox_override("pressed", paper)
 	button.add_theme_stylebox_override("disabled", paper)
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+func _work_objective_text() -> String:
+	var progress: Dictionary = game.chapter_summary(settings.language)
+	if progress.finished: return tr("Tüm hedefler tamamlandı")
+	for objective in progress.objectives:
+		if objective.completed < objective.required: return str(objective.text)
+	return tr("Tüm hedefler tamamlandı")
 
 func _chapter_progress_text() -> String:
 	var progress: Dictionary = game.chapter_summary(settings.language)

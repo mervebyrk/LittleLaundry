@@ -41,8 +41,38 @@ başarısızlıkları da final başarı yerine kullanılmadı.
 
 ## Kalan kapsam
 
-Bu paket #18'in tamamı değildir. Tarif/yardım metinlerinin genel sadeleştirilmesi,
-çalışma alanında tekrar eden içeriklerin azaltılması, bütün işlem düğmelerine
+Bu paket #18'in tamamı değildir. Bütün işlem düğmelerine
 eski olay koruması, serbest jest/dokunma/reduced-motion ve uygulama kesintileri
 matrisi, #14 ortak dört iş modeli ve birleşik release/kullanıcı kabulü açık kalır.
 Issue bu kapsam bitmeden kapatılmaz. #13 gerçek ödeme/reklam SDK'sı eklenmedi.
+
+
+## Devam dilimi: odaklı çalışma alanı
+
+- Aktif hedef ayrı kısa satırda; bölüm adı ve sayacı üst bölüm düğmesinde kalır.
+  Hedef sayımı ve sipariş/ödül sözleşmesi değişmez.
+- Sürekli tarif şeridi ve yüzde kaldırıldı. Görsel leke solması devam eder;
+  ilk karşılaşma demosu, tekrar oynatma ve ücretsiz tam Kitap korunur.
+- Ürün seçimi ve hareket yönergeleri kısaltıldı. Ürün/hareket gerekçeleri ücretsiz
+  “?” içine taşındı. Temsili yumuşatma/bekletme işlemi gerçek bekleme istemediğini
+  belirtir; gerçek makine sayacı ve arka plandaki yıkama değişmedi.
+- Kısa ekranlarda giysi alanı112px; kumaş test hedefi en az44px. Hisset ekranındaki
+  tekrar eden başlık ve uzun başlangıç cümlesi azaltıldı.
+- Gerçek testte bulunan erişim hatası düzeltildi: jest yüzeyi Kitap/demo
+  düğmelerini engelliyordu. Düğmeler çizim ve girdi sırasında yüzeyin üstündedir.
+- Yardım kapatma düğmesi aktif dilde açıkça oluşturulur ve kararlı UI kimliği
+  taşır; gerçek tıklama testi çevirilmiş gösterim ile ham metni karıştırmaz.
+- Yeni otomatik test, dört boyut/TR/EN, ilk ürün uyarısını gerçek tıklamayla
+  onaylama, yardımı/Kitabı/demoyu açma, bilinen tarif, görünür hedef/giysi/eylem
+  ve tek doz uygulamasını kapsar. Açık fixture adımları kazanılmış ilerleme diye
+  raporlanmaz. Önceki hatalı fixture koşuları başarı sayılmaz.
+- Kalan: tüm mikro adım kesinti/çift olay matrisi, jest/dokunma/reduced-motion,
+  ileri çok lekeli siparişlerde kullanıcı gözlemi ve birleşik release kabulü.
+
+Devam dilimi test kanıtı: `docs/testing/focused-work/`. Dört boyut × TR/EN
+gerçek InputEvent UI388 kontrol/0 hata.17 model grubu geçti; eski çeviriler
+temizlendikten ve jest katmanı düzeltildikten sonra genel37 grup tekrar geçti.
+`models.json` genel grubun bu tekrarını birleştirir; ayrı log saklanır. İlk
+yardım/Kitap erişimi başarısızlıkları final sonuç olarak kullanılmadı.
+
+Son ilk-sipariş gerçek InputEvent oynanışı86 kontrol/0 hata; aynı koşuda kayıt-yükleme ve korunan kayıt uyarısı da doğrulandı.

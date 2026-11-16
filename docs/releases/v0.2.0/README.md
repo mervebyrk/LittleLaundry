@@ -134,3 +134,12 @@ yeni iş/gerçek sağlayıcı ve birleşmiş release kabulleri açık; merge yap
   hazırlık kaydı dilimi; genel issue kapsamı açık. Release'e alınmadı.
 
 İki paket de upstream'sizdir. Release/main birleşimi ve etiket oluşturulmadı.
+
+### #18 odaklı çalışma devamı
+
+PR #40 içinde çalışma alanındaki sürekli tarif şeridi/yüzde ve yinelenen bölüm
+özeti azaltıldı. Tam tarif, demo ve gerekçeler ücretsiz kalır. Jest yüzeyinin
+Kitap/demo tıklamalarını engellemesi düzeltildi. Ayrı test kanıtı
+`docs/testing/focused-work/` içinde tutulur; issue genel kapsamı ve release
+entegrasyonu tamamlanmış sayılmaz. Branch `issue/18-three-stage-workflow` ve
+release hedefi değişmez.

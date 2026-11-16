@@ -1441,7 +1441,7 @@ func _test_new_stain_recipe() -> void:
 	var stain: Dictionary = main.game.current_stain()
 	_expect(main.game.phase == GameState.PHASE_FORMULA and main.game.is_new_stain(), "A known fabric with an unseen stain goes straight to its new recipe")
 	_expect(main.demo_overlay.visible and main.demo_view.steps.size() == CareHints.recipe(stain).size(), "A new stain should open its recipe film by itself")
-	_expect(main.content.find_child("RecipeStrip", true, false) != null and main.content.find_child("DemoReplay", true, false) != null, "A new stain keeps its recipe on screen with a replay button")
+	_expect(main.content.find_child("RecipeStrip", true, false) == null and main.content.find_child("DemoReplay", true, false) != null and main.content.find_child("WorkBook", true, false) != null, "A new stain has free recipe and replay access without a duplicate strip")
 	_expect(not _has_recommended_tile(main.task_actions), "The recipe names the steps but the shelf still has to be searched")
 	main.demo_view.seek(main.demo_view.duration())
 	_expect(main.demo_step_title.text == main.tr("Leke çıktı!"), "The film should end on the clean garment")
