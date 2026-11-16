@@ -32,3 +32,5 @@ otomatik test sonucuyla tamamlanmış sayılmaz.
   upstream'siz kalır. Main'e merge edilmeden sürüm etiketi oluşturulmaz.
 
 Son #2/#3 kabul paketi: PR #41 (`757c5ce`), #40 bağımlı; açık/taslak ve release'e alınmadı.
+
+#19 hedef/legacy sunum paketi PR #42 (`5d1142c`), #41 bağımlı; açık/taslak ve release'e alınmadı. Hedef256,legacy80,sonuç525,ilk sipariş86 kontrol geçti.

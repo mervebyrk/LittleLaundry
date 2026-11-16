@@ -193,3 +193,5 @@ korur. Yeni özellik/ücret/save sürümü eklenmez. Paket
 Release/main'e birleştirilmedi; genel kullanıcı/release kabulleri açıktır.
 
 Son #19 dilimi: hedef256, eski kayıtlı iş80, sonuç525, ilk sipariş86 kontrol hatasız;18 model grubu + son genel37 grup geçti. Çok-hedefli küçük İngilizce fişte tekrarlanan çöküş, kaydırma genişliği ayrılarak giderildi; başarısız ilk koşular ayrı kaydedildi.
+
+#19 devam paketi PR #42 açık/taslak; kod/test commit `5d1142c`, taban `46a5161` / #41. Branch upstream'siz; release/main'e alınmadı.

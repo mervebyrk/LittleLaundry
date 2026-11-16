@@ -1,5 +1,7 @@
 # #19 — Teslimin gerçek hedef özeti ve ilk-release yan iş sınırı
 
+PR: https://github.com/mervebyrk/LittleLaundry/pull/42
+Kod/test commit: `5d1142c`.
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/19
 Branch: `issue/19-release-receipt-goals`; upstream yok.
 Hedef: `release/v0.2.0`; taban `46a5161` / açık PR #41.
