@@ -143,3 +143,6 @@ Kitap/demo tıklamalarını engellemesi düzeltildi. Ayrı test kanıtı
 `docs/testing/focused-work/` içinde tutulur; issue genel kapsamı ve release
 entegrasyonu tamamlanmış sayılmaz. Branch `issue/18-three-stage-workflow` ve
 release hedefi değişmez.
+
+Odaklı çalışma devamı: `2c54669`; native odaklı UI388, ilk sipariş86 kontrol hatasız.
+17 model grubu ve son genel37 grup geçti; PR #40 açık kalır.

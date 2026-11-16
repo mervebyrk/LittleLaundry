@@ -76,3 +76,5 @@ temizlendikten ve jest katmanı düzeltildikten sonra genel37 grup tekrar geçti
 yardım/Kitap erişimi başarısızlıkları final sonuç olarak kullanılmadı.
 
 Son ilk-sipariş gerçek InputEvent oynanışı86 kontrol/0 hata; aynı koşuda kayıt-yükleme ve korunan kayıt uyarısı da doğrulandı.
+
+Odaklı çalışma kod/test commit: `2c54669` (önceki paket `44993b3` üzerine).
