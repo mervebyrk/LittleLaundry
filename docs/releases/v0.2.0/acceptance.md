@@ -5,7 +5,7 @@ Bakım → Makine → Teslim akışı hazırlanır. Geniş issue kapsamı ile bu
 kabulü ayrı izlenir. PR açık olması, geliştirme yapılmadığı anlamına gelmez;
 release'e entegre edilme durumu ayrıca kaydedilir.
 
-| Paket | Son geliştirme zincirinde kalan kabul |
+| Paket | Durum ve kalan kabul |
 |---|---|
 | #2/#3 bölüm zinciri | **Test edildi:**1427/0,10 sipariş,16 diskten devam. İlk-release geliştirme kabulü geçti; kullanıcı incelemesi/release birleşimi bekliyor |
 | #5 kaynak kurtarması | **Son UI kurtarması test edildi:**214/0; çorap70/0. Satın alma/iptal80 ve eski alım28 de geçti; kullanıcı/release kabulü bekler |
@@ -30,3 +30,5 @@ otomatik test sonucuyla tamamlanmış sayılmaz.
   aynı test değildir. Başarısız ilk koşular final başarıya dahil edilmez.
 - Kullanıcı onayı olmadan issue PR'ı/release/main birleştirilmez; branch'ler
   upstream'siz kalır. Main'e merge edilmeden sürüm etiketi oluşturulmaz.
+
+Son #2/#3 kabul paketi: PR #41 (`757c5ce`), #40 bağımlı; açık/taslak ve release'e alınmadı.

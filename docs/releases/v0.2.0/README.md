@@ -179,3 +179,6 @@ kontrol de geçti. Kanıt: `docs/testing/final-chapter-chain/`; paket
 [pr-2-final-chain.md](pr-2-final-chain.md). Sürümde kalan kapılar
 [acceptance.md](acceptance.md) içindedir. Bu, birleşmiş release veya kullanıcı/
 fiziksel cihaz kabulü değildir. Release/main'e merge ve etiket oluşturulmadı.
+
+Son kabul PR #41 açık/taslak: `issue/2-final-release-chain`, test/kabul commit `757c5ce`.
+Önceki açık PR zinciri → #40 → #41; release'e alınmadı. Upstream yok.

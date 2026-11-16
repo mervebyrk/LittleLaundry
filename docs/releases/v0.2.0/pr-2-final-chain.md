@@ -1,5 +1,7 @@
 # #2 — Son UI üzerinde bölüm zinciri ve disk devamı kabulü
 
+PR: https://github.com/mervebyrk/LittleLaundry/pull/41
+Test/kabul commit: `757c5ce`.
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/2
 Bağlı üretici: https://github.com/mervebyrk/LittleLaundry/issues/3
 Branch: `issue/2-final-release-chain`; upstream yok.
