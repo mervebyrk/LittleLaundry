@@ -78,3 +78,51 @@ yardım/Kitap erişimi başarısızlıkları final sonuç olarak kullanılmadı.
 Son ilk-sipariş gerçek InputEvent oynanışı86 kontrol/0 hata; aynı koşuda kayıt-yükleme ve korunan kayıt uyarısı da doğrulandı.
 
 Odaklı çalışma kod/test commit: `2c54669` (önceki paket `44993b3` üzerine).
+
+## Devam dilimi: eski olay ve hızlı tekrar koruması
+
+- Ana işin Hisset, ürün seçimi/uygulama, bakım hareketi, hazırlık, sepet,
+  makine, kurutma ve katlama kontrolleri oluşturuldukları sahne/sipariş/mikro
+  adım bağlamına bağlıdır. İşlenen olay, model değişimi ve render önceki
+  kontrolleri geçersiz kılar. Bağlam geçicidir; kayıt sözleşmesine eklenmez.
+- Yardım, Kitap/demo veya başka modal açıkken arkadaki ana iş eylemi işlenmez.
+  Normal iç araç çağrıları için bağlamsız eski imzalar korunur; oyun kontrolleri
+  bu yolu kullanmaz.
+- Aynı mikro adımda kalan yanlış ürün de tek kaynak olayından iki kez doz/kalite
+  kaybettiremez. Zararsız yanlış üründe can kaybetmeme kararı korunur.
+- Yeni çizilen düğmenin ikinci fiziksel tıklamayı almasını önlemek için100ms
+  tekrar aralığı uygulanır. Program başlatmanın ikinci tıklaması aynı konumda
+  beliren Çamaşırhaneye dön düğmesini tetikleyemez.
+- Sepet ve program kaynakları weakref ile çözülür; kaldırılmış kontrolün geç
+  olayı serbest bırakılmış nesne hatası üretmez. Sürükleme yükü sipariş ve o
+  anki görünümle eşleşir; başka/eski parça yeni sepet alanına bırakılamaz.
+- Render edilmiş otomatik test, gerçek hızlı InputEvent tıklamalarının yanında
+  kaldırılmış düğmelerin Callable'larını özellikle geciktirerek enjekte eder.
+  Bu enjeksiyon manuel oynanış olarak sunulmaz. Hazırlık kaydı yeni sahneye
+  yüklenir; önceki sahnenin bağlamı reddedilir. Makine süresi testte kısaltılır,
+  bitişi gerçek runtime tick üzerinden gerçekleşir.
+- İlk koşular serbest bırakılmış kontrol referansı ve ikinci fiziksel tıklamanın
+  yeni düğmeye düşmesini yakaladı; bunlar düzeltildi. Unit UI akışı artık demo
+  ve öğreticiyi onaylar; sentetik adımlar gerçek tekrar aralığına uyar. Başarısız
+  ilk koşular final başarı sayılmaz.
+
+Kalanlar: her mikro adımda uygulama kesintisi/işletim sistemi öldürmesi matrisi,
+her jestin eşdeğer dokunma yolu, ileri/çok lekeli işlerin geniş görsel kabulü,
+#14 ve birleşik release/kullanıcı onayı. Bu dilim #18'in tamamını kapatmaz.
+
+Olay koruması testi: TR/EN × normal/azaltılmış hareket,172 gerçek InputEvent
+ve gecikmiş olay kontrolü/0 hata.17 model grubu geçti; son100ms koruması ve
+öğretici/demo onayına uyarlanan genel37 grup ayrıca hatasız tekrarlandı.
+`docs/testing/work-action-guards/models.json` genel grubun bu tekrarını birleştirir;
+ayrı log saklanır. Fiziksel mobil cihaz/işletim sistemi öldürmesi testi yapılmadı.
+
+Sürükleme kimliği negatifleri `_can_drop_data` üzerinden kontrol edilir; bu koşu
+fiziksel sürükle-bırak başarısı olarak raporlanmaz. Pozitif sepet ilerlemesi
+gerçek düğme tıklamasıyla doğrulanır. Testte bazı fazlara fixture ile girilir;
+bunlar hedefi tamamlayan teslimler değildir. Uçtan uca sipariş ayrı koşudur.
+
+Son uçtan uca ilk sipariş: gerçek InputEvent86 kontrol/0 hata; kayıt-yükleme ve korunan kayıt uyarısı dahil.
+
+```sh
+python3 tools/run_ui_regressions.py --tests test_work_action_guards_ui.gd test_chapter_ui_playthrough.gd --output /tmp/ll-work-guards-final --timeout 420
+```

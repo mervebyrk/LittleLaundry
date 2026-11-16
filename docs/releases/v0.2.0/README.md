@@ -146,3 +146,14 @@ release hedefi değişmez.
 
 Odaklı çalışma devamı: `2c54669`; native odaklı UI388, ilk sipariş86 kontrol hatasız.
 17 model grubu ve son genel37 grup geçti; PR #40 açık kalır.
+
+### #18 ana iş olay güvenliği devamı
+
+Aynı PR #40 içinde eski düğme bağlamı, serbest bırakılan kontrol referansları,
+sepet sürükleme kimliği ve hızlı ikinci fiziksel tıklamanın yeni düğmeye geçmesi
+ele alındı. Kanıt `docs/testing/work-action-guards/`. Release entegrasyonu ve
+issue'nun kalan kesinti/jest/kullanıcı kabulleri açık kalır.
+
+Olay güvenliği dilimi: TR/EN × normal/azaltılmış hareket172 kontrol/0 hata.
+17 model grubu + son genel37 grup geçti; otomatik tıklama/kayıt ve gecikmiş
+Callable enjeksiyonu ayrıntıları PR paketindedir. Fiziksel mobil cihaz kabulü yok.

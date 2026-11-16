@@ -400,6 +400,8 @@ func _test_home_entry() -> void:
 	await process_frame
 
 func _settle_ui() -> void:
+	# Synthetic signal steps must respect the shipped 100ms physical repeat guard.
+	await create_timer(0.12).timeout
 	var deadline := Time.get_ticks_msec() + 4000
 	while Time.get_ticks_msec() < deadline:
 		var moving := false
@@ -437,6 +439,13 @@ func _test_focused_care_flow() -> void:
 	cotton.pressed.emit()
 	await _settle_ui()
 	_expect(main.game.phase == GameState.PHASE_FORMULA, "Naming the right fabric should open the stain formula")
+	# Shipped controls reject events behind demo/teaching overlays. Close them first.
+	if main.demo_overlay.visible:
+		(main.demo_primary as Button).pressed.emit()
+		await _settle_ui()
+	if main.modal_overlay.visible:
+		(_find_any_button(main.modal_stack, "Anladım") as Button).pressed.emit()
+		await _settle_ui()
 	main.game.toggle_product("glycerin")
 	await _settle_ui()
 	var apply: Button = main.task_actions.get_child(-1)
@@ -478,6 +487,9 @@ func _test_focused_care_flow() -> void:
 	_expect(is_instance_valid(waiting_button) and waiting_button == main.task_actions.get_child(-1), "Countdown ticks must not rebuild a control beneath a player's finger")
 	main.game.refresh_time(int(Time.get_unix_time_from_system()) + EconomyRules.WASH_DURATION_SECONDS + 1)
 	await _settle_ui()
+	if main.modal_overlay.visible:
+		(_find_any_button(main.modal_stack, "Anladım") as Button).pressed.emit()
+		await _settle_ui()
 	(main.task_actions.get_child(-1).get_child(0) as Button).pressed.emit()
 	await _settle_ui()
 	for _fold in range(3):

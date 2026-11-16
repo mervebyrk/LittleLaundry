@@ -221,6 +221,8 @@ var icon_cache := {}
 var hint_key := ""
 var hint_misses := 0
 var prep_done: Array[String] = []
+var action_generation := 0
+var work_action_ready_at := 0
 var feedback_tone := "info"
 var toned_feedback := ""
 
@@ -245,7 +247,7 @@ func _ready() -> void:
 	if not preview_mode:
 		SaveData.load_from_disk(game)
 	_apply_dev_boosts()
-	game.changed.connect(_queue_render)
+	game.changed.connect(_on_work_state_changed)
 	game.changed.connect(_save_progress)
 	game.feedback_event.connect(_on_feedback_event)
 	game.life_lost.connect(_on_life_lost)
@@ -548,6 +550,12 @@ func _apply_responsive_layout() -> void:
 		_queue_render()
 
 # Button handlers must not free their own button mid-signal, so game changes render on the next idle frame.
+func _on_work_state_changed() -> void:
+	# Invalidate before the deferred render, including changes from purchases,
+	# clocks or loading which did not originate from a work control.
+	action_generation += 1
+	_queue_render()
+
 func _queue_render() -> void:
 	if care_motion != null and care_motion.busy:
 		return
@@ -565,6 +573,7 @@ func _render() -> void:
 		return
 	if not _view_unlocked(active_view):
 		active_view = "game"
+	action_generation += 1
 	_sync_hint_state()
 	if is_instance_valid(home_title_card):
 		home_title_card.queue_free()
@@ -740,6 +749,7 @@ func _select_chapter(index: int) -> void:
 	_queue_render()
 
 func _navigate_back() -> void:
+	if active_view == "game" and Time.get_ticks_msec() < work_action_ready_at: return
 	if active_view == "chapters":
 		if selected_chapter >= 0: _select_chapter(-1)
 		else: _set_active_view(chapter_map_origin)
@@ -1183,7 +1193,7 @@ func _render_formula() -> void:
 		if show_answer:
 			var surface := RubSurface.new()
 			surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			surface.activated.connect(_animate_care.bind(action))
+			surface.activated.connect(_animate_care.bind(action, WorkFlowUi.action_context(self)))
 			art.add_child(surface)
 			_add_touch_cue(art)
 	# Gesture surfaces fill the garment; keep free help controls above them
@@ -1211,7 +1221,29 @@ func _run_motion(kind: String, operation: Callable, destination := Rect2(), acti
 	care_motion.play(kind, self, current_art, current_texture, destination, action_id, finish_stack)
 	operation.call()
 
-func _animate_product() -> void:
+# All shipped work controls bind a nonempty context. Empty contexts preserve
+# trusted internal tooling calls; they are never bound by a rendered control.
+func _accept_work_action(context: Dictionary) -> bool:
+	if context.is_empty(): return true
+	if game.save_blocked or active_view != "game" or view_transitioning or care_motion.busy:
+		return false
+	if modal_overlay.visible or help_overlay.visible or demo_overlay.visible:
+		return false
+	if Time.get_ticks_msec() < work_action_ready_at: return false
+	if context != WorkFlowUi.action_context(self): return false
+	# A redraw may put a different button under the second physical tap.
+	work_action_ready_at = Time.get_ticks_msec() + 100
+	# Invalidate every sibling control before mutating the model. Even a wrong
+	# choice which stays on the same step may be processed only once.
+	action_generation += 1
+	_queue_render()
+	return true
+
+func _perform_work_action(action: Callable, context: Dictionary) -> void:
+	if _accept_work_action(context): action.call()
+
+func _animate_product(context: Dictionary = {}) -> void:
+	if not _accept_work_action(context): return
 	if game.phase != GameState.PHASE_FORMULA or game.selected_product.is_empty():
 		return
 	var stain: Dictionary = game.current_stain()
@@ -1219,7 +1251,8 @@ func _animate_product() -> void:
 	_run_motion("apply" if game.selected_product == expected else "reject", game.apply_formula)
 	_animate_stain_fade(stain.id)
 
-func _animate_care(action_id: String) -> void:
+func _animate_care(action_id: String, context: Dictionary = {}) -> void:
+	if not _accept_work_action(context): return
 	if care_motion.busy or game.phase != GameState.PHASE_FORMULA or game.stain_step not in [GameState.STAIN_ACTION_ONE, GameState.STAIN_ACTION_TWO]:
 		return
 	var stain: Dictionary = game.current_stain()
@@ -1236,12 +1269,15 @@ func _animate_stain_fade(stain_id: String) -> void:
 			care_motion.fade_stain(child, 1.0 - game.stain_progress / 100.0)
 			return
 
-func _animate_prepare(step_id: String) -> void:
+func _animate_prepare(step_id: String, context: Dictionary = {}) -> void:
+	if not _accept_work_action(context): return
 	if game.phase != GameState.PHASE_PREPARE:
 		return
 	_run_motion("flip" if step_id == "flip" else "prepare", _complete_prep_step.bind(step_id))
 
-func _animate_sort(group: String, basket: Control) -> void:
+func _animate_sort(group: String, source, context: Dictionary = {}) -> void:
+	if not _accept_work_action(context): return
+	var basket: Control = source.get_ref() if source is WeakRef else source
 	if game.phase != GameState.PHASE_SORT or not is_instance_valid(basket):
 		return
 	var garment: Dictionary = game.current_garment()
@@ -1249,7 +1285,8 @@ func _animate_sort(group: String, basket: Control) -> void:
 		return
 	_run_motion("sort" if group == garment.group else "reject", game.sort_current.bind(group), basket.get_global_rect().grow(-20))
 
-func _animate_dry(method: String) -> void:
+func _animate_dry(method: String, context: Dictionary = {}) -> void:
+	if not _accept_work_action(context): return
 	if game.phase != GameState.PHASE_DRY or not is_instance_valid(current_art):
 		return
 	var garment: Dictionary = game.current_drying_garment()
@@ -1265,7 +1302,8 @@ func _animate_dry(method: String) -> void:
 	var motion := "flat" if method == "flat" else "hang"
 	_run_motion(motion if method == garment.dry_method else "reject", game.dry_current.bind(method), target)
 
-func _animate_fold(direction: String) -> void:
+func _animate_fold(direction: String, context: Dictionary = {}) -> void:
+	if not _accept_work_action(context): return
 	if care_motion.busy or game.phase != GameState.PHASE_FOLD:
 		return
 	var garment: Dictionary = game.current_folding_garment()
@@ -1328,7 +1366,7 @@ func _product_tray(needed_product: String, show_answer: bool) -> void:
 	var label := tr("Bir ürün seç")
 	if not game.selected_product.is_empty():
 		label = tr("Uygula · 1 doz")
-	var apply := _primary(label, _animate_product)
+	var apply := _primary(label, _animate_product.bind(WorkFlowUi.action_context(self)))
 	apply.disabled = game.selected_product.is_empty() or game.stock.get(game.selected_product, 0) <= 0
 	_render_restock_support(needed_product)
 
@@ -1382,7 +1420,7 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 		dose_color = Color("#c77d2e")
 	body.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d doz") % stock, 11, dose_color, false))
 	_ignore_mouse(body)
-	tile.pressed.connect(game.toggle_product.bind(product_id))
+	tile.pressed.connect(_perform_work_action.bind(game.toggle_product.bind(product_id), WorkFlowUi.action_context(self)))
 	return tile
 
 # Missing supplies: earned gold or optional provider rewards; no free-dose fallback.
@@ -1415,7 +1453,7 @@ func _action_choices(expected: String, repeats: int, show_answer: bool) -> void:
 		var label: String = tr(CareHints.ACTION_NAMES[expected])
 		if repeats > 1:
 			label += " · %d / %d" % [game.stain_action_count + 1, repeats]
-		_primary(label, _animate_care.bind(expected))
+		_primary(label, _animate_care.bind(expected, WorkFlowUi.action_context(self)))
 		return
 	# Two columns of moves, each with its icon, so a recipe's icon can be matched.
 	var grid := GridContainer.new()
@@ -1425,7 +1463,7 @@ func _action_choices(expected: String, repeats: int, show_answer: bool) -> void:
 	task_actions.add_child(grid)
 	for action_id in game.formula_action_options():
 		var choice := _action_button(action_id)
-		choice.pressed.connect(_animate_care.bind(action_id))
+		choice.pressed.connect(_animate_care.bind(action_id, WorkFlowUi.action_context(self)))
 		grid.add_child(choice)
 
 func _action_button(action_id: String) -> Button:
@@ -1451,7 +1489,7 @@ func _action_button(action_id: String) -> Button:
 
 func _render_formula_complete(stain: Dictionary) -> void:
 	_task(tr("Leke çıktı!"), tr("Şimdi kıyafeti yıkamaya hazırlayalım."), CareHints.principle_for(stain) + "\n\n" + tr("Bu tarif artık Leke Kitabı'nda."))
-	_primary(tr("Hazırla"), game.continue_from_formula)
+	_primary(tr("Hazırla"), _perform_work_action.bind(game.continue_from_formula, WorkFlowUi.action_context(self)))
 
 func _render_prepare() -> void:
 	var stain: Dictionary = game.current_stain()
@@ -1463,12 +1501,12 @@ func _render_prepare() -> void:
 	current_art = art
 	current_texture = _clean_stain_garment_texture(stain.garment)
 	_stage([], art)
-	_make_tappable(art, _animate_prepare.bind(step_id))
+	_make_tappable(art, _animate_prepare.bind(step_id, WorkFlowUi.action_context(self)))
 	_add_touch_cue(art)
 	var done_text := tr("Hazırlık · %d / %d") % [current + 1, steps.size()]
 	content.add_child(_small_label(done_text, 13, MUTED, false))
 	_task(tr(info.title), tr("Kıyafete ya da düğmeye dokun."), tr(info.why))
-	_primary(tr(info.title), _animate_prepare.bind(step_id))
+	_primary(tr(info.title), _animate_prepare.bind(step_id, WorkFlowUi.action_context(self)))
 
 func _complete_prep_step(step_id: String) -> void:
 	if game.phase != GameState.PHASE_PREPARE: return
@@ -1494,7 +1532,7 @@ func _render_sort() -> void:
 	var guided := _hint_level(_is_guided()) >= CareHints.LEVEL_REVEAL
 	var texture := _garment_texture(garment.name)
 	var drag: Button = DragSource.new()
-	drag.payload = {"kind": "garment", "index": game.garment_index}
+	drag.payload = {"kind": "garment", "index": game.garment_index, "context": WorkFlowUi.action_context(self)}
 	drag.preview_texture = texture
 	drag.custom_minimum_size = Vector2(0, _art_height())
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
@@ -1513,6 +1551,7 @@ func _render_sort() -> void:
 	for group in GameState.WASH_ORDER:
 		var basket = BasketTarget.new()
 		basket.group_id = group
+		basket.expected_payload = drag.payload.duplicate(true)
 		basket.text = tr(GROUP_NAMES[group])
 		basket.icon = _basket_icon(group)
 		basket.expand_icon = true
@@ -1522,8 +1561,8 @@ func _render_sort() -> void:
 		basket.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_style_button(basket, CARD, INK, APPLY_GREEN if guided and group == garment.group else Color.TRANSPARENT)
 		basket.add_theme_font_size_override("font_size", 13)
-		basket.garment_dropped.connect(_animate_sort.bind(basket))
-		basket.pressed.connect(_animate_sort.bind(group, basket))
+		basket.garment_dropped.connect(_animate_sort.bind(weakref(basket), WorkFlowUi.action_context(self)))
+		basket.pressed.connect(_animate_sort.bind(group, weakref(basket), WorkFlowUi.action_context(self)))
 		baskets.add_child(basket)
 
 func _render_wash() -> void:
@@ -1535,10 +1574,10 @@ func _render_wash() -> void:
 		_render_side_care(now)
 		if _wash_ready_for_drying(now):
 			_task(tr("Yıkama bitti"), tr("Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin."))
-			_primary(tr("Yan işi bırak ve kurutmaya geç"), _continue_to_drying)
+			_primary(tr("Yan işi bırak ve kurutmaya geç"), _perform_work_action.bind(_continue_to_drying, WorkFlowUi.action_context(self)))
 		else:
 			_task(tr("Makinen çalışmaya devam ediyor"), tr("Bu küçük iş bitince yıkamaya dönebilirsin."))
-			_primary(tr("Makineye dön"), _toggle_side_care)
+			_primary(tr("Makineye dön"), _perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
 		return
 	_render_machine_area(jobs, now)
 	_wash_timer(jobs, now)
@@ -1558,7 +1597,7 @@ func _render_wash() -> void:
 				button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 				button.custom_minimum_size.y = 96
 				button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				button.pressed.connect(_wash_choice.bind(loads, game.select_wash_group.bind(group)))
+				button.pressed.connect(_wash_choice.bind(weakref(loads), game.select_wash_group.bind(group), WorkFlowUi.action_context(self)))
 				loads.add_child(button)
 		else:
 			var program: String = game.load_program(game.selected_wash_group)
@@ -1575,15 +1614,15 @@ func _render_wash() -> void:
 			task_actions.add_child(row)
 			for program_id in ["normal", "delicate"]:
 				var button := _choice_card(tr("Normal") if program_id == "normal" else tr("Hassas"), tr("Pamuk, kot") if program_id == "normal" else tr("İpek, yün"), CARD, false)
-				button.pressed.connect(_wash_choice.bind(row, game.run_wash_program.bind(program_id)))
+				button.pressed.connect(_wash_choice.bind(weakref(row), game.run_wash_program.bind(program_id), WorkFlowUi.action_context(self)))
 				row.add_child(button)
 	else:
 		# All loads are clean but a side job is still open: say so instead of "washing".
 		if _wash_ready_for_drying(now) and not game.current_side_stain().is_empty():
 			_task(tr("Yıkama bitti"), tr("Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin."))
-			_primary(tr("Yan işi bırak ve kurutmaya geç"), _continue_to_drying)
+			_primary(tr("Yan işi bırak ve kurutmaya geç"), _perform_work_action.bind(_continue_to_drying, WorkFlowUi.action_context(self)))
 			var resume := _button(tr("Yan işe dön"), CARD)
-			resume.pressed.connect(_toggle_side_care)
+			resume.pressed.connect(_perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
 			task_actions.add_child(resume)
 			return
 		if ProgressionRules.wash_boosted(game.completed_orders):
@@ -1594,9 +1633,9 @@ func _render_wash() -> void:
 		if game.recovery_available(now):
 			task_actions.add_child(_recovery_entry())
 		if ProgressionRules.feature_unlocked("side_care", game.completed_orders) and (game.can_start_side_care(now) or not game.current_side_stain().is_empty()):
-			_primary(tr("Beklerken leke işi yap"), _toggle_side_care)
+			_primary(tr("Beklerken leke işi yap"), _perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
 		else:
-			_primary(tr("Çamaşırhaneye dön"), _set_active_view.bind("home"))
+			_primary(tr("Çamaşırhaneye dön"), _perform_work_action.bind(_set_active_view.bind("home"), WorkFlowUi.action_context(self)))
 		if game.wash_index < wash_order.size():
 			_machine_rental_offer(now)
 
@@ -1616,7 +1655,10 @@ func _continue_to_drying() -> void:
 
 # One decision per screen: after a tap the choices stop taking input until the
 # screen redraws, so a quick double tap cannot count twice.
-func _wash_choice(choices: Control, action: Callable) -> void:
+func _wash_choice(source, action: Callable, context: Dictionary = {}) -> void:
+	if not _accept_work_action(context): return
+	var choices: Control = source.get_ref() if source is WeakRef else source
+	if not is_instance_valid(choices): return
 	_ignore_mouse(choices)
 	action.call()
 	_queue_render()
@@ -1757,7 +1799,8 @@ func _render_dry() -> void:
 	var colors := {"sun": Color("#fbecc4"), "shade": Color("#e2eef3"), "flat": CARD}
 	for method in StainCatalog.DRY_METHODS:
 		var card := _icon_choice(tr(StainCatalog.DRY_NAMES[method]), method, colors[method])
-		card.pressed.connect(_animate_dry.bind(method))
+		card.name = "WorkDry_" + method
+		card.pressed.connect(_animate_dry.bind(method, WorkFlowUi.action_context(self)))
 		row.add_child(card)
 	_maybe_rule_notice.call_deferred()
 
@@ -1812,7 +1855,7 @@ func _render_fold() -> void:
 	var direction: String = sequence[game.fold_step]
 	var pad = FoldSwipePad.new()
 	pad.add_theme_stylebox_override("panel", _panel_style(Color("#e7c7a6"), 24, Color("#c99a6e"), 2, 8, 8))
-	pad.swiped.connect(_animate_fold)
+	pad.swiped.connect(_animate_fold.bind(WorkFlowUi.action_context(self)))
 	content.add_child(pad)
 	var art := FoldCloth.new()
 	art.texture = _garment_texture(garment.name)
@@ -1830,7 +1873,7 @@ func _render_fold() -> void:
 	content.add_child(_small_label(tr("Kat %d / %d") % [game.fold_step + 1, sequence.size()], 14, INK, false))
 	var direction_name: String = tr({"left": "Sola katla", "right": "Sağa katla", "up": "Yukarı katla", "down": "Aşağı katla"}[direction])
 	_task(direction_name, tr("Kıyafetin üzerinde ok yönünde kaydır."), CareHints.fold_tip(garment.name) + "\n\n" + tr("Kaydırmak yerine alttaki düğmeye de dokunabilirsin."))
-	_primary(direction_name, _animate_fold.bind(direction))
+	_primary(direction_name, _animate_fold.bind(direction, WorkFlowUi.action_context(self)))
 
 func _render_delivery() -> void:
 	DeliveryResultsUi.render(self)
@@ -2400,7 +2443,7 @@ func _render_feel() -> void:
 		probe.test_id = feel_test
 		probe.fabric_trait = game.fabric_trait(feel_test)
 		probe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		probe.performed.connect(_on_fabric_tested)
+		probe.performed.connect(_on_fabric_tested.bind(WorkFlowUi.action_context(self)))
 		art.add_child(probe)
 		_add_touch_cue(art)
 	var instruction := tr("Bir test seç ve giyside dene.")
@@ -2414,7 +2457,7 @@ func _render_feel() -> void:
 	_task(tr("Kumaşı hisset"), instruction, explanation)
 	if game.can_use_lamp():
 		var lamp := _button(tr("Büyüteçli lamba · etiketi oku"), HONEY_LIGHT)
-		lamp.pressed.connect(game.use_lamp)
+		lamp.pressed.connect(_perform_work_action.bind(game.use_lamp, WorkFlowUi.action_context(self)))
 		task_actions.add_child(lamp)
 	var revealed := _hint_level(guided) >= CareHints.LEVEL_REVEAL
 	var grid := GridContainer.new()
@@ -2428,7 +2471,7 @@ func _render_feel() -> void:
 		if revealed and tested and fabric_id == stain.fabric:
 			_style_button(option, CARD, INK, APPLY_GREEN)
 		option.disabled = not tested
-		option.pressed.connect(game.identify_fabric.bind(fabric_id))
+		option.pressed.connect(_perform_work_action.bind(game.identify_fabric.bind(fabric_id), WorkFlowUi.action_context(self)))
 		grid.add_child(option)
 
 # One Hisset test: its name, then "?" or how the cloth answered.
@@ -2455,16 +2498,18 @@ func _feel_test_button(test_id: String, nudge: bool) -> Button:
 	stack.add_child(title)
 	stack.add_child(_small_label(tr(game.fabric_trait(test_id)) if done else "?", 13, GREEN if done else MUTED, done))
 	_ignore_mouse(stack)
-	button.pressed.connect(_select_feel_test.bind(test_id))
+	button.pressed.connect(_select_feel_test.bind(test_id, WorkFlowUi.action_context(self)))
 	return button
 
-func _select_feel_test(test_id: String) -> void:
+func _select_feel_test(test_id: String, context: Dictionary = {}) -> void:
+	if not _accept_work_action(context): return
 	if game.fabric_tests.has(test_id) or game.fabric_tests_left() == 0:
 		return
 	feel_test = "" if feel_test == test_id else test_id
 	_queue_render()
 
-func _on_fabric_tested(test_id: String) -> void:
+func _on_fabric_tested(test_id: String, context: Dictionary = {}) -> void:
+	if not _accept_work_action(context): return
 	feel_test = ""
 	game.perform_fabric_test(test_id)
 
@@ -3338,7 +3383,7 @@ func _station_surface(art: Control, kind: String) -> Control:
 		for state in ["normal", "hover", "pressed"]:
 			lamp.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		lamp.add_theme_stylebox_override("focus", _panel_style(Color.TRANSPARENT, 8, TITLE_BG, 2, 0, 0))
-		lamp.pressed.connect(game.use_lamp)
+		lamp.pressed.connect(_perform_work_action.bind(game.use_lamp, WorkFlowUi.action_context(self)))
 		station.lamp_target = lamp
 		station.add_child(lamp)
 	active_station = station
@@ -3665,7 +3710,7 @@ func _recovery_entry() -> Button:
 	var entry := _button(tr("Çorap eşle · +%d altın") % _small_reward_amount("socks"), HONEY_LIGHT)
 	entry.name = "RecoveryEntry"
 	entry.disabled = not game.recovery_available()
-	entry.pressed.connect(_open_recovery_job)
+	entry.pressed.connect(_perform_work_action.bind(_open_recovery_job, WorkFlowUi.action_context(self)))
 	return entry
 
 func _open_recovery_job(mismatch: bool = false) -> void:
