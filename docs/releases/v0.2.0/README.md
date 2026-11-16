@@ -159,3 +159,23 @@ Olay güvenliği dilimi: TR/EN × normal/azaltılmış hareket172 kontrol/0 hata
 Callable enjeksiyonu ayrıntıları PR paketindedir. Fiziksel mobil cihaz kabulü yok.
 
 Olay güvenliği commit: `c09154f`; ilk sipariş 86 kontrol geçti. PR #40 açık; release ve main'e birleştirilmedi.
+
+## #2/#3 son geliştirme zinciri kabulü
+
+`issue/2-final-release-chain`, taban `fb60210` / açık PR #40; upstream yok.
+Son UI ile altı bölüm **1427 kontrol/0 hata,10 gerçek sipariş,16 diskten devam**
+ile tamamlandı. Her bölümde bakım ortasında ve her teslimde yeni sahneye yükleme,
+sabit teklif, gerçek cüzdan artışı ve eski Continue tekrarı doğrulandı. İlk-release
+ana zinciri paketleme/düğme/ütü veya ücretli bölüm açmaya bağımlı değildir.
+
+Son gerçek teslim kaydından serbest tekrar ayrıca18 kontrol/0 hata ile geçti:
+yeni sepet açılır, tamamlanmış bölümler/haklar korunur, tekrar ödeme oluşmaz ve
+yeni sepet diskten devam eder.18 model grubu hatasız. Üretim oyun kuralı değişmedi;
+test ve kabul belgeleri eklendi. Boş hedef kümelerinin kayıt normalleştirmesi testte
+anlamsal olarak karşılaştırıldı; ilk başarısız koşu final başarı sayılmadı.
+
+Aynı tabanda sıfır kaynak raf→altın→malzeme→bakım214, çorap70, görünür teklif208
+kontrol de geçti. Kanıt: `docs/testing/final-chapter-chain/`; paket
+[pr-2-final-chain.md](pr-2-final-chain.md). Sürümde kalan kapılar
+[acceptance.md](acceptance.md) içindedir. Bu, birleşmiş release veya kullanıcı/
+fiziksel cihaz kabulü değildir. Release/main'e merge ve etiket oluşturulmadı.

@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_final_chapter_replay_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Final chapter replay UI: 18 checks, 0 failures"
+    ]
+  }
+]
