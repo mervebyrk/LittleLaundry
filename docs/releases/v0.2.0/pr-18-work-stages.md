@@ -126,3 +126,5 @@ Son uçtan uca ilk sipariş: gerçek InputEvent86 kontrol/0 hata; kayıt-yüklem
 ```sh
 python3 tools/run_ui_regressions.py --tests test_work_action_guards_ui.gd test_chapter_ui_playthrough.gd --output /tmp/ll-work-guards-final --timeout 420
 ```
+
+Olay güvenliği kod/test commit: `c09154f`, taban `7d52212`; aynı açık PR #40.

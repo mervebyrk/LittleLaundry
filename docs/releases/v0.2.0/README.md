@@ -157,3 +157,5 @@ issue'nun kalan kesinti/jest/kullanıcı kabulleri açık kalır.
 Olay güvenliği dilimi: TR/EN × normal/azaltılmış hareket172 kontrol/0 hata.
 17 model grubu + son genel37 grup geçti; otomatik tıklama/kayıt ve gecikmiş
 Callable enjeksiyonu ayrıntıları PR paketindedir. Fiziksel mobil cihaz kabulü yok.
+
+Olay güvenliği commit: `c09154f`; ilk sipariş 86 kontrol geçti. PR #40 açık; release ve main'e birleştirilmedi.
