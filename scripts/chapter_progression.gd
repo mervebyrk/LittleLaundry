@@ -78,6 +78,19 @@ func chapter_summary(index: int, language: String = "tr") -> Dictionary:
 		objectives.append({"id": definition.id, "text": definition.get(language, definition.tr), "completed": actual, "required": count})
 	return {"chapter_id": chapter.id, "index": index, "title": chapter.get(language, chapter.tr), "completed": completed, "total": objectives.size(), "objectives": objectives, "finished": chapter_complete(CHAPTERS.size() - 1), "state": "completed" if chapter_complete(index) else ("current" if index == current_index() else "locked")}
 
+# Read only the objectives this exact delivered job actually advanced. Looking
+# at the new current chapter would show the next target after an unlock.
+func delivery_objectives(job_id: String, language: String = "tr") -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if job_id.is_empty() or not _processed_jobs.has(job_id): return result
+	for chapter in CHAPTERS:
+		for objective in chapter.objectives:
+			var jobs: Array = _matched_jobs.get(objective.id, [])
+			if not jobs.has(job_id): continue
+			result.append({"id":objective.id,"text":objective.get(language,objective.tr),
+				"completed":mini(jobs.size(),int(objective.count)),"required":int(objective.count)})
+	return result
+
 func available(field: String) -> Array[String]:
 	var result: Array[String] = []
 	if field not in ["products", "garments", "recipes"]:

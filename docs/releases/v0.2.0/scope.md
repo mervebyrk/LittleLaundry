@@ -31,3 +31,10 @@ Geniş issue gövdeleri yerine bu sürümde kalan kabul kapıları ayrıca
 [acceptance.md](acceptance.md) içinde izlenir. Son UI için bağımlı #2 test paketi
 [pr-2-final-chain.md](pr-2-final-chain.md), PR #40 sonrasında uygulanır.
 Bu kayıt herhangi bir release/main birleşimi veya yayın anlamına gelmez.
+
+## #19 ilk-release hedef/yan iş sınırı
+
+Teslim hedefi ve bütün eşleşmeler fişte görünür; yeni eski-tip leke teklifi
+sunulmaz, kayıtlı iş devam/iptal ve12-altın hakkı korunur. Hedef256/0,legacy80/0,
+sonuç525/0 ve ilk sipariş86/0;18 model grubu ve son genel37 grup geçti.
+Kullanıcı görsel onayı, #18 kesinti/jest ve birleşmiş release kabulü açık.

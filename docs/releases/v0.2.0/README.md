@@ -182,3 +182,14 @@ fiziksel cihaz kabulü değildir. Release/main'e merge ve etiket oluşturulmadı
 
 Son kabul PR #41 açık/taslak: `issue/2-final-release-chain`, test/kabul commit `757c5ce`.
 Önceki açık PR zinciri → #40 → #41; release'e alınmadı. Upstream yok.
+
+## #19 teslim hedefi ve ilk-release yan iş sınırı devamı
+
+`issue/19-release-receipt-goals`, taban `46a5161` / PR #41; upstream yok.
+Sonuçta bu teslimin gerçek hedefi, fiş ayrıntısında bütün eşleşen hedefler okunur.
+Yeni eski-tip hızlı leke teklifi kaldırılır; kayıtlı iş devam/iptal ve eski ödülü
+korur. Yeni özellik/ücret/save sürümü eklenmez. Paket
+[pr-19-release-goals.md](pr-19-release-goals.md), kanıt `docs/testing/release-receipt-goals/`.
+Release/main'e birleştirilmedi; genel kullanıcı/release kabulleri açıktır.
+
+Son #19 dilimi: hedef256, eski kayıtlı iş80, sonuç525, ilk sipariş86 kontrol hatasız;18 model grubu + son genel37 grup geçti. Çok-hedefli küçük İngilizce fişte tekrarlanan çöküş, kaydırma genişliği ayrılarak giderildi; başarısız ilk koşular ayrı kaydedildi.

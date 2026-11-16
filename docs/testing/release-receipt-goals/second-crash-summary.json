@@ -1,0 +1,9 @@
+[
+  {
+    "test": "test_release_receipt_goals_ui.gd",
+    "passed": false,
+    "exit": -6,
+    "errors": [],
+    "completion": []
+  }
+]

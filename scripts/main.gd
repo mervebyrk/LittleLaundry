@@ -1566,11 +1566,12 @@ func _render_sort() -> void:
 		baskets.add_child(basket)
 
 func _render_wash() -> void:
+	if game.current_side_stain().is_empty(): side_care_open = false
 	var now := int(Time.get_unix_time_from_system())
 	var available: int = game.wash_queue.available_slots(now)
 	var jobs: Array[Dictionary] = game.wash_queue.jobs_for_order(game.completed_orders)
 	var wash_order: Array[String] = game.active_wash_order()
-	if side_care_open and ProgressionRules.feature_unlocked("side_care", game.completed_orders):
+	if side_care_open and not game.current_side_stain().is_empty():
 		_render_side_care(now)
 		if _wash_ready_for_drying(now):
 			_task(tr("Yıkama bitti"), tr("Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin."))
@@ -1622,6 +1623,7 @@ func _render_wash() -> void:
 			_task(tr("Yıkama bitti"), tr("Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin."))
 			_primary(tr("Yan işi bırak ve kurutmaya geç"), _perform_work_action.bind(_continue_to_drying, WorkFlowUi.action_context(self)))
 			var resume := _button(tr("Yan işe dön"), CARD)
+			resume.name = "LegacySideCareResume"
 			resume.pressed.connect(_perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
 			task_actions.add_child(resume)
 			return
@@ -1632,8 +1634,9 @@ func _render_wash() -> void:
 			_task(tr("Yıkanıyor…"), tr("Mola verebilirsin; oyun kapalıyken de yıkanır."), tr("Her yük %s sürer. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % _full_wash_label())
 		if game.recovery_available(now):
 			task_actions.add_child(_recovery_entry())
-		if ProgressionRules.feature_unlocked("side_care", game.completed_orders) and (game.can_start_side_care(now) or not game.current_side_stain().is_empty()):
-			_primary(tr("Beklerken leke işi yap"), _perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
+		if not game.current_side_stain().is_empty():
+			var resume := _primary(tr("Kayıtlı leke işine dön"), _perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
+			resume.name = "LegacySideCareResume"
 		else:
 			_primary(tr("Çamaşırhaneye dön"), _perform_work_action.bind(_set_active_view.bind("home"), WorkFlowUi.action_context(self)))
 		if game.wash_index < wash_order.size():
@@ -1680,6 +1683,7 @@ func _machine_rental_offer(now: int) -> void:
 	task_actions.add_child(rent)
 
 func _toggle_side_care() -> void:
+	if game.phase != GameState.PHASE_WASH or game.current_side_stain().is_empty(): return
 	side_care_open = not side_care_open
 	_queue_render()
 
@@ -1748,13 +1752,7 @@ func _render_side_care(now: int) -> void:
 	panel.add_child(stack)
 	stack.add_child(_small_label(tr("BEKLERKEN HIZLI BAKIM  ·  %d / %d") % [game.side_tasks_completed, game.side_care_limit()], 15, INK, true))
 	var stain: Dictionary = game.current_side_stain()
-	if stain.is_empty():
-		stack.add_child(_wrapping_label(tr("Makine çalışırken başka bir müşterinin lekeli parçasını temizleyip %d altın kazan.") % EconomyRules.SIDE_CARE_REWARD, 13, MUTED))
-		var take_job := _button(tr("HIZLI LEKE İŞİ AL"), APPLY_GREEN, Color.WHITE)
-		take_job.disabled = not game.can_start_side_care(now)
-		take_job.pressed.connect(game.start_side_care.bind(now))
-		stack.add_child(take_job)
-		return
+	if stain.is_empty(): return
 	var help := _button(tr("Tarifi ücretsiz aç"), CARD)
 	help.pressed.connect(func() -> void: _open_recipe_help(stain))
 	stack.add_child(help)
@@ -1771,15 +1769,18 @@ func _render_side_care(now: int) -> void:
 			var icon := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 			icon.custom_minimum_size = Vector2(40, 40)
 			var choice := _choice_card(tr("%s · %d doz") % [tr(product.name), game.stock[product_id]], tr(CareHints.PRODUCT_NOTES.get(product_id, "")), TILE, false, icon)
+			choice.name = "LegacySideProduct_" + product_id
 			choice.disabled = game.stock[product_id] <= 0
 			choice.pressed.connect(game.apply_side_product.bind(product_id, now))
 			choices.add_child(choice)
 	else:
 		for action_id in game.side_action_options():
 			var action := _choice_card(tr(CareHints.ACTION_NAMES[action_id]), tr(CareHints.ACTION_NOTES.get(action_id, "")), Color("#dbe8f0"), false, UiIcon.new(CareHints.ACTION_ICONS.get(action_id, "timer"), TITLE_BG, 26))
+			action.name = "LegacySideAction_" + action_id
 			action.pressed.connect(game.perform_side_action.bind(action_id, now))
 			choices.add_child(action)
 	var cancel := _button(tr("HIZLI İŞİ BIRAK"), CARD)
+	cancel.name = "LegacySideCancel"
 	cancel.pressed.connect(game.cancel_side_care)
 	stack.add_child(cancel)
 
@@ -3081,7 +3082,10 @@ func _build_modal_overlay() -> void:
 	modal_scroll.add_child(modal_stack)
 	modal_overlay.hide()
 
-func _open_modal(caption: String) -> void:
+func _open_modal(caption: String, reserve_scrollbar := false) -> void:
+	# Long wrapping receipts must keep the same text width when the scrollbar
+	# appears. Reserving its width avoids repeated container-size oscillation.
+	modal_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE if reserve_scrollbar else ScrollContainer.SCROLL_MODE_AUTO
 	recovery_sheet_open = false
 	_clear(modal_stack)
 	modal_stack.add_theme_constant_override("separation", 14)
@@ -3846,7 +3850,7 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 	if active_view != "game" or game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return
 	var result: Dictionary = game.order_reward_result()
 	var quote: Dictionary = game.order_reward_quote()
-	_open_modal(tr("Fiş ayrıntıları"))
+	_open_modal(tr("Fiş ayrıntıları"),true)
 	modal_stack.add_child(_wrapping_label(tr("%s · %d parça") % [game.order_customer,game.receipt().size()],16,INK))
 	for piece in game.receipt():
 		var status: String = tr("%s lekesi çıktı") % tr(piece.stain) if piece.stained else tr("Temiz geldi")
@@ -3873,6 +3877,13 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 		var titles: Array[String] = []
 		for id in game.new_care_cards: titles.append(tr(StainCatalog.CARE_CARDS[id].title))
 		modal_stack.add_child(_wrapping_label(tr("Bakım Defteri'ne yeni kart: %s") % ", ".join(titles),13,GREEN))
+	var objectives: Array[Dictionary] = game.delivery_objectives(settings.language)
+	if not objectives.is_empty():
+		modal_stack.add_child(_wrapping_label(tr("Bu teslimin hedefleri"),16,INK))
+		for objective in objectives:
+			var row := _wrapping_label(str(objective.text) + " · %d/%d" % [objective.completed,objective.required],13,GREEN)
+			row.name = "ReceiptObjective_" + str(objective.id)
+			modal_stack.add_child(row)
 	modal_stack.add_child(_wrapping_label(tr("Kazanç detayı"),16,INK))
 	var receipt: Dictionary = result if not result.is_empty() else game.order_economy_receipt()
 	modal_stack.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN))
