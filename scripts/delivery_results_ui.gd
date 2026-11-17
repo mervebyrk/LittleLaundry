@@ -69,7 +69,7 @@ static func render(ui) -> void:
 		ui.countdowns.append({"label":timer,"ends_at":int(Time.get_unix_time_from_system())+remaining,"prefix":prefix})
 	var label: String = ui.tr("Devam et") if not notice.is_empty() else ui.tr("Yeni sipariş")
 	if ui.game.hearts <= 0: label = ui.tr("Çamaşırhaneye dön")
-	var next: Button = ui._primary(label,ui._continue_delivery.bind(str(ui.game.order_job_id)))
+	var next: Button = ui._primary(label,ui._continue_delivery.bind(str(ui.game.order_job_id),ui.WorkFlowUi.action_context(ui)))
 	next.disabled = ui.game.save_blocked
 	next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	next.name = "ChapterUnlockContinue" if not notice.is_empty() else "DeliveryContinue"

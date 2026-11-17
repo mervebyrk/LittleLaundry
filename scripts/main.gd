@@ -223,6 +223,9 @@ var hint_misses := 0
 var prep_done: Array[String] = []
 var action_generation := 0
 var work_action_ready_at := 0
+var app_input_suspended := false
+var background_was_visible := true
+var modal_generation := 0
 var feedback_tone := "info"
 var toned_feedback := ""
 
@@ -449,6 +452,7 @@ func _build_help_overlay() -> void:
 	help_overlay.hide()
 
 func _show_help() -> void:
+	if app_input_suspended: return
 	if care_motion.busy:
 		return
 	help_text.text = current_help if not current_help.is_empty() else tr("Kıyafete bak ve alttaki yönergeyi izle. Her seferinde tek bir adım yaparsın.")
@@ -725,6 +729,7 @@ func _render_journey() -> void:
 		journey_row.add_child(pill)
 
 func _set_active_view(view_id: String) -> void:
+	if app_input_suspended: return
 	if care_motion.busy or view_transitioning or not _view_unlocked(view_id):
 		return
 	if view_id == active_view:
@@ -749,6 +754,7 @@ func _select_chapter(index: int) -> void:
 	_queue_render()
 
 func _navigate_back() -> void:
+	if app_input_suspended: return
 	if active_view == "game" and Time.get_ticks_msec() < work_action_ready_at: return
 	if active_view == "chapters":
 		if selected_chapter >= 0: _select_chapter(-1)
@@ -1225,7 +1231,7 @@ func _run_motion(kind: String, operation: Callable, destination := Rect2(), acti
 # trusted internal tooling calls; they are never bound by a rendered control.
 func _accept_work_action(context: Dictionary) -> bool:
 	if context.is_empty(): return true
-	if game.save_blocked or active_view != "game" or view_transitioning or care_motion.busy:
+	if app_input_suspended or game.save_blocked or active_view != "game" or view_transitioning or care_motion.busy:
 		return false
 	if modal_overlay.visible or help_overlay.visible or demo_overlay.visible:
 		return false
@@ -1771,17 +1777,17 @@ func _render_side_care(now: int) -> void:
 			var choice := _choice_card(tr("%s · %d doz") % [tr(product.name), game.stock[product_id]], tr(CareHints.PRODUCT_NOTES.get(product_id, "")), TILE, false, icon)
 			choice.name = "LegacySideProduct_" + product_id
 			choice.disabled = game.stock[product_id] <= 0
-			choice.pressed.connect(game.apply_side_product.bind(product_id, now))
+			choice.pressed.connect(_perform_work_action.bind(game.apply_side_product.bind(product_id), WorkFlowUi.action_context(self)))
 			choices.add_child(choice)
 	else:
 		for action_id in game.side_action_options():
 			var action := _choice_card(tr(CareHints.ACTION_NAMES[action_id]), tr(CareHints.ACTION_NOTES.get(action_id, "")), Color("#dbe8f0"), false, UiIcon.new(CareHints.ACTION_ICONS.get(action_id, "timer"), TITLE_BG, 26))
 			action.name = "LegacySideAction_" + action_id
-			action.pressed.connect(game.perform_side_action.bind(action_id, now))
+			action.pressed.connect(_perform_work_action.bind(game.perform_side_action.bind(action_id), WorkFlowUi.action_context(self)))
 			choices.add_child(action)
 	var cancel := _button(tr("HIZLI İŞİ BIRAK"), CARD)
 	cancel.name = "LegacySideCancel"
-	cancel.pressed.connect(game.cancel_side_care)
+	cancel.pressed.connect(_perform_work_action.bind(game.cancel_side_care, WorkFlowUi.action_context(self)))
 	stack.add_child(cancel)
 
 func _render_dry() -> void:
@@ -1879,7 +1885,8 @@ func _render_fold() -> void:
 func _render_delivery() -> void:
 	DeliveryResultsUi.render(self)
 
-func _continue_delivery(expected_job_id: String) -> void:
+func _continue_delivery(expected_job_id: String, context: Dictionary = {}) -> void:
+	if app_input_suspended or not _accept_work_action(context): return
 	if active_view != "game" or modal_overlay.visible or game.phase != GameState.PHASE_DELIVERY or game.order_job_id != expected_job_id: return
 	if game.save_blocked: return
 	if not game.pending_chapter_notice().is_empty(): game.acknowledge_chapter_notice()
@@ -2074,7 +2081,7 @@ func _book_page(stain_id: String, only_variant: String, brief := false) -> Panel
 # Product details are read-only until the player explicitly buys a gold package.
 func _live_purchase_source(source: WeakRef) -> bool:
 	var button = source.get_ref()
-	return is_instance_valid(button) and button is BaseButton and button.is_visible_in_tree() and not button.disabled
+	return not app_input_suspended and is_instance_valid(button) and button is BaseButton and button.is_visible_in_tree() and not button.disabled
 
 func _buy_product_from_ui(product_id: String, expected_job_id: String, source: WeakRef, refresh_recipe: bool = false) -> void:
 	if game.save_blocked or expected_job_id != game.order_job_id or not _live_purchase_source(source): return
@@ -2449,13 +2456,19 @@ func _render_feel() -> void:
 		_add_touch_cue(art)
 	var instruction := tr("Bir test seç ve giyside dene.")
 	if not feel_test.is_empty():
-		instruction = tr(FEEL_TEST_GESTURES[feel_test])
+		instruction = tr("Giyside dene veya Testi uygula düğmesine dokun.")
 	elif tests_left == 0:
 		instruction = tr("Testler bitti. Bulduklarına göre kumaşı seç; yanlışı 1 can götürür.")
 	elif tested:
 		instruction = tr("Kumaşı seç veya bir test daha yap.")
 	var explanation := tr("Sık: pamuk ve ipek ince, yün ve kot kalın.\nSu damlat: pamuk ve kot emer; ipek ve yünde boncuklanır.\nAvuçla: ipek serin, yün sıcak, pamuk ve kot ılık.\nIşığa tut: yalnız ipek parlar.") + "\n\n" + tr("Her yeni kumaşta 2 test hakkın var; hangilerini seçeceğin sana kalmış. Doğru bildiğin kumaş bir daha sorulmaz, yanlış tahmin 1 can götürür.") + "\n\n" + tr("Kumaşı bilmek önemli: ipekte ve yünde alkol ya da limon kullanma.")
+	if not feel_test.is_empty(): explanation += "\n\n" + tr(FEEL_TEST_GESTURES[feel_test])
 	_task(tr("Kumaşı hisset"), instruction, explanation)
+	if not feel_test.is_empty():
+		# A tap consumes exactly the same test as the gesture, never guesses fabric.
+		var apply := _primary(tr("Testi uygula"), _on_fabric_tested.bind(feel_test, WorkFlowUi.action_context(self)))
+		apply.name = "FeelTestApply"
+		return
 	if game.can_use_lamp():
 		var lamp := _button(tr("Büyüteçli lamba · etiketi oku"), HONEY_LIGHT)
 		lamp.pressed.connect(_perform_work_action.bind(game.use_lamp, WorkFlowUi.action_context(self)))
@@ -3083,6 +3096,7 @@ func _build_modal_overlay() -> void:
 	modal_overlay.hide()
 
 func _open_modal(caption: String, reserve_scrollbar := false) -> void:
+	modal_generation += 1
 	# Long wrapping receipts must keep the same text width when the scrollbar
 	# appears. Reserving its width avoids repeated container-size oscillation.
 	modal_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE if reserve_scrollbar else ScrollContainer.SCROLL_MODE_AUTO
@@ -3092,7 +3106,7 @@ func _open_modal(caption: String, reserve_scrollbar := false) -> void:
 	help_overlay.hide()
 	modal_scroll.scroll_vertical = 0
 	modal_stack.add_child(_small_label(caption, 13, MUTED, true))
-	modal_overlay.show()
+	modal_overlay.visible = not app_input_suspended
 	_fit_modal_to_screen()
 
 # Every sheet starts at the tallest size that fits and shrinks to its content
@@ -3183,6 +3197,7 @@ func _build_demo_overlay() -> void:
 # Plays a stain's recipe. first_time marks the automatic opening for a stain
 # the player has never cleaned; the replay button and the book pass false.
 func _open_demo(stain: Dictionary, first_time: bool) -> void:
+	if app_input_suspended: return
 	if stain.is_empty() or care_motion.busy:
 		return
 	if first_time and (active_view != "game" or game.phase != GameState.PHASE_FORMULA):
@@ -3334,17 +3349,39 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
 			_on_app_foregrounded()
 
+func _cancel_pending_interactions(node: Node) -> void:
+	if node.has_method("cancel_interaction"): node.call("cancel_interaction")
+	for child in node.get_children(): _cancel_pending_interactions(child)
+
 func _on_app_backgrounded() -> void:
-	if care_motion != null:
-		care_motion.cancel()
+	if app_input_suspended: return
+	app_input_suspended = true
+	background_was_visible = visible
+	action_generation += 1
+	modal_generation += 1
+	feel_test = ""
+	if is_instance_valid(content): _cancel_pending_interactions(content)
+	if care_motion != null: care_motion.cancel()
+	# Hide and detach old sources: late purchases cannot become live again on
+	# the first foreground frame before the deferred render has run.
+	hide()
+	for panel in [help_overlay, modal_overlay, demo_overlay]:
+		if is_instance_valid(panel): panel.hide()
+	if is_instance_valid(demo_view): demo_view.stop()
+	recovery_sheet_open = false
+	for container in [content, task_actions, modal_stack]:
+		if is_instance_valid(container): _clear(container)
 	_save_progress()
 	notifications.schedule_for_game(game, int(Time.get_unix_time_from_system()))
 
 func _on_app_foregrounded() -> void:
-	if preview_mode:
-		return
+	if app_input_suspended: visible = background_was_visible
+	app_input_suspended = false
+	action_generation += 1
+	modal_generation += 1
 	game.refresh_time()
-	notifications.deliver_due(int(Time.get_unix_time_from_system()))
+	if not preview_mode: notifications.deliver_due(int(Time.get_unix_time_from_system()))
+	_queue_render()
 
 
 # --- Building blocks ---------------------------------------------------------
@@ -3718,6 +3755,7 @@ func _recovery_entry() -> Button:
 	return entry
 
 func _open_recovery_job(mismatch: bool = false) -> void:
+	if app_input_suspended: return
 	_open_modal(tr("KÜÇÜK İŞ · ÇORAP EŞLE"))
 	recovery_sheet_open = true
 	recovery_was_available = game.recovery_available()
@@ -3763,7 +3801,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 			body.add_child(name_label)
 			choice.add_child(body)
 			_ignore_mouse(body)
-			choice.pressed.connect(_match_recovery_sock.bind(str(task.id), int(task.step), sock_id))
+			choice.pressed.connect(_match_recovery_sock.bind(str(task.id), int(task.step), sock_id, modal_generation))
 			options.add_child(choice)
 		if mismatch:
 			modal_stack.add_child(_wrapping_label(tr("Desenleri karşılaştır, yeniden dene."), 13, RED))
@@ -3772,7 +3810,9 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		var start := _button(tr("Yeni küçük iş") if completed else tr("Başla"), APPLY_GREEN, Color.WHITE)
 		start.name = "RecoveryStart"
 		start.disabled = game.save_blocked
+		var generation := modal_generation
 		start.pressed.connect(func() -> void:
+			if not _modal_action_live(generation): return
 			game.start_recovery_job()
 			_open_recovery_job())
 		modal_stack.add_child(start)
@@ -3783,7 +3823,11 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		modal_overlay.hide())
 	modal_stack.add_child(back)
 
-func _match_recovery_sock(job_id: String, step: int, sock_id: String) -> void:
+func _modal_action_live(generation: int) -> bool:
+	return not app_input_suspended and modal_overlay.visible and generation == modal_generation
+
+func _match_recovery_sock(job_id: String, step: int, sock_id: String, generation: int) -> void:
+	if not _modal_action_live(generation): return
 	var matched: bool = game.match_recovery_sock(job_id, step, sock_id)
 	_open_recovery_job(not matched)
 
@@ -3794,6 +3838,7 @@ func _supply_sort_entry() -> Button:
 	return entry
 
 func _open_supply_sort(mismatch: bool = false) -> void:
+	if app_input_suspended: return
 	_open_modal(tr("RAF DÜZENLE"))
 	var job: Dictionary = game.supply_sort_job()
 	var active: bool = job.get("status") == "active"
@@ -3824,7 +3869,7 @@ func _open_supply_sort(mismatch: bool = false) -> void:
 			body.add_child(_small_label(tr(label),11,INK,true))
 			choice.add_child(body)
 			_ignore_mouse(body)
-			choice.pressed.connect(_shelve_supply.bind(str(job.id), int(job.step), kind))
+			choice.pressed.connect(_shelve_supply.bind(str(job.id), int(job.step), kind, modal_generation))
 			shelves.add_child(choice)
 		modal_stack.add_child(shelves)
 		if mismatch: modal_stack.add_child(_wrapping_label(tr("Şekle bak, yeniden dene."),13,RED))
@@ -3833,7 +3878,9 @@ func _open_supply_sort(mismatch: bool = false) -> void:
 		if game.supply_sort_available():
 			var start := _button(tr("Yeni küçük iş") if completed else tr("Başla"),APPLY_GREEN,Color.WHITE)
 			start.name = "SupplySortStart"
+			var generation := modal_generation
 			start.pressed.connect(func() -> void:
+				if not _modal_action_live(generation): return
 				game.start_supply_sort()
 				_open_supply_sort())
 			modal_stack.add_child(start)
@@ -3842,7 +3889,8 @@ func _open_supply_sort(mismatch: bool = false) -> void:
 	back.pressed.connect(_open_home_materials_plan)
 	modal_stack.add_child(back)
 
-func _shelve_supply(job_id: String, step: int, shelf: String) -> void:
+func _shelve_supply(job_id: String, step: int, shelf: String, generation: int) -> void:
+	if not _modal_action_live(generation): return
 	var accepted: bool = game.shelve_supply_item(job_id, step, shelf)
 	_open_supply_sort(not accepted)
 

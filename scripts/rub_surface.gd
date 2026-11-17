@@ -59,3 +59,10 @@ func _draw() -> void:
 		draw_polyline(_points, Color(1, 1, 1, 0.75), 5.0, true)
 	if not _points.is_empty():
 		draw_circle(_points[-1], 12.0, Color(1, 1, 1, 0.75))
+
+# Cancelling a partial gesture never emits its completion signal.
+func cancel_interaction() -> void:
+	_tracking = false
+	_pointer = -2
+	_points.clear()
+	queue_redraw()
