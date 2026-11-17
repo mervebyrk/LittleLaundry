@@ -52,7 +52,7 @@ static func render(ui) -> void:
 	chapter.name = "DeliveryResultChapter"
 	chapter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(chapter)
-	if not notice.is_empty() and not notice.finished: _preview(ui,stack,int(notice.index),compact)
+	if not notice.is_empty() and not notice.finished: _preview(ui,stack,int(notice.index),compact,ui.tr("Bu bölümde açılanlar"))
 	if notice.is_empty() and progress.total > 0:
 		var bar := ProgressBar.new()
 		bar.name = "DeliveryChapterProgress"
@@ -79,7 +79,12 @@ static func render(ui) -> void:
 	next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	next.name = "ChapterUnlockContinue" if not notice.is_empty() else "DeliveryContinue"
 
-static func _preview(ui, parent: VBoxContainer, index: int, compact: bool) -> void:
+static func _preview(ui, parent: VBoxContainer, index: int, compact: bool, caption: String = "") -> void:
+	if not caption.is_empty():
+		var label: Label = ui._small_label(caption,13,ui.MUTED,true)
+		label.name = "DeliveryUnlockCaption"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		parent.add_child(label)
 	var chapter: Dictionary = ui.game.ChapterProgression.CHAPTERS[index]
 	var items: Array[Dictionary] = []
 	for id in chapter.garments:

@@ -3933,61 +3933,66 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 	if active_view != "game" or game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return
 	var result: Dictionary = game.order_reward_result()
 	var quote: Dictionary = game.order_reward_quote()
-	_open_modal(tr("Fiş ayrıntıları"),true)
+	_open_modal(tr("Fiş"),true)
 	modal_stack.add_child(_wrapping_label(tr("%s · %d parça") % [game.order_customer,game.receipt().size()],16,INK))
+	modal_stack.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN))
 	for piece in game.receipt():
-		var status: String = tr("%s lekesi çıktı") % tr(piece.stain) if piece.stained else tr("Temiz geldi")
+		var status: String = tr(piece.stain) if piece.stained else tr("Temiz geldi")
 		if not piece.wrong_guess.is_empty():
-			status += " · " + tr("kumaş %s, sen %s dedin") % [tr(piece.fabric),tr(piece.wrong_guess)]
+			status += " · " + tr("Kumaş hatası")
 		elif piece.percent < 100: status += " · " + tr("bakım hatası")
-		var amount_text: String = "%%%d" % piece.percent if quote.source != "accepted" and result.is_empty() else tr("%%%d · %d / %d altın") % [piece.percent,piece.payment,piece.price]
+		var amount_text: String = "%%%d" % piece.percent
 		modal_stack.add_child(_receipt_piece_row(tr(piece.name),status,amount_text,INK))
 	var percent: int = EconomyRules.average_percent(result.percents) if not result.is_empty() else game.order_percent()
-	modal_stack.add_child(_receipt_row(tr("Sipariş temizliği"),"%%%d" % percent,INK))
+	if game.receipt().size() > 1:
+		modal_stack.add_child(_receipt_row(tr("Sipariş temizliği"),"%%%d" % percent,INK))
 	var full: int = game.full_price()
 	if quote.source == "accepted":
-		var quoted_row := _receipt_row(tr("Tam ücret · eksik"),tr("%d · -%d altın") % [full,maxi(0,full-game.last_payment)],MUTED)
-		quoted_row.name = "ReceiptQuotedMaximum"
-		modal_stack.add_child(quoted_row)
+		if full > game.last_payment:
+			var quoted_row := _receipt_row(tr("Tam ücret"),tr("%d altın") % full,MUTED)
+			quoted_row.name = "ReceiptQuotedMaximum"
+			modal_stack.add_child(quoted_row)
+			modal_stack.add_child(_receipt_row(tr("Kesinti"),tr("-%d altın") % (full-game.last_payment),MUTED))
 	else:
-		var legacy := _wrapping_label(tr("İlk teklif bu kayıtta yok. Ödenen tutar kayıtlı teslimden alınır."),13,MUTED)
+		var legacy := _wrapping_label(tr("Eski kayıt · teklif bilinmiyor."),13,MUTED)
 		legacy.name = "ReceiptQuoteLegacy"
 		modal_stack.add_child(legacy)
 	if game.last_payment <= 0:
-		modal_stack.add_child(_wrapping_label(tr("Sipariş %%%d'nin altında kaldığı için ödeme alınmadı.") % int(quote.minimum_percent),13,MUTED))
+		modal_stack.add_child(_wrapping_label(tr("Ödeme için en az %%%d temizlik gerekir.") % int(quote.minimum_percent),13,MUTED))
 	if game.order_lives_lost > 0: modal_stack.add_child(_receipt_row(tr("Kaybedilen can"),str(game.order_lives_lost),RED))
 	if not game.new_care_cards.is_empty():
 		var titles: Array[String] = []
 		for id in game.new_care_cards: titles.append(tr(StainCatalog.CARE_CARDS[id].title))
-		modal_stack.add_child(_wrapping_label(tr("Bakım Defteri'ne yeni kart: %s") % ", ".join(titles),13,GREEN))
+		modal_stack.add_child(_wrapping_label(tr("Yeni kart: %s") % ", ".join(titles),13,GREEN))
 	var objectives: Array[Dictionary] = game.delivery_objectives(settings.language)
 	if not objectives.is_empty():
-		modal_stack.add_child(_wrapping_label(tr("Bu teslimin hedefleri"),16,INK))
+		modal_stack.add_child(_wrapping_label(tr("Hedefler"),16,INK))
 		for objective in objectives:
-			var row := _wrapping_label(str(objective.text) + " · %d/%d" % [objective.completed,objective.required],13,GREEN)
+			var title := str(objective.text)
+			for chapter in GameState.ChapterProgression.CHAPTERS:
+				for definition in chapter.objectives:
+					if definition.id == objective.id: title = ChapterMapUi._short_objective(self,definition)
+			var row := _receipt_row(title,"%d/%d" % [objective.completed,objective.required],GREEN)
 			row.name = "ReceiptObjective_" + str(objective.id)
 			modal_stack.add_child(row)
-	modal_stack.add_child(_wrapping_label(tr("Kazanç detayı"),16,INK))
 	var receipt: Dictionary = result if not result.is_empty() else game.order_economy_receipt()
-	modal_stack.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN))
 	if not receipt.is_empty() and receipt.get("known",false):
 		var cost: String = "%.2f" % float(receipt.cost)
 		var net: String = "%.2f" % float(receipt.net)
 		if settings.language == "tr":
 			cost = cost.replace(".",",")
 			net = net.replace(".",",")
-		var cost_row := _receipt_row(tr("Sarf maliyeti"),tr("%s altın") % cost,MUTED)
+		var cost_row := _receipt_row(tr("Malzeme değeri"),tr("%s altın") % cost,MUTED)
 		cost_row.name = "ReceiptMaterialCost"
 		modal_stack.add_child(cost_row)
-		var net_row := _receipt_row(tr("Net kazanç"),tr("%s altın") % net,GREEN if float(receipt.net) >= 0 else RED)
+		var net_row := _receipt_row(tr("Net kazanç"),tr("%s altın") % net,MUTED if float(receipt.net) >= 0 else RED)
 		net_row.name = "ReceiptNet"
 		modal_stack.add_child(net_row)
-		modal_stack.add_child(_wrapping_label(tr("Kullanılan dozların değeri. Altınından tekrar düşülmez."),12,MUTED))
+		modal_stack.add_child(_wrapping_label(tr("Bilgi amaçlı; tekrar kesilmez."),12,MUTED))
 	else:
-		var unknown := _wrapping_label(tr("Bu kayıtta tam sarf geçmişi yok. Net kazanç hesaplanamıyor."),14,MUTED)
+		var unknown := _wrapping_label(tr("Malzeme geçmişi yok; net bilinmiyor."),14,MUTED)
 		unknown.name = "ReceiptEconomyUnknown"
 		modal_stack.add_child(unknown)
-	modal_stack.add_child(_wrapping_label(tr("Kusursuz parça tam ücret alır, her hata ücretten biraz götürür. Emin değilsen Leke Kitabı'na bak; bakmak ücretini düşürmez."),12,MUTED))
 	var close := _button(tr("Kapat"),CARD)
 	close.name = "ReceiptEconomyClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())

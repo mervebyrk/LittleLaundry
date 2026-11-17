@@ -39,6 +39,12 @@ func _run() -> void:
 				var next: Control = named("ChapterUnlockContinue")
 				if next == null: next = named("DeliveryContinue")
 				require(Rect2(Vector2.ZERO,Vector2(extent)).grow(1).encloses(next.get_global_rect()),"Continue stays visible in fixed dock")
+				var notice: Dictionary = main.game.pending_chapter_notice()
+				var caption: Label = named("DeliveryUnlockCaption")
+				if not notice.is_empty() and not notice.finished:
+					require(caption != null and caption.text == main.tr("Bu bölümde açılanlar"),"New chapter preview explicitly labels its unlocked contents")
+				else:
+					require(caption == null,"Normal/final delivery does not invent a new-content heading")
 				var before: Dictionary = Save.to_dictionary(main.game)
 				await tap("ReceiptEconomy")
 				for goal in goals: require(named("ReceiptObjective_"+str(goal.id)) != null,"Detailed receipt includes actual objective: "+str(goal.id))
