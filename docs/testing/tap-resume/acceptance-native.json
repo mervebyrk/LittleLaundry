@@ -1,0 +1,47 @@
+[
+  {
+    "test": "test_final_chapter_chain_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Final chapter chain UI: 1592 checks, 0 failures, 11 orders, 17 restarts"
+    ]
+  },
+  {
+    "test": "test_final_chapter_replay_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Final chapter replay UI: 18 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_release_legacy_side_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Release legacy side UI: 80 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_release_receipt_goals_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Release receipt goals UI: 256 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_delivery_results_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Delivery results UI: 525 checks, 0 failures"
+    ]
+  }
+]

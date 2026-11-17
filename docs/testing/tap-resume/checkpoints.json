@@ -1,0 +1,70 @@
+[
+  {
+    "checkpoint": "chapter-1-active-care.json",
+    "sha256": "0c4c76592be28048f94a7d0b93715c6dc056199f0f6c52aa0b280ed879da6d0e"
+  },
+  {
+    "checkpoint": "chapter-2-active-care.json",
+    "sha256": "e6610b86060f8f7181892fdf9ac6f39d5308c0d21aa23009956fbf01b73e39c2"
+  },
+  {
+    "checkpoint": "chapter-3-active-care.json",
+    "sha256": "aeda84afd5e4749c6050bb5de54e15587444829966cc9cb4c427e7cd0989759d"
+  },
+  {
+    "checkpoint": "chapter-4-active-care.json",
+    "sha256": "9293abc5fd3d5be12e5a5cd9ceaff8d817505d06b003020f5e7d65074c19ba92"
+  },
+  {
+    "checkpoint": "chapter-5-active-care.json",
+    "sha256": "feb2465abe3b99dcdc6e600a5025a50f0e105aecea8026da3677874125f2c7cd"
+  },
+  {
+    "checkpoint": "chapter-6-active-care.json",
+    "sha256": "8ac088157246993f43331aac69d13fae9298769a6400dabef7f503d479b710c5"
+  },
+  {
+    "checkpoint": "delivery-01.json",
+    "sha256": "19ee055f57393a60b975bd6e1fdf12eed33603fa467b38682c060a8141fbf769"
+  },
+  {
+    "checkpoint": "delivery-02.json",
+    "sha256": "93e24afb810cb5044a2f60f38dcd6ed8113858fcf05a32e1410cf2375312d72c"
+  },
+  {
+    "checkpoint": "delivery-03.json",
+    "sha256": "94b6195bfc96a5e8931429aed9b95c86fa419c98445a560318a9c29c96144af5"
+  },
+  {
+    "checkpoint": "delivery-04.json",
+    "sha256": "833dd27d2293048cbe5096c0e6469e82f72914c6e393eb47e83d63ac6b887667"
+  },
+  {
+    "checkpoint": "delivery-05.json",
+    "sha256": "5f3cf666eea889bc75a4c6531436dd42a1513acef6d6e414e7f80eae8f6e7a4c"
+  },
+  {
+    "checkpoint": "delivery-06.json",
+    "sha256": "53803186724cd0949db85e674968da6806854e89676b53c02687e20b4cc2b21c"
+  },
+  {
+    "checkpoint": "delivery-07.json",
+    "sha256": "d5472995179c2fd894e2d6b5347adcf0f8be17b5c3447d3a2b02478c892ed70b"
+  },
+  {
+    "checkpoint": "delivery-08.json",
+    "sha256": "dcc7fcfbf848dae9845505fd3f942c31766d06c144f96884532e01ab6c15f864"
+  },
+  {
+    "checkpoint": "delivery-09.json",
+    "sha256": "d060d109a1c7f011b6869b979a8e13f379c23bf21873cbaaaa5d296056538cda"
+  },
+  {
+    "checkpoint": "delivery-10.json",
+    "sha256": "2ac7bf9ede7793647680570de9fe52b17c9664ebea2d1e10bc90a1406671849f"
+  },
+  {
+    "checkpoint": "delivery-11.json",
+    "sha256": "f7d095b3d05aaddc02c901e3f337177dd2fe250f6f019ce1a96a6e8c36dd3e95"
+  }
+]
