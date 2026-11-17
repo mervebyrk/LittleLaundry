@@ -1,0 +1,24 @@
+[
+  {
+    "test": "run_tests.gd",
+    "passed": false,
+    "exit": 1,
+    "errors": [
+      "ERROR: main.gd: missing English text for \"Yetersiz altın\"",
+      "ERROR: Unused English entry should be removed: \"+%d hedef daha\"",
+      "ERROR: Unused English entry should be removed: \"Ödeme yapılmadı.\"",
+      "ERROR: Unused English entry should be removed: \"Hedefler teslimde tamamlanır.\"",
+      "ERROR: Unused English entry should be removed: \"Eksik hedef: %d\"",
+      "ERROR: Unused English entry should be removed: \"Kazancın altınlarına eklendi.\"",
+      "ERROR: Unused English entry should be removed: \"Paket: %d doz\"",
+      "ERROR: Unused English entry should be removed: \"Raf: %d / %d paket\"",
+      "ERROR: Unused English entry should be removed: \"Tarifleri gör\"",
+      "ERROR: Settings should save",
+      "ERROR: Settings should round-trip",
+      "ERROR: Developer boosts should round-trip",
+      "ERROR: Product detail must offer an affordable refill",
+      "ERROR: FAIL: 13 check(s)"
+    ],
+    "completion": []
+  }
+]

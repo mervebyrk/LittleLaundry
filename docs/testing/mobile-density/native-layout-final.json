@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_mobile_density_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Mobile density UI: 128 checks, 0 failures"
+    ]
+  }
+]

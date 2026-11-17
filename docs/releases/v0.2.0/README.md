@@ -197,3 +197,5 @@ Son #19 dilimi: hedef256, eski kayıtlı iş80, sonuç525, ilk sipariş86 kontro
 #19 devam paketi PR #42 açık/taslak; kod/test commit `5d1142c`, taban `46a5161` / #41. Branch upstream'siz; release/main'e alınmadı.
 
 #18 dokunma ve kesintiden devam otomatik kabulü: [PR paketi](pr-18-tap-resume.md). Kullanıcı incelemesi için [oynama rehberi](review-guide.md); release birleşimi henüz yapılmadı.
+
+#44 kullanıcı incelemesi sonrası mobil metin yoğunluğu düzeltmesi: [paket](pr-44-mobile-density.md). Kullanıcı yeniden kabulü ve fiziksel cihaz doğrulaması bekler; release birleşimi öncesi sıradadır.

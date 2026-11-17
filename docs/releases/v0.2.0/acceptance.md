@@ -38,3 +38,13 @@ Son #2/#3 kabul paketi: PR #41 (`757c5ce`), #40 bağımlı; açık/taslak ve rel
 #18 dokunma/devam paketi: [pr-18-tap-resume.md](pr-18-tap-resume.md). İki temsilî native SIGKILL testi, sahne yeniden oluşturma testlerinden ayrı yürütüldü; cihaz/pil kesilmesi testi değildir.
 
 Son #18 koduyla bölüm zinciri yeniden geçti:1592/0,11 gerçek sipariş ve17 diskten devam. Son bölüm serbest tekrar18/0. Önceki PR #41 sayıları kendi koşusunun tarihsel sonucudur; rastgele üretilen ek sipariş nedeniyle son koşu11 sipariş içerir.
+
+## #44 — 18 Kasım mobil oyuncu geri bildirimi
+
+Sonuç/bölüm geçişi, ürün detayları ve kilitli bölüm açıklamaları sadeleştiriliyor.
+Bu iş ilk-release görsel kabulünün önkoşuludur; önceki taşma testleri bilgi
+yoğunluğu için kullanıcı onayı değildir. Paket: [pr-44-mobile-density.md](pr-44-mobile-density.md).
+Kullanıcının yeni ekranları tekrar oynayarak kabul etmesi ve fiziksel telefon
+kontrolü bekler. Release/main birleşimi yapılmadı.
+
+#44 geliştirme/otomatik sonuçları:128 ürün/kilit,56 öğretim,86 ilk sipariş,256 hedef,130 harita,80 alım,525 sonuç;17 model ve37 genel kontrol geçti. Kod `78c5c24`; kullanıcı/telefon kabulü hâlâ bekler.
