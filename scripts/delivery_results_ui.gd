@@ -25,20 +25,15 @@ static func render(ui) -> void:
 	reward.alignment = BoxContainer.ALIGNMENT_CENTER
 	reward.add_theme_constant_override("separation",8)
 	reward.add_child(ui.UiIcon.new("coin",ui.GOLD,28))
-	var gold: Label = ui._small_label(ui.tr("%d altın") % payment,32 if compact else 38,ui.GREEN if paid else ui.RED,true)
+	var gold: Label = ui._small_label((ui.tr("+%d altın") % payment) if paid else ui.tr("0 altın"),32 if compact else 38,ui.GREEN if paid else ui.RED,true)
 	gold.name = "DeliveryResultGold"
 	gold.size_flags_horizontal = Control.SIZE_FILL
 	gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reward.add_child(gold)
 	stack.add_child(reward)
-	var paid_note: Label = ui._wrapping_label(ui.tr("Kazancın altınlarına eklendi.") if paid else ui.tr("Ödeme yapılmadı."),12,ui.MUTED)
-	paid_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stack.add_child(paid_note)
 	var objectives: Array[Dictionary] = ui.game.delivery_objectives(ui.settings.language)
 	if not objectives.is_empty():
-		var first: Dictionary = objectives[0]
-		var text: String = ("✓ " if first.completed >= first.required else "↗ ") + str(first.text) + " · %d/%d" % [first.completed,first.required]
-		if objectives.size() > 1: text += "\n" + ui.tr("+%d hedef daha") % (objectives.size()-1)
+		var text: String = "✓ " + ui.tr("%d hedef ilerledi") % objectives.size()
 		var objective: Label = ui._wrapping_label(text,12,ui.GREEN)
 		objective.name = "DeliveryResultObjective"
 		objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -46,7 +41,7 @@ static func render(ui) -> void:
 	var progress: Dictionary = ui.game.chapter_summary(ui.settings.language)
 	var chapter_text: String = ui.tr("Bölüm %d · %s") % [progress.index+1,progress.title]
 	if not notice.is_empty() and notice.finished:
-		chapter_text = ui.tr("Açık içeriklerle tekrar sipariş yapabilirsin.")
+		chapter_text = ui.tr("Serbest oyun")
 	elif notice.is_empty():
 		chapter_text = ui.tr("Bölüm %d · %d/%d hedef") % [progress.index+1,progress.completed,progress.total]
 	var chapter: Label = ui._wrapping_label(chapter_text,14,ui.INK)

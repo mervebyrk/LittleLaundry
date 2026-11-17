@@ -2097,7 +2097,7 @@ func _open_recipe_product(product_id: String) -> void:
 	var unlocked: bool = game.chapters.eligible_content().products.has(product_id)
 	modal_stack.add_child(_wrapping_label(tr("%d / %d doz") % [game.stock[product_id], game.shelf_capacity(product_id)], 13, INK))
 	if unlocked:
-		var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
+		var buy := _button(tr("%d doz al · %d altın") % [product.doses, product.price], APPLY_GREEN, Color.WHITE)
 		buy.name = "RecipeProductBuy_" + product_id
 		buy.disabled = game.save_blocked or game.coins < product.price or game.stock[product_id] + product.doses > game.shelf_capacity(product_id) or not game.product_unlocked(product_id)
 		buy.pressed.connect(_buy_product_from_ui.bind(product_id, game.order_job_id, weakref(buy), true))
@@ -2107,7 +2107,7 @@ func _open_recipe_product(product_id: String) -> void:
 		elif game.stock[product_id] + product.doses > game.shelf_capacity(product_id):
 			modal_stack.add_child(_wrapping_label(tr("Raf dolu; önce mevcut dozları kullan."), 13, MUTED))
 	else:
-		modal_stack.add_child(_wrapping_label(tr("Ürün ilgili bölümle açılır. Altın bölüm hedefinin yerine geçmez."), 13, MUTED))
+		modal_stack.add_child(_wrapping_label(tr("İlgili bölümde açılır."), 13, MUTED))
 	var close := _button(tr("Kitabı kapat"), CARD)
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
@@ -2298,32 +2298,54 @@ func _render_product_detail(product_id: String) -> void:
 	var back := _button(tr("Tüm ürünler"), CARD)
 	back.pressed.connect(_select_closet_product.bind(""))
 	content.add_child(back)
-	_stage([], _art_layer(_product_icon(product_id), 110))
+	var detail_parent: Node = content
+	if get_viewport_rect().size.x > get_viewport_rect().size.y:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		content.add_child(row)
+		detail_parent = row
+		var art := _art_layer(_product_icon(product_id), 110)
+		art.custom_minimum_size.x = 110
+		art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(art)
+	else:
+		_stage([], _art_layer(_product_icon(product_id), 110))
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, TILE_EDGE, 1, 16, 14))
-	content.add_child(card)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_parent.add_child(card)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 8)
 	card.add_child(stack)
 	stack.add_child(_small_label(tr(product.name), 20, INK, true))
-	stack.add_child(_wrapping_label(tr(CareHints.PRODUCT_NOTES.get(product_id, "")), 14, INK))
 	stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 13, RED if stock <= 0 else GREEN, true))
-	stack.add_child(_small_label(tr("Paket: %d doz") % product.doses, 12, MUTED, false))
-	stack.add_child(_small_label(tr("Raf: %d / %d paket") % [ceili(stock / float(product.doses)), game.shelf_packs()], 12, MUTED, false))
-	var used_in := _stains_using(product_id)
-	if not used_in.is_empty():
-		stack.add_child(_wrapping_label(tr("Tariflerde: %s") % ", ".join(used_in), 13, INK))
 	if product_id in StainCatalog.HARSH_PRODUCTS:
 		stack.add_child(_wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED))
-	var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
+	var buy := _button(tr("%d doz al · %d altın") % [product.doses, product.price], APPLY_GREEN, Color.WHITE)
 	buy.name = "ClosetBuy_" + product_id
 	buy.disabled = game.save_blocked or game.coins < product.price or stock + product.doses > max_doses or not game.product_unlocked(product_id)
 	buy.pressed.connect(_buy_product_from_ui.bind(product_id, game.order_job_id, weakref(buy)))
 	stack.add_child(buy)
-	if _view_unlocked("atlas"):
-		var book := _button(tr("Tarifleri gör"), CARD)
-		book.pressed.connect(_open_book_tab.bind("stains"))
-		stack.add_child(book)
+	var info := _button(tr("Ürün bilgisi"), CARD)
+	info.name = "ProductInfo_" + product_id
+	info.pressed.connect(_open_product_information.bind(product_id, weakref(info)))
+	stack.add_child(info)
+	if game.coins < product.price:
+		stack.add_child(_small_label(tr("Yetersiz altın"), 13, RED, false))
+	elif stock + product.doses > max_doses:
+		stack.add_child(_small_label(tr("Raf dolu"), 13, MUTED, false))
+
+func _open_product_information(product_id: String, source: WeakRef) -> void:
+	if not _live_purchase_source(source): return
+	_open_modal(tr(GameState.PRODUCTS[product_id].name), true)
+	modal_stack.add_child(_wrapping_label(tr(CareHints.PRODUCT_NOTES.get(product_id, "")), 14, INK))
+	var used_in := _stains_using(product_id)
+	if not used_in.is_empty():
+		modal_stack.add_child(_wrapping_label(tr("Tariflerde: %s") % ", ".join(used_in), 13, INK))
+	var close := _button(tr("Kapat"), CARD)
+	close.name = "ProductInfoClose"
+	close.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(close)
 
 func _unlocked_product_ids() -> Array[String]:
 	return game.chapters.eligible_content().products
@@ -3221,7 +3243,8 @@ func _open_demo(stain: Dictionary, first_time: bool) -> void:
 	demo_view.steps = film
 	demo_caption.text = tr("YENİ LEKE · ÖNCE BİR İZLE") if first_time else tr("TARİFİ İZLE")
 	demo_title.text = "%s · %s" % [tr(stain.name), tr(stain.variant_label)]
-	demo_intro.text = CareHints.principle_for(stain)
+	demo_intro.text = tr("İzle, sonra sen dene.") if first_time else CareHints.principle_for(stain)
+	demo_step_why.visible = not first_time
 	demo_primary.text = tr("Şimdi sen dene") if first_time else tr("Tamam")
 	demo_overlay.show()
 	_layout_demo()

@@ -26,7 +26,7 @@ func _run() -> void:
 				if path == paths[0]: require(goals[0].id == "coffee_delivery","Unlock receipt names completed coffee, not next chapter oil target")
 				if path == paths[5]: require(goals.size() >= 2,"One actual receipt may advance multiple objectives")
 				var row: Control = named("DeliveryResultObjective")
-				require(row != null and row.text.contains(goals[0].text),"Compact result names this delivery's first objective")
+				require(row != null and row.text.contains(str(goals.size())) and not row.text.contains(goals[0].text),"Compact result counts actual goals without repeating recipe prose")
 				var area: Rect2 = main.content.get_parent().get_global_rect()
 				require(area.grow(1).encloses(named("DeliveryResultGold").get_global_rect()),"Gold remains visible without scrolling")
 				var next: Control = named("ChapterUnlockContinue")

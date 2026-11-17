@@ -151,17 +151,17 @@ func _run() -> void:
 	require(by_name("ChapterInspect_0").get_global_rect().size.x < main.get_viewport_rect().size.x * 0.6, "Chapter overview uses a two-column visual grid")
 	await capture("01-six-chapters")
 	await press(by_name("ChapterInspect_5"))
-	require(by_name("ChapterGoal_set_wine_delivery") != null, "Locked chapter presents flat goal rows")
+	require(by_name("ChapterGoal_set_wine_delivery") == null, "Locked chapter hides future goal prose")
 	var visible_prices := 0
 	for node in nodes(main.content):
 		if node is Button and node.is_visible_in_tree() and node.text.begins_with(main.tr("Ürün: %s · %d doz · %d altın").get_slice("%", 0)):
 			visible_prices += 1
 	require(visible_prices == 0, "Compact chapter detail has no repeated visible product prices")
 	await capture("02-compact-goals")
-	require(by_name("ChapterContentPreview") != null, "Compact content preview is visible without an accordion")
-	require(has_fragment(main.tr("Eksik hedef: %d").get_slice("%", 0)), "Locked chapter explains prerequisites")
-	require(by_name("ChapterGoal_set_wine_delivery") != null and by_name("ChapterGo_set_wine_delivery") == null, "Future objective visible without a start action")
-	require(has_fragment(main.tr("Sabitlenmiş")), "Exact advanced wine variant is visible")
+	require(by_name("DeliveryUnlockPreview") != null, "Compact content preview is visible without an accordion")
+	require(has_fragment(main.tr("Önce Bölüm %d · %s").get_slice("%", 0)), "Locked chapter explains prerequisites")
+	require(by_name("ChapterGoal_set_wine_delivery") == null and by_name("ChapterGo_set_wine_delivery") == null, "Future objective prose and start action remain hidden")
+	require(not has_fragment(main.tr("Sabitlenmiş")), "Locked chapter does not teach advanced variants before use")
 	await capture("02-locked-advanced")
 	await press(by_name("ChapterAll"))
 	await press(by_name("ChapterInspect_0"))

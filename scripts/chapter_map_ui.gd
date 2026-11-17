@@ -142,16 +142,12 @@ static func _detail(ui, index: int) -> void:
 	if progress.state == "locked":
 		var previous: Dictionary = ui.game.ChapterProgression.CHAPTERS[index - 1]
 		ui.content.add_child(ui._wrapping_label(ui.tr("Önce Bölüm %d · %s") % [index, previous.get(ui.settings.language, previous.tr)], 13, ui.MUTED))
-		var missing := 0
-		for prerequisite in range(index):
-			for objective in ui.game.chapters.chapter_summary(prerequisite, ui.settings.language).objectives:
-				if objective.completed < objective.required: missing += objective.required - objective.completed
-		ui.content.add_child(ui._wrapping_label(ui.tr("Eksik hedef: %d") % missing, 13, ui.MUTED))
+		ui.DeliveryResultsUi._preview(ui, ui.content, index, ui.get_viewport_rect().size.y < 640)
+		return
 	if progress.total == 0:
 		ui.content.add_child(ui._wrapping_label(ui.tr("Bu bölümde zorunlu hedef yok."), 14, ui.MUTED))
 	var definitions: Array = ui.game.ChapterProgression.CHAPTERS[index].objectives
 	var next_objective: Dictionary = {}
-	ui.content.add_child(ui._wrapping_label(ui.tr("Hedefler teslimde tamamlanır."), 13, ui.MUTED))
 	for offset in range(progress.objectives.size()):
 		var objective: Dictionary = progress.objectives[offset]
 		var definition: Dictionary = definitions[offset]
