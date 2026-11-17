@@ -6,6 +6,31 @@ Branch: `issue/44-mobile-information-density`; hedef `release/v0.2.0`.
 Son görsel kod: `a00e70f`; ilk sadeleştirme kodu: `78c5c24`.
 Taban `8df9aff`, açık PR #43 ve önceki PR zincirine bağımlı. Release'e alınmadı.
 
+## Bölüm içeriği ve sade fiş — son kullanıcı geri bildirimi
+
+Kod `d17fdd3`, aynı #44/PR #45. Yeni bölüm görsellerinin üzerine “Bu bölümde
+açılanlar” başlığı eklendi; normal/final teslimde ve kilitli bölüm önizlemesinde
+bu başlık gösterilmez. Görsellerin hangi açılışa ait olduğu bölüm adıyla birlikte
+belirtilir; ek geçiş ekranı veya yeni dokunma zorunluluğu eklenmedi.
+
+Fişte Ödenen üstte; tek parçanın temizliği tekrar edilmez. Parça satırındaki
+tekrarlanan ücret/maksimum kaldırıldı. Tam ücret/kesinti yalnız gerçekten
+kesinti varsa görünür. Uzun ödül politikası paragrafı kaldırıldı; hedefler gerçek
+ID'den türeyen kısa ad+sayaç olarak gösterilir. Malzeme değeri ve Net kazanç
+sayısal olarak korunur, “Bilgi amaçlı; tekrar kesilmez.” notu açıktır. Tarihî teklif
+ve maliyet bilinmiyorsa kısa bilinmiyor bilgisi kalır; ücret veya net icat edilmez.
+
+Son testler:328 bölüm/hedef/fiş,56 kesirli maliyet/net,43 tarihî ödeme,
+525 sonuç yerleşimi,85 gerçek sipariş ve37 genel kontrol geçti.
+Son test kanıtları `docs/testing/mobile-density/receipt-simple/` içindedir.
+İlk genel koşudaki eksik/eskimiş çeviri anahtarları düzeltildi; başarısız koşu
+başarı sayılmadı. Otomatik test manuel veya fiziksel telefon kabulü değildir.
+
+Yeni pencere “#44 Bölüm ve Fiş”, ayrı kayıt
+`/tmp/little-laundry-receipt-review/progress.json`. İlk açılışta önceki görsel
+incelemenin kaydı varsa yalnız bir kopyası alınır; eski canlı kayıt değiştirilmez.
+Issue/PR açık kalır, kullanıcı onayı ve fiziksel cihaz kabulü beklenir; merge yok.
+
 ## İkinci oyuncu geri bildirimi — görselleştirme
 
 Kullanıcı ilk sadeleştirmeyi yeterli bulmadı; kabul verilmiş sayılmaz.

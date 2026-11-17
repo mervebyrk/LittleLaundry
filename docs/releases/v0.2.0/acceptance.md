@@ -59,3 +59,12 @@ kontrol geçti. Kanıt `docs/testing/mobile-density/visual/`. Yeni görünümün
 kullanıcı kabulü, tüm ürünlerde büyük metin ve fiziksel cihaz kontrolü açık;
 release'e birleşim yapılmadı. Önceki6 bölüm1592 sonucu son görsel turda
 tekrar koşulmuş sayılmaz.
+
+## #44 bölüm içeriği ve kısa fiş devamı
+
+Kod `d17fdd3`: yeni bölüm önizlemesinde “Bu bölümde açılanlar”; fişte kısa
+satırlar, en üstte gerçek ödeme, yalnız varsa kesinti ve kısa bilgilendirme.
+Gerçek testler328 hedef/fiş/başlık,56 maliyet/net,43 eski ödeme,525 sonuç,
+85 gerçek sipariş ve37 genel kontrol geçti. Kanıt
+`docs/testing/mobile-density/receipt-simple/`. Kullanıcı görsel kabulü/fiziksel
+cihaz ve onaylı release birleşimi hâlâ açık; otomatik merge yapılmadı.
