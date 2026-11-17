@@ -218,7 +218,7 @@ func _run() -> void:
 	require(contains_text(main, "Yeni bölüm açıldı!"), "Rendered receipt announces chapter unlock")
 	await capture("03-chapter-unlocked")
 	var wallet: int = main.game.coins
-	await click("Fiş ayrıntıları")
+	await press(main.find_child("ReceiptEconomy",true,false))
 	require(is_equal_approx(main.game.order_economy_receipt().cost,30.0/4+20.0/6),"Real UI consumption retains exact fractional cost")
 	require(contains_text(main,"10,83 altın") and contains_text(main,"19,17 altın"),"Optional receipt shows rounded cost and net only at display")
 	require(main.game.coins == wallet,"Opening earnings details never charges the wallet")

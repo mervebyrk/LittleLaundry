@@ -3,10 +3,43 @@
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/44
 PR: https://github.com/mervebyrk/LittleLaundry/pull/45
 Branch: `issue/44-mobile-information-density`; hedef `release/v0.2.0`.
-Kod/test commit: `78c5c24`.
+Son görsel kod: `a00e70f`; ilk sadeleştirme kodu: `78c5c24`.
 Taban `8df9aff`, açık PR #43 ve önceki PR zincirine bağımlı. Release'e alınmadı.
 
-## Son davranış
+## İkinci oyuncu geri bildirimi — görselleştirme
+
+Kullanıcı ilk sadeleştirmeyi yeterli bulmadı; kabul verilmiş sayılmaz.
+Aynı #44 / PR #45 üzerinden devam edildi, yeni issue veya release birleşimi yok.
+
+- Kazanç artık mevcut altın simgesi ve gerçek +sayı ile; tam birim erişilebilir adında.
+- Yinelenen teslim hedefi satırı fişe taşındı. Normal sonuçta gerçek bölüm sayacı
+  ve dolan çubuk; açılışta bölüm adı ve en fazla üç içerik görseli kalır.
+- Fiş küçük52×44 yardımcı giriş olarak başlıkta; dock'ta tek büyük Devam kalır.
+- Ürün bilgisi44×44 “i” girişidir. Paket düğmesi şişe/doz ve altın/fiyatla çizilir;
+  tam miktar/fiyat erişilebilir adında da vardır. İpek/yün uyarısı metinle korunur.
+- Ayrıntılardaki yinelenen Tüm ürünler/Bütün bölümler düğmeleri kaldırıldı;
+  üst geri oku aynı gerçek hedefe döner. Gereksiz ürün açıklama şeridi kaldırıldı.
+- Kırpılan dolap başlığı Ürünler olarak kısaltıldı. Yeni raster varlık veya tema
+  üretilmedi; mevcut çizilen ikonlar ve renkler kullanıldı.
+- Yeni inceleme penceresi “#44 Görsel İnceleme”, ayrı geçici kayıt
+  `/tmp/little-laundry-visual-review/progress.json`; önceki inceleme kaydı korunur.
+
+Aşağıdaki ilk tur sonuçları tarihsel kanıttır; son görsel tur ayrıca
+`docs/testing/mobile-density/visual/` içinde izlenir. İlk tam sipariş otomasyonu
+eski fiş metnini aradığı için başarısız oldu; sabit düğme kimliği üzerinden
+aynı gerçek pointer girişiyle tekrar çalıştırıldı. Altı bölüm testinin altın
+beklentisi de simge+sayı sunumuna güncellendi; son görsel turda bu uzun test
+tekrar çalıştırılmadı, önceki1592 sonucu güncel tur sonucu diye sunulmaz.
+
+Son görsel tur:128 ürün/kilit,304 gerçek ödeme/hedef/fiş/ilerleme çubuğu,
+130 harita,525 sonuç ekranı ve97 baştan sona sipariş kontrolü geçti.
+37 genel kontrol de geçti. Yeni mekanik/model kuralı değiştirilmedi; önceki
+17 model sonucu bu tur yeniden koşulmuş gibi sayılmaz. Ürün matrisi Gliserin
+fixture'ıdır; gerçek telefon, tüm ürünlerde büyük metin ve kullanıcı görsel kabulü
+halen tamamlanmış sayılmaz. Ekran görüntüleri ve başarısız ilk otomasyon ayrı
+saklandı; otomatik testler manuel kabul değildir.
+
+## İlk tur davranışı ve tarihsel kanıt
 
 - Sonuçta büyük gerçek kazanç, kısa gerçek hedef sayısı ve bölüm bilgisi kalır.
   Ödemenin eklendiğini tekrarlayan açıklama kaldırıldı; hedef isimleri ve tam

@@ -48,3 +48,14 @@ Kullanıcının yeni ekranları tekrar oynayarak kabul etmesi ve fiziksel telefo
 kontrolü bekler. Release/main birleşimi yapılmadı.
 
 #44 geliştirme/otomatik sonuçları:128 ürün/kilit,56 öğretim,86 ilk sipariş,256 hedef,130 harita,80 alım,525 sonuç;17 model ve37 genel kontrol geçti. Kod `78c5c24`; kullanıcı/telefon kabulü hâlâ bekler.
+
+## #44 ikinci geri bildirim — görsel sadeleştirme
+
+Kullanıcı ilk görünümü hâlâ metinli buldu; onay verilmedi. Aynı PR #45'te
+altın/alış simgeleri, gerçek bölüm ilerleme çubuğu, küçük Fiş/i girişleri ve
+tek geri oku uygulandı. Kod `a00e70f`; son gerçek testler128 ürün/kilit,
+304 ödeme/hedef/fiş/çubuk,130 harita,525 sonuç,97 gerçek sipariş ve37 genel
+kontrol geçti. Kanıt `docs/testing/mobile-density/visual/`. Yeni görünümün
+kullanıcı kabulü, tüm ürünlerde büyük metin ve fiziksel cihaz kontrolü açık;
+release'e birleşim yapılmadı. Önceki6 bölüm1592 sonucu son görsel turda
+tekrar koşulmuş sayılmaz.
