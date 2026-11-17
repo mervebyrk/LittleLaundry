@@ -254,7 +254,7 @@ const MESSAGES := {
 	"Bir ürün seç": "Pick a product",
 	"Uygula · 1 doz": "Apply · 1 dose",
 	"BİTTİ": "OUT",
-	"%d doz": "%d left",
+	"%d doz": "%d doses",
 	"%s al · %d altın": "Buy %s · %d gold",
 	"Leke çıktı!": "Stain removed!",
 	"Şimdi kıyafeti yıkamaya hazırlayalım.": "Now let's get the garment ready to wash.",

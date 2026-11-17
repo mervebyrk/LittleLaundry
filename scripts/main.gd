@@ -626,7 +626,7 @@ func _render() -> void:
 	chapter_button.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
 	var progress: Dictionary = game.chapter_summary(settings.language)
 	chapter_button.text = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
-	title_label.visible = active_view != "game" or game.phase == GameState.PHASE_DELIVERY
+	title_label.visible = (active_view != "game" or game.phase == GameState.PHASE_DELIVERY) and not (active_view == "closet" and not selected_closet_product.is_empty())
 	chapter_button.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
 	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
 	feedback_panel.visible = active_view != "home" and not (active_view == "game" and game.phase == GameState.PHASE_DELIVERY) and Time.get_ticks_msec() < feedback_until
@@ -2316,6 +2316,7 @@ func _render_product_detail(product_id: String) -> void:
 	card.add_child(stack)
 	var heading := HBoxContainer.new()
 	var title := _wrapping_label(tr(product.name),20,INK)
+	title.name = "ProductTitle_" + product_id
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 	var info := _button("i", CARD)
@@ -2327,7 +2328,9 @@ func _render_product_detail(product_id: String) -> void:
 	stack.add_child(heading)
 	stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 13, RED if stock <= 0 else GREEN, true))
 	if product_id in StainCatalog.HARSH_PRODUCTS:
-		stack.add_child(_wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED))
+		var warning := _wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED)
+		warning.name = "ProductWarning_" + product_id
+		stack.add_child(warning)
 	var buy := _button("", APPLY_GREEN, Color.WHITE)
 	buy.accessibility_name = tr("%d doz al · %d altın") % [product.doses, product.price]
 	var price := HBoxContainer.new()
