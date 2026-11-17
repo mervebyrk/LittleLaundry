@@ -68,3 +68,15 @@ Gerçek testler328 hedef/fiş/başlık,56 maliyet/net,43 eski ödeme,525 sonuç,
 85 gerçek sipariş ve37 genel kontrol geçti. Kanıt
 `docs/testing/mobile-density/receipt-simple/`. Kullanıcı görsel kabulü/fiziksel
 cihaz ve onaylı release birleşimi hâlâ açık; otomatik merge yapılmadı.
+
+## #44 tüm ürün ayrıntılarında büyük yazı
+
+Kod/test `bf5d672`:10 gerçek açılmış ürün ×4 boyut ×TR/EN=80 durum;
+yüzde35 artırılmış fontla1057 kontrol/0 hata. TR normal/EN azaltılmış hareket
+kombinasyonlarıdır. Malzeme uyarısı, isim/fiyat görünürlüğü, ücretsiz bilgi,
+tek paket alımı/eski olay, sıfır altın ve dolu raf test edildi. Görsel incelemede
+yakalanan “4 left” birimi “4 doses” oldu; kırpılan ikinci başlık kaldırıldı.
+37 genel kontrol de geçti. Kanıt `docs/testing/mobile-density/all-products/`.
+Bu ürün ayrıntısı kabulüdür; gerçek cihaz/OS yazı ölçeği ve bütün uygulama
+accessibility denetimi değildir. Telefon hedefi soruldu; kullanıcı yanıtı beklenir.
+Birleşim sırası `pre-merge-review.md` içinde; release'e birleşim hâlâ yapılmadı.

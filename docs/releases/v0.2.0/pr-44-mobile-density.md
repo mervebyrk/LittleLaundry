@@ -6,6 +6,35 @@ Branch: `issue/44-mobile-information-density`; hedef `release/v0.2.0`.
 Son görsel kod: `a00e70f`; ilk sadeleştirme kodu: `78c5c24`.
 Taban `8df9aff`, açık PR #43 ve önceki PR zincirine bağımlı. Release'e alınmadı.
 
+## Tüm ürünlerde büyük metin — son kabul devamı
+
+Kod/test `bf5d672`:1057 kontrol/0 hata,80 ürün durumu ve37 genel kontrol geçti.
+
+Bu tur bütün10 ürünün ayrıntı ekranını,4 boyut ×TR/EN ve yüzde35 artırılan
+test fontlarıyla kontrol eder. TR normal, EN azaltılmış hareketle çalışır;
+bu tam dil×hareket faktöriyel matrisi veya gerçek cihaz yazı ölçeği testi değildir.
+Açılmış içerik hakları gerçekten kazanılmış son bölüm kaydından yüklenir;
+alım sınırları için stok/bakiye fixture olarak ayarlanır, haklar debug ile açılmaz.
+
+Başlık, gerçek paket miktarı/fiyatı, alkol/limonun ipek-yün uyarısı, bilgi aç/kapa,
+native satın alma, eski alım olayı, sıfır altın ve dolu raf kontrol edilir.
+İlk897 kontrol geçmesine rağmen ekran görüntüsü incelemesi İngilizce “4 left”
+birimini ve büyük fontta yinelenen üst başlığın kırpılmasını yakaladı. Çeviri
+“4 doses” olarak düzeltildi; ürün kartının başlığı korunup üstteki tekrar gizlendi.
+Son teste bu iki görünür sonuç da eklendi. İlk yeni birim testi, yardımcı işlevin
+tam eşleşme yaptığını atlayıp yalnız “doz” alt metnini aradığı için hatalıydı;
+“4 doz / 4 doses” tam görünür miktarla düzeltildi. Bu ilk hata başarı sayılmaz.
+
+Kanıt `docs/testing/mobile-density/all-products/`. Ekonomik kural ve kayıt şeması
+değişmedi; otomatik macOS render/girdi testi fiziksel telefon testi değildir.
+
+Ayrıca21 açık PR'ın hedefi,20 sıralı commit bağımlılığı ve22 yerel iş/release/fix
+ref'inin tracking durumu kontrol edildi. Birleşim yapılmadı;
+[pre-merge-review.md](pre-merge-review.md) denetim anındaki sıra ve kalan kapıları içerir.
+Gerçek telefon hedefi için Android/iOS sorusu gönderildi, yanıt bekleniyor.
+Son pencere “#44 Ürün Kontrolü”, ayrı kayıt `/tmp/little-laundry-product-review/progress.json`;
+ilk açılışta önceki bölüm/fiş incelemesi yalnız kopyalanır, canlı kayıt değiştirilmez.
+
 ## Bölüm içeriği ve sade fiş — son kullanıcı geri bildirimi
 
 Kod `d17fdd3`, aynı #44/PR #45. Yeni bölüm görsellerinin üzerine “Bu bölümde

@@ -199,3 +199,5 @@ Son #19 dilimi: hedef256, eski kayıtlı iş80, sonuç525, ilk sipariş86 kontro
 #18 dokunma ve kesintiden devam otomatik kabulü: [PR paketi](pr-18-tap-resume.md). Kullanıcı incelemesi için [oynama rehberi](review-guide.md); release birleşimi henüz yapılmadı.
 
 #44 kullanıcı incelemesi sonrası mobil metin yoğunluğu düzeltmesi: [paket](pr-44-mobile-density.md). Kullanıcı yeniden kabulü ve fiziksel cihaz doğrulaması bekler; release birleşimi öncesi sıradadır.
+
+Birleşim öncesi sıra/cihaz kapıları: [pre-merge-review.md](pre-merge-review.md). Bu liste merge veya kullanıcı onayı değildir.

@@ -1,0 +1,671 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Earned final chapter checkpoint is available
+PASS: Load genuinely earned final content rights
+PASS: Checkpoint completed all released chapters
+PASS: All current catalog products are genuinely unlocked
+PASS: Large product name fits visible content: glycerin
+PASS: Large package price fits above navigation: glycerin
+PASS: Large product name is not vertically clipped: glycerin
+PASS: Package amount and gold price remain explicit: glycerin
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: glycerin
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase and stale event grant only one displayed pack: glycerin
+PASS: Buying never changes completed chapter rights: glycerin
+PASS: Large product name fits visible content: liquid_soap
+PASS: Large package price fits above navigation: liquid_soap
+PASS: Large product name is not vertically clipped: liquid_soap
+PASS: Package amount and gold price remain explicit: liquid_soap
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_liquid_soap
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: liquid_soap
+PASS: Visible pointer target: ClosetBuy_liquid_soap
+PASS: Native purchase and stale event grant only one displayed pack: liquid_soap
+PASS: Buying never changes completed chapter rights: liquid_soap
+PASS: Large product name fits visible content: talc
+PASS: Large package price fits above navigation: talc
+PASS: Large product name is not vertically clipped: talc
+PASS: Package amount and gold price remain explicit: talc
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_talc
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: talc
+PASS: Visible pointer target: ClosetBuy_talc
+PASS: Native purchase and stale event grant only one displayed pack: talc
+PASS: Buying never changes completed chapter rights: talc
+PASS: Large product name fits visible content: salt
+PASS: Large package price fits above navigation: salt
+PASS: Large product name is not vertically clipped: salt
+PASS: Package amount and gold price remain explicit: salt
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_salt
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: salt
+PASS: Visible pointer target: ClosetBuy_salt
+PASS: Native purchase and stale event grant only one displayed pack: salt
+PASS: Buying never changes completed chapter rights: salt
+PASS: Large product name fits visible content: oxygen_bleach
+PASS: Large package price fits above navigation: oxygen_bleach
+PASS: Large product name is not vertically clipped: oxygen_bleach
+PASS: Package amount and gold price remain explicit: oxygen_bleach
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_oxygen_bleach
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: oxygen_bleach
+PASS: Visible pointer target: ClosetBuy_oxygen_bleach
+PASS: Native purchase and stale event grant only one displayed pack: oxygen_bleach
+PASS: Buying never changes completed chapter rights: oxygen_bleach
+PASS: Large product name fits visible content: alcohol
+PASS: Large package price fits above navigation: alcohol
+PASS: Large product name is not vertically clipped: alcohol
+PASS: Package amount and gold price remain explicit: alcohol
+PASS: Fabric harm warning remains visible with large text: alcohol
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_alcohol
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: alcohol
+PASS: Visible pointer target: ClosetBuy_alcohol
+PASS: Native purchase and stale event grant only one displayed pack: alcohol
+PASS: Buying never changes completed chapter rights: alcohol
+PASS: Rendered viewport: tr-large-alcohol
+PASS: Screenshot saved: tr-large-alcohol
+PASS: Large product name fits visible content: gall_soap
+PASS: Large package price fits above navigation: gall_soap
+PASS: Large product name is not vertically clipped: gall_soap
+PASS: Package amount and gold price remain explicit: gall_soap
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_gall_soap
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: gall_soap
+PASS: Visible pointer target: ClosetBuy_gall_soap
+PASS: Native purchase and stale event grant only one displayed pack: gall_soap
+PASS: Buying never changes completed chapter rights: gall_soap
+PASS: Rendered viewport: tr-large-gall_soap
+PASS: Screenshot saved: tr-large-gall_soap
+PASS: Large product name fits visible content: baking_soda
+PASS: Large package price fits above navigation: baking_soda
+PASS: Large product name is not vertically clipped: baking_soda
+PASS: Package amount and gold price remain explicit: baking_soda
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_baking_soda
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: baking_soda
+PASS: Visible pointer target: ClosetBuy_baking_soda
+PASS: Native purchase and stale event grant only one displayed pack: baking_soda
+PASS: Buying never changes completed chapter rights: baking_soda
+PASS: Large product name fits visible content: vinegar
+PASS: Large package price fits above navigation: vinegar
+PASS: Large product name is not vertically clipped: vinegar
+PASS: Package amount and gold price remain explicit: vinegar
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_vinegar
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: vinegar
+PASS: Visible pointer target: ClosetBuy_vinegar
+PASS: Native purchase and stale event grant only one displayed pack: vinegar
+PASS: Buying never changes completed chapter rights: vinegar
+PASS: Large product name fits visible content: lemon
+PASS: Large package price fits above navigation: lemon
+PASS: Large product name is not vertically clipped: lemon
+PASS: Package amount and gold price remain explicit: lemon
+PASS: Fabric harm warning remains visible with large text: lemon
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_lemon
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: lemon
+PASS: Visible pointer target: ClosetBuy_lemon
+PASS: Native purchase and stale event grant only one displayed pack: lemon
+PASS: Buying never changes completed chapter rights: lemon
+PASS: Zero gold disables large-text purchase
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Disabled native purchase cannot charge or grant a pack
+PASS: Full shelf disables large-text purchase
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Full shelf native tap never charges gold
+PASS: Load genuinely earned final content rights
+PASS: Checkpoint completed all released chapters
+PASS: All current catalog products are genuinely unlocked
+PASS: Large product name fits visible content: glycerin
+PASS: Large package price fits above navigation: glycerin
+PASS: Large product name is not vertically clipped: glycerin
+PASS: Package amount and gold price remain explicit: glycerin
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: glycerin
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase and stale event grant only one displayed pack: glycerin
+PASS: Buying never changes completed chapter rights: glycerin
+PASS: Large product name fits visible content: liquid_soap
+PASS: Large package price fits above navigation: liquid_soap
+PASS: Large product name is not vertically clipped: liquid_soap
+PASS: Package amount and gold price remain explicit: liquid_soap
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_liquid_soap
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: liquid_soap
+PASS: Visible pointer target: ClosetBuy_liquid_soap
+PASS: Native purchase and stale event grant only one displayed pack: liquid_soap
+PASS: Buying never changes completed chapter rights: liquid_soap
+PASS: Large product name fits visible content: talc
+PASS: Large package price fits above navigation: talc
+PASS: Large product name is not vertically clipped: talc
+PASS: Package amount and gold price remain explicit: talc
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_talc
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: talc
+PASS: Visible pointer target: ClosetBuy_talc
+PASS: Native purchase and stale event grant only one displayed pack: talc
+PASS: Buying never changes completed chapter rights: talc
+PASS: Large product name fits visible content: salt
+PASS: Large package price fits above navigation: salt
+PASS: Large product name is not vertically clipped: salt
+PASS: Package amount and gold price remain explicit: salt
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_salt
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: salt
+PASS: Visible pointer target: ClosetBuy_salt
+PASS: Native purchase and stale event grant only one displayed pack: salt
+PASS: Buying never changes completed chapter rights: salt
+PASS: Large product name fits visible content: oxygen_bleach
+PASS: Large package price fits above navigation: oxygen_bleach
+PASS: Large product name is not vertically clipped: oxygen_bleach
+PASS: Package amount and gold price remain explicit: oxygen_bleach
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_oxygen_bleach
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: oxygen_bleach
+PASS: Visible pointer target: ClosetBuy_oxygen_bleach
+PASS: Native purchase and stale event grant only one displayed pack: oxygen_bleach
+PASS: Buying never changes completed chapter rights: oxygen_bleach
+PASS: Large product name fits visible content: alcohol
+PASS: Large package price fits above navigation: alcohol
+PASS: Large product name is not vertically clipped: alcohol
+PASS: Package amount and gold price remain explicit: alcohol
+PASS: Fabric harm warning remains visible with large text: alcohol
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_alcohol
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: alcohol
+PASS: Visible pointer target: ClosetBuy_alcohol
+PASS: Native purchase and stale event grant only one displayed pack: alcohol
+PASS: Buying never changes completed chapter rights: alcohol
+PASS: Rendered viewport: en-large-alcohol
+PASS: Screenshot saved: en-large-alcohol
+PASS: Large product name fits visible content: gall_soap
+PASS: Large package price fits above navigation: gall_soap
+PASS: Large product name is not vertically clipped: gall_soap
+PASS: Package amount and gold price remain explicit: gall_soap
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_gall_soap
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: gall_soap
+PASS: Visible pointer target: ClosetBuy_gall_soap
+PASS: Native purchase and stale event grant only one displayed pack: gall_soap
+PASS: Buying never changes completed chapter rights: gall_soap
+PASS: Rendered viewport: en-large-gall_soap
+PASS: Screenshot saved: en-large-gall_soap
+PASS: Large product name fits visible content: baking_soda
+PASS: Large package price fits above navigation: baking_soda
+PASS: Large product name is not vertically clipped: baking_soda
+PASS: Package amount and gold price remain explicit: baking_soda
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_baking_soda
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: baking_soda
+PASS: Visible pointer target: ClosetBuy_baking_soda
+PASS: Native purchase and stale event grant only one displayed pack: baking_soda
+PASS: Buying never changes completed chapter rights: baking_soda
+PASS: Large product name fits visible content: vinegar
+PASS: Large package price fits above navigation: vinegar
+PASS: Large product name is not vertically clipped: vinegar
+PASS: Package amount and gold price remain explicit: vinegar
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_vinegar
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: vinegar
+PASS: Visible pointer target: ClosetBuy_vinegar
+PASS: Native purchase and stale event grant only one displayed pack: vinegar
+PASS: Buying never changes completed chapter rights: vinegar
+PASS: Large product name fits visible content: lemon
+PASS: Large package price fits above navigation: lemon
+PASS: Large product name is not vertically clipped: lemon
+PASS: Package amount and gold price remain explicit: lemon
+PASS: Fabric harm warning remains visible with large text: lemon
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_lemon
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: lemon
+PASS: Visible pointer target: ClosetBuy_lemon
+PASS: Native purchase and stale event grant only one displayed pack: lemon
+PASS: Buying never changes completed chapter rights: lemon
+PASS: Zero gold disables large-text purchase
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Disabled native purchase cannot charge or grant a pack
+PASS: Full shelf disables large-text purchase
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Full shelf native tap never charges gold
+PASS: Load genuinely earned final content rights
+PASS: Checkpoint completed all released chapters
+PASS: All current catalog products are genuinely unlocked
+PASS: Large product name fits visible content: glycerin
+PASS: Large package price fits above navigation: glycerin
+PASS: Large product name is not vertically clipped: glycerin
+PASS: Package amount and gold price remain explicit: glycerin
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: glycerin
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase and stale event grant only one displayed pack: glycerin
+PASS: Buying never changes completed chapter rights: glycerin
+PASS: Large product name fits visible content: liquid_soap
+PASS: Large package price fits above navigation: liquid_soap
+PASS: Large product name is not vertically clipped: liquid_soap
+PASS: Package amount and gold price remain explicit: liquid_soap
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_liquid_soap
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: liquid_soap
+PASS: Visible pointer target: ClosetBuy_liquid_soap
+PASS: Native purchase and stale event grant only one displayed pack: liquid_soap
+PASS: Buying never changes completed chapter rights: liquid_soap
+PASS: Large product name fits visible content: talc
+PASS: Large package price fits above navigation: talc
+PASS: Large product name is not vertically clipped: talc
+PASS: Package amount and gold price remain explicit: talc
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_talc
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: talc
+PASS: Visible pointer target: ClosetBuy_talc
+PASS: Native purchase and stale event grant only one displayed pack: talc
+PASS: Buying never changes completed chapter rights: talc
+PASS: Large product name fits visible content: salt
+PASS: Large package price fits above navigation: salt
+PASS: Large product name is not vertically clipped: salt
+PASS: Package amount and gold price remain explicit: salt
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_salt
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: salt
+PASS: Visible pointer target: ClosetBuy_salt
+PASS: Native purchase and stale event grant only one displayed pack: salt
+PASS: Buying never changes completed chapter rights: salt
+PASS: Large product name fits visible content: oxygen_bleach
+PASS: Large package price fits above navigation: oxygen_bleach
+PASS: Large product name is not vertically clipped: oxygen_bleach
+PASS: Package amount and gold price remain explicit: oxygen_bleach
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_oxygen_bleach
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: oxygen_bleach
+PASS: Visible pointer target: ClosetBuy_oxygen_bleach
+PASS: Native purchase and stale event grant only one displayed pack: oxygen_bleach
+PASS: Buying never changes completed chapter rights: oxygen_bleach
+PASS: Large product name fits visible content: alcohol
+PASS: Large package price fits above navigation: alcohol
+PASS: Large product name is not vertically clipped: alcohol
+PASS: Package amount and gold price remain explicit: alcohol
+PASS: Fabric harm warning remains visible with large text: alcohol
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_alcohol
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: alcohol
+PASS: Visible pointer target: ClosetBuy_alcohol
+PASS: Native purchase and stale event grant only one displayed pack: alcohol
+PASS: Buying never changes completed chapter rights: alcohol
+PASS: Large product name fits visible content: gall_soap
+PASS: Large package price fits above navigation: gall_soap
+PASS: Large product name is not vertically clipped: gall_soap
+PASS: Package amount and gold price remain explicit: gall_soap
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_gall_soap
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: gall_soap
+PASS: Visible pointer target: ClosetBuy_gall_soap
+PASS: Native purchase and stale event grant only one displayed pack: gall_soap
+PASS: Buying never changes completed chapter rights: gall_soap
+PASS: Large product name fits visible content: baking_soda
+PASS: Large package price fits above navigation: baking_soda
+PASS: Large product name is not vertically clipped: baking_soda
+PASS: Package amount and gold price remain explicit: baking_soda
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_baking_soda
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: baking_soda
+PASS: Visible pointer target: ClosetBuy_baking_soda
+PASS: Native purchase and stale event grant only one displayed pack: baking_soda
+PASS: Buying never changes completed chapter rights: baking_soda
+PASS: Large product name fits visible content: vinegar
+PASS: Large package price fits above navigation: vinegar
+PASS: Large product name is not vertically clipped: vinegar
+PASS: Package amount and gold price remain explicit: vinegar
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_vinegar
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: vinegar
+PASS: Visible pointer target: ClosetBuy_vinegar
+PASS: Native purchase and stale event grant only one displayed pack: vinegar
+PASS: Buying never changes completed chapter rights: vinegar
+PASS: Large product name fits visible content: lemon
+PASS: Large package price fits above navigation: lemon
+PASS: Large product name is not vertically clipped: lemon
+PASS: Package amount and gold price remain explicit: lemon
+PASS: Fabric harm warning remains visible with large text: lemon
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_lemon
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: lemon
+PASS: Visible pointer target: ClosetBuy_lemon
+PASS: Native purchase and stale event grant only one displayed pack: lemon
+PASS: Buying never changes completed chapter rights: lemon
+PASS: Zero gold disables large-text purchase
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Disabled native purchase cannot charge or grant a pack
+PASS: Full shelf disables large-text purchase
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Full shelf native tap never charges gold
+PASS: Load genuinely earned final content rights
+PASS: Checkpoint completed all released chapters
+PASS: All current catalog products are genuinely unlocked
+PASS: Large product name fits visible content: glycerin
+PASS: Large package price fits above navigation: glycerin
+PASS: Large product name is not vertically clipped: glycerin
+PASS: Package amount and gold price remain explicit: glycerin
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: glycerin
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase and stale event grant only one displayed pack: glycerin
+PASS: Buying never changes completed chapter rights: glycerin
+PASS: Large product name fits visible content: liquid_soap
+PASS: Large package price fits above navigation: liquid_soap
+PASS: Large product name is not vertically clipped: liquid_soap
+PASS: Package amount and gold price remain explicit: liquid_soap
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_liquid_soap
+PASS: Visible pointer target: ProductInfoClose
+PASS: Product help never changes progress or stock: liquid_soap
+PASS: Visible pointer target: ClosetBuy_liquid_soap
+PASS: Native purchase and stale event grant only one displayed pack: liquid_soap
+PASS: Buying never changes completed chapter rights: liquid_soap
+PASS: Large product name fits visible content: talc
+PASS: Large package price fits above navigation: talc
+PASS: Large product name is not vertically clipped: talc
+PASS: Package amount and gold price remain explicit: talc
+PASS: Product detail has one readable product heading
+ERROR: Visible package quantity names doses, not remaining stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_all_products_large_ui.gd:53)
+       [2] show_product (res://tools/test_all_products_large_ui.gd:13)
+       [3] enlarge (res://tools/test_all_products_large_ui.gd:9)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_talc
+PASS: Visible pointer target: ProductInfoClose
