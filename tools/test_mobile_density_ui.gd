@@ -15,7 +15,7 @@ func _run() -> void:
 			main._select_closet_product("glycerin")
 			await wait_ui()
 			var buy: Button = named("ClosetBuy_glycerin")
-			require(buy != null and buy.text.contains("4") and buy.text.contains("30"),"Purchase shows actual quantity and gold price")
+			require(buy != null and buy.accessibility_name.contains("4") and buy.accessibility_name.contains("30"),"Purchase shows actual quantity and gold price")
 			require(Rect2(Vector2.ZERO,Vector2(extent)).grow(1).encloses(buy.get_global_rect()),"Package price and purchase fit without scrolling")
 			var before: Dictionary = Save.to_dictionary(main.game)
 			await tap("ProductInfo_glycerin")

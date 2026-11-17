@@ -4,10 +4,9 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Fiş": "Receipt",
 	"Yetersiz altın": "Not enough gold",
 	"İzle, sonra sen dene.": "Watch, then try.",
-	"%d hedef ilerledi": "%d goals advanced",
-	"0 altın": "0 gold",
 	"Serbest oyun": "Free play",
 	"%d doz al · %d altın": "Buy %d doses · %d gold",
 	"Ürün bilgisi": "Product info",
@@ -135,7 +134,6 @@ const MESSAGES := {
 	"Açık içeriklerle tekrar sipariş yapabilirsin.": "You can keep taking orders with unlocked content.",
 	"Bu bölümün içerikleri": "Content in this chapter",
 	"Bölüm bilgisi okunamadı.": "Chapter information could not be loaded.",
-	"Bütün bölümler": "All chapters",
 	"Bu bölümde zorunlu hedef yok.": "This chapter has no required objectives.",
 	"Tarifi göster": "View recipe",
 	"Kalan": "Remaining",
@@ -190,7 +188,6 @@ const MESSAGES := {
 	"Bakım kartını aç": "Open care card",
 	"Tüm lekeler": "All stains",
 	"İncele": "View",
-	"Tüm ürünler": "All products",
 	"Çamaşırhanen": "Your little laundry",
 	"Biraz özen, biraz huzur.": "A little care. A little calm.",
 	"İlk sepetin hazır": "Your first basket is ready",
@@ -290,7 +287,6 @@ const MESSAGES := {
 	"Eline sağlık!": "Well done!",
 	"Yeni sipariş": "New order",
 	"Ücretsiz can: ": "Free life in: ",
-	"Biten ürününü seç, rafını tamamla.": "Pick a product that ran out and restock its shelf.",
 	"%d / %d doz": "%d / %d doses",
 	"Al · %d altın": "Buy · %d gold",
 	"Altınınla çamaşırhanende yeni alanlar aç.": "Use your gold to open new spaces in your laundry.",
@@ -339,7 +335,6 @@ const MESSAGES := {
 	"Kurut": "Dry",
 	"Katla": "Fold",
 	"Teslim": "Delivery",
-	"Temizlik Dolabı": "Cleaning Closet",
 	"Çamaşır Odası": "Laundry Room",
 	"Mağaza": "Store",
 	"Ayarlar": "Settings",

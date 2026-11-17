@@ -83,7 +83,7 @@ func _run() -> void:
 			require(delivery_deltas.get(job,-1) == g.last_payment,"Wallet increases by actual payment exactly at final fold")
 			var reward: Dictionary = g.order_reward_result()
 			require(not reward.is_empty() and int(reward.gross) == g.last_payment,"Frozen result equals the actual wallet payment")
-			require(named("DeliveryResultGold").text == main.tr("%d altın") % g.last_payment,"Visible result shows the exact gold actually paid")
+			require(named("DeliveryResultGold").text == "+%d" % g.last_payment,"Visible result shows the exact gold actually paid")
 			require(g.processed_transactions.is_empty() and g.product_ads_used == 0,"No ad, IAP or debug gold is needed")
 			await restart_from_disk("delivery-%02d" % orders)
 			await capture("delivery-%02d-chapter-%d" % [orders,after.index+1])

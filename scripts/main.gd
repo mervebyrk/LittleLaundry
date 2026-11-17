@@ -98,7 +98,7 @@ const PHASE_TITLES := {
 }
 const ChapterMapUi = preload("res://scripts/chapter_map_ui.gd")
 const NavigationUi = preload("res://scripts/navigation_ui.gd")
-const VIEW_TITLES := {"workshop":"Atölye","chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Temizlik Dolabı", "room": "Çamaşır Odası", "store": "Altın al", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
+const VIEW_TITLES := {"workshop":"Atölye","chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Ürünler", "room": "Çamaşır Odası", "store": "Altın al", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
 const NAV_ORDER: Array[String] = ["home", "workshop", "atlas", "game", "closet", "room", "store"]
 # Shell labels keep their Turkish source text; Godot's auto-translation swaps them live.
 const NAV_LABELS := {"workshop":"Atölye", "home": "İşler", "game": "Sipariş", "atlas": "Kitap", "closet": "Dolap", "room": "Oda", "store": "Altın al"}
@@ -617,6 +617,7 @@ func _render() -> void:
 	var portrait_home := active_view == "home" and get_viewport_rect().size.x <= get_viewport_rect().size.y
 	top_bar.move_child(hearts_pill, 0 if portrait_home else 3)
 	back_button.visible = active_view != "home"
+	back_button.name = "ChapterAll" if active_view == "chapters" and selected_chapter >= 0 else "NavigationBack"
 	back_button.tooltip_text = tr("Çamaşırhaneye dön")
 	settings_button.visible = active_view in NavigationUi.ROOTS or active_view in ["closet","room","store"]
 	dev_button.visible = dev_tools_enabled and active_view not in ["home", "dev"] and not settings.dev_button_hidden
@@ -2253,7 +2254,6 @@ func _open_recipe_help(stain: Dictionary) -> void:
 	modal_stack.add_child(close)
 
 func _render_closet() -> void:
-	_lead(tr("Biten ürününü seç, rafını tamamla."))
 	if not selected_closet_product.is_empty() and _unlocked_product_ids().has(selected_closet_product):
 		_render_product_detail(selected_closet_product)
 		return
@@ -2295,9 +2295,6 @@ func _render_product_detail(product_id: String) -> void:
 	var product: Dictionary = GameState.PRODUCTS[product_id]
 	var max_doses: int = game.shelf_capacity(product_id)
 	var stock: int = game.stock[product_id]
-	var back := _button(tr("Tüm ürünler"), CARD)
-	back.pressed.connect(_select_closet_product.bind(""))
-	content.add_child(back)
 	var detail_parent: Node = content
 	if get_viewport_rect().size.x > get_viewport_rect().size.y:
 		var row := HBoxContainer.new()
@@ -2317,19 +2314,34 @@ func _render_product_detail(product_id: String) -> void:
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 8)
 	card.add_child(stack)
-	stack.add_child(_small_label(tr(product.name), 20, INK, true))
+	var heading := HBoxContainer.new()
+	var title := _wrapping_label(tr(product.name),20,INK)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(title)
+	var info := _button("i", CARD)
+	info.custom_minimum_size = Vector2(44,44)
+	info.name = "ProductInfo_" + product_id
+	info.accessibility_name = tr("Ürün bilgisi")
+	info.pressed.connect(_open_product_information.bind(product_id, weakref(info)))
+	heading.add_child(info)
+	stack.add_child(heading)
 	stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 13, RED if stock <= 0 else GREEN, true))
 	if product_id in StainCatalog.HARSH_PRODUCTS:
 		stack.add_child(_wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED))
-	var buy := _button(tr("%d doz al · %d altın") % [product.doses, product.price], APPLY_GREEN, Color.WHITE)
+	var buy := _button("", APPLY_GREEN, Color.WHITE)
+	buy.accessibility_name = tr("%d doz al · %d altın") % [product.doses, product.price]
+	var price := HBoxContainer.new()
+	price.add_theme_constant_override("separation",8)
+	price.add_child(UiIcon.new("bottle",Color.WHITE,20))
+	price.add_child(_small_label(tr("%d doz") % product.doses,16,Color.WHITE,true))
+	price.add_child(UiIcon.new("coin",GOLD,20))
+	price.add_child(_small_label(str(product.price),16,Color.WHITE,true))
+	_ignore_mouse(price)
+	_center_child(buy,price)
 	buy.name = "ClosetBuy_" + product_id
 	buy.disabled = game.save_blocked or game.coins < product.price or stock + product.doses > max_doses or not game.product_unlocked(product_id)
 	buy.pressed.connect(_buy_product_from_ui.bind(product_id, game.order_job_id, weakref(buy)))
 	stack.add_child(buy)
-	var info := _button(tr("Ürün bilgisi"), CARD)
-	info.name = "ProductInfo_" + product_id
-	info.pressed.connect(_open_product_information.bind(product_id, weakref(info)))
-	stack.add_child(info)
 	if game.coins < product.price:
 		stack.add_child(_small_label(tr("Yetersiz altın"), 13, RED, false))
 	elif stock + product.doses > max_doses:

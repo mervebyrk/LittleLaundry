@@ -134,10 +134,6 @@ static func _detail(ui, index: int) -> void:
 	if progress.is_empty():
 		ui.content.add_child(ui._wrapping_label(ui.tr("Bölüm bilgisi okunamadı."), 15, ui.RED))
 		return
-	var back: Button = ui._button(ui.tr("Bütün bölümler"), ui.CARD)
-	back.name = "ChapterAll"
-	back.pressed.connect(ui._select_chapter.bind(-1))
-	ui.content.add_child(back)
 	_heading(ui, ui.content, progress)
 	if progress.state == "locked":
 		var previous: Dictionary = ui.game.ChapterProgression.CHAPTERS[index - 1]
