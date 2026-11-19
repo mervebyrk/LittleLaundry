@@ -96,10 +96,11 @@ const PHASE_TITLES := {
 	"delivery": "Teslim",
 }
 const ChapterMapUi = preload("res://scripts/chapter_map_ui.gd")
-const VIEW_TITLES := {"chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Temizlik Dolabı", "room": "Çamaşır Odası", "store": "Mağaza", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
-const NAV_ORDER: Array[String] = ["home", "game", "atlas", "closet", "room", "store"]
+const NavigationUi = preload("res://scripts/navigation_ui.gd")
+const VIEW_TITLES := {"workshop":"Atölye","chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Temizlik Dolabı", "room": "Çamaşır Odası", "store": "Altın al", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
+const NAV_ORDER: Array[String] = ["home", "workshop", "atlas", "game", "closet", "room", "store"]
 # Shell labels keep their Turkish source text; Godot's auto-translation swaps them live.
-const NAV_LABELS := {"home": "Ana", "game": "Sipariş", "atlas": "Kitap", "closet": "Dolap", "room": "Oda", "store": "Mağaza"}
+const NAV_LABELS := {"workshop":"Atölye", "home": "İşler", "game": "Sipariş", "atlas": "Kitap", "closet": "Dolap", "room": "Oda", "store": "Altın al"}
 const STORE_SECTIONS := [
 	["Altın", ["gold_250", "gold_700"]],
 	["Can ve paketler", ["lives_full", "starter_bundle"]],
@@ -189,6 +190,9 @@ var mock_ad_label: Label
 var mock_ad_claim: Button
 var pending_purchase := ""
 var store_focus_product := ""
+var settings_origin := "home"
+var book_origin := "home"
+var store_origin := "workshop"
 var chapter_button: Button
 var selected_chapter := -1
 var chapter_map_origin := "home"
@@ -375,7 +379,7 @@ func _build_shell() -> void:
 	for view_id in NAV_ORDER:
 		var nav_button := _button(NAV_LABELS[view_id], PAPER)
 		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nav_button.pressed.connect(_set_active_view.bind(view_id))
+		nav_button.pressed.connect(_navigate_tab.bind(view_id))
 		nav_row.add_child(nav_button)
 		nav_buttons[view_id] = nav_button
 	_build_dev_button()
@@ -595,7 +599,7 @@ func _render() -> void:
 	top_bar.move_child(hearts_pill, 0 if portrait_home else 3)
 	back_button.visible = active_view != "home"
 	back_button.tooltip_text = tr("Çamaşırhaneye dön")
-	settings_button.visible = active_view == "home"
+	settings_button.visible = active_view in NavigationUi.ROOTS or active_view in ["closet","room","store"]
 	dev_button.visible = dev_tools_enabled and active_view not in ["home", "dev"] and not settings.dev_button_hidden
 	if active_view != "dev":
 		dev_reset_armed = false
@@ -622,6 +626,8 @@ func _render() -> void:
 		match active_view:
 			"home":
 				_render_home()
+			"workshop":
+				NavigationUi.workshop(self)
 			"chapters":
 				ChapterMapUi.render(self)
 			"atlas":
@@ -669,65 +675,13 @@ func _clear(container: Node) -> void:
 		child.queue_free()
 
 func _render_nav() -> void:
-	var layout: Dictionary = Responsive.metrics(get_viewport_rect().size)
-	var compact: bool = layout.compact_height
-	var viewport_size := get_viewport_rect().size
-	var dense_phone := compact and not bool(layout.wide) and (viewport_size.x < 360.0 or viewport_size.y < 640.0)
-	var nav_height := 76 if dense_phone or (compact and layout.wide) else (100 if layout.tablet else 88)
-	var destination_art_size := 40 if dense_phone or (compact and layout.wide) else (60 if layout.tablet else 48)
-	var destination_art := {
-		"atlas": HOME_NAV_BOOK,
-		"closet": HOME_NAV_CABINET,
-		"room": HOME_NAV_ROOM,
-	}
-	for view_id in NAV_ORDER:
-		var button: Button = nav_buttons[view_id]
-		button.visible = view_id in ["atlas", "closet", "room"]
-		if not button.visible:
-			continue
-		_clear(button)
-		var unlocked := _view_unlocked(view_id)
-		button.disabled = not unlocked
-		button.text = ""
-		# Home destinations are illustrated cards in the approved concept, not a
-		# compressed tab bar. Short landscape phones keep the compact treatment.
-		button.custom_minimum_size = Vector2(0, nav_height)
-		button.tooltip_text = tr(VIEW_TITLES[view_id])
-		_style_button(button, PAPER, INK, Color("#d5c3d8"))
-		if active_view == "home":
-			_style_paper_button(button)
-		var stack := VBoxContainer.new()
-		stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		stack.offset_left = 4
-		stack.offset_right = -4
-		stack.offset_top = -4
-		stack.offset_bottom = -4
-		stack.alignment = BoxContainer.ALIGNMENT_CENTER
-		stack.add_theme_constant_override("separation", 3)
-		button.add_child(stack)
-		var icon_row := HBoxContainer.new()
-		icon_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		icon_row.add_theme_constant_override("separation", 3)
-		var thumbnail := TextureRect.new()
-		thumbnail.texture = destination_art[view_id]
-		thumbnail.custom_minimum_size = Vector2.ONE * destination_art_size
-		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		thumbnail.modulate = Color.WHITE if unlocked else Color(0.74, 0.69, 0.75, 0.78)
-		icon_row.add_child(thumbnail)
-		if not unlocked:
-			icon_row.add_child(UiIcon.new("lock", MUTED, 12 if compact else 14))
-		stack.add_child(icon_row)
-		stack.add_child(_small_label(tr({"atlas": "Leke kitabı", "closet": "Dolap", "room": "Oda"}[view_id]), 13 if compact else 15, INK, true))
-		var note: String = tr({"atlas": "Leke sırları", "closet": "Ürünler", "room": "Ekipman"}[view_id])
-		if not unlocked:
-			note = tr("Ücretsiz tarifler") if view_id == "atlas" else tr("%d sipariş sonra") % ((1 if view_id == "closet" else 2) - game.completed_orders)
-		# The approved cards contain one illustration and one name. Keep unlock
-		# detail available as a tooltip instead of shrinking it below the paper.
-		button.tooltip_text = "%s · %s" % [tr(VIEW_TITLES[view_id]), note]
-		_ignore_mouse(stack)
-	nav_row.visible = active_view == "home"
+	NavigationUi.render(self)
+
+func _navigate_tab(view_id: String) -> void:
+	if modal_overlay.visible: return
+	if view_id == "atlas": book_origin = "home"
+	if view_id in NavigationUi.ROOTS: store_focus_product = ""
+	_set_active_view(view_id)
 
 func _render_feedback() -> void:
 	var tone := feedback_tone if game.feedback == toned_feedback else "info"
@@ -754,6 +708,8 @@ func _set_active_view(view_id: String) -> void:
 	if view_id == active_view:
 		_queue_render()
 		return
+	if view_id == "settings": settings_origin = active_view
+	if view_id == "store" and store_focus_product.is_empty(): store_origin = "workshop"
 	view_transitioning = true
 	var fade_out := create_tween()
 	fade_out.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
@@ -780,11 +736,15 @@ func _navigate_back() -> void:
 		_select_book_stain("")
 	elif active_view == "atlas" and not selected_care_card.is_empty():
 		_select_care_card("")
-	else:
-		_set_active_view("home")
+	elif active_view == "settings": _set_active_view(settings_origin)
+	elif active_view == "atlas": _set_active_view(book_origin)
+	elif active_view == "store": _set_active_view(store_origin)
+	elif active_view in ["closet","room"]: _set_active_view("workshop")
+	else: _set_active_view("home")
 
 func _finish_view_swap(view_id: String) -> void:
 	active_view = view_id
+	feedback_until = 0
 	match view_id:
 		"home":
 			game.feedback = tr("Çamaşırhane hazır. Aktif siparişine istediğin zaman dönebilirsin.")
@@ -810,7 +770,7 @@ func _finish_view_swap(view_id: String) -> void:
 	fade_in.tween_callback(func() -> void: view_transitioning = false)
 
 func _view_unlocked(view_id: String) -> bool:
-	if view_id in ["atlas", "chapters"]:
+	if view_id in ["home","workshop","atlas","chapters","closet","store"]:
 		return true
 	if view_id == "dev":
 		return dev_tools_enabled
@@ -1190,7 +1150,7 @@ func _render_formula() -> void:
 	if picking:
 		var needed: String = stain.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else stain.product_two
 		if game.stock[needed] <= 0:
-			_task(tr("%s bitti") % tr(GameState.PRODUCTS[needed].name), tr("Rafı doldur, sonra devam et."), tr("Altınla paket alabilir, reklam izleyerek 1 doz alabilir ya da mağazadan rafı doldurabilirsin."))
+			_task(tr("%s bitti") % tr(GameState.PRODUCTS[needed].name), tr("Rafı doldur, sonra devam et."), tr("Altınla paket alabilir veya raf işinden altın kazanabilirsin."))
 			_render_restock_support(needed)
 			return
 		var task_title: String = tr("%s kullan") % answer if named else tr("Doğru ürünü seç")
@@ -1425,16 +1385,10 @@ func _render_restock_support(needed_product: String) -> void:
 	support.disabled = game.save_blocked or game.coins < int(needed.price) or not game.product_unlocked(needed_product) or game.stock[needed_product] + int(needed.doses) > game.shelf_capacity(needed_product)
 	support.pressed.connect(_buy_product_from_ui.bind(needed_product, game.order_job_id, weakref(support)))
 	task_actions.add_child(support)
-	var ads_left: int = game.product_ads_left()
-	if ads_left > 0 and monetization.rewarded_ads_available:
-		var ad := _button(tr("Reklam izle · 1 doz"), CARD)
-		ad.pressed.connect(monetization.request_rewarded_ad.bind("product_refill:" + needed_product))
-		task_actions.add_child(ad)
-	elif ads_left <= 0:
-		var store := _button(tr("Mağazaya git"), APPLY_GREEN, Color.WHITE)
-		store.pressed.connect(_open_store_for.bind(needed_product))
-		task_actions.add_child(store)
-
+	var gold_store := _button(tr("Altın al"),CARD)
+	gold_store.name = "RestockGold"
+	gold_store.pressed.connect(_open_store_for.bind(needed_product))
+	task_actions.add_child(gold_store)
 	if game.supply_sort_available(): task_actions.add_child(_supply_sort_entry())
 
 func _action_choices(expected: String, repeats: int, show_answer: bool) -> void:
@@ -1908,6 +1862,7 @@ func _set_book_tab(tab: String) -> void:
 	_queue_render()
 
 func _open_book_tab(tab: String) -> void:
+	book_origin = active_view if active_view in ["closet","room","game"] else "home"
 	book_tab = tab
 	selected_book_stain = ""
 	selected_care_card = ""
@@ -2324,13 +2279,6 @@ func _render_room() -> void:
 		upgrade.disabled = cost < 0 or game.coins < cost
 		upgrade.pressed.connect(game.upgrade_station.bind(station_id))
 		_station_card(tr(info[0]), info[2], [_wrapping_label(tr("%d açık · %s") % [game.station_slots(station_id), tr(info[1])], 13, MUTED)], upgrade)
-	if not ProgressionRules.feature_unlocked("offers", game.completed_orders):
-		return
-	if monetization.rewarded_ads_available and game.can_claim_rewarded_ad("life_refill"):
-		var life_ad := _button(tr("Reklam izle · +1 can"), CARD)
-		life_ad.pressed.connect(monetization.request_rewarded_ad.bind("life_refill"))
-		content.add_child(life_ad)
-
 # One machine is owned; each of the others is rented on its own for a short
 # while and can be rented again or extended as often as the player likes.
 func _render_machine_rental() -> void:
@@ -2692,6 +2640,7 @@ const STORE_OFFER_COPY := {
 }
 
 func _open_store_for(product_id: String) -> void:
+	store_origin = "game" if active_view == "game" else "workshop"
 	game.reveal_store()
 	store_focus_product = product_id
 	_set_active_view("store")
@@ -2702,25 +2651,17 @@ func _return_to_order() -> void:
 
 func _render_store() -> void:
 	if not store_focus_product.is_empty():
-		var back := _button(tr("Siparişe dön"), CARD)
+		var back := _button(tr("Siparişe dön"),CARD)
+		back.name = "StoreReturnToOrder"
 		back.pressed.connect(_return_to_order)
 		content.add_child(back)
-	content.add_child(_section_title(tr("Temizlik ürünleri")))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	content.add_child(grid)
-	var product_ids := _unlocked_product_ids()
-	if not store_focus_product.is_empty():
-		product_ids.erase(store_focus_product)
-		product_ids.push_front(store_focus_product)
-	for product_id in product_ids:
-		grid.add_child(_store_product_card(product_id))
-	for section in STORE_SECTIONS:
-		content.add_child(_section_title(tr(section[0])))
-		for store_id in section[1]:
-			content.add_child(_store_offer_row(store_id))
+	content.add_child(_wrapping_label(tr("Ürünler altınla alınır. Burada yalnız altın paketleri bulunur."),14,MUTED))
+	if monetization.mock_mode:
+		content.add_child(_wrapping_label(tr("Test mağazası: gerçek ödeme alınmaz."),13,MUTED))
+	elif not monetization.store_available:
+		content.add_child(_wrapping_label(tr("Mağaza şu an kullanılamıyor."),13,MUTED))
+	for store_id in MonetizationService.NEW_PURCHASE_IDS:
+		content.add_child(_store_offer_row(store_id))
 
 func _store_product_card(product_id: String) -> PanelContainer:
 	var product: Dictionary = GameState.PRODUCTS[product_id]
@@ -2757,11 +2698,14 @@ func _store_offer_row(store_id: String) -> Button:
 	var copy: Array = STORE_OFFER_COPY[store_id]
 	var is_gold := store_id.begins_with("gold")
 	var row := _choice_card(tr(copy[0]), tr(copy[1]), PAPER, false, UiIcon.new("coin" if is_gold else "heart", GOLD if is_gold else RED, 30))
-	var price := _pill(monetization.price_text(store_id), HONEY_LIGHT, INK, 13)
+	var caption: String = tr("Test işlemi") if monetization.mock_mode else monetization.price_text(store_id)
+	if caption.is_empty(): caption = tr("Fiyat bekleniyor")
+	var price := _pill(caption, HONEY_LIGHT, INK, 13)
 	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_ignore_mouse(price)
 	(row.get_child(0) as HBoxContainer).add_child(price)
-	row.disabled = not game.store_purchasable(store_id)
+	row.name = "GoldOffer_"+store_id
+	row.disabled = game.save_blocked or not monetization.store_available or (not monetization.mock_mode and monetization.price_text(store_id).is_empty()) or not game.store_purchasable(store_id)
 	row.pressed.connect(monetization.request_purchase.bind(store_id))
 	return row
 
@@ -3235,6 +3179,7 @@ func _fill_demo_chips(current_step: int) -> void:
 	demo_chips.add_child(chips)
 
 func _on_purchase_requested(store_id: String) -> void:
+	if store_id not in MonetizationService.NEW_PURCHASE_IDS or game.save_blocked or not monetization.mock_mode: return
 	pending_purchase = store_id
 	_open_modal(tr("TEST SATIN ALMA"))
 	var title := _wrapping_label(_store_item_name(store_id), 22, INK)

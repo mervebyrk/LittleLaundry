@@ -1,0 +1,38 @@
+[
+  {
+    "test": "test_mobile_navigation_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Mobile navigation UI: 422 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_home_layout_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Home layout UI: 352 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_purchase_routes_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Purchase routes UI: 80 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_chapter_ui_playthrough.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: actual UI chapter playthrough; checks=98; display=macOS"
+    ]
+  }
+]

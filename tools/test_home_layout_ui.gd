@@ -18,7 +18,7 @@ func assert_home() -> void:
 	var scroll: ScrollContainer = main.content.get_parent()
 	require(scroll.get_v_scroll_bar().max_value <= scroll.size.y + 1,"Home room has no vertical overflow")
 	require(not main.task_dock.get_global_rect().intersects(main.nav_row.get_global_rect()),"Home panel clears bottom navigation")
-	for key in ["atlas","closet","room"]:
+	for key in ["home","workshop","atlas"]:
 		require(on_screen(main.nav_buttons[key]),"Navigation visible: " + key)
 		require(not main.nav_buttons[key].get_global_rect().intersects(main.task_dock.get_global_rect()),"Navigation clears actions")
 
