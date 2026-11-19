@@ -1,0 +1,38 @@
+[
+  {
+    "test": "test_recovery_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Wash-only sock UI: 70 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_supply_sort_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Supply sort pointer UI: 214 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_work_action_guards_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Work action guards UI: 172 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_chapter_ui_playthrough.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: actual UI chapter playthrough; checks=98; display=macOS"
+    ]
+  }
+]

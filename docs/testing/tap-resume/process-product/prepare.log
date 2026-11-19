@@ -1,0 +1,14 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Process test arguments are explicit
+PASS: Visible pointer target: FeelTest_pinch
+PASS: Visible pointer target: FeelTestApply
+PASS: UI button: Pamuk
+PASS: UI button: Anladım
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: Fresh microstep has a usable actual action
+PASS: Real action is autosaved while its rendered animation is still active
+PASS: Rendered viewport: before-kill-product
+PASS: Screenshot saved: before-kill-product
+PASS: Parent kill boundary remains inside visual animation

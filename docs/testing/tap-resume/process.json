@@ -1,0 +1,18 @@
+[
+  {
+    "case": "product",
+    "passed": true,
+    "kill_exit": -9,
+    "resume_exit": 0,
+    "checks": 9,
+    "artifacts": "/tmp/ll-process-resume-verified/run-1794949259490292/product"
+  },
+  {
+    "case": "delivery",
+    "passed": true,
+    "kill_exit": -9,
+    "resume_exit": 0,
+    "checks": 9,
+    "artifacts": "/tmp/ll-process-resume-verified/run-1794949259490292/delivery"
+  }
+]

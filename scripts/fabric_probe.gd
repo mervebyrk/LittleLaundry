@@ -127,3 +127,9 @@ func _draw() -> void:
 				draw_rect(Rect2(_point.x - half, 0, half * 2.0, size.y), Color(1, 1, 1, strength / 4.0))
 	# Progress ring: how long to keep holding, or how far to keep sliding.
 	draw_arc(_point, 52.0, -PI / 2.0, -PI / 2.0 + TAU * p, 48, Color(0.37, 0.59, 0.47, 0.9), 4.0)
+
+# Cancelling a partial gesture never emits its completion signal.
+func cancel_interaction() -> void:
+	_release()
+	_elapsed = 0.0
+	_travel = 0.0

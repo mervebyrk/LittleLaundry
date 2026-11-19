@@ -38,3 +38,5 @@ Teslim hedefi ve bütün eşleşmeler fişte görünür; yeni eski-tip leke tekl
 sunulmaz, kayıtlı iş devam/iptal ve12-altın hakkı korunur. Hedef256/0,legacy80/0,
 sonuç525/0 ve ilk sipariş86/0;18 model grubu ve son genel37 grup geçti.
 Kullanıcı görsel onayı, #18 kesinti/jest ve birleşmiş release kabulü açık.
+
+#18 dokunma ve kesintiden devam otomatik kabulü: [PR paketi](pr-18-tap-resume.md). Kullanıcı incelemesi için [oynama rehberi](review-guide.md); release birleşimi henüz yapılmadı.

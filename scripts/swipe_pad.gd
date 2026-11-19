@@ -39,3 +39,8 @@ static func direction_for_delta(delta: Vector2) -> String:
 		return "right" if delta.x > 0.0 else "left"
 	return "down" if delta.y > 0.0 else "up"
 
+
+# Cancelling a partial gesture never emits its completion signal.
+func cancel_interaction() -> void:
+	_tracking = false
+	_start_position = Vector2.ZERO

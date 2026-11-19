@@ -36,4 +36,5 @@ static func action_context(ui) -> Dictionary:
 		"fold": game.fold_index, "fold_step": game.fold_step,
 		"mistakes": game.order_mistakes, "prep": ui.prep_done.duplicate(),
 		"tests": game.fabric_tests.duplicate(), "probe": ui.feel_test,
+		"legacy_stain": game.side_task_stain_index, "legacy_step": game.side_task_step, "legacy_repeats": game.side_task_action_count,
 	}
