@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_mobile_header_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Mobile header UI: 1288 checks, 0 failures, 56 views"
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "test": "test_chapter_ui_playthrough.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: actual UI chapter playthrough; checks=85; display=macOS"
+    ]
+  },
+  {
+    "test": "test_mobile_header_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Mobile header UI: 1108 checks, 0 failures, 56 views"
+    ]
+  }
+]

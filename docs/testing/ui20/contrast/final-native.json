@@ -1,0 +1,29 @@
+[
+  {
+    "test": "test_mobile_header_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Mobile header UI: 1872 checks, 0 failures, 56 views"
+    ]
+  },
+  {
+    "test": "test_work_large_text_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Work large text UI: 1912 checks, 0 failures, 64 views"
+    ]
+  },
+  {
+    "test": "test_all_products_large_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "All products large UI: 1057 checks, 0 failures, 80 product cases"
+    ]
+  }
+]

@@ -25,7 +25,7 @@ static func render(ui) -> void:
 	heading_row.add_child(title)
 	var details: Button = ui._button(ui.tr("Fiş"),ui.CARD)
 	details.name = "ReceiptEconomy"
-	details.custom_minimum_size = Vector2(52,44)
+	details.custom_minimum_size = Vector2(52,ui.Design.TOUCH_MIN)
 	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	details.accessibility_name = ui.tr("Fiş ayrıntıları")
 	details.pressed.connect(ui._open_order_economy.bind(str(ui.game.order_job_id)))
