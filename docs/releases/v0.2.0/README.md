@@ -203,3 +203,15 @@ Son #19 dilimi: hedef256, eski kayıtlı iş80, sonuç525, ilk sipariş86 kontro
 Birleşim öncesi sıra/cihaz kapıları: [pre-merge-review.md](pre-merge-review.md). Bu liste merge veya kullanıcı onayı değildir.
 
 #46 Android QA APK/iOS hazırlığı: [PR paketi](pr-46-mobile-builds.md). iOS ve fiziksel iki cihaz kabulü açık; release'e alınmadı.
+
+
+## #20 — İlk-release büyük yazı ve başlık dilimi
+
+`issue/20-mobile-header-accessibility`, taban3fc6a5b / açık PR #47 bağımlılığı.
+Başlık/durum çubuğu, defter sekmeleri, dar kiralama satırları ve yatay ana ekran
+özeti düzenlendi; erişilebilir durum adları eklendi. Paket:
+[pr-20-mobile-header.md](pr-20-mobile-header.md), gerçek kanıt `docs/testing/ui20/`.
+Genel #20 tamamlanmadı; fiziksel cihaz/kontrast/diğer ekran kabulleri açık.
+Yeni Android QA APK8fb4ebd üretildi; imza/içerik/hizalama geçti, fiziksel
+cihazda oynanmadı. Önceki80cdbdf dosyası korundu. Release'e alınmadı;
+onaysız merge yok, #46 fiziksel Android/iOS kabulü hâlâ bekler.

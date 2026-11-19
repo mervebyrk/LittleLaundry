@@ -1,0 +1,124 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Only three primary targets fit
+PASS: Only three primary targets fit
+PASS: Only three primary targets fit
+PASS: Three main tabs visible
+PASS: Visible pointer target: Nav_workshop
+PASS: Workshop opens from primary navigation
+PASS: Only three primary targets fit
+PASS: Only three primary targets fit
+PASS: Only three primary targets fit
+PASS: Three main tabs visible
+PASS: Workshop child fits: WorkshopProducts
+PASS: Workshop child fits: WorkshopEquipment
+PASS: Workshop child fits: WorkshopGold
+PASS: Existing equipment access is not silently unlocked
+PASS: Visible pointer target: WorkshopProducts
+PASS: First chapter supplies are accessible before first delivery
+PASS: Visible pointer target: ClosetInspect_glycerin
+PASS: Unaffordable product stays disabled
+ERROR: UI button: Tarifleri gör
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:87)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+SCRIPT ERROR: Cannot call method 'get_parent' on a null value.
+   at: press (res://tools/test_gold_materials_ui.gd:60)
+   GDScript backtrace (most recent call first):
+       [0] press (res://tools/test_gold_materials_ui.gd:60)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Product can open its free recipe book
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_mobile_navigation_ui.gd:36)
+       [2] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Back restores the originating product detail
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_mobile_navigation_ui.gd:38)
+       [2] press (res://tools/test_gold_materials_ui.gd:74)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Settings returns to the originating child
+ERROR: Product list back returns to Workshop
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_mobile_navigation_ui.gd:44)
+       [2] press (res://tools/test_gold_materials_ui.gd:74)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Visible pointer target: WorkshopGold
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] tap (res://tools/test_recovery_ui.gd:15)
+       [2] _run (res://tools/test_mobile_navigation_ui.gd:45)
+       [3] press (res://tools/test_gold_materials_ui.gd:74)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Gold store lists gold packs only
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_mobile_navigation_ui.gd:46)
+       [2] press (res://tools/test_gold_materials_ui.gd:74)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Mock local-currency prices are not shown as live prices
+PASS: Mock local-currency prices are not shown as live prices
+ERROR: Visible pointer target: GoldOffer_gold_250
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] tap (res://tools/test_recovery_ui.gd:15)
+       [2] _run (res://tools/test_mobile_navigation_ui.gd:54)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: UI button: Vazgeç
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:87)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+SCRIPT ERROR: Cannot call method 'get_parent' on a null value.
+   at: press (res://tools/test_gold_materials_ui.gd:60)
+   GDScript backtrace (most recent call first):
+       [0] press (res://tools/test_gold_materials_ui.gd:60)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Cancelling a test purchase grants nothing
+ERROR: Visible pointer target: GoldOffer_gold_250
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] tap (res://tools/test_recovery_ui.gd:15)
+       [2] _run (res://tools/test_mobile_navigation_ui.gd:57)
+       [3] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: UI button: Satın al
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:87)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+SCRIPT ERROR: Cannot call method 'get_parent' on a null value.
+   at: press (res://tools/test_gold_materials_ui.gd:60)
+   GDScript backtrace (most recent call first):
+       [0] press (res://tools/test_gold_materials_ui.gd:60)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Test gold pack grants gold, never product stock
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_mobile_navigation_ui.gd:59)
+       [2] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+SCRIPT ERROR: Invalid access to property or key 'disabled' on a base object of type 'Nil'.
+   at: _run (res://tools/test_mobile_navigation_ui.gd:64)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tools/test_mobile_navigation_ui.gd:64)
+       [1] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)

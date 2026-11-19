@@ -1,0 +1,90 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: First chapter starts locked at 0/1
+PASS: Home chapter shortcut shows current chapter and objective count
+PASS: Rendered viewport: 01-home
+PASS: Screenshot saved: 01-home
+PASS: UI button: Oynamaya başla
+PASS: Home button opened gameplay
+PASS: UI button: Sık
+PASS: Fabric probe present
+PASS: Real hold completed fabric test
+PASS: UI button: Pamuk
+PASS: UI button: Şimdi sen dene
+PASS: UI button: Anladım
+PASS: UI button: Gliserin
+PASS: UI button: Uygula · 1 doz
+PASS: UI button: 10 dk yumuşat
+PASS: UI button: Sıvı sabun
+PASS: UI button: Uygula · 1 doz
+PASS: UI button: Tamponla
+PASS: UI button: Tamponla
+PASS: UI button: Tamponla
+PASS: Cleaning alone does not unlock chapter
+PASS: UI button: Hazırla
+PASS: UI button: Cepleri boşalt
+PASS: UI button: Düğmeleri kapat
+PASS: UI button: Ters çevir
+PASS: UI button: Beyazlar
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Rendered viewport: 02-washing
+PASS: Screenshot saved: 02-washing
+PASS: Atomic disk checkpoint during UI play
+PASS: Disk load into fresh game scene
+PASS: Restart keeps job identity and gold
+PASS: Restart keeps current work stage
+PASS: UI button: Devam et
+PASS: Real machine timer completed
+PASS: UI button: Anladım
+PASS: UI button: Güneşte as
+PASS: UI button: Sola katla
+PASS: UI button: Sağa katla
+PASS: UI button: Yukarı katla
+PASS: Final fold delivered order
+PASS: Real delivery unlocked chapter 2
+PASS: Delivery paid 30 gold once
+PASS: Result shows new chapter goals 0/3
+PASS: Rendered receipt announces chapter unlock
+PASS: Rendered viewport: 03-chapter-unlocked
+PASS: Screenshot saved: 03-chapter-unlocked
+PASS: Real UI consumption retains exact fractional cost
+PASS: Optional receipt shows rounded cost and net only at display
+PASS: Opening earnings details never charges the wallet
+PASS: Rendered viewport: 03b-earnings-details
+PASS: Screenshot saved: 03b-earnings-details
+PASS: UI button: Kapat
+PASS: Atomic disk checkpoint during UI play
+PASS: Disk load into fresh game scene
+PASS: Restart keeps job identity and gold
+PASS: Restart keeps current work stage
+PASS: UI button: Fişi aç
+PASS: Restart after payment retains unlocked chapter
+PASS: UI button: Devam et
+PASS: Chapter opening acknowledgement survives separately from payment
+PASS: Next order preserves chapter without paying twice
+PASS: Next visible order guarantees the missing oil objective
+PASS: Next care table contains the guaranteed oil recipe
+PASS: Next order has no locked garment
+PASS: Next order has no locked garment
+PASS: Rendered viewport: 04-guaranteed-next-order
+PASS: Screenshot saved: 04-guaranteed-next-order
+PASS: UI button: Talk pudrası al · 18 altın
+PASS: UI button: Şimdi sen dene
+SKIP optional second-order mistake: no owned distractor in this generated tray; mandatory policy suite is separate
+PASS: Legacy v7 loaded into real home scene
+PASS: Legacy options open through Settings
+PASS: Legacy access exception is visible in Settings
+PASS: Legacy money/access survive without inventing completed goals
+PASS: Rendered viewport: 05-legacy-access
+PASS: Screenshot saved: 05-legacy-access
+PASS: UI button: Bölüm hedeflerini takip et
+PASS: Legacy player can opt into goals without replacing basket
+PASS: UI button: Eski içeriklerle serbest oyna
+PASS: Legacy player can choose free play without losing access
+PASS: Future-version file rejected
+PASS: Protected-save warning is visible
+PASS: Rendered viewport: 06-save-protected
+PASS: Screenshot saved: 06-save-protected
+PASS: actual UI chapter playthrough; checks=85; display=macOS
