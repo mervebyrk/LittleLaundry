@@ -6,7 +6,8 @@ Hedef: `release/v0.2.0`. Süreç: [release-workflow.md](../../development/releas
 |---|---|---|---|
 | 1 | #2 Bölüm/hedef | issue/2-chapter-progression | PR #21 açık; gerçek teslim/kayıt/özet bağlantısı test edildi; release’e alınmadı; issue açık |
 | 2 | #3 Sipariş üretimi | issue/3-order-generation | Geliştirildi; #21 tabanlı açık PR paketi; üretici/testler hazır, bağımlı kabuller açık |
-| 3 | #6 Kayıt/göç | issue/6-save-migration | Geliştirildi; #22 tabanlı kayıt v9 ve eski haklar göçü; ayrı PR paketi |
+| 3 | #6 Kayıt/göç | issue/6-save-migration | Test edildi; PR #23 açık; issue kapalı; release’e alınmadı |
+| 4 | #4 Tarif defteri | issue/4-chapter-notebook | #23 tabanlı ücretsiz öğretim ve hedef bağlantıları; ayrı PR paketi; release’e alınmadı |
 
 ## Teslim sınırı
 
