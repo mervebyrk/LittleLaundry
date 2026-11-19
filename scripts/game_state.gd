@@ -5,6 +5,7 @@ const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
+const SockCatalog = preload("res://scripts/recovery_sock.gd")
 const ChapterProgression = preload("res://scripts/chapter_progression.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
 
@@ -107,16 +108,18 @@ var charged_wash_mistakes: Array[String] = []
 var stain_action_count := 0
 var selected_product := ""
 var stock := {
-	"lemon": 2,
-	"salt": 6,
-	"vinegar": 5,
-	"baking_soda": 5,
-	"talc": 5,
+	# Fresh games only receive the two products used by the fixed first basket.
+	# Keep every v9 key: SaveData overlays a valid saved value onto this schema.
+	"lemon": 0,
+	"salt": 0,
+	"vinegar": 0,
+	"baking_soda": 0,
+	"talc": 0,
 	"liquid_soap": 6,
-	"alcohol": 4,
-	"gall_soap": 6,
+	"alcohol": 0,
+	"gall_soap": 0,
 	"glycerin": 4,
-	"oxygen_bleach": 5,
+	"oxygen_bleach": 0,
 }
 var discovered_stains: Array[String] = []
 var completed_orders := 0
@@ -876,8 +879,18 @@ func current_stain() -> Dictionary:
 	var entry: Dictionary = order_stains[clampi(stain_index, 0, order_stains.size() - 1)]
 	return StainCatalog.variant(entry.id, entry.variant)
 
+func product_unlocked(product_id: String) -> bool:
+	# ChapterProgression is the sole source of product rights. Gold refills stock;
+	# it never grants content access (including calls that bypass the UI).
+	return PRODUCTS.has(product_id) and (legacy_free_play or chapters.available("products").has(product_id))
+
 func buy_product(product_id: String) -> bool:
 	if not PRODUCTS.has(product_id):
+		return false
+	if not product_unlocked(product_id):
+		feedback = tr("Ürün ilgili bölümle açılır. Altın bölüm hedefinin yerine geçmez.")
+		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 	var product: Dictionary = PRODUCTS[product_id]
 	var package_doses: int = product.doses
@@ -1250,6 +1263,125 @@ func _penalize_wrong_move(action_id: String, stain: Dictionary) -> void:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_MOVE)
 		feedback = tr("Bu hareket olmadı. %s") % tr(stain.warning)
 
+# Material forecasting is deliberately pure: current work can reserve doses before
+# a future chapter is costed, without changing stock, gold, or chapter access.
+static func material_quote_for_demand(demand: Dictionary, owned_stock: Dictionary = {}) -> Dictionary:
+	var items: Array[Dictionary] = []
+	var cash := 0
+	var dose_value := 0.0
+	# Keep output stable rather than exposing Dictionary iteration order.
+	for product_id in PRODUCTS:
+		var needed := maxi(0, int(demand.get(product_id, 0)))
+		if needed == 0:
+			continue
+		var product: Dictionary = PRODUCTS[product_id]
+		var owned := maxi(0, int(owned_stock.get(product_id, 0)))
+		var missing := maxi(0, needed - owned)
+		var packs := ceili(float(missing) / int(product.doses))
+		var price := packs * int(product.price)
+		dose_value += float(needed) * int(product.price) / int(product.doses)
+		cash += price
+		items.append({"product_id": product_id, "needed": needed, "stock": owned,
+			"missing": missing, "packs": packs, "gold": price})
+	return {"items": items, "gold": cash, "dose_value": dose_value, "demand": demand.duplicate()}
+
+static func material_demand_for_recipes(recipe_keys: Array) -> Dictionary:
+	var demand := {}
+	for raw_key in recipe_keys:
+		var key := str(raw_key)
+		if not StainCatalog.has_variant(key.get_slice(":", 0), key.get_slice(":", 1)):
+			continue
+		var recipe := StainCatalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
+		for product_id in [str(recipe.get("product_one", "")), str(recipe.get("product_two", ""))]:
+			if PRODUCTS.has(product_id):
+				demand[product_id] = int(demand.get(product_id, 0)) + 1
+	return demand
+
+static func material_quote_for_recipes(recipe_keys: Array, owned_stock: Dictionary = {}) -> Dictionary:
+	return material_quote_for_demand(material_demand_for_recipes(recipe_keys), owned_stock)
+
+# Remaining material demand comes from the real recipes and persisted step.
+func order_material_demand() -> Dictionary:
+	var demand := {}
+	if phase not in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]:
+		return demand
+	for index in range(stain_index, order_stains.size()):
+		var entry: Dictionary = order_stains[index]
+		var recipe := StainCatalog.variant(str(entry.id), str(entry.variant))
+		var steps: Array[String] = [str(recipe.product_one), str(recipe.product_two)]
+		var first_step := 0
+		if index == stain_index and phase != PHASE_FEEL:
+			if stain_step > STAIN_PRODUCT_TWO:
+				first_step = 2
+			elif stain_step > STAIN_PRODUCT_ONE:
+				first_step = 1
+		for step in range(first_step, steps.size()):
+			var product_id := steps[step]
+			if PRODUCTS.has(product_id):
+				demand[product_id] = int(demand.get(product_id, 0)) + 1
+	return demand
+
+# Cash cost rounds each missing product up to a whole shop package; consumed
+# dose value stays fractional and must never be presented as the checkout cost.
+func order_material_quote() -> Dictionary:
+	var quote := material_quote_for_demand(order_material_demand(), stock)
+	for item in quote.items:
+		item["unlocked"] = product_unlocked(str(item.product_id))
+	return quote
+
+# Recipe-less sorting/program goals can share these deliveries. Multiple filters
+# on the same recipe are not extra garments; count the largest required count.
+static func material_demand_for_objectives(objectives: Array) -> Dictionary:
+	var counts := {}
+	for objective in objectives:
+		if not objective is Dictionary or not objective.has("recipe"): continue
+		var key := str(objective.recipe)
+		counts[key] = maxi(int(counts.get(key, 0)), maxi(1, int(objective.get("count", 1))))
+	var recipes: Array = []
+	for key in counts:
+		for repetition in range(int(counts[key])): recipes.append(key)
+	return material_demand_for_recipes(recipes)
+
+# A read-only base-recipe forecast. Current work is serviced first, including
+# leftover doses from any whole packs it needs; do not charge those packs again.
+# null means actual remaining main demand; an explicit {} means no reserve.
+func chapter_material_quote(index: int, reserve: Variant = null) -> Dictionary:
+	if index < 0 or index >= ChapterProgression.CHAPTERS.size(): return {}
+	if reserve != null and not reserve is Dictionary: return {}
+	var current_reserve: Dictionary = order_material_demand() if reserve == null else reserve.duplicate()
+	var current_quote := material_quote_for_demand(current_reserve, stock)
+	var replenishment := {}
+	for item in current_quote.items:
+		replenishment[item.product_id] = int(item.packs) * int(PRODUCTS[item.product_id].doses)
+	var future_available := {}
+	for product_id in PRODUCTS:
+		future_available[product_id] = maxi(0, int(stock.get(product_id, 0)) + int(replenishment.get(product_id, 0)) - maxi(0, int(current_reserve.get(product_id, 0))))
+	var chapter: Dictionary = ChapterProgression.CHAPTERS[index]
+	var demand := material_demand_for_objectives(chapter.objectives)
+	var quote := material_quote_for_demand(demand, future_available)
+	quote["index"] = index
+	quote["chapter_id"] = chapter.id
+	quote["reserve"] = current_reserve.duplicate()
+	quote["main_gold"] = int(current_quote.gold)
+	quote["future_available"] = future_available
+	for item in quote.items:
+		item["current_stock"] = int(stock.get(item.product_id, 0))
+		item["reserved"] = int(current_reserve.get(item.product_id, 0))
+		item["planned_restock"] = int(replenishment.get(item.product_id, 0))
+		item["unlocked"] = product_unlocked(item.product_id)
+	return quote
+
+func upcoming_chapter_material_quote(language: String = "tr") -> Dictionary:
+	if chapters.summary().finished: return {}
+	var index: int = chapters.current_index() + 1
+	# After a chapter-unlocking receipt, the next playable work is in the newly
+	# opened chapter. Do not accidentally preview the chapter after that one.
+	if phase == PHASE_DELIVERY and order_chapter_id != str(ChapterProgression.CHAPTERS[chapters.current_index()].id):
+		index = chapters.current_index()
+	var quote := chapter_material_quote(index)
+	if not quote.is_empty(): quote["title"] = ChapterProgression.CHAPTERS[index].get(language, ChapterProgression.CHAPTERS[index].tr)
+	return quote
+
 func _use_dose(product_id: String) -> void:
 	if not dev_infinite_stock:
 		stock[product_id] -= 1
@@ -1386,4 +1518,121 @@ func acknowledge_chapter_notice() -> bool:
 	save_extensions["chapter_notice_ack_v1"] = seen
 	changed.emit()
 	save_requested.emit()
+	return true
+
+# Optional material-free job, available only during this order's active wash.
+# Coins and the completed status share the same atomic save snapshot (#6).
+func recovery_job() -> Dictionary:
+	var raw: Variant = save_extensions.get("recovery_sock_job_v1", {})
+	if not raw is Dictionary or raw.is_empty(): return {}
+	if raw.get("version") != 1 or not raw.get("id") is String or str(raw.id).length() != 32: return {}
+	if not raw.get("step") is int and not raw.get("step") is float: return {}
+	var step := int(raw.step)
+	if float(raw.step) != step or step < 0 or step > 3: return {}
+	if raw.get("reward") != EconomyRules.RECOVERY_SOCK_REWARD: return {}
+	if raw.get("status") != ("completed" if step == 3 else "active"): return {}
+	return {"version": 1, "id": str(raw.id), "step": step, "status": str(raw.status), "reward": int(raw.reward)}
+
+func recovery_available(now: int = -1) -> bool:
+	if save_blocked or phase != PHASE_WASH: return false
+	var current_time := _resolve_time(now)
+	for job in wash_queue.jobs_for_order(completed_orders):
+		if str(job.status) == "running" and int(job.finishes_at) > current_time: return true
+	return false
+
+func start_recovery_job(now: int = -1) -> bool:
+	if not recovery_available(now) or recovery_job().get("status") == "active": return false
+	save_extensions["recovery_sock_job_v1"] = {"version": 1,
+		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
+		"status": "active", "reward": EconomyRules.RECOVERY_SOCK_REWARD}
+	changed.emit()
+	save_requested.emit()
+	return true
+
+# The UUID and saved step determine visuals and choice order. Existing v1 jobs
+# retain their identity, progress and reward; expanding art never resets them.
+func recovery_sock_id() -> String:
+	var task := recovery_job()
+	if task.get("status") != "active": return ""
+	var ids := SockCatalog.ids()
+	return ids[(str(task.id).hash() + int(task.step) * 3) % ids.size()]
+
+func recovery_sock_options() -> Array[String]:
+	var task := recovery_job()
+	if task.get("status") != "active": return []
+	var ids := SockCatalog.ids()
+	var target := recovery_sock_id()
+	var index := ids.find(target)
+	var result: Array[String] = [target, ids[(index + 1) % ids.size()], ids[(index + 4) % ids.size()]]
+	var rotation := (str(task.id).hash() + int(task.step)) % 3
+	for turn in range(rotation): result.push_back(result.pop_front())
+	return result
+
+# Bind both identity and expected step to buttons: an old double-tap must not
+# advance a new pair or grant a second reward, even across reload/new jobs.
+func match_recovery_sock(job_id: String, expected_step: int, sock_id: String, now: int = -1) -> bool:
+	var task := recovery_job()
+	if not recovery_available(now) or task.get("status") != "active" or task.id != job_id or int(task.step) != expected_step: return false
+	if sock_id != recovery_sock_id(): return false
+	task.step = int(task.step) + 1
+	if int(task.step) == 3:
+		task.status = "completed"
+		coins += int(task.reward)
+	save_extensions["recovery_sock_job_v1"] = task
+	changed.emit()
+	save_requested.emit()
+	feedback_event.emit(true, "complete" if int(task.step) == 3 else "light")
+	return true
+
+# Material-free recovery work; payment and completion share an atomic snapshot.
+func supply_sort_job() -> Dictionary:
+	var raw: Variant = save_extensions.get("supply_sort_job_v1", {})
+	if not raw is Dictionary or raw.get("version") != 1: return {}
+	if not raw.get("id") is String or str(raw.id).length() != 32 or not str(raw.id).is_valid_hex_number(false): return {}
+	if not raw.get("step") is int and not raw.get("step") is float: return {}
+	var step := int(raw.step)
+	if float(raw.step) != step or step < 0 or step > 3: return {}
+	if raw.get("reward") != EconomyRules.RECOVERY_SORT_REWARD: return {}
+	if raw.get("status") != ("completed" if step == 3 else "active"): return {}
+	return {"version": 1, "id": str(raw.id), "step": step, "reward": int(raw.reward), "status": str(raw.status)}
+
+func supply_sort_available(now: int = -1) -> bool:
+	if save_blocked or phase not in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]: return false
+	var current_time := _resolve_time(now)
+	for job in wash_queue.jobs:
+		if str(job.status) == "running" and int(job.finishes_at) > current_time: return false
+	# A pending task can finish even if another source adds gold.
+	if supply_sort_job().get("status") == "active": return true
+	var quote := order_material_quote()
+	if int(quote.gold) <= coins: return false
+	for item in quote.items:
+		if int(item.missing) > 0 and not product_unlocked(item.product_id): return false
+	return not quote.items.is_empty()
+
+func start_supply_sort(now: int = -1) -> bool:
+	if not supply_sort_available(now) or supply_sort_job().get("status") == "active": return false
+	save_extensions["supply_sort_job_v1"] = {"version": 1,
+		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
+		"status": "active", "reward": EconomyRules.RECOVERY_SORT_REWARD}
+	changed.emit()
+	save_requested.emit()
+	return true
+
+func supply_sort_item() -> String:
+	var job := supply_sort_job()
+	if job.get("status") != "active": return ""
+	return ["shirt", "towel", "trousers"][(str(job.id).hash() + int(job.step)) % 3]
+
+func shelve_supply_item(job_id: String, expected_step: int, shelf: String, now: int = -1) -> bool:
+	var job := supply_sort_job()
+	if not supply_sort_available(now) or job.get("status") != "active" or job.id != job_id or int(job.step) != expected_step: return false
+	if shelf != supply_sort_item(): return false
+	job.step = int(job.step) + 1
+	if int(job.step) == 3:
+		job.status = "completed"
+		coins += int(job.reward)
+	save_extensions["supply_sort_job_v1"] = job
+	changed.emit()
+	save_requested.emit()
+	feedback_event.emit(true, "complete" if int(job.step) == 3 else "light")
 	return true

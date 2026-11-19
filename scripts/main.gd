@@ -16,6 +16,8 @@ const NotificationService = preload("res://scripts/notification_service.gd")
 const DevTools = preload("res://scripts/dev_tools.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
 const UiIcon = preload("res://scripts/ui_icon.gd")
+const SupplySortArt = preload("res://scripts/supply_sort_art.gd")
+const RecoverySock = preload("res://scripts/recovery_sock.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
 const HomeRoom = preload("res://scripts/home_room.gd")
 const StationArea = preload("res://scripts/station_area.gd")
@@ -174,6 +176,8 @@ var demo_primary: Button
 var demo_stain := {}
 var demo_recipe: Array[Dictionary] = []
 var demo_first_time := false
+var recovery_sheet_open := false
+var recovery_was_available := false
 var demo_origin := ""
 var demo_auto_key := ""
 @export var auto_demo := true
@@ -859,6 +863,8 @@ func _on_life_lost() -> void:
 
 func _on_runtime_tick() -> void:
 	game.refresh_time()
+	if recovery_sheet_open and modal_overlay.visible and recovery_was_available != game.recovery_available():
+		_open_recovery_job()
 	var now := int(Time.get_unix_time_from_system())
 	for entry in countdowns:
 		if is_instance_valid(entry.label):
@@ -1032,7 +1038,121 @@ func _render_home() -> void:
 		room.add_child(chapter_cta)
 	else:
 		task_actions.add_child(chapter_cta)
+	if not game.order_material_quote().items.is_empty() or not game.upcoming_chapter_material_quote().is_empty():
+		var materials := _button(tr("Malzemeler"), PAPER)
+		materials.name = "HomeMaterials"
+		materials.disabled = game.save_blocked
+		materials.tooltip_text = tr("Bu sepetin doz planını gör")
+		materials.pressed.connect(_open_home_materials_plan)
+		materials.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		if layout.wide:
+			chapter_cta.anchor_right = 0.55
+			chapter_cta.offset_right = -5
+			materials.anchor_left = 0.55
+			materials.offset_left = 5
+			materials.offset_right = -14
+			materials.offset_top = -80
+			materials.offset_bottom = -10
+		else:
+			materials.offset_left = 14
+			materials.offset_right = -14
+			materials.offset_top = -58
+			materials.offset_bottom = -8
+		room.add_child(materials)
 	# The resume action and chapter map have distinct visual roles.
+
+func _open_home_materials_plan(show_upcoming: bool = false) -> void:
+	if game.save_blocked: return
+	_open_modal(tr("Sepet malzeme planı"))
+	var upcoming: Dictionary = game.upcoming_chapter_material_quote(settings.language)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	var current := _button(tr("Bu iş"), SAGE_LIGHT if not show_upcoming else CARD)
+	current.name = "MaterialPlanCurrent"
+	current.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	current.pressed.connect(_open_home_materials_plan.bind(false))
+	tabs.add_child(current)
+	var next := _button(tr("Bölüm planı"), SAGE_LIGHT if show_upcoming else CARD)
+	next.name = "MaterialPlanUpcoming"
+	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	next.disabled = upcoming.is_empty()
+	next.pressed.connect(_open_home_materials_plan.bind(true))
+	tabs.add_child(next)
+	modal_stack.add_child(tabs)
+	if show_upcoming and not upcoming.is_empty():
+		_render_upcoming_materials(upcoming)
+		return
+	var quote: Dictionary = game.order_material_quote()
+	for item in quote.items:
+		var product_id: String = item.product_id
+		var product: Dictionary = GameState.PRODUCTS[product_id]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var copy := VBoxContainer.new()
+		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		copy.add_child(_wrapping_label(tr(product.name), 15, INK))
+		copy.add_child(_wrapping_label(tr("Gereken: %d · Rafta: %d doz") % [item.needed, item.stock], 12, MUTED))
+		row.add_child(copy)
+		if int(item.missing) > 0:
+			copy.add_child(_wrapping_label(tr("Eksik: %d doz · %d paket") % [item.missing, item.packs], 12, RED))
+			var buy := _button(tr("Al · %d altın") % int(product.price), HONEY_LIGHT)
+			buy.name = "MaterialPlanBuy_" + product_id
+			buy.disabled = game.save_blocked or not game.product_unlocked(product_id) or game.coins < int(product.price) or game.stock[product_id] + int(product.doses) > game.shelf_capacity(product_id)
+			buy.pressed.connect(_buy_material_plan.bind(product_id))
+			row.add_child(buy)
+		modal_stack.add_child(row)
+	if quote.items.is_empty():
+		modal_stack.add_child(_wrapping_label(tr("Bu sepet için kalan malzeme gerekmiyor."), 14, MUTED))
+	var total := _wrapping_label(tr("Eksikleri tamamlama: %d altın") % int(quote.gold), 16, GREEN if int(quote.gold) == 0 else INK)
+	total.name = "MaterialPlanTotal"
+	modal_stack.add_child(total)
+	if game.coins < int(quote.gold):
+		modal_stack.add_child(_wrapping_label(tr("Bakiye: %d · Gereken ek altın: %d") % [game.coins, int(quote.gold) - game.coins], 13, RED))
+	if game.supply_sort_available(): modal_stack.add_child(_supply_sort_entry())
+	var resume := _button(tr("Devam et"), APPLY_GREEN, Color.WHITE)
+	resume.name = "MaterialPlanPlay"
+	resume.pressed.connect(func() -> void:
+		modal_overlay.hide()
+		_set_active_view("game"))
+	modal_stack.add_child(resume)
+	var close := _button(tr("Kapat"), CARD)
+	close.name = "MaterialPlanClose"
+	close.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(close)
+
+# This is a preparation forecast, never a chapter entry charge or early shop.
+func _render_upcoming_materials(quote: Dictionary) -> void:
+	var title := _wrapping_label(tr("Bölüm %d · %s") % [int(quote.index) + 1, quote.title], 17, INK)
+	title.name = "MaterialPlanFutureChapter"
+	modal_stack.add_child(title)
+	var total := _wrapping_label(tr("Temel tarif bütçesi: %d altın") % int(quote.gold), 19, GREEN)
+	total.name = "MaterialPlanFutureTotal"
+	modal_stack.add_child(total)
+	modal_stack.add_child(_wrapping_label(tr("Giriş ücreti değil. Bölüm içi kazançlarla hazırlanabilirsin."), 12, MUTED))
+	for item in quote.items:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var copy := VBoxContainer.new()
+		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		copy.add_child(_wrapping_label(tr(GameState.PRODUCTS[item.product_id].name), 14, INK))
+		copy.add_child(_wrapping_label(tr("Gereken %d · İş sonrası %d doz") % [item.needed, item.stock], 11, MUTED))
+		row.add_child(copy)
+		row.add_child(_wrapping_label(tr("%d paket · %d altın") % [item.packs, item.gold] if int(item.packs) > 0 else tr("Ek paket yok"), 12, INK))
+		modal_stack.add_child(row)
+	modal_stack.add_child(_wrapping_label(tr("Mevcut iş önce ayrılır; alınacak paketlerin fazlası hesaba katılır. Ek lekeler bu tahmine dahil değil."), 11, MUTED))
+	var close := _button(tr("Kapat"), CARD)
+	close.name = "MaterialPlanClose"
+	close.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(close)
+
+func _buy_material_plan(product_id: String) -> void:
+	# An old queued button must not buy an unnecessary extra pack after refresh.
+	var quote: Dictionary = game.order_material_quote()
+	for item in quote.items:
+		if str(item.product_id) == product_id and int(item.missing) > 0:
+			game.buy_product(product_id)
+			break
+	_open_home_materials_plan()
 
 func _home_headline() -> String:
 	if game.phase == GameState.PHASE_DELIVERY:
@@ -1313,6 +1433,7 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 	var product: Dictionary = GameState.PRODUCTS[product_id]
 	var stock: int = game.stock[product_id]
 	var tile := Button.new()
+	tile.name = "ProductTile_" + product_id
 	tile.custom_minimum_size = Vector2(0, 102)
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.tooltip_text = tr(CareHints.PRODUCT_NOTES.get(product_id, ""))
@@ -1361,15 +1482,22 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 	tile.pressed.connect(game.toggle_product.bind(product_id))
 	return tile
 
-# Out of stock: gold first, then up to PRODUCT_AD_DAILY_LIMIT one-dose ads a day,
-# then the store. A free dose replaces the ad only when no ad provider exists.
-# The daily count is a rule, not something the player needs to track, so it stays hidden.
+# Missing supplies: earned gold or optional provider rewards; no free-dose fallback.
 func _render_restock_support(needed_product: String) -> void:
 	var needed: Dictionary = GameState.PRODUCTS[needed_product]
 	if game.stock[needed_product] > 0:
 		return
+	var quote: Dictionary = game.order_material_quote()
+	if int(quote.gold) > 0:
+		var missing: Array[String] = []
+		for item in quote.items:
+			if int(item.missing) > 0:
+				missing.append("%s × %d" % [tr(GameState.PRODUCTS[str(item.product_id)].name), int(item.missing)])
+		var summary := _wrapping_label(tr("Bu sipariş için eksik: %s\nTam paketlerle: %d altın") % [", ".join(missing), int(quote.gold)], 12, MUTED)
+		summary.name = "OrderMaterialQuote"
+		task_actions.add_child(summary)
 	var support := _button(tr("%s al · %d altın") % [tr(needed.name), needed.price], HONEY_LIGHT)
-	support.disabled = game.coins < int(needed.price)
+	support.disabled = game.coins < int(needed.price) or not game.product_unlocked(needed_product) or game.stock[needed_product] + int(needed.doses) > game.shelf_capacity(needed_product)
 	support.pressed.connect(game.buy_product.bind(needed_product))
 	task_actions.add_child(support)
 	var ads_left: int = game.product_ads_left()
@@ -1377,14 +1505,12 @@ func _render_restock_support(needed_product: String) -> void:
 		var ad := _button(tr("Reklam izle · 1 doz"), CARD)
 		ad.pressed.connect(monetization.request_rewarded_ad.bind("product_refill:" + needed_product))
 		task_actions.add_child(ad)
-	elif ads_left > 0 and game.coins < int(needed.price):
-		var emergency := _button(tr("Ücretsiz yardım · 1 doz"), CARD)
-		emergency.pressed.connect(game.claim_emergency_dose.bind(needed_product))
-		task_actions.add_child(emergency)
 	elif ads_left <= 0:
 		var store := _button(tr("Mağazaya git"), APPLY_GREEN, Color.WHITE)
 		store.pressed.connect(_open_store_for.bind(needed_product))
 		task_actions.add_child(store)
+
+	if game.supply_sort_available(): task_actions.add_child(_supply_sort_entry())
 
 func _action_choices(expected: String, repeats: int, show_answer: bool) -> void:
 	if show_answer:
@@ -1563,6 +1689,8 @@ func _render_wash() -> void:
 			_task(tr("Yıkanıyor…"), tr("Yük %s içinde biter.") % boosted, tr("İlk siparişlerde makine hızlı çalışır; bu yük %s sürer. Sonra her yük %s sürer ve oyun kapalıyken de yıkanır. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % [boosted, _full_wash_label()])
 		else:
 			_task(tr("Yıkanıyor…"), tr("Mola verebilirsin; oyun kapalıyken de yıkanır."), tr("Her yük %s sürer. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % _full_wash_label())
+		if game.recovery_available(now):
+			task_actions.add_child(_recovery_entry())
 		if ProgressionRules.feature_unlocked("side_care", game.completed_orders) and (game.can_start_side_care(now) or not game.current_side_stain().is_empty()):
 			_primary(tr("Beklerken leke işi yap"), _toggle_side_care)
 		else:
@@ -2053,7 +2181,7 @@ func _open_recipe_product(product_id: String) -> void:
 	modal_stack.add_child(_wrapping_label(tr("%d / %d doz") % [game.stock[product_id], game.shelf_capacity(product_id)], 13, INK))
 	if unlocked:
 		var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
-		buy.disabled = game.coins < product.price or game.stock[product_id] + product.doses > game.shelf_capacity(product_id)
+		buy.disabled = game.coins < product.price or game.stock[product_id] + product.doses > game.shelf_capacity(product_id) or not game.product_unlocked(product_id)
 		buy.pressed.connect(func() -> void:
 			game.buy_product(product_id)
 			_open_recipe_product(product_id))
@@ -2270,7 +2398,7 @@ func _render_product_detail(product_id: String) -> void:
 	if product_id in StainCatalog.HARSH_PRODUCTS:
 		stack.add_child(_wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED))
 	var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
-	buy.disabled = game.coins < product.price or stock + product.doses > max_doses
+	buy.disabled = game.coins < product.price or stock + product.doses > max_doses or not game.product_unlocked(product_id)
 	buy.pressed.connect(game.buy_product.bind(product_id))
 	stack.add_child(buy)
 	if _view_unlocked("atlas"):
@@ -3012,6 +3140,8 @@ func _dev_reset_progress() -> void:
 
 func _build_modal_overlay() -> void:
 	modal_overlay = Control.new()
+	# Home branding sits at z=2; sheets must cover it and keep tabs readable.
+	modal_overlay.z_index = 3
 	modal_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(modal_overlay)
 	var shade := ColorRect.new()
@@ -3039,7 +3169,9 @@ func _build_modal_overlay() -> void:
 	modal_overlay.hide()
 
 func _open_modal(caption: String) -> void:
+	recovery_sheet_open = false
 	_clear(modal_stack)
+	modal_stack.add_theme_constant_override("separation", 14)
 	help_overlay.hide()
 	modal_scroll.scroll_vertical = 0
 	modal_stack.add_child(_small_label(caption, 13, MUTED, true))
@@ -3647,3 +3779,140 @@ func _chapter_progress_text() -> String:
 		if objective.completed < objective.required:
 			return text + "\n" + str(objective.text)
 	return text
+
+# A small independent sheet; closing it preserves both this job and the main order.
+func _recovery_entry() -> Button:
+	var entry := _button(tr("Çorap eşle · +%d altın") % EconomyRules.RECOVERY_SOCK_REWARD, HONEY_LIGHT)
+	entry.name = "RecoveryEntry"
+	entry.disabled = not game.recovery_available()
+	entry.pressed.connect(_open_recovery_job)
+	return entry
+
+func _open_recovery_job(mismatch: bool = false) -> void:
+	_open_modal(tr("KÜÇÜK İŞ · ÇORAP EŞLE"))
+	recovery_sheet_open = true
+	recovery_was_available = game.recovery_available()
+	modal_stack.add_theme_constant_override("separation", 10)
+	var task: Dictionary = game.recovery_job()
+	var active: bool = task.get("status") == "active"
+	var completed: bool = task.get("status") == "completed"
+	var reward := _wrapping_label(tr("+%d altın") % EconomyRules.RECOVERY_SOCK_REWARD, 28, GREEN)
+	reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(reward)
+	if not recovery_was_available:
+		modal_stack.add_child(_wrapping_label(tr("Makine bitti. Çorap işin sonraki yıkama için saklandı."), 15, INK))
+	elif active:
+		var target := CenterContainer.new()
+		var sock := RecoverySock.new(game.recovery_sock_id())
+		sock.custom_minimum_size = Vector2(68, 80)
+		target.add_child(sock)
+		modal_stack.add_child(target)
+		var progress := _wrapping_label(tr("Eşini bul · %d/3") % int(task.step), 16, INK)
+		progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		modal_stack.add_child(progress)
+		var options := HBoxContainer.new()
+		options.add_theme_constant_override("separation", 8)
+		modal_stack.add_child(options)
+		for sock_id in game.recovery_sock_options():
+			var sock_name := tr(str(RecoverySock.definition(sock_id).name))
+			var choice := _button("", CARD)
+			choice.name = "RecoveryChoice_" + str(sock_id)
+			choice.tooltip_text = sock_name
+			choice.accessibility_name = sock_name
+			choice.custom_minimum_size = Vector2(0, 98)
+			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var body := VBoxContainer.new()
+			body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			body.offset_left = 4
+			body.offset_right = -4
+			body.offset_top = 4
+			body.offset_bottom = -4
+			var image := RecoverySock.new(sock_id)
+			image.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			body.add_child(image)
+			var name_label := _small_label(sock_name, 11, INK, true)
+			body.add_child(name_label)
+			choice.add_child(body)
+			_ignore_mouse(body)
+			choice.pressed.connect(_match_recovery_sock.bind(str(task.id), int(task.step), sock_id))
+			options.add_child(choice)
+		if mismatch:
+			modal_stack.add_child(_wrapping_label(tr("Desenleri karşılaştır, yeniden dene."), 13, RED))
+	else:
+		modal_stack.add_child(_wrapping_label(tr("İş tamamlandı. Altının eklendi.") if completed else tr("3 çifti eşle. Malzeme ve can gerekmez."), 15, INK))
+		var start := _button(tr("Yeni küçük iş") if completed else tr("Başla"), APPLY_GREEN, Color.WHITE)
+		start.name = "RecoveryStart"
+		start.disabled = game.save_blocked
+		start.pressed.connect(func() -> void:
+			game.start_recovery_job()
+			_open_recovery_job())
+		modal_stack.add_child(start)
+	var back := _button(tr("İşe dön"), CARD)
+	back.name = "RecoveryBack"
+	back.pressed.connect(func() -> void:
+		recovery_sheet_open = false
+		modal_overlay.hide())
+	modal_stack.add_child(back)
+
+func _match_recovery_sock(job_id: String, step: int, sock_id: String) -> void:
+	var matched: bool = game.match_recovery_sock(job_id, step, sock_id)
+	_open_recovery_job(not matched)
+
+func _supply_sort_entry() -> Button:
+	var entry := _button(tr("Raf düzenle · +%d altın") % EconomyRules.RECOVERY_SORT_REWARD, HONEY_LIGHT)
+	entry.name = "SupplySortEntry"
+	entry.pressed.connect(_open_supply_sort)
+	return entry
+
+func _open_supply_sort(mismatch: bool = false) -> void:
+	_open_modal(tr("RAF DÜZENLE"))
+	var job: Dictionary = game.supply_sort_job()
+	var active: bool = job.get("status") == "active"
+	var completed: bool = job.get("status") == "completed"
+	modal_stack.add_child(_wrapping_label(tr("+%d altın") % EconomyRules.RECOVERY_SORT_REWARD, 25, GREEN))
+	if active and game.supply_sort_available():
+		var target := CenterContainer.new()
+		var image := SupplySortArt.new(game.supply_sort_item())
+		image.custom_minimum_size = Vector2(90,100)
+		target.add_child(image)
+		modal_stack.add_child(target)
+		modal_stack.add_child(_wrapping_label(tr("Doğru rafa yerleştir · %d/3") % int(job.step), 16, INK))
+		var shelves := HBoxContainer.new()
+		shelves.add_theme_constant_override("separation",8)
+		for kind in ["shirt", "towel", "trousers"]:
+			var label: String = {"shirt":"Üstler", "towel":"Havlular", "trousers":"Pantolonlar"}[kind]
+			var choice := _button("", CARD)
+			choice.name = "SupplySortChoice_" + kind
+			choice.accessibility_name = tr(label)
+			choice.custom_minimum_size = Vector2(0,100)
+			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var body := VBoxContainer.new()
+			body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			body.offset_left = 3
+			body.offset_right = -3
+			body.offset_top = 4
+			body.add_child(SupplySortArt.new(kind))
+			body.add_child(_small_label(tr(label),11,INK,true))
+			choice.add_child(body)
+			_ignore_mouse(body)
+			choice.pressed.connect(_shelve_supply.bind(str(job.id), int(job.step), kind))
+			shelves.add_child(choice)
+		modal_stack.add_child(shelves)
+		if mismatch: modal_stack.add_child(_wrapping_label(tr("Şekle bak, yeniden dene."),13,RED))
+	else:
+		modal_stack.add_child(_wrapping_label(tr("İş tamamlandı. Altının eklendi.") if completed else tr("3 temiz parçayı ayır. Malzeme ve can harcanmaz."),15,INK))
+		if game.supply_sort_available():
+			var start := _button(tr("Yeni küçük iş") if completed else tr("Başla"),APPLY_GREEN,Color.WHITE)
+			start.name = "SupplySortStart"
+			start.pressed.connect(func() -> void:
+				game.start_supply_sort()
+				_open_supply_sort())
+			modal_stack.add_child(start)
+	var back := _button(tr("Malzemelere dön"), CARD)
+	back.name = "SupplySortBack"
+	back.pressed.connect(_open_home_materials_plan)
+	modal_stack.add_child(back)
+
+func _shelve_supply(job_id: String, step: int, shelf: String) -> void:
+	var accepted: bool = game.shelve_supply_item(job_id, step, shelf)
+	_open_supply_sort(not accepted)
