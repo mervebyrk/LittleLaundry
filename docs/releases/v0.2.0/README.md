@@ -7,11 +7,12 @@ Hedef: `release/v0.2.0`. Süreç: [release-workflow.md](../../development/releas
 | 1 | #2 Bölüm/hedef | issue/2-chapter-progression | PR #21 açık; gerçek teslim/kayıt/özet bağlantısı test edildi; release’e alınmadı; issue açık |
 | 2 | #3 Sipariş üretimi | issue/3-order-generation | Geliştirildi; #21 tabanlı açık PR paketi; üretici/testler hazır, bağımlı kabuller açık |
 | 3 | #6 Kayıt/göç | issue/6-save-migration | Test edildi; PR #23 açık; issue kapalı; release’e alınmadı |
-| 4 | #4 Tarif defteri | issue/4-chapter-notebook | #23 tabanlı ücretsiz öğretim ve hedef bağlantıları; ayrı PR paketi; release’e alınmadı |
+| 4 | #4 Tarif defteri | issue/4-chapter-notebook | Test edildi; PR #24 açık; issue kapalı; release’e alınmadı |
+| 5 | #16 Bölüm haritası | issue/16-chapter-map | PR #25 açık; belirgin ana giriş, mobil kartlar ve düz hedef listesi test edildi; kullanıcı geri bildirimi uygulandı; release’e alınmadı |
 
 ## Teslim sınırı
 
-Bu release #16 bölüm haritasını veya yeni görselleri tamamlanmış saymaz. #2'nin
+Bu release birleşik oyuncu testini veya yeni görselleri tamamlanmış saymaz. #2'nin
 backend kataloğu, #3'ün hedef odaklı üretimi ve #6'nın eski kayıt göçü birlikte
 entegre edilmeden yeni ilerleme kullanıcıya hazır ilan edilmez.
 

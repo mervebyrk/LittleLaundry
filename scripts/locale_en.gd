@@ -4,6 +4,37 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Hedefler teslimde tamamlanır.": "Objectives count when orders are delivered.",
+	"Tarif": "Recipe",
+	"Sıradaki sipariş için fişe dön.": "Return to the receipt for your next order.",
+	"Önce açık siparişini bitir.": "Finish your active order first.",
+
+	"%d farklı kumaş": "%d different fabrics",
+	"Önce Bölüm %d · %s": "First, chapter %d · %s",
+
+	"İlerleme kaydı açılamadı. Dosya korunuyor; bölüm durumu gösterilmiyor.": "Progress could not be loaded. The file is preserved; chapter status is unavailable.",
+
+	"Bölümler": "Chapters",
+	"Bölümler · %d · %d/%d": "Chapters · %d · %d/%d",
+	"Bütün bölümleri ve hedefleri gör": "See all chapters and objectives",
+	"Bütün bölümler tamamlandı!": "All chapters completed!",
+	"Henüz bölüm yok.": "There are no chapters yet.",
+	"Sipariş hedeflerini tamamla, sonraki bölüm açılsın.": "Complete order objectives to unlock the next chapter.",
+	"Hedefleri gör": "View objectives",
+	"Tamamlandı": "Completed",
+	"Mevcut bölüm": "Current chapter",
+	"%d/%d hedef": "%d/%d goals",
+	"Açık içeriklerle tekrar sipariş yapabilirsin.": "You can keep taking orders with unlocked content.",
+	"Bu bölümün içerikleri": "Content in this chapter",
+	"Bölüm bilgisi okunamadı.": "Chapter information could not be loaded.",
+	"Bütün bölümler": "All chapters",
+	"Bu bölümde zorunlu hedef yok.": "This chapter has no required objectives.",
+	"Eksik hedef: %d": "Missing goals: %d",
+	"Tarifi göster": "View recipe",
+	"Kalan": "Remaining",
+	"Uygun aktif sipariş yok. İşler ekranından kontrol et.": "No suitable active order. Check the orders screen.",
+	"Bu siparişe git": "Go to this order",
+
 	"Bakım bilgisi ilgili bölümle açılır.": "Care instructions unlock with the corresponding chapter.",
 
 	"Ücretsiz tarifler": "Free recipes",

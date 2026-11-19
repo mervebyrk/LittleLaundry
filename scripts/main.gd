@@ -91,7 +91,8 @@ const PHASE_TITLES := {
 	"fold": "Katla",
 	"delivery": "Teslim",
 }
-const VIEW_TITLES := {"home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Temizlik Dolabı", "room": "Çamaşır Odası", "store": "Mağaza", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
+const ChapterMapUi = preload("res://scripts/chapter_map_ui.gd")
+const VIEW_TITLES := {"chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Temizlik Dolabı", "room": "Çamaşır Odası", "store": "Mağaza", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
 const NAV_ORDER: Array[String] = ["home", "game", "atlas", "closet", "room", "store"]
 # Shell labels keep their Turkish source text; Godot's auto-translation swaps them live.
 const NAV_LABELS := {"home": "Ana", "game": "Sipariş", "atlas": "Kitap", "closet": "Dolap", "room": "Oda", "store": "Mağaza"}
@@ -182,6 +183,9 @@ var mock_ad_label: Label
 var mock_ad_claim: Button
 var pending_purchase := ""
 var store_focus_product := ""
+var chapter_button: Button
+var selected_chapter := -1
+var chapter_map_origin := "home"
 var book_tab := "stains"
 var selected_book_stain := ""
 var book_filter := "all"
@@ -306,6 +310,15 @@ func _build_shell() -> void:
 	_center_child(settings_button, UiIcon.new("gear", INK, 22))
 	settings_button.pressed.connect(_set_active_view.bind("settings"))
 	top_bar.add_child(settings_button)
+
+	chapter_button = _button("", CARD)
+	chapter_button.name = "ChapterMapEntry"
+	chapter_button.add_theme_font_size_override("font_size", 12)
+	chapter_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chapter_button.pressed.connect(_open_chapter_map)
+	chapter_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_bar.add_child(chapter_button)
+	top_bar.move_child(chapter_button, 2)
 
 	journey_row = HBoxContainer.new()
 	journey_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -573,13 +586,18 @@ func _render() -> void:
 	# left, currency and settings at the right, with breathing room in between.
 	var top_bar := hearts_pill.get_parent()
 	var portrait_home := active_view == "home" and get_viewport_rect().size.x <= get_viewport_rect().size.y
-	top_bar.move_child(hearts_pill, 0 if portrait_home else 2)
+	top_bar.move_child(hearts_pill, 0 if portrait_home else 3)
 	back_button.visible = active_view != "home"
 	back_button.tooltip_text = tr("Çamaşırhaneye dön")
 	settings_button.visible = active_view == "home"
 	dev_button.visible = dev_tools_enabled and active_view != "dev" and not settings.dev_button_hidden
 	if active_view != "dev":
 		dev_reset_armed = false
+	chapter_button.visible = active_view == "game"
+	var progress: Dictionary = game.chapter_summary(settings.language)
+	chapter_button.text = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
+	title_label.visible = active_view != "game"
+	chapter_button.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
 	journey_row.visible = active_view == "game"
 	feedback_panel.visible = active_view != "home" and Time.get_ticks_msec() < feedback_until
 	_render_nav()
@@ -598,6 +616,8 @@ func _render() -> void:
 		match active_view:
 			"home":
 				_render_home()
+			"chapters":
+				ChapterMapUi.render(self)
 			"atlas":
 				_render_atlas()
 			"closet":
@@ -613,6 +633,7 @@ func _render() -> void:
 		return
 	title_label.text = tr(PHASE_TITLES.get(game.phase, "Little Laundry"))
 	_render_journey()
+	content.add_child(_wrapping_label(_chapter_progress_text(), 12, MUTED))
 	match game.phase:
 		GameState.PHASE_FEEL:
 			_render_feel()
@@ -728,8 +749,21 @@ func _set_active_view(view_id: String) -> void:
 	fade_out.tween_property(content, "modulate:a", 0.0, Design.MOTION_QUICK * (0.6 if settings.reduced_motion else 1.0))
 	fade_out.tween_callback(_finish_view_swap.bind(view_id))
 
+func _open_chapter_map() -> void:
+	chapter_map_origin = active_view if active_view in ["home", "game"] else "home"
+	selected_chapter = -1
+	_set_active_view("chapters")
+
+func _select_chapter(index: int) -> void:
+	selected_chapter = index
+	(content.get_parent() as ScrollContainer).scroll_vertical = 0
+	_queue_render()
+
 func _navigate_back() -> void:
-	if active_view == "closet" and not selected_closet_product.is_empty():
+	if active_view == "chapters":
+		if selected_chapter >= 0: _select_chapter(-1)
+		else: _set_active_view(chapter_map_origin)
+	elif active_view == "closet" and not selected_closet_product.is_empty():
 		_select_closet_product("")
 	elif active_view == "atlas" and not selected_book_stain.is_empty():
 		_select_book_stain("")
@@ -765,7 +799,7 @@ func _finish_view_swap(view_id: String) -> void:
 	fade_in.tween_callback(func() -> void: view_transitioning = false)
 
 func _view_unlocked(view_id: String) -> bool:
-	if view_id == "atlas":
+	if view_id in ["atlas", "chapters"]:
 		return true
 	if view_id == "dev":
 		return dev_tools_enabled
@@ -876,7 +910,7 @@ func _render_home() -> void:
 	var title_width := clampf(layout.content_width * (0.64 if layout.wide else 0.43), 150.0 if not layout.wide else 300.0, 480.0 if layout.wide else 310.0)
 	var floating_portrait_title := not bool(layout.wide) and not short_portrait
 	if floating_portrait_title:
-		title_card.position = Vector2((get_viewport_rect().size.x - title_width) * 0.5, 56)
+		title_card.position = Vector2((get_viewport_rect().size.x - title_width) * 0.5, 70)
 		title_card.size = Vector2(title_width, 130)
 		title_card.z_index = 2
 		add_child(title_card)
@@ -964,8 +998,41 @@ func _render_home() -> void:
 			task_actions.add_child(instruction)
 		start = _primary(start_label, _set_active_view.bind("game"))
 	start.name = "HomeStart"
-	# The approved home screen has one decision. The store remains available in
-	# the progression flow; duplicating it here made the resume card look broken.
+	var chapter_cta := _button("", HONEY_LIGHT)
+	chapter_cta.name = "HomeChapterCTA"
+	_style_button(chapter_cta, HONEY_LIGHT, INK, GOLD, 18)
+	chapter_cta.custom_minimum_size.y = 66
+	chapter_cta.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
+	chapter_cta.pressed.connect(_open_chapter_map)
+	var chapter_row := HBoxContainer.new()
+	chapter_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	chapter_row.offset_left = 14
+	chapter_row.offset_right = -14
+	chapter_row.offset_top = 6
+	chapter_row.offset_bottom = -6
+	chapter_row.add_theme_constant_override("separation", 10)
+	chapter_cta.add_child(chapter_row)
+	chapter_row.add_child(UiIcon.new("star", TITLE_BG, 24))
+	var chapter_copy := VBoxContainer.new()
+	chapter_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chapter_copy.alignment = BoxContainer.ALIGNMENT_CENTER
+	chapter_row.add_child(chapter_copy)
+	chapter_copy.add_child(_wrapping_label(tr("Bölümler"), 19, TITLE_BG))
+	var chapter: Dictionary = game.chapter_summary(settings.language)
+	chapter_copy.add_child(_wrapping_label("%s · %d/%d" % [chapter.title, chapter.completed, chapter.total], 12, INK))
+	chapter_row.add_child(UiIcon.new("right", TITLE_BG, 20))
+	_ignore_mouse(chapter_row)
+	chapter_row.minimum_size_changed.connect(func() -> void: chapter_cta.custom_minimum_size.y = maxf(66, chapter_row.get_combined_minimum_size().y + 12))
+	if layout.wide:
+		chapter_cta.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		chapter_cta.offset_left = 14
+		chapter_cta.offset_right = -14
+		chapter_cta.offset_top = -80
+		chapter_cta.offset_bottom = -10
+		room.add_child(chapter_cta)
+	else:
+		task_actions.add_child(chapter_cta)
+	# The resume action and chapter map have distinct visual roles.
 
 func _home_headline() -> String:
 	if game.phase == GameState.PHASE_DELIVERY:
@@ -1768,16 +1835,19 @@ func _render_delivery() -> void:
 			titles.append(tr(StainCatalog.CARE_CARDS[garment_id].title))
 		rows.add_child(_wrapping_label(tr("Bakım Defteri'ne yeni kart: %s") % ", ".join(titles), 13, GREEN))
 	rows.add_child(_wrapping_label(_chapter_progress_text(), 13, GREEN))
-	if not game.last_chapter_change.is_empty():
-		var previous: Dictionary = game.last_chapter_change.before
-		var current: Dictionary = game.last_chapter_change.after
-		if previous.chapter_id != current.chapter_id:
-			rows.add_child(_wrapping_label(tr("Yeni bölüm açıldı!"), 14, GREEN))
+	var pending_notice: Dictionary = game.pending_chapter_notice()
+	if not pending_notice.is_empty():
+		rows.add_child(_wrapping_label(tr("Bütün bölümler tamamlandı!") if pending_notice.finished else tr("Yeni bölüm açıldı!"), 17, GREEN))
+		ChapterMapUi.add_preview(self, rows, pending_notice.index, pending_notice.finished)
 	var paid: bool = game.last_payment > 0
 	var stain: Dictionary = game.current_stain()
 	_task(tr("Eline sağlık!") if paid else tr("Bu sefer kazanç yok"),
 		tr("Kazancın altınlarına eklendi.") if paid else tr("Sipariş %%%d'nin altında kaldığı için ödeme alınmadı.") % EconomyRules.MIN_PAID_ORDER_PERCENT,
 		CareHints.principle_for(stain) + "\n\n" + tr("Kusursuz parça tam ücret alır, her hata ücretten biraz götürür. Emin değilsen Leke Kitabı'na bak; bakmak ücretini düşürmez."))
+	if not pending_notice.is_empty():
+		var continue_notice := _primary(tr("Devam et"), game.acknowledge_chapter_notice)
+		continue_notice.name = "ChapterUnlockContinue"
+		return
 	var replay := _primary(tr("Yeni sipariş"), game.reset)
 	replay.disabled = game.hearts <= 0
 	if game.hearts <= 0:

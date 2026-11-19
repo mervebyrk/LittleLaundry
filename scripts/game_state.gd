@@ -1365,3 +1365,25 @@ func set_legacy_free_play(enabled: bool) -> bool:
 	changed.emit()
 	save_requested.emit()
 	return true
+
+# Presentation acknowledgement is independent of rewards and objective receipts.
+func pending_chapter_notice() -> Dictionary:
+	if phase != PHASE_DELIVERY or last_chapter_change.is_empty(): return {}
+	var before: Dictionary = last_chapter_change.get("before", {})
+	var after: Dictionary = chapters.summary()
+	var final_completion: bool = after.finished
+	if before.get("chapter_id", "") == after.chapter_id and not final_completion: return {}
+	var notice_id: String = after.chapter_id + (":finished" if final_completion else ":unlocked")
+	var seen: Variant = save_extensions.get("chapter_notice_ack_v1", [])
+	if seen is Array and seen.has(notice_id): return {}
+	return {"id": notice_id, "index": after.index, "finished": final_completion}
+
+func acknowledge_chapter_notice() -> bool:
+	var notice := pending_chapter_notice()
+	if notice.is_empty(): return false
+	var seen: Array = save_extensions.get("chapter_notice_ack_v1", []).duplicate() if save_extensions.get("chapter_notice_ack_v1", []) is Array else []
+	seen.append(notice.id)
+	save_extensions["chapter_notice_ack_v1"] = seen
+	changed.emit()
+	save_requested.emit()
+	return true
