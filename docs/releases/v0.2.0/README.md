@@ -93,3 +93,15 @@ defter87, malzeme alımı66 kontrol hatasız. Yalnız test animasyonu ve yıkama
 hızlandırıldı; ekonomi/ilerleme atlanmadı. Paket: [pr-3-release-access.md](pr-3-release-access.md).
 Kanıt: `docs/testing/order-release/`. #3 geniş kapsamı/ertelenen yan iş sözleşmesi
 ve birleşmiş release kabulü açık. Release/main'e merge yapılmadı.
+
+
+## #5 ilk-release satın alma/iptal sınırı
+
+`issue/5-safe-material-purchases`, PR #36 taslak/açık; tabane7bdc38 / PR #35. Bütün ürün alımları
+sepet kimliği ve korumalı kayıt kontrolü kullanır; UI kaynağı görünür/etkin
+olmalıdır. Aynı sepette kapatılmış panelin veya eski düğmenin olayı para harcamaz.
+74 yeni model kontrolü,17 model grubu; native alım74,plan eski olay/iptal28,
+malzeme66,raf kurtarması214 ve defter87 kontrol hatasız. Son UI kaynak koruması
+sonrasında37 genel grup ayrıca geçti. Fiyat/ödül/kayıt şeması değişmedi.
+Paket: [pr-5-safe-purchases.md](pr-5-safe-purchases.md); kanıt: `docs/testing/material-purchases/`.
+#13/#15/#19 ve çoklu iş sözleşmesi genel issue kapsamında açık; release'e alınmadı.

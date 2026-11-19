@@ -888,7 +888,11 @@ func product_unlocked(product_id: String) -> bool:
 	# it never grants content access (including calls that bypass the UI).
 	return PRODUCTS.has(product_id) and (legacy_free_play or chapters.eligible_content().products.has(product_id))
 
-func buy_product(product_id: String) -> bool:
+func buy_product(product_id: String, expected_job_id: String = "") -> bool:
+	# UI quotes bind the basket that opened them. Reject delayed events before
+	# emitting anything; a protected/future save must also remain read-only.
+	if save_blocked or (not expected_job_id.is_empty() and expected_job_id != order_job_id):
+		return false
 	if not PRODUCTS.has(product_id):
 		return false
 	if not product_unlocked(product_id):
