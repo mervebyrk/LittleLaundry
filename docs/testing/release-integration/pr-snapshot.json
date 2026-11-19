@@ -1,0 +1,164 @@
+[
+  {
+    "number": 21,
+    "head": "125fc106a0d09f46a1cd213ab966205c8c921f49",
+    "branch": "issue/2-chapter-progression",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 22,
+    "head": "8370f23a15f3424e1ef8a9f91cfcf5d7fed6acdf",
+    "branch": "issue/3-order-generation",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 23,
+    "head": "5f4061a517614f4d2803924f6eb3335d751f39f5",
+    "branch": "issue/6-save-migration",
+    "base": "release/v0.2.0",
+    "draft": false
+  },
+  {
+    "number": 24,
+    "head": "1c1ba357e89876357de63e8b1a9b788fc6396f1d",
+    "branch": "issue/4-chapter-notebook",
+    "base": "release/v0.2.0",
+    "draft": false
+  },
+  {
+    "number": 25,
+    "head": "54dc784ab6274412f28ba56b4ca45823c47e02f3",
+    "branch": "issue/16-chapter-map",
+    "base": "release/v0.2.0",
+    "draft": false
+  },
+  {
+    "number": 27,
+    "head": "42874ac1b04e60195c84099b126d6362d0ac4c44",
+    "branch": "issue/5-gold-stock-economy",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 28,
+    "head": "575960637e1a37f78634dddf73d35398b93a007f",
+    "branch": "issue/15-reward-net-calculation",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 31,
+    "head": "3efa39808eee547693c88ed28cd17570daf53980",
+    "branch": "fix/29-comprehensive-regression",
+    "base": "release/v0.2.0",
+    "draft": false
+  },
+  {
+    "number": 32,
+    "head": "766d0802c18fb8974edaf6f0db3eb27704b2c3ab",
+    "branch": "issue/26-mobile-results-layout",
+    "base": "release/v0.2.0",
+    "draft": false
+  },
+  {
+    "number": 33,
+    "head": "a6ea8143cfc1ed9ccddea47b1ea3b04e3a47745b",
+    "branch": "issue/17-mobile-home-layout",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 34,
+    "head": "874fc8b0eecd2628c260aa93066613f42c803269",
+    "branch": "issue/2-chapter-release-acceptance",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 35,
+    "head": "e7bdc38d2f1cb47fecf3903c1a11cac8639e2375",
+    "branch": "issue/3-release-order-access",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 36,
+    "head": "eb69e068e84956601a2fab5ef7b6d7e7a9624ded",
+    "branch": "issue/5-safe-material-purchases",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 37,
+    "head": "5e2ce1ba437981888f088337e6dfb9b137c76fdc",
+    "branch": "issue/15-versioned-reward-quotes",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 38,
+    "head": "e1ae49640517124399dab176f2a8bbfcbc9cb403",
+    "branch": "issue/19-visible-reward-contract",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 39,
+    "head": "338f92b76e44430df58237c422fba68cfc0fc707",
+    "branch": "issue/17-three-tab-navigation",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 40,
+    "head": "fb6021025859ccab9ab5e035e9cf83c13f55ab41",
+    "branch": "issue/18-three-stage-workflow",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 41,
+    "head": "46a516120b14239aa241582276c0e20e26a2ffd9",
+    "branch": "issue/2-final-release-chain",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 42,
+    "head": "0bb369fc2e84667221a447138d5519ad07a16faa",
+    "branch": "issue/19-release-receipt-goals",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 43,
+    "head": "8df9aff7360f62267d7ff85d6d40f3113137b3cc",
+    "branch": "issue/18-tap-and-resume",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 45,
+    "head": "f2ad5933e09a374740d119b245f4f501798c2789",
+    "branch": "issue/44-mobile-information-density",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 47,
+    "head": "3fc6a5b8aa108d1c75c3265e54808c7e80dca537",
+    "branch": "issue/46-mobile-device-builds",
+    "base": "release/v0.2.0",
+    "draft": true
+  },
+  {
+    "number": 48,
+    "head": "48ebf041277b0e993f204ea0618a9ef988577be5",
+    "branch": "issue/20-mobile-header-accessibility",
+    "base": "release/v0.2.0",
+    "draft": true,
+    "initial_head": "14960131fe0355a42dd640879aff8295305b6fd2"
+  }
+]

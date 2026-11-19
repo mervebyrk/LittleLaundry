@@ -1,0 +1,110 @@
+[
+  {
+    "test": "test_final_chapter_chain_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Final chapter chain UI: 1606 checks, 0 failures, 11 orders, 17 restarts"
+    ]
+  },
+  {
+    "test": "test_final_chapter_replay_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Final chapter replay UI: 18 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_supply_sort_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Supply sort pointer UI: 214 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_recovery_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Wash-only sock UI: 70 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_purchase_routes_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Purchase routes UI: 80 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_release_receipt_goals_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Release receipt goals UI: 328 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_delivery_results_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Delivery results UI: 525 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_background_resume_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Background resume UI: 590 checks, 0 failures, 83 checkpoints"
+    ]
+  },
+  {
+    "test": "test_mobile_navigation_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Mobile navigation UI: 430 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_home_layout_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Home layout UI: 352 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_work_large_text_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Work large text UI: 1912 checks, 0 failures, 64 views"
+    ]
+  },
+  {
+    "test": "test_mobile_header_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Mobile header UI: 1872 checks, 0 failures, 56 views"
+    ]
+  }
+]

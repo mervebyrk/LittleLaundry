@@ -1,0 +1,122 @@
+{
+  "tested_release": "189fc01c0c09854a392d3ead13eff68e0b49de0f",
+  "merged_prs": 23,
+  "checks": [
+    {
+      "pr": 21,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 22,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 23,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 24,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 25,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 27,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 28,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 31,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 32,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 33,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 34,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 35,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 36,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 37,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 38,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 39,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 40,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 41,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 42,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 43,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 45,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 47,
+      "head_in_release": true,
+      "merge_in_release": true
+    },
+    {
+      "pr": 48,
+      "head_in_release": true,
+      "merge_in_release": true
+    }
+  ],
+  "all_included": true
+}

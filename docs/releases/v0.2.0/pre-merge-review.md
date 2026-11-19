@@ -1,3 +1,12 @@
+# Güncel durum — 20 Kasım 2026
+
+Kullanıcı onayıyla23 geliştirme PR’ı artık release/v0.2.0 içindedir.
+Kaynak189fc01; güncel kayıt [integration-report.md](integration-report.md).
+Aşağıdaki18 Kasım tablosu tarihsel birleşim öncesi denetimdir; güncel açık PR
+sayısı veya güncel kabul listesi değildir. Main/tag/yayın yapılmadı.
+
+---
+
 # v0.2.0 birleşim öncesi kontrol
 
 18 Kasım 2026 GitHub ve yerel commit denetimi. Bu belge merge veya kullanıcı onayı değildir.
