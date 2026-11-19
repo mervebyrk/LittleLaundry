@@ -194,6 +194,7 @@ func apply_formula() -> bool:
 		feedback_event.emit(false, "error")
 		return false
 
+	_record_order_dose(selected_product)
 	_use_dose(selected_product)
 	var stain := current_stain()
 	var expected: String = stain.product_one if stain_step == STAIN_PRODUCT_ONE else stain.product_two
@@ -413,6 +414,7 @@ func active_garments() -> Array[Dictionary]:
 # Replaces the order with the given basket (tests, dev tools, old saves).
 func set_order(garment_ids: Array, stains: Array) -> void:
 	order_job_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	save_extensions["order_economy_v1"] = {"version":1,"job_id":order_job_id,"known":true,"cost":0.0,"consumed":{},"receipt":{}}
 	order_care = {"programs": {}, "drying": {}, "cleaned": []}
 	last_chapter_change = {}
 	order_objective_id = ""
@@ -829,6 +831,7 @@ func fold_current(direction: String) -> bool:
 		# Every delivery is accepted; the pay follows each piece's percent.
 		phase = PHASE_DELIVERY
 		last_payment = calculate_payment()
+		_freeze_order_economy()
 		last_delivery_accepted = true
 		coins += last_payment
 		delivered_order_ids.append(order_job_id)
@@ -1636,3 +1639,45 @@ func shelve_supply_item(job_id: String, expected_step: int, shelf: String, now: 
 	save_requested.emit()
 	feedback_event.emit(true, "complete" if int(job.step) == 3 else "light")
 	return true
+
+# Cost is an analytical dose value, not another wallet deduction. New orders
+# start known; older saves without a ledger remain explicitly incomplete.
+func order_economy_ledger() -> Dictionary:
+	var raw: Variant = save_extensions.get("order_economy_v1", {})
+	if not raw is Dictionary or raw.get("version") != 1 or raw.get("job_id") != order_job_id: return {}
+	if not raw.get("known") is bool or not raw.get("consumed") is Dictionary or not raw.get("receipt") is Dictionary: return {}
+	var cost: Variant = raw.get("cost")
+	if (not cost is int and not cost is float) or not is_finite(float(cost)) or float(cost) < 0: return {}
+	for product_id in raw.consumed:
+		var count: Variant = raw.consumed[product_id]
+		if not PRODUCTS.has(product_id) or (not count is int and not count is float): return {}
+		if not is_finite(float(count)) or float(count) < 0 or float(count) != floorf(float(count)): return {}
+	var receipt: Dictionary = raw.receipt
+	if not receipt.is_empty():
+		if receipt.get("known") != raw.known or receipt.get("gross") != last_payment: return {}
+		for key in ["cost","net"]:
+			if not receipt.get(key) is float and not receipt.get(key) is int: return {}
+			if not is_finite(float(receipt[key])): return {}
+		if not is_equal_approx(float(receipt.cost),float(cost)) or not is_equal_approx(float(receipt.net),EconomyRules.net_reward(last_payment,float(cost))): return {}
+	return raw.duplicate(true)
+
+func _record_order_dose(product_id: String) -> void:
+	if dev_infinite_stock: return
+	var ledger := order_economy_ledger()
+	if ledger.is_empty():
+		ledger = {"version":1,"job_id":order_job_id,"known":false,"cost":0.0,"consumed":{},"receipt":{}}
+	ledger.cost = float(ledger.cost) + float(PRODUCTS[product_id].price) / int(PRODUCTS[product_id].doses)
+	ledger.consumed[product_id] = int(ledger.consumed.get(product_id,0)) + 1
+	save_extensions["order_economy_v1"] = ledger
+
+func _freeze_order_economy() -> void:
+	var ledger := order_economy_ledger()
+	if ledger.is_empty():
+		ledger = {"version":1,"job_id":order_job_id,"known":false,"cost":0.0,"consumed":{},"receipt":{}}
+	ledger.receipt = {"known":ledger.known,"gross":last_payment,"cost":float(ledger.cost),"net":EconomyRules.net_reward(last_payment,float(ledger.cost))}
+	save_extensions["order_economy_v1"] = ledger
+
+func order_economy_receipt() -> Dictionary:
+	var ledger := order_economy_ledger()
+	if phase != PHASE_DELIVERY or ledger.is_empty(): return {}
+	return ledger.receipt.duplicate(true)

@@ -204,6 +204,13 @@ func _run() -> void:
 	await wait_ui(0.5)
 	require(contains_text(main, "Yeni bölüm açıldı!"), "Rendered receipt announces chapter unlock")
 	await capture("03-chapter-unlocked")
+	var wallet: int = main.game.coins
+	await click("Kazanç detayı")
+	require(is_equal_approx(main.game.order_economy_receipt().cost,30.0/4+20.0/6),"Real UI consumption retains exact fractional cost")
+	require(contains_text(main,"10,83 altın") and contains_text(main,"19,17 altın"),"Optional receipt shows rounded cost and net only at display")
+	require(main.game.coins == wallet,"Opening earnings details never charges the wallet")
+	await capture("03b-earnings-details")
+	await click("Kapat")
 	await resume_saved_session()
 	require(main.game.chapter_summary().index == 1, "Restart after payment retains unlocked chapter")
 	await click("Devam et")

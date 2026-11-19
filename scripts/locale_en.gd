@@ -4,6 +4,10 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Bu kayıtta tam sarf geçmişi yok. Net kazanç hesaplanamıyor.": "Complete supply history is unavailable for this save. Net earnings cannot be calculated.",
+	"Kullanılan dozların değeri. Altınından tekrar düşülmez.": "Value of consumed doses. No additional gold is deducted.",
+	"%s altın": "%s gold",
+	"Kazanç detayı": "Earnings details",
 	"Malzemelere dön": "Back to supplies",
 	"3 temiz parçayı ayır. Malzeme ve can harcanmaz.": "Sort 3 clean items. No supplies or lives spent.",
 	"Şekle bak, yeniden dene.": "Check the shape and try again.",
@@ -20,6 +24,8 @@ const MESSAGES := {
 	"Giriş ücreti değil. Bölüm içi kazançlarla hazırlanabilirsin.": "No entry fee. Earnings during the chapter can fund supplies.",
 	"Gereken %d · İş sonrası %d doz": "Need %d · After this job: %d doses",
 	"%d paket · %d altın": "%d packs · %d gold",
+	"Sarf maliyeti": "Material cost",
+	"Net kazanç": "Net earnings",
 	"Ek paket yok": "No extra pack",
 	"Mevcut iş önce ayrılır; alınacak paketlerin fazlası hesaba katılır. Ek lekeler bu tahmine dahil değil.": "Current work comes first, including leftovers from needed packs. Extra stains are not included.",
 

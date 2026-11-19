@@ -1955,6 +1955,10 @@ func _render_delivery() -> void:
 	rows.add_child(_receipt_row(tr("Sipariş temizliği"), "%%%d" % game.order_percent(), INK))
 	rows.add_child(_receipt_row(tr("Tam ücret · eksik"), tr("%d · -%d altın") % [full, full - game.last_payment], MUTED))
 	rows.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN if game.last_payment > 0 else RED))
+	var economy := _button(tr("Kazanç detayı"), CARD)
+	economy.name = "ReceiptEconomy"
+	economy.pressed.connect(_open_order_economy)
+	rows.add_child(economy)
 	if game.order_lives_lost > 0:
 		rows.add_child(_receipt_row(tr("Kaybedilen can"), str(game.order_lives_lost), RED))
 	if not game.new_care_cards.is_empty():
@@ -3916,3 +3920,29 @@ func _open_supply_sort(mismatch: bool = false) -> void:
 func _shelve_supply(job_id: String, step: int, shelf: String) -> void:
 	var accepted: bool = game.shelve_supply_item(job_id, step, shelf)
 	_open_supply_sort(not accepted)
+
+func _open_order_economy() -> void:
+	_open_modal(tr("Kazanç detayı"))
+	var receipt: Dictionary = game.order_economy_receipt()
+	modal_stack.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN))
+	if not receipt.is_empty() and receipt.get("known",false):
+		var cost: String = "%.2f" % float(receipt.cost)
+		var net: String = "%.2f" % float(receipt.net)
+		if settings.language == "tr":
+			cost = cost.replace(".",",")
+			net = net.replace(".",",")
+		var cost_row := _receipt_row(tr("Sarf maliyeti"),tr("%s altın") % cost,MUTED)
+		cost_row.name = "ReceiptMaterialCost"
+		modal_stack.add_child(cost_row)
+		var net_row := _receipt_row(tr("Net kazanç"),tr("%s altın") % net,GREEN if float(receipt.net) >= 0 else RED)
+		net_row.name = "ReceiptNet"
+		modal_stack.add_child(net_row)
+		modal_stack.add_child(_wrapping_label(tr("Kullanılan dozların değeri. Altınından tekrar düşülmez."),12,MUTED))
+	else:
+		var unknown := _wrapping_label(tr("Bu kayıtta tam sarf geçmişi yok. Net kazanç hesaplanamıyor."),14,MUTED)
+		unknown.name = "ReceiptEconomyUnknown"
+		modal_stack.add_child(unknown)
+	var close := _button(tr("Kapat"),CARD)
+	close.name = "ReceiptEconomyClose"
+	close.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(close)

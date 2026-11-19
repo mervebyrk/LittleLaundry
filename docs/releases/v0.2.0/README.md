@@ -11,6 +11,7 @@ Hedef: `release/v0.2.0`. Süreç: [release-workflow.md](../../development/releas
 | 5 | #16 Bölüm haritası | issue/16-chapter-map | PR #25 açık; belirgin ana giriş, mobil kartlar ve düz hedef listesi test edildi; kullanıcı geri bildirimi uygulandı; release’e alınmadı |
 
 | 6 | #5 Malzeme/altın ekonomisi | issue/5-gold-stock-economy | PR #27 taslak açık; başlangıç seti, malzeme planı, ücretli ana iş ilerlemesi, stok çıkmazında raf işi ve yalnız makine beklerken çorap işi test edildi; genel ekonomi kabulleri açık; release’e alınmadı |
+| 7 | #15 Ödül/net hesap | issue/15-reward-net-calculation | Test edilmiş ilk dilim; 12 tarif tablosu, kesirli sarf ledgerı ve isteğe bağlı kazanç detayı; genel denge kapsamı açık, PR #28 taslak/açık; release’e alınmadı |
 
 Son #5 dilimi, gelecek bölüm temel tarif malzeme tahmini ve TR/EN salt-okunur sekmelerini
 ekledi. 178 model, 66 gerçek InputEvent UI, dört boyutta 120 yerleşim kontrolü ve
@@ -33,3 +34,11 @@ entegre edilmeden yeni ilerleme kullanıcıya hazır ilan edilmez.
 
 Commit/base kimlikleri PR paketlerinde gerçek değerlerle kaydedilir. Branch’ler remote’a upstream olmadan gönderildi.
 Taslak PR açık tutulur ve otomatik birleştirilmez. Issue branch’i release’e, release de main’e kullanıcı incelemesi/onayı olmadan alınmaz.
+
+## #15 senaryo kanıtı
+
+PR #28'in simülasyon dilimi:10 senaryo iki kez,2792 kontrol/0 hata. Gerçek sipariş
+üretimi, eş tohumlu kontroller, tam paket nakdi/kesirli sarf ayrımı, gerçek raf
+kurtarması ve can kapısında durma raporlandı. Üretim/UI kuralı değiştirilmedi.
+Rapor: [reward-scenario-report-v1.md](../../research/reward-scenario-report-v1.md).
+Can sözleşmesi bulgusu #29'a açıldı. #15 ve PR #28 taslak/açık; release'e alınmadı.
