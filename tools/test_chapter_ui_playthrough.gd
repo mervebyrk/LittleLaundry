@@ -216,7 +216,7 @@ func _run() -> void:
 	require(contains_text(main, "Yeni bölüm açıldı!"), "Rendered receipt announces chapter unlock")
 	await capture("03-chapter-unlocked")
 	var wallet: int = main.game.coins
-	await click("Kazanç detayı")
+	await click("Fiş ayrıntıları")
 	require(is_equal_approx(main.game.order_economy_receipt().cost,30.0/4+20.0/6),"Real UI consumption retains exact fractional cost")
 	require(contains_text(main,"10,83 altın") and contains_text(main,"19,17 altın"),"Optional receipt shows rounded cost and net only at display")
 	require(main.game.coins == wallet,"Opening earnings details never charges the wallet")
@@ -226,7 +226,6 @@ func _run() -> void:
 	require(main.game.chapter_summary().index == 1, "Restart after payment retains unlocked chapter")
 	await click("Devam et")
 	require(main.game.pending_chapter_notice().is_empty(), "Chapter opening acknowledgement survives separately from payment")
-	await click("Yeni sipariş")
 	require(main.game.chapter_summary().index == 1 and main.game.coins == 42, "Next order preserves chapter without paying twice")
 	require(main.game.order_objective_id == "oil_delivery", "Next visible order guarantees the missing oil objective")
 	require(main.game.current_stain().id == "oil" and main.game.current_stain().variant == "cotton", "Next care table contains the guaranteed oil recipe")
@@ -238,15 +237,26 @@ func _run() -> void:
 	await click("Talk pudrası al · 18 altın")
 	if main.demo_overlay.visible:
 		await click("Şimdi sen dene")
-	var soap: Control = main.find_child("ProductTile_liquid_soap",true,false)
-	require(soap != null and soap.is_visible_in_tree(),"Second real order offers soap as a wrong-product choice")
-	await press(soap)
-	await click("Uygula · 1 doz")
-	require(main.game.hearts == 5 and main.game.order_lives_lost == 0,"A harmless wrong dose after a real previous order costs no life")
-	require(main.game.stock.liquid_soap == 4 and main.game.piece_quality[main.game.stained_piece()] == 95 and main.game.coins == 24,"Second-order mistake spends one dose/quality, not extra wallet gold")
-	await capture("04b-second-order-wrong-product")
-	await resume_saved_session()
-	require(main.game.hearts == 5 and main.game.stock.liquid_soap == 4,"Real second-order restart keeps the corrected life/dose state")
+	# Distractors are seed-dependent. Use an owned, visible wrong option rather
+	# than assuming soap is offered; the dedicated policy suite covers all cases.
+	var wrong_id := ""
+	for id in main.game.formula_product_options():
+		if id != main.game.current_stain().product_one and main.game.stock[id] > 0:
+			wrong_id = id
+			break
+	if not wrong_id.is_empty():
+		var wrong: Control = main.find_child("ProductTile_"+wrong_id,true,false)
+		var stock_before: int = main.game.stock[wrong_id]
+		require(wrong != null and wrong.is_visible_in_tree(),"Second real order offers the chosen owned distractor")
+		await press(wrong)
+		await click("Uygula · 1 doz")
+		require(main.game.hearts == 5 and main.game.order_lives_lost == 0,"A harmless wrong dose after a real previous order costs no life")
+		require(main.game.stock[wrong_id] == stock_before-1 and main.game.piece_quality[main.game.stained_piece()] == 95 and main.game.coins == 24,"Second-order mistake spends one dose/quality, not extra wallet gold")
+		await capture("04b-second-order-wrong-product")
+		await resume_saved_session()
+		require(main.game.hearts == 5 and main.game.stock[wrong_id] == stock_before-1,"Real second-order restart keeps the corrected life/dose state")
+	else:
+		print("SKIP optional second-order mistake: no owned distractor in this generated tray; mandatory policy suite is separate")
 	await check_migration_notices()
 	print("PASS: actual UI chapter playthrough; checks=", checks, "; display=", DisplayServer.get_name())
 	main.queue_free()

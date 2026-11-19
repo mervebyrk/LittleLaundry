@@ -51,3 +51,14 @@ kararına göre zararsız yanlış üründe can cezasını kaldırır; #30 eski 
 alım olayını sipariş kimliğiyle reddeder.13 model grubu ve12 native UI grubu
 (1187 pointer/UI-durum kontrolü) geçti. PR #31 açık. Paket: [pr-fix-29.md](pr-fix-29.md).
 Kanıt: [results.json](../../testing/fix29/results.json). Release'e alınmadı.
+
+
+## #26 mobil sonuç düzeni — tamamlandı, PR #32 açık
+
+`issue/26-mobile-results-layout`, taban3efa398 / açık PR #31 bağımlılığı. Sonuç
+başlık/gerçek altın/kısa bölüm/3 önizlemeye indirildi; fiş tek pencerede, devam
+kaydırmadan erişilen ayrı dock'ta.524 sonuç,97 tam oynanış,130 harita,56 fiş
+hesabı ve120 ana ekran/malzeme yerleşim kontrolü geçti;37 model regresyonu geçti.
+Kanıt `docs/testing/ui26/`; paket [pr-26.md](pr-26.md). Kullanıcı altını, bölüm
+açılımını ve devam eylemini anlaşılır buldu; #26 kapatıldı. PR incelemeye açık,
+release'e alınmadı.

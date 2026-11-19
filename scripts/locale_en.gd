@@ -4,6 +4,10 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"+%d içerik": "+%d more",
+	"Bölüm %d · %d/%d hedef": "Chapter %d \u00b7 %d/%d goals",
+	"Ödeme yapılmadı.": "No payment was made.",
+	"Fiş ayrıntıları": "Receipt details",
 	"ÜRÜN SEÇİMİ": "PRODUCT CHOICE",
 	"Bu kayıtta tam sarf geçmişi yok. Net kazanç hesaplanamıyor.": "Complete supply history is unavailable for this save. Net earnings cannot be calculated.",
 	"Kullanılan dozların değeri. Altınından tekrar düşülmez.": "Value of consumed doses. No additional gold is deducted.",

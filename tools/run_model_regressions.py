@@ -8,6 +8,7 @@ import re
 import subprocess
 
 TESTS = {
+    "build_result_ui_fixtures.gd": r"Result fixtures: failures=0",
     "run_tests.gd": r"PASS: 37 Little Laundry",
     "test_chapter_progression.gd": r"PASS:",
     "test_chapter_orders.gd": r"PASS:",
