@@ -1,0 +1,34 @@
+# v0.2.0 ilk-release kabul listesi
+
+Yeni özellik eklemeden mevcut ana sipariş, altı bölüm, çorap/raf, tek altın ve
+Bakım → Makine → Teslim akışı hazırlanır. Geniş issue kapsamı ile bu sürümün
+kabulü ayrı izlenir. PR açık olması, geliştirme yapılmadığı anlamına gelmez;
+release'e entegre edilme durumu ayrıca kaydedilir.
+
+| Paket | Durum ve kalan kabul |
+|---|---|
+| #2/#3 bölüm zinciri | **Test edildi:**1427/0,10 sipariş,16 diskten devam. İlk-release geliştirme kabulü geçti; kullanıcı incelemesi/release birleşimi bekliyor |
+| #5 kaynak kurtarması | **Son UI kurtarması test edildi:**214/0; çorap70/0. Satın alma/iptal80 ve eski alım28 de geçti; kullanıcı/release kabulü bekler |
+| #15/#19 ödül | **Hesap ve gösterim test edildi:** tüm10 teslimde ödeme/cüzdan eşit; teklif208, eski ödeme43/0. Kalan: fişte tamamlanan hedef adı ve eski hızlı leke işinin ilk-release sunum sınırı |
+| #17/#18 kullanım | Tüm mikro adımlarda arka plan/kapatma/devam; eksik jest yerine dokunma yolları; ileri/çok lekeli görsel kabul |
+| Ortak kabul | Kullanıcının görerek oynama onayı; ardından açık PR'ların onayla sıralı release birleşimi ve birleşmiş sürüm regresyonu |
+
+## Sonraki sürüme ayrılanlar
+
+Paketleme, düğme, ütü, dört iş ortak teklif sistemi (#8/#14), çoklu sipariş (#9),
+yeni bakım/ileri içerik (#10–#12) ve gerçek reklam/IAP/bildirim adaptörleri (#13).
+Bunlar ilk-release ana bölüm zincirinin önkoşulu yapılmaz. İnsan araştırması #7
+otomatik test sonucuyla tamamlanmış sayılmaz.
+
+## Test sınırları
+
+- Otomatik UI oynanışı render edilmiş Godot üzerinde gerçek InputEvent kullanır;
+  manuel oyuncu veya fiziksel telefon testi olarak sunulmaz.
+- Hızlandırılmış animasyon ve yıkama süresi açıkça belirtilir. Altın/ürün/kalite,
+  sipariş üretimi veya bölüm hedefleri debug ile tamamlanmaz.
+- Sahneyi yeniden oluşturup diskten yükleme, süreç/işletim sistemi öldürmesiyle
+  aynı test değildir. Başarısız ilk koşular final başarıya dahil edilmez.
+- Kullanıcı onayı olmadan issue PR'ı/release/main birleştirilmez; branch'ler
+  upstream'siz kalır. Main'e merge edilmeden sürüm etiketi oluşturulmaz.
+
+Son #2/#3 kabul paketi: PR #41 (`757c5ce`), #40 bağımlı; açık/taslak ve release'e alınmadı.

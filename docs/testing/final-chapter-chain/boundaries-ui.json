@@ -1,0 +1,38 @@
+[
+  {
+    "test": "test_final_chapter_replay_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Final chapter replay UI: 18 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_purchase_routes_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Purchase routes UI: 80 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_stale_material_purchase_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Stale material purchase UI: 28 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_legacy_reward_receipt_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Legacy reward receipt UI: 43 checks, 0 failures"
+    ]
+  }
+]

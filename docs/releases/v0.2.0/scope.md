@@ -6,10 +6,10 @@ altın/stok, sade ana ekran ve bakım→makine→teslim akışı. Yeni özellik 
 
 | Sıra | Kabul paketi | Durum |
 |---|---|---|
-| 1 | #2/#3 — hedefe uygun ana sipariş, gerçek teslim, sonraki bölüm ve güvenli devam | İlk-release katalog/ortak erişim ve6 bölüm native kabulü test edildi; açık bağımlı PRlar, release'e alınmadı |
+| 1 | #2/#3 — hedefe uygun ana sipariş, gerçek teslim, sonraki bölüm ve güvenli devam | Son UI ile6 bölüm:1427/0,10 sipariş,16 diskten devam test edildi; açık bağımlı PRlar, release'e alınmadı |
 | 2 | #5 — stok/altın çıkmazı, ana rezerv, satın alma/iptal uçları | Tek sepet rezerv sınırı, sıfır kaynak kurtarması ve bütün alım/iptal yolları test edildi; açık PR incelemesi ve genel ekonomi kabulleri bekliyor |
 | 3 | #15/#19 — kabul edilen kazanç, gerçek ödeme ve ilk ücret tablosu | Sürümlü ana/çorap/raf teklifi ve ödeme/net sunumu test edildi; mevcut v1 ücretleri korundu, uzun dönem denge ve genel kapsam açık |
-| 4 | #17/#18 — sade ana ekran ve tutarlı çalışma akışı | Ana ekran düzeltildi; ortak çalışma ekranı açık |
+| 4 | #17/#18 — sade ana ekran ve tutarlı çalışma akışı | Üç sekme ve Bakım/Makine/Teslim, sadeleştirme ve olay korumaları test edildi; kesinti/jest ve kullanıcı kabulü açık |
 | 5 | Birleşmiş release regresyonu ve kullanıcı oynanış/görünüm onayı | Bekliyor; issue PR'ları otomatik birleştirilmeyecek |
 
 Sonraki sürüm: paketleme/düğme/ütü ve ortak dört tür teklif (#8/#14), çoklu sipariş
@@ -24,3 +24,10 @@ Düşük bakiye kalıcı erişimi geri almaz. Ürün tüketimi aynı altından t
 Geniş issue kapsamı ile bu sürümün kabulü ayrı raporlanır. Açık PR paketleri sıralı
 olarak kullanıcı onayıyla release'e alınır; ardından toplu regresyon ve tek release→main
 PR'ı hazırlanır. Bu belge hiçbir merge veya yayın yapıldığı anlamına gelmez.
+
+## Güncel ilk-release kabul takibi
+
+Geniş issue gövdeleri yerine bu sürümde kalan kabul kapıları ayrıca
+[acceptance.md](acceptance.md) içinde izlenir. Son UI için bağımlı #2 test paketi
+[pr-2-final-chain.md](pr-2-final-chain.md), PR #40 sonrasında uygulanır.
+Bu kayıt herhangi bir release/main birleşimi veya yayın anlamına gelmez.

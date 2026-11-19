@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_final_chapter_chain_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Final chapter chain UI: 1427 checks, 0 failures, 10 orders, 16 restarts"
+    ]
+  }
+]
