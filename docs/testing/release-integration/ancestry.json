@@ -1,0 +1,116 @@
+{
+  "chain": [
+    {
+      "before": 21,
+      "after": 22,
+      "ancestor": true
+    },
+    {
+      "before": 22,
+      "after": 23,
+      "ancestor": true
+    },
+    {
+      "before": 23,
+      "after": 24,
+      "ancestor": true
+    },
+    {
+      "before": 24,
+      "after": 25,
+      "ancestor": true
+    },
+    {
+      "before": 25,
+      "after": 27,
+      "ancestor": true
+    },
+    {
+      "before": 27,
+      "after": 28,
+      "ancestor": true
+    },
+    {
+      "before": 28,
+      "after": 31,
+      "ancestor": true
+    },
+    {
+      "before": 31,
+      "after": 32,
+      "ancestor": true
+    },
+    {
+      "before": 32,
+      "after": 33,
+      "ancestor": true
+    },
+    {
+      "before": 33,
+      "after": 34,
+      "ancestor": true
+    },
+    {
+      "before": 34,
+      "after": 35,
+      "ancestor": true
+    },
+    {
+      "before": 35,
+      "after": 36,
+      "ancestor": true
+    },
+    {
+      "before": 36,
+      "after": 37,
+      "ancestor": true
+    },
+    {
+      "before": 37,
+      "after": 38,
+      "ancestor": true
+    },
+    {
+      "before": 38,
+      "after": 39,
+      "ancestor": true
+    },
+    {
+      "before": 39,
+      "after": 40,
+      "ancestor": true
+    },
+    {
+      "before": 40,
+      "after": 41,
+      "ancestor": true
+    },
+    {
+      "before": 41,
+      "after": 42,
+      "ancestor": true
+    },
+    {
+      "before": 42,
+      "after": 43,
+      "ancestor": true
+    },
+    {
+      "before": 43,
+      "after": 45,
+      "ancestor": true
+    },
+    {
+      "before": 45,
+      "after": 47,
+      "ancestor": true
+    },
+    {
+      "before": 47,
+      "after": 48,
+      "ancestor": true
+    }
+  ],
+  "all_chained": true,
+  "all_target_release": true
+}

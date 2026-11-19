@@ -1,0 +1,12 @@
+{
+  "source_commit": "189fc01c0c09854a392d3ead13eff68e0b49de0f",
+  "feature_prs_merged": 23,
+  "model_groups": 18,
+  "model_groups_passed": 18,
+  "native_groups": 12,
+  "native_groups_passed": 12,
+  "native_checks": 7997,
+  "physical_device_tests_completed": false,
+  "packed_ui_checks": 13,
+  "packed_ui_failures": 0
+}

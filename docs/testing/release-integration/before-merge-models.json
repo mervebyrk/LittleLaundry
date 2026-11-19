@@ -1,0 +1,164 @@
+[
+  {
+    "test": "test_reward_contract.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Reward contract: 147 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_material_purchase_contract.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Material purchase contract: 74 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_shared_order_access.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Shared order access: 199 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_chapter_catalog_contract.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Chapter catalog contract: 63 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "build_result_ui_fixtures.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Result fixtures: failures=0"
+    ]
+  },
+  {
+    "test": "run_tests.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: 37 Little Laundry gameplay, economy, timer, teaching, recipe film, life rules, layout, home, motion, reference-design and station checks"
+    ]
+  },
+  {
+    "test": "test_chapter_progression.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: chapter catalog, delivery rules, unlocks, deduplication and snapshots"
+    ]
+  },
+  {
+    "test": "test_chapter_orders.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: 2048 guaranteed orders across 200 seeds, all chapters, access boundaries, determinism and resume"
+    ]
+  },
+  {
+    "test": "test_chapter_delivery.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: real delivery, care evidence, resume, low quality, deduplication and cancellation"
+    ]
+  },
+  {
+    "test": "test_save_migration.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: 308 save migration, atomic recovery, replay and micro-step checks; files=/tmp/littlelaundry-save-tests-719779"
+    ]
+  },
+  {
+    "test": "test_gold_materials.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Gold materials: 178 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_recovery_job.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Wash-only socks: 60 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_supply_sort.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Supply sort: 165 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_order_economy.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Order economy: 27 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_product_life_policy.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Product life policy: 31 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_starter_economy.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Starter economy: orders=10, package_gold=204, balance=478, failures=0"
+    ]
+  },
+  {
+    "test": "test_wash_completion.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Wash completion / optional side-job regression failures: 0"
+    ]
+  },
+  {
+    "test": "simulate_reward_scenarios.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Scenario simulation: 10 rows repeated twice, 2970 checks, 0 failures"
+    ]
+  }
+]

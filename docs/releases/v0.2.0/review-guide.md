@@ -1,3 +1,21 @@
+# Güncel birleşmiş release incelemesi — 20 Kasım 2026
+
+`tools/preview_integrated_release.gd` ile “v0.2.0 Release Adayı” açılır.
+Ayrı geçici kayıt `/tmp/little-laundry-release-020-review/progress.json` kullanır;
+ilk açılışta önceki çalışma incelemesinin yalnız kopyası alınır. Normal oyuncu
+ve eski canlı inceleme kaydı değiştirilmez.
+
+```sh
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/preview_integrated_release.gd
+```
+
+Güncel Android QA dosyası ana checkout altında
+`exports/mobile/LittleLaundry-0.2.0-qa-189fc01.apk`. Fiziksel cihaz/OS kabulü
+yerine masaüstü önizleme sayılmaz. Güncel testler: [acceptance.md](acceptance.md).
+Aşağıdaki eski inceleme girişleri tarihsel paketleri açar.
+
+---
+
 # v0.2.0 oyuncu incelemesi
 
 Bu pencere mevcut oynanışın inceleme sürümüdür. Normal oyuncu kaydı ve tercihleri
