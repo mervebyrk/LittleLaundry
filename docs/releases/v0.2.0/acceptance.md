@@ -80,3 +80,12 @@ yakalanan “4 left” birimi “4 doses” oldu; kırpılan ikinci başlık kal
 Bu ürün ayrıntısı kabulüdür; gerçek cihaz/OS yazı ölçeği ve bütün uygulama
 accessibility denetimi değildir. Telefon hedefi soruldu; kullanıcı yanıtı beklenir.
 Birleşim sırası `pre-merge-review.md` içinde; release'e birleşim hâlâ yapılmadı.
+
+## #46 — iki platform test build hazırlığı
+
+Android/iOS hedefi kullanıcı tarafından ikisi olarak seçildi. Android QA APK
+`80cdbdf` kaynağından üretildi:imza/hizalama/paket denetimi geçti, PCK13 ve
+37 genel kontrol geçti. Yetkili bağlı Android cihazı0; fiziksel kurulum/oynanış
+yapılmadı. iOS Team ID kullanıcıda henüz yok; tam Xcode da yok. iOS export'u
+başarılı sayılmaz ve issue açık kalır. Paket `pr-46-mobile-builds.md`, cihaz
+listesi `../../development/mobile-device-testing.md`. Release/main birleşimi yok.

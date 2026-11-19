@@ -201,3 +201,5 @@ Son #19 dilimi: hedef256, eski kayıtlı iş80, sonuç525, ilk sipariş86 kontro
 #44 kullanıcı incelemesi sonrası mobil metin yoğunluğu düzeltmesi: [paket](pr-44-mobile-density.md). Kullanıcı yeniden kabulü ve fiziksel cihaz doğrulaması bekler; release birleşimi öncesi sıradadır.
 
 Birleşim öncesi sıra/cihaz kapıları: [pre-merge-review.md](pre-merge-review.md). Bu liste merge veya kullanıcı onayı değildir.
+
+#46 Android QA APK/iOS hazırlığı: [PR paketi](pr-46-mobile-builds.md). iOS ve fiziksel iki cihaz kabulü açık; release'e alınmadı.

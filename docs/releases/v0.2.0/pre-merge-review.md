@@ -44,9 +44,9 @@ upstream'siz; mevcut main → origin/main takibi korunur.
 
 - Son görünümün kullanıcı kabulü; “devam” tek başına otomatik merge onayı yapılmadı.
 - Tüm ürün/büyük yazı testi #44'te ayrıca izlenir. Otomatik macOS testi telefon testi değildir.
-- Gerçek telefon platformu Android/iOS için kullanıcıya soruldu; hedef yanıtı bekleniyor.
-- Test edilen checkout'ta `export_presets.cfg` yok. Bu turda APK/IPA üretilmedi,
-  telefona kurulum veya fiziksel cihaz testi yapılmadı. SDK kurulu değil varsayımı yapılmaz.
+- Kullanıcı Android ve iOS hedeflerini ikisini seçti. #46 ile QA build hazırlığı devam eder.
+- Denetim sonrasında #46 Android/iOS presetlerini ekledi ve Android QA APK üretti.
+  iOS Team ID/Xcode ve iki gerçek cihaz kabulü açık; IPA/telefon testi yapılmadı.
 - Hedef belirlenince cihazda ilk sipariş, bölüm açılışı, ürün alımı, uyarılar,
   makine bekleme/geri dönüş, arka plan/yeniden açma ve ekran güvenli alanı doğrulanmalı.
 - Kullanıcı onaylı PR birleşimlerinden sonra birleşmiş release üzerinde bölüm,
