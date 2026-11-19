@@ -1,6 +1,7 @@
 # #2 — İlk release bölüm kataloğunun erişilebilirlik sözleşmesi
 
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/2
+PR: https://github.com/mervebyrk/LittleLaundry/pull/34
 Branch: `issue/2-chapter-release-acceptance`; upstream yok.
 Hedef: `release/v0.2.0`. Önceki #2 PR #21 korunur; bu paket devamıdır.
 Çalışma tabanı `a6ea814`, önceki açık PR zincirinin sonu #33'tür; release'e erken merge yok.

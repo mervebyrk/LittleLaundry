@@ -1,0 +1,82 @@
+[
+  {
+    "completed_orders": 1,
+    "coins": 42,
+    "hearts": 5,
+    "last_payment": 30,
+    "order_chapter_id": "first_customer",
+    "order_objective_id": "coffee_delivery"
+  },
+  {
+    "completed_orders": 2,
+    "coins": 64,
+    "hearts": 5,
+    "last_payment": 40,
+    "order_chapter_id": "colored_basket",
+    "order_objective_id": "oil_delivery"
+  },
+  {
+    "completed_orders": 3,
+    "coins": 59,
+    "hearts": 5,
+    "last_payment": 40,
+    "order_chapter_id": "colored_basket",
+    "order_objective_id": "wine_delivery"
+  },
+  {
+    "completed_orders": 4,
+    "coins": 56,
+    "hearts": 5,
+    "last_payment": 50,
+    "order_chapter_id": "dark_fabrics",
+    "order_objective_id": "grass_delivery"
+  },
+  {
+    "completed_orders": 5,
+    "coins": 91,
+    "hearts": 5,
+    "last_payment": 50,
+    "order_chapter_id": "dark_fabrics",
+    "order_objective_id": "mud_delivery"
+  },
+  {
+    "completed_orders": 6,
+    "coins": 141,
+    "hearts": 5,
+    "last_payment": 50,
+    "order_chapter_id": "delicate_care",
+    "order_objective_id": "silk_ink_delivery"
+  },
+  {
+    "completed_orders": 7,
+    "coins": 221,
+    "hearts": 5,
+    "last_payment": 80,
+    "order_chapter_id": "fabric_care",
+    "order_objective_id": "wool_oil_delivery"
+  },
+  {
+    "completed_orders": 8,
+    "coins": 316,
+    "hearts": 5,
+    "last_payment": 110,
+    "order_chapter_id": "advanced_stains",
+    "order_objective_id": "sweat_delivery"
+  },
+  {
+    "completed_orders": 9,
+    "coins": 418,
+    "hearts": 5,
+    "last_payment": 110,
+    "order_chapter_id": "advanced_stains",
+    "order_objective_id": "rust_delivery"
+  },
+  {
+    "completed_orders": 10,
+    "coins": 528,
+    "hearts": 5,
+    "last_payment": 110,
+    "order_chapter_id": "advanced_stains",
+    "order_objective_id": "set_wine_delivery"
+  }
+]

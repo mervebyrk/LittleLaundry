@@ -107,22 +107,7 @@ static func shuffled(items: Array, rng: RandomNumberGenerator) -> Array:
 # Access is independent of current balance/stock: temporary shortages must not
 # erase a required objective. The earning/refill route is owned by #5/#8.
 static func eligible_content(chapters) -> Dictionary:
-	var garments: Array[String] = chapters.available("garments")
-	var products: Array[String] = chapters.available("products")
-	var recipes: Array[String] = []
-	for key in chapters.available("recipes"):
-		if not Catalog.has_variant(key.get_slice(":", 0), key.get_slice(":", 1)):
-			continue
-		var recipe: Dictionary = Catalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
-		if not garments.has(recipe.garment_type):
-			continue
-		var ready := true
-		for product in [recipe.product_one, recipe.product_two]:
-			if not product.is_empty() and not products.has(product):
-				ready = false
-		if ready:
-			recipes.append(key)
-	return {"garments": garments, "products": products, "recipes": recipes}
+	return chapters.eligible_content()
 
 # Required content is guaranteed, not probabilistic. Only the filler/known
 # practice recipe uses the seed. One stained piece introduces at most one recipe.
