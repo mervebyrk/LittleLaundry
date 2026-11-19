@@ -302,7 +302,7 @@ func _build_shell() -> void:
 	root_layout.add_theme_constant_override("separation", 10)
 	shell_margin.add_child(root_layout)
 
-	var top_bar := HBoxContainer.new()
+	var top_bar := HFlowContainer.new()
 	top_bar.add_theme_constant_override("separation", 6)
 	root_layout.add_child(top_bar)
 	back_button = _button("", TITLE_BG, PAPER)
@@ -314,9 +314,13 @@ func _build_shell() -> void:
 	title_label = _small_label("Little Laundry", 18, INK, true)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	title_label.clip_text = true
-	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	top_bar.add_child(title_label)
+	title_label.clip_text = false
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	var header_spacer := Control.new()
+	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_bar.add_child(header_spacer)
+	root_layout.add_child(title_label)
 	hearts_label = _stat_pill(top_bar, "heart", RED)
 	hearts_pill = hearts_label.get_parent().get_parent()
 	coins_label = _stat_pill(top_bar, "coin", GOLD)
@@ -610,6 +614,8 @@ func _render() -> void:
 		task_dock.add_theme_stylebox_override("panel", _panel_style(PAPER, Design.RADIUS_CARD, Design.BORDER, 1, 16, 8 if get_viewport_rect().size.y < 700 else 14))
 		task_dock.custom_minimum_size.y = 0
 	coins_label.text = str(game.coins)
+	coins_label.accessibility_name = tr("%d altın") % game.coins
+	hearts_label.accessibility_name = tr("Can: %d/%d") % [game.hearts, EconomyRules.MAX_LIVES]
 	hearts_label.text = "%d/%d" % [game.hearts, EconomyRules.MAX_LIVES]
 	# Match the reference hierarchy on portrait home screens: life/status at the
 	# left, currency and settings at the right, with breathing room in between.
@@ -618,7 +624,10 @@ func _render() -> void:
 	top_bar.move_child(hearts_pill, 0 if portrait_home else 3)
 	back_button.visible = active_view != "home"
 	back_button.name = "ChapterAll" if active_view == "chapters" and selected_chapter >= 0 else "NavigationBack"
-	back_button.tooltip_text = tr("Çamaşırhaneye dön")
+	back_button.tooltip_text = tr("Geri")
+	back_button.accessibility_name = tr("Geri")
+	settings_button.tooltip_text = tr("Ayarlar")
+	settings_button.accessibility_name = tr("Ayarlar")
 	settings_button.visible = active_view in NavigationUi.ROOTS or active_view in ["closet","room","store"]
 	dev_button.visible = dev_tools_enabled and active_view not in ["home", "dev"] and not settings.dev_button_hidden
 	if active_view != "dev":
@@ -626,7 +635,7 @@ func _render() -> void:
 	chapter_button.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
 	var progress: Dictionary = game.chapter_summary(settings.language)
 	chapter_button.text = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
-	title_label.visible = (active_view != "game" or game.phase == GameState.PHASE_DELIVERY) and not (active_view == "closet" and not selected_closet_product.is_empty())
+	title_label.visible = active_view not in ["home","game"] and not (active_view == "closet" and not selected_closet_product.is_empty())
 	chapter_button.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
 	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
 	feedback_panel.visible = active_view != "home" and not (active_view == "game" and game.phase == GameState.PHASE_DELIVERY) and Time.get_ticks_msec() < feedback_until
@@ -920,13 +929,14 @@ func _render_home() -> void:
 	var heading := _wrapping_label(tr("İlk sepetin hazır") if first else _home_headline(), 17, TITLE_BG)
 	heading.name = "HomeResumeHeading"
 	heading.add_theme_font_override("font", bold_font)
-	task_actions.add_child(heading)
+	var summary_parent: Node = content if layout.wide else task_actions
+	summary_parent.add_child(heading)
 	var note := _home_order_status() if game.phase == GameState.PHASE_DELIVERY else RewardQuoteUi.summary(self)
 	if game.phase == GameState.PHASE_WASH:
 		note = _home_timing_text()
 	var status := _wrapping_label(note, 12, MUTED)
 	status.name = "HomeResumeStatus"
-	task_actions.add_child(status)
+	summary_parent.add_child(status)
 	var start_label := tr("Oynamaya başla") if first else (tr("Fişi aç") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et"))
 	var start := _primary(start_label, _set_active_view.bind("game"))
 	start.name = "HomeStart"
@@ -957,10 +967,14 @@ func _render_home() -> void:
 	chapter_copy.alignment = BoxContainer.ALIGNMENT_CENTER
 	chapter_copy.add_theme_constant_override("separation", 0)
 	chapter_row.add_child(chapter_copy)
-	chapter_copy.add_child(_wrapping_label(tr("Bölümler"), 16, TITLE_BG))
+	var chapter_title := _wrapping_label(tr("Bölümler"), 16, TITLE_BG)
+	chapter_title.autowrap_mode = TextServer.AUTOWRAP_WORD
+	chapter_copy.add_child(chapter_title)
 	chapter_copy.add_child(_wrapping_label("%d · %d/%d" % [chapter.index + 1, chapter.completed, chapter.total], 12, MUTED))
 	_ignore_mouse(chapter_row)
-	chapter_row.minimum_size_changed.connect(func() -> void: chapter_cta.custom_minimum_size.y = maxf(60, chapter_row.get_combined_minimum_size().y + 12))
+	chapter_row.minimum_size_changed.connect(func() -> void:
+		var chapter_word_width := chapter_title.get_theme_font("font").get_string_size(chapter_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,chapter_title.get_theme_font_size("font_size")).x
+		chapter_cta.custom_minimum_size = Vector2(maxf(chapter_row.get_combined_minimum_size().x + 20,chapter_word_width + 48), maxf(60, chapter_row.get_combined_minimum_size().y + 12)))
 	if not game.order_material_quote().items.is_empty() or not game.upcoming_chapter_material_quote().is_empty():
 		var materials := _button(tr("Malzemeler"), PAPER)
 		materials.name = "HomeMaterials"
@@ -1911,12 +1925,13 @@ func _receipt_row(left: String, right: String, right_color: Color) -> HBoxContai
 
 # The stain book has three tabs: stain pages, the care notebook and the traps.
 func _render_atlas() -> void:
-	var tabs := HBoxContainer.new()
+	var tabs := HFlowContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
 	content.add_child(tabs)
 	for tab in ["stains", "cards", "traps"]:
 		var selected: bool = tab == book_tab
 		var button := _button(tr({"stains": "Lekeler", "cards": "Bakım Defteri", "traps": "Tuzaklar"}[tab]), APPLY_GREEN if selected else PAPER, Color.WHITE if selected else INK)
+		button.name = "BookTab_" + tab
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.custom_minimum_size.y = 44
 		button.add_theme_font_size_override("font_size", 13)
@@ -1971,9 +1986,9 @@ func _render_stain_pages() -> void:
 			resume.pressed.connect(_set_active_view.bind("game"))
 			content.add_child(resume)
 		return
-	_lead(tr("Açılan tarifin bütün adımları ücretsiz. Temizleme başarısı ayrı işaretlenir."))
-	content.add_child(_wrapping_label(_chapter_progress_text(), 13, INK))
+	content.add_child(_small_label(tr("Tarifler ücretsiz."),13,MUTED,false))
 	var progress: Dictionary = game.chapter_summary(settings.language)
+	content.add_child(_wrapping_label(tr("Bölüm %d · %d/%d hedef") % [progress.index+1,progress.completed,progress.total],13,INK))
 	var definitions: Array = game.ChapterProgression.CHAPTERS[progress.index].objectives
 	for index in range(progress.objectives.size()):
 		var objective: Dictionary = progress.objectives[index]
@@ -2401,7 +2416,8 @@ func _render_machine_rental() -> void:
 	rows.add_theme_constant_override("separation", 8)
 	for slot in range(EconomyRules.RENTED_MACHINES):
 		var renting: bool = game.wash_queue.rental_active(slot, now)
-		var row := HBoxContainer.new()
+		var row := BoxContainer.new()
+		row.vertical = get_viewport_rect().size.x < 600
 		row.add_theme_constant_override("separation", 8)
 		rows.add_child(row)
 		var info := VBoxContainer.new()
@@ -2416,6 +2432,8 @@ func _render_machine_rental() -> void:
 		info.add_child(state)
 		var label := tr("Uzat · +%d dk · %d altın") if renting else tr("Kirala · %d dk · %d altın")
 		var rent := _button(label % [minutes, EconomyRules.MACHINE_RENTAL_PRICE], HONEY_LIGHT)
+		rent.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rent.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rent.name = "RentMachine%d" % game.rented_machine_number(slot)
 		rent.disabled = not game.can_rent_machine(slot, now) or game.coins < EconomyRules.MACHINE_RENTAL_PRICE
 		rent.pressed.connect(game.rent_machine.bind(slot))

@@ -21,6 +21,8 @@ static func render(ui) -> void:
 		ui._style_button(button,ui.SAGE_LIGHT if selected else ui.PAPER,ui.INK)
 		if home: ui._style_paper_button(button)
 		button.tooltip_text = ui.tr(names[id])
+		button.accessibility_name = ui.tr(names[id])
+		button.accessibility_description = ui.tr("Seçili") if selected else ""
 		var stack := VBoxContainer.new()
 		stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		stack.offset_top = 3

@@ -4,6 +4,10 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Seçili": "Selected",
+	"Tarifler ücretsiz.": "Free recipes.",
+	"Can: %d/%d": "Lives: %d/%d",
+	"Geri": "Back",
 	"Malzeme değeri": "Supply value",
 	"-%d altın": "-%d gold",
 	"Malzeme geçmişi yok; net bilinmiyor.": "Supply history missing; net unknown.",
@@ -165,7 +169,6 @@ const MESSAGES := {
 	"Temizlendi": "Cleaned",
 	"Görüldü · Öğreniliyor": "Seen · Learning",
 	"Yeni · Henüz karşılaşılmadı": "New · Not encountered yet",
-	"Açılan tarifin bütün adımları ücretsiz. Temizleme başarısı ayrı işaretlenir.": "Every step of an unlocked recipe is free. Cleaning success is marked separately.",
 	"Henüz yayınlanmadı": "Not published yet",
 	"Bölüm %d ile açılır": "Unlocks in chapter %d",
 	"Ürün: %s · %d doz · %d altın": "Product: %s · %d doses · %d gold",
