@@ -98,7 +98,7 @@ const PHASE_TITLES := {
 }
 const ChapterMapUi = preload("res://scripts/chapter_map_ui.gd")
 const NavigationUi = preload("res://scripts/navigation_ui.gd")
-const VIEW_TITLES := {"workshop":"Atölye","chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Temizlik Dolabı", "room": "Çamaşır Odası", "store": "Altın al", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
+const VIEW_TITLES := {"workshop":"Atölye","chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Ürünler", "room": "Çamaşır Odası", "store": "Altın al", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
 const NAV_ORDER: Array[String] = ["home", "workshop", "atlas", "game", "closet", "room", "store"]
 # Shell labels keep their Turkish source text; Godot's auto-translation swaps them live.
 const NAV_LABELS := {"workshop":"Atölye", "home": "İşler", "game": "Sipariş", "atlas": "Kitap", "closet": "Dolap", "room": "Oda", "store": "Altın al"}
@@ -617,6 +617,7 @@ func _render() -> void:
 	var portrait_home := active_view == "home" and get_viewport_rect().size.x <= get_viewport_rect().size.y
 	top_bar.move_child(hearts_pill, 0 if portrait_home else 3)
 	back_button.visible = active_view != "home"
+	back_button.name = "ChapterAll" if active_view == "chapters" and selected_chapter >= 0 else "NavigationBack"
 	back_button.tooltip_text = tr("Çamaşırhaneye dön")
 	settings_button.visible = active_view in NavigationUi.ROOTS or active_view in ["closet","room","store"]
 	dev_button.visible = dev_tools_enabled and active_view not in ["home", "dev"] and not settings.dev_button_hidden
@@ -625,7 +626,7 @@ func _render() -> void:
 	chapter_button.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
 	var progress: Dictionary = game.chapter_summary(settings.language)
 	chapter_button.text = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
-	title_label.visible = active_view != "game" or game.phase == GameState.PHASE_DELIVERY
+	title_label.visible = (active_view != "game" or game.phase == GameState.PHASE_DELIVERY) and not (active_view == "closet" and not selected_closet_product.is_empty())
 	chapter_button.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
 	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
 	feedback_panel.visible = active_view != "home" and not (active_view == "game" and game.phase == GameState.PHASE_DELIVERY) and Time.get_ticks_msec() < feedback_until
@@ -2097,7 +2098,7 @@ func _open_recipe_product(product_id: String) -> void:
 	var unlocked: bool = game.chapters.eligible_content().products.has(product_id)
 	modal_stack.add_child(_wrapping_label(tr("%d / %d doz") % [game.stock[product_id], game.shelf_capacity(product_id)], 13, INK))
 	if unlocked:
-		var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
+		var buy := _button(tr("%d doz al · %d altın") % [product.doses, product.price], APPLY_GREEN, Color.WHITE)
 		buy.name = "RecipeProductBuy_" + product_id
 		buy.disabled = game.save_blocked or game.coins < product.price or game.stock[product_id] + product.doses > game.shelf_capacity(product_id) or not game.product_unlocked(product_id)
 		buy.pressed.connect(_buy_product_from_ui.bind(product_id, game.order_job_id, weakref(buy), true))
@@ -2107,7 +2108,7 @@ func _open_recipe_product(product_id: String) -> void:
 		elif game.stock[product_id] + product.doses > game.shelf_capacity(product_id):
 			modal_stack.add_child(_wrapping_label(tr("Raf dolu; önce mevcut dozları kullan."), 13, MUTED))
 	else:
-		modal_stack.add_child(_wrapping_label(tr("Ürün ilgili bölümle açılır. Altın bölüm hedefinin yerine geçmez."), 13, MUTED))
+		modal_stack.add_child(_wrapping_label(tr("İlgili bölümde açılır."), 13, MUTED))
 	var close := _button(tr("Kitabı kapat"), CARD)
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
@@ -2253,7 +2254,6 @@ func _open_recipe_help(stain: Dictionary) -> void:
 	modal_stack.add_child(close)
 
 func _render_closet() -> void:
-	_lead(tr("Biten ürününü seç, rafını tamamla."))
 	if not selected_closet_product.is_empty() and _unlocked_product_ids().has(selected_closet_product):
 		_render_product_detail(selected_closet_product)
 		return
@@ -2295,35 +2295,72 @@ func _render_product_detail(product_id: String) -> void:
 	var product: Dictionary = GameState.PRODUCTS[product_id]
 	var max_doses: int = game.shelf_capacity(product_id)
 	var stock: int = game.stock[product_id]
-	var back := _button(tr("Tüm ürünler"), CARD)
-	back.pressed.connect(_select_closet_product.bind(""))
-	content.add_child(back)
-	_stage([], _art_layer(_product_icon(product_id), 110))
+	var detail_parent: Node = content
+	if get_viewport_rect().size.x > get_viewport_rect().size.y:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		content.add_child(row)
+		detail_parent = row
+		var art := _art_layer(_product_icon(product_id), 110)
+		art.custom_minimum_size.x = 110
+		art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(art)
+	else:
+		_stage([], _art_layer(_product_icon(product_id), 110))
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, TILE_EDGE, 1, 16, 14))
-	content.add_child(card)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_parent.add_child(card)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 8)
 	card.add_child(stack)
-	stack.add_child(_small_label(tr(product.name), 20, INK, true))
-	stack.add_child(_wrapping_label(tr(CareHints.PRODUCT_NOTES.get(product_id, "")), 14, INK))
+	var heading := HBoxContainer.new()
+	var title := _wrapping_label(tr(product.name),20,INK)
+	title.name = "ProductTitle_" + product_id
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(title)
+	var info := _button("i", CARD)
+	info.custom_minimum_size = Vector2(44,44)
+	info.name = "ProductInfo_" + product_id
+	info.accessibility_name = tr("Ürün bilgisi")
+	info.pressed.connect(_open_product_information.bind(product_id, weakref(info)))
+	heading.add_child(info)
+	stack.add_child(heading)
 	stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 13, RED if stock <= 0 else GREEN, true))
-	stack.add_child(_small_label(tr("Paket: %d doz") % product.doses, 12, MUTED, false))
-	stack.add_child(_small_label(tr("Raf: %d / %d paket") % [ceili(stock / float(product.doses)), game.shelf_packs()], 12, MUTED, false))
-	var used_in := _stains_using(product_id)
-	if not used_in.is_empty():
-		stack.add_child(_wrapping_label(tr("Tariflerde: %s") % ", ".join(used_in), 13, INK))
 	if product_id in StainCatalog.HARSH_PRODUCTS:
-		stack.add_child(_wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED))
-	var buy := _button(tr("Al · %d altın") % product.price, APPLY_GREEN, Color.WHITE)
+		var warning := _wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED)
+		warning.name = "ProductWarning_" + product_id
+		stack.add_child(warning)
+	var buy := _button("", APPLY_GREEN, Color.WHITE)
+	buy.accessibility_name = tr("%d doz al · %d altın") % [product.doses, product.price]
+	var price := HBoxContainer.new()
+	price.add_theme_constant_override("separation",8)
+	price.add_child(UiIcon.new("bottle",Color.WHITE,20))
+	price.add_child(_small_label(tr("%d doz") % product.doses,16,Color.WHITE,true))
+	price.add_child(UiIcon.new("coin",GOLD,20))
+	price.add_child(_small_label(str(product.price),16,Color.WHITE,true))
+	_ignore_mouse(price)
+	_center_child(buy,price)
 	buy.name = "ClosetBuy_" + product_id
 	buy.disabled = game.save_blocked or game.coins < product.price or stock + product.doses > max_doses or not game.product_unlocked(product_id)
 	buy.pressed.connect(_buy_product_from_ui.bind(product_id, game.order_job_id, weakref(buy)))
 	stack.add_child(buy)
-	if _view_unlocked("atlas"):
-		var book := _button(tr("Tarifleri gör"), CARD)
-		book.pressed.connect(_open_book_tab.bind("stains"))
-		stack.add_child(book)
+	if game.coins < product.price:
+		stack.add_child(_small_label(tr("Yetersiz altın"), 13, RED, false))
+	elif stock + product.doses > max_doses:
+		stack.add_child(_small_label(tr("Raf dolu"), 13, MUTED, false))
+
+func _open_product_information(product_id: String, source: WeakRef) -> void:
+	if not _live_purchase_source(source): return
+	_open_modal(tr(GameState.PRODUCTS[product_id].name), true)
+	modal_stack.add_child(_wrapping_label(tr(CareHints.PRODUCT_NOTES.get(product_id, "")), 14, INK))
+	var used_in := _stains_using(product_id)
+	if not used_in.is_empty():
+		modal_stack.add_child(_wrapping_label(tr("Tariflerde: %s") % ", ".join(used_in), 13, INK))
+	var close := _button(tr("Kapat"), CARD)
+	close.name = "ProductInfoClose"
+	close.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(close)
 
 func _unlocked_product_ids() -> Array[String]:
 	return game.chapters.eligible_content().products
@@ -3221,7 +3258,8 @@ func _open_demo(stain: Dictionary, first_time: bool) -> void:
 	demo_view.steps = film
 	demo_caption.text = tr("YENİ LEKE · ÖNCE BİR İZLE") if first_time else tr("TARİFİ İZLE")
 	demo_title.text = "%s · %s" % [tr(stain.name), tr(stain.variant_label)]
-	demo_intro.text = CareHints.principle_for(stain)
+	demo_intro.text = tr("İzle, sonra sen dene.") if first_time else CareHints.principle_for(stain)
+	demo_step_why.visible = not first_time
 	demo_primary.text = tr("Şimdi sen dene") if first_time else tr("Tamam")
 	demo_overlay.show()
 	_layout_demo()
@@ -3898,61 +3936,66 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 	if active_view != "game" or game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return
 	var result: Dictionary = game.order_reward_result()
 	var quote: Dictionary = game.order_reward_quote()
-	_open_modal(tr("Fiş ayrıntıları"),true)
+	_open_modal(tr("Fiş"),true)
 	modal_stack.add_child(_wrapping_label(tr("%s · %d parça") % [game.order_customer,game.receipt().size()],16,INK))
+	modal_stack.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN))
 	for piece in game.receipt():
-		var status: String = tr("%s lekesi çıktı") % tr(piece.stain) if piece.stained else tr("Temiz geldi")
+		var status: String = tr(piece.stain) if piece.stained else tr("Temiz geldi")
 		if not piece.wrong_guess.is_empty():
-			status += " · " + tr("kumaş %s, sen %s dedin") % [tr(piece.fabric),tr(piece.wrong_guess)]
+			status += " · " + tr("Kumaş hatası")
 		elif piece.percent < 100: status += " · " + tr("bakım hatası")
-		var amount_text: String = "%%%d" % piece.percent if quote.source != "accepted" and result.is_empty() else tr("%%%d · %d / %d altın") % [piece.percent,piece.payment,piece.price]
+		var amount_text: String = "%%%d" % piece.percent
 		modal_stack.add_child(_receipt_piece_row(tr(piece.name),status,amount_text,INK))
 	var percent: int = EconomyRules.average_percent(result.percents) if not result.is_empty() else game.order_percent()
-	modal_stack.add_child(_receipt_row(tr("Sipariş temizliği"),"%%%d" % percent,INK))
+	if game.receipt().size() > 1:
+		modal_stack.add_child(_receipt_row(tr("Sipariş temizliği"),"%%%d" % percent,INK))
 	var full: int = game.full_price()
 	if quote.source == "accepted":
-		var quoted_row := _receipt_row(tr("Tam ücret · eksik"),tr("%d · -%d altın") % [full,maxi(0,full-game.last_payment)],MUTED)
-		quoted_row.name = "ReceiptQuotedMaximum"
-		modal_stack.add_child(quoted_row)
+		if full > game.last_payment:
+			var quoted_row := _receipt_row(tr("Tam ücret"),tr("%d altın") % full,MUTED)
+			quoted_row.name = "ReceiptQuotedMaximum"
+			modal_stack.add_child(quoted_row)
+			modal_stack.add_child(_receipt_row(tr("Kesinti"),tr("-%d altın") % (full-game.last_payment),MUTED))
 	else:
-		var legacy := _wrapping_label(tr("İlk teklif bu kayıtta yok. Ödenen tutar kayıtlı teslimden alınır."),13,MUTED)
+		var legacy := _wrapping_label(tr("Eski kayıt · teklif bilinmiyor."),13,MUTED)
 		legacy.name = "ReceiptQuoteLegacy"
 		modal_stack.add_child(legacy)
 	if game.last_payment <= 0:
-		modal_stack.add_child(_wrapping_label(tr("Sipariş %%%d'nin altında kaldığı için ödeme alınmadı.") % int(quote.minimum_percent),13,MUTED))
+		modal_stack.add_child(_wrapping_label(tr("Ödeme için en az %%%d temizlik gerekir.") % int(quote.minimum_percent),13,MUTED))
 	if game.order_lives_lost > 0: modal_stack.add_child(_receipt_row(tr("Kaybedilen can"),str(game.order_lives_lost),RED))
 	if not game.new_care_cards.is_empty():
 		var titles: Array[String] = []
 		for id in game.new_care_cards: titles.append(tr(StainCatalog.CARE_CARDS[id].title))
-		modal_stack.add_child(_wrapping_label(tr("Bakım Defteri'ne yeni kart: %s") % ", ".join(titles),13,GREEN))
+		modal_stack.add_child(_wrapping_label(tr("Yeni kart: %s") % ", ".join(titles),13,GREEN))
 	var objectives: Array[Dictionary] = game.delivery_objectives(settings.language)
 	if not objectives.is_empty():
-		modal_stack.add_child(_wrapping_label(tr("Bu teslimin hedefleri"),16,INK))
+		modal_stack.add_child(_wrapping_label(tr("Hedefler"),16,INK))
 		for objective in objectives:
-			var row := _wrapping_label(str(objective.text) + " · %d/%d" % [objective.completed,objective.required],13,GREEN)
+			var title := str(objective.text)
+			for chapter in GameState.ChapterProgression.CHAPTERS:
+				for definition in chapter.objectives:
+					if definition.id == objective.id: title = ChapterMapUi._short_objective(self,definition)
+			var row := _receipt_row(title,"%d/%d" % [objective.completed,objective.required],GREEN)
 			row.name = "ReceiptObjective_" + str(objective.id)
 			modal_stack.add_child(row)
-	modal_stack.add_child(_wrapping_label(tr("Kazanç detayı"),16,INK))
 	var receipt: Dictionary = result if not result.is_empty() else game.order_economy_receipt()
-	modal_stack.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN))
 	if not receipt.is_empty() and receipt.get("known",false):
 		var cost: String = "%.2f" % float(receipt.cost)
 		var net: String = "%.2f" % float(receipt.net)
 		if settings.language == "tr":
 			cost = cost.replace(".",",")
 			net = net.replace(".",",")
-		var cost_row := _receipt_row(tr("Sarf maliyeti"),tr("%s altın") % cost,MUTED)
+		var cost_row := _receipt_row(tr("Malzeme değeri"),tr("%s altın") % cost,MUTED)
 		cost_row.name = "ReceiptMaterialCost"
 		modal_stack.add_child(cost_row)
-		var net_row := _receipt_row(tr("Net kazanç"),tr("%s altın") % net,GREEN if float(receipt.net) >= 0 else RED)
+		var net_row := _receipt_row(tr("Net kazanç"),tr("%s altın") % net,MUTED if float(receipt.net) >= 0 else RED)
 		net_row.name = "ReceiptNet"
 		modal_stack.add_child(net_row)
-		modal_stack.add_child(_wrapping_label(tr("Kullanılan dozların değeri. Altınından tekrar düşülmez."),12,MUTED))
+		modal_stack.add_child(_wrapping_label(tr("Bilgi amaçlı; tekrar kesilmez."),12,MUTED))
 	else:
-		var unknown := _wrapping_label(tr("Bu kayıtta tam sarf geçmişi yok. Net kazanç hesaplanamıyor."),14,MUTED)
+		var unknown := _wrapping_label(tr("Malzeme geçmişi yok; net bilinmiyor."),14,MUTED)
 		unknown.name = "ReceiptEconomyUnknown"
 		modal_stack.add_child(unknown)
-	modal_stack.add_child(_wrapping_label(tr("Kusursuz parça tam ücret alır, her hata ücretten biraz götürür. Emin değilsen Leke Kitabı'na bak; bakmak ücretini düşürmez."),12,MUTED))
 	var close := _button(tr("Kapat"),CARD)
 	close.name = "ReceiptEconomyClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())

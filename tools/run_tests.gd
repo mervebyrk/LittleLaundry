@@ -511,7 +511,10 @@ func _test_focused_care_flow() -> void:
 			await _settle_ui()
 			var dock: Rect2 = main.task_dock.get_global_rect()
 			_expect(dock.end.y <= dimensions.y + 1 and dock.end.x <= dimensions.x + 1, "%s controls must stay on-screen at %s (bounds: %s)" % [phase, dimensions, dock])
-			_expect(main.task_actions.get_child_count() >= 2, "%s must show its next instruction and tools" % phase)
+			if phase == "delivery":
+				_expect(main.task_actions.get_child_count() == 1 and main.find_child("ReceiptEconomy",true,false) != null, "Delivery keeps one primary dock action and a separate compact receipt entry")
+			else:
+				_expect(main.task_actions.get_child_count() >= 2, "%s must show its next instruction and tools" % phase)
 		for view_id in ["home", "closet", "room", "atlas"]:
 			main.game.completed_orders = 3
 			main.active_view = view_id
@@ -1534,7 +1537,7 @@ func _test_reference_design() -> void:
 	main._select_closet_product("glycerin")
 	await _settle_ui()
 	_expect(SaveData.to_dictionary(main.game) == before, "Browsing a product must not spend currency or advance the order")
-	var buy := _find_button(main.content, "Al ·")
+	var buy: Button = main.find_child("ClosetBuy_glycerin", true, false)
 	_expect(buy != null and not buy.disabled, "Product detail must offer an affordable refill")
 	if buy != null:
 		buy.pressed.emit()

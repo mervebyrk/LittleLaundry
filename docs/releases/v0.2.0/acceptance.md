@@ -38,3 +38,45 @@ Son #2/#3 kabul paketi: PR #41 (`757c5ce`), #40 bağımlı; açık/taslak ve rel
 #18 dokunma/devam paketi: [pr-18-tap-resume.md](pr-18-tap-resume.md). İki temsilî native SIGKILL testi, sahne yeniden oluşturma testlerinden ayrı yürütüldü; cihaz/pil kesilmesi testi değildir.
 
 Son #18 koduyla bölüm zinciri yeniden geçti:1592/0,11 gerçek sipariş ve17 diskten devam. Son bölüm serbest tekrar18/0. Önceki PR #41 sayıları kendi koşusunun tarihsel sonucudur; rastgele üretilen ek sipariş nedeniyle son koşu11 sipariş içerir.
+
+## #44 — 18 Kasım mobil oyuncu geri bildirimi
+
+Sonuç/bölüm geçişi, ürün detayları ve kilitli bölüm açıklamaları sadeleştiriliyor.
+Bu iş ilk-release görsel kabulünün önkoşuludur; önceki taşma testleri bilgi
+yoğunluğu için kullanıcı onayı değildir. Paket: [pr-44-mobile-density.md](pr-44-mobile-density.md).
+Kullanıcının yeni ekranları tekrar oynayarak kabul etmesi ve fiziksel telefon
+kontrolü bekler. Release/main birleşimi yapılmadı.
+
+#44 geliştirme/otomatik sonuçları:128 ürün/kilit,56 öğretim,86 ilk sipariş,256 hedef,130 harita,80 alım,525 sonuç;17 model ve37 genel kontrol geçti. Kod `78c5c24`; kullanıcı/telefon kabulü hâlâ bekler.
+
+## #44 ikinci geri bildirim — görsel sadeleştirme
+
+Kullanıcı ilk görünümü hâlâ metinli buldu; onay verilmedi. Aynı PR #45'te
+altın/alış simgeleri, gerçek bölüm ilerleme çubuğu, küçük Fiş/i girişleri ve
+tek geri oku uygulandı. Kod `a00e70f`; son gerçek testler128 ürün/kilit,
+304 ödeme/hedef/fiş/çubuk,130 harita,525 sonuç,97 gerçek sipariş ve37 genel
+kontrol geçti. Kanıt `docs/testing/mobile-density/visual/`. Yeni görünümün
+kullanıcı kabulü, tüm ürünlerde büyük metin ve fiziksel cihaz kontrolü açık;
+release'e birleşim yapılmadı. Önceki6 bölüm1592 sonucu son görsel turda
+tekrar koşulmuş sayılmaz.
+
+## #44 bölüm içeriği ve kısa fiş devamı
+
+Kod `d17fdd3`: yeni bölüm önizlemesinde “Bu bölümde açılanlar”; fişte kısa
+satırlar, en üstte gerçek ödeme, yalnız varsa kesinti ve kısa bilgilendirme.
+Gerçek testler328 hedef/fiş/başlık,56 maliyet/net,43 eski ödeme,525 sonuç,
+85 gerçek sipariş ve37 genel kontrol geçti. Kanıt
+`docs/testing/mobile-density/receipt-simple/`. Kullanıcı görsel kabulü/fiziksel
+cihaz ve onaylı release birleşimi hâlâ açık; otomatik merge yapılmadı.
+
+## #44 tüm ürün ayrıntılarında büyük yazı
+
+Kod/test `bf5d672`:10 gerçek açılmış ürün ×4 boyut ×TR/EN=80 durum;
+yüzde35 artırılmış fontla1057 kontrol/0 hata. TR normal/EN azaltılmış hareket
+kombinasyonlarıdır. Malzeme uyarısı, isim/fiyat görünürlüğü, ücretsiz bilgi,
+tek paket alımı/eski olay, sıfır altın ve dolu raf test edildi. Görsel incelemede
+yakalanan “4 left” birimi “4 doses” oldu; kırpılan ikinci başlık kaldırıldı.
+37 genel kontrol de geçti. Kanıt `docs/testing/mobile-density/all-products/`.
+Bu ürün ayrıntısı kabulüdür; gerçek cihaz/OS yazı ölçeği ve bütün uygulama
+accessibility denetimi değildir. Telefon hedefi soruldu; kullanıcı yanıtı beklenir.
+Birleşim sırası `pre-merge-review.md` içinde; release'e birleşim hâlâ yapılmadı.

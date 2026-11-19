@@ -26,12 +26,25 @@ func _run() -> void:
 				if path == paths[0]: require(goals[0].id == "coffee_delivery","Unlock receipt names completed coffee, not next chapter oil target")
 				if path == paths[5]: require(goals.size() >= 2,"One actual receipt may advance multiple objectives")
 				var row: Control = named("DeliveryResultObjective")
-				require(row != null and row.text.contains(goals[0].text),"Compact result names this delivery's first objective")
+				require(row == null,"Objective prose stays in receipt details instead of a repeated summary row")
+				require(named("DeliveryResultGold").text == "+%d" % main.game.last_payment,"Visual coin amount equals the actual paid gold")
+				var progress: Dictionary = main.game.chapter_summary(language)
+				var bar: ProgressBar = named("DeliveryChapterProgress")
+				if main.game.pending_chapter_notice().is_empty() and progress.total > 0:
+					require(bar != null and bar.value == progress.completed and bar.max_value == progress.total,"Visual progress uses actual completed chapter targets")
+				else:
+					require(bar == null,"Unlock celebration does not show a misleading old chapter bar")
 				var area: Rect2 = main.content.get_parent().get_global_rect()
 				require(area.grow(1).encloses(named("DeliveryResultGold").get_global_rect()),"Gold remains visible without scrolling")
 				var next: Control = named("ChapterUnlockContinue")
 				if next == null: next = named("DeliveryContinue")
 				require(Rect2(Vector2.ZERO,Vector2(extent)).grow(1).encloses(next.get_global_rect()),"Continue stays visible in fixed dock")
+				var notice: Dictionary = main.game.pending_chapter_notice()
+				var caption: Label = named("DeliveryUnlockCaption")
+				if not notice.is_empty() and not notice.finished:
+					require(caption != null and caption.text == main.tr("Bu bölümde açılanlar"),"New chapter preview explicitly labels its unlocked contents")
+				else:
+					require(caption == null,"Normal/final delivery does not invent a new-content heading")
 				var before: Dictionary = Save.to_dictionary(main.game)
 				await tap("ReceiptEconomy")
 				for goal in goals: require(named("ReceiptObjective_"+str(goal.id)) != null,"Detailed receipt includes actual objective: "+str(goal.id))

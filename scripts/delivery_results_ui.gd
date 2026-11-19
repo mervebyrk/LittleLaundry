@@ -20,45 +20,50 @@ static func render(ui) -> void:
 	title.name = "DeliveryResultTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_override("font",ui.title_font)
-	stack.add_child(title)
+	var heading_row := HBoxContainer.new()
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading_row.add_child(title)
+	var details: Button = ui._button(ui.tr("Fiş"),ui.CARD)
+	details.name = "ReceiptEconomy"
+	details.custom_minimum_size = Vector2(52,44)
+	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	details.accessibility_name = ui.tr("Fiş ayrıntıları")
+	details.pressed.connect(ui._open_order_economy.bind(str(ui.game.order_job_id)))
+	heading_row.add_child(details)
+	stack.add_child(heading_row)
 	var reward := HBoxContainer.new()
 	reward.alignment = BoxContainer.ALIGNMENT_CENTER
 	reward.add_theme_constant_override("separation",8)
 	reward.add_child(ui.UiIcon.new("coin",ui.GOLD,28))
-	var gold: Label = ui._small_label(ui.tr("%d altın") % payment,32 if compact else 38,ui.GREEN if paid else ui.RED,true)
+	var gold: Label = ui._small_label(("+%d" % payment) if paid else "0",32 if compact else 38,ui.GREEN if paid else ui.RED,true)
 	gold.name = "DeliveryResultGold"
+	gold.accessibility_name = ui.tr("%d altın") % payment
 	gold.size_flags_horizontal = Control.SIZE_FILL
 	gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reward.add_child(gold)
 	stack.add_child(reward)
-	var paid_note: Label = ui._wrapping_label(ui.tr("Kazancın altınlarına eklendi.") if paid else ui.tr("Ödeme yapılmadı."),12,ui.MUTED)
-	paid_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stack.add_child(paid_note)
-	var objectives: Array[Dictionary] = ui.game.delivery_objectives(ui.settings.language)
-	if not objectives.is_empty():
-		var first: Dictionary = objectives[0]
-		var text: String = ("✓ " if first.completed >= first.required else "↗ ") + str(first.text) + " · %d/%d" % [first.completed,first.required]
-		if objectives.size() > 1: text += "\n" + ui.tr("+%d hedef daha") % (objectives.size()-1)
-		var objective: Label = ui._wrapping_label(text,12,ui.GREEN)
-		objective.name = "DeliveryResultObjective"
-		objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		stack.add_child(objective)
 	var progress: Dictionary = ui.game.chapter_summary(ui.settings.language)
 	var chapter_text: String = ui.tr("Bölüm %d · %s") % [progress.index+1,progress.title]
 	if not notice.is_empty() and notice.finished:
-		chapter_text = ui.tr("Açık içeriklerle tekrar sipariş yapabilirsin.")
+		chapter_text = ui.tr("Serbest oyun")
 	elif notice.is_empty():
 		chapter_text = ui.tr("Bölüm %d · %d/%d hedef") % [progress.index+1,progress.completed,progress.total]
 	var chapter: Label = ui._wrapping_label(chapter_text,14,ui.INK)
 	chapter.name = "DeliveryResultChapter"
 	chapter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(chapter)
-	if not notice.is_empty() and not notice.finished: _preview(ui,stack,int(notice.index),compact)
-	# The independent dock stays outside the body's scroll viewport.
-	var details: Button = ui._button(ui.tr("Fiş ayrıntıları"),ui.CARD)
-	details.name = "ReceiptEconomy"
-	details.pressed.connect(ui._open_order_economy.bind(str(ui.game.order_job_id)))
-	ui.task_actions.add_child(details)
+	if not notice.is_empty() and not notice.finished: _preview(ui,stack,int(notice.index),compact,ui.tr("Bu bölümde açılanlar"))
+	if notice.is_empty() and progress.total > 0:
+		var bar := ProgressBar.new()
+		bar.name = "DeliveryChapterProgress"
+		bar.custom_minimum_size.y = 12
+		bar.show_percentage = false
+		bar.max_value = progress.total
+		bar.value = progress.completed
+		bar.add_theme_stylebox_override("background",ui._panel_style(ui.CARD,6,Color.TRANSPARENT,0,0,0))
+		bar.add_theme_stylebox_override("fill",ui._panel_style(ui.GREEN,6,Color.TRANSPARENT,0,0,0))
+		bar.accessibility_name = chapter_text
+		stack.add_child(bar)
 	if ui.game.hearts <= 0:
 		var timer: Label = ui._wrapping_label("",13,ui.MUTED)
 		timer.name = "DeliveryLifeWait"
@@ -74,7 +79,12 @@ static func render(ui) -> void:
 	next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	next.name = "ChapterUnlockContinue" if not notice.is_empty() else "DeliveryContinue"
 
-static func _preview(ui, parent: VBoxContainer, index: int, compact: bool) -> void:
+static func _preview(ui, parent: VBoxContainer, index: int, compact: bool, caption: String = "") -> void:
+	if not caption.is_empty():
+		var label: Label = ui._small_label(caption,13,ui.MUTED,true)
+		label.name = "DeliveryUnlockCaption"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		parent.add_child(label)
 	var chapter: Dictionary = ui.game.ChapterProgression.CHAPTERS[index]
 	var items: Array[Dictionary] = []
 	for id in chapter.garments:

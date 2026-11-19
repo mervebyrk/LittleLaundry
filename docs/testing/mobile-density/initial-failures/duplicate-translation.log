@@ -1,0 +1,35 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+SCRIPT ERROR: Parse Error: Could not resolve external class member "MESSAGES".
+   at: GDScript::reload (res://scripts/localization.gd:18)
+   GDScript backtrace (most recent call first):
+       [0] create_scene (res://tools/test_recovery_ui.gd:18)
+       [1] _run (res://tools/test_mobile_density_ui.gd:11)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://scripts/main.gd:0)
+   GDScript backtrace (most recent call first):
+       [0] create_scene (res://tools/test_recovery_ui.gd:18)
+       [1] _run (res://tools/test_mobile_density_ui.gd:11)
+ERROR: Failed to load script "res://scripts/main.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2907)
+   GDScript backtrace (most recent call first):
+       [0] create_scene (res://tools/test_recovery_ui.gd:18)
+       [1] _run (res://tools/test_mobile_density_ui.gd:11)
+SCRIPT ERROR: Invalid call. Nonexistent function 'set_language' in base 'GDScript'.
+   at: _ready (res://scripts/main.gd:247)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://scripts/main.gd:247)
+       [1] create_scene (res://tools/test_recovery_ui.gd:22)
+       [2] _run (res://tools/test_mobile_density_ui.gd:11)
+SCRIPT ERROR: Invalid assignment of property or key 'rewarded_ads_available' with value of type 'bool' on a base object of type 'Nil'.
+   at: create_scene (res://tools/test_recovery_ui.gd:24)
+   GDScript backtrace (most recent call first):
+       [0] create_scene (res://tools/test_recovery_ui.gd:24)
+       [1] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+SCRIPT ERROR: Invalid access to property or key 'stock' on a base object of type 'Nil'.
+   at: _run (res://tools/test_mobile_density_ui.gd:12)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tools/test_mobile_density_ui.gd:12)
+       [1] create_scene (res://tools/test_recovery_ui.gd:24)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)

@@ -1,0 +1,38 @@
+[
+  {
+    "test": "test_release_receipt_goals_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Release receipt goals UI: 256 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_chapter_map_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: 130 chapter map UI/receipt/persistence checks"
+    ]
+  },
+  {
+    "test": "test_purchase_routes_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Purchase routes UI: 80 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_delivery_results_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Delivery results UI: 525 checks, 0 failures"
+    ]
+  }
+]

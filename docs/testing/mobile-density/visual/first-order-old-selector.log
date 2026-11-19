@@ -1,0 +1,87 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: First chapter starts locked at 0/1
+PASS: Home chapter shortcut shows current chapter and objective count
+PASS: Rendered viewport: 01-home
+PASS: Screenshot saved: 01-home
+PASS: UI button: Oynamaya başla
+PASS: Home button opened gameplay
+PASS: UI button: Sık
+PASS: Fabric probe present
+PASS: Real hold completed fabric test
+PASS: UI button: Pamuk
+PASS: UI button: Şimdi sen dene
+PASS: UI button: Anladım
+PASS: UI button: Gliserin
+PASS: UI button: Uygula · 1 doz
+PASS: UI button: 10 dk yumuşat
+PASS: UI button: Sıvı sabun
+PASS: UI button: Uygula · 1 doz
+PASS: UI button: Tamponla
+PASS: UI button: Tamponla
+PASS: UI button: Tamponla
+PASS: Cleaning alone does not unlock chapter
+PASS: UI button: Hazırla
+PASS: UI button: Cepleri boşalt
+PASS: UI button: Düğmeleri kapat
+PASS: UI button: Ters çevir
+PASS: UI button: Beyazlar
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Rendered viewport: 02-washing
+PASS: Screenshot saved: 02-washing
+PASS: Atomic disk checkpoint during UI play
+PASS: Disk load into fresh game scene
+PASS: Restart keeps job identity and gold
+PASS: Restart keeps current work stage
+PASS: UI button: Devam et
+PASS: Real machine timer completed
+PASS: UI button: Anladım
+PASS: UI button: Güneşte as
+PASS: UI button: Sola katla
+PASS: UI button: Sağa katla
+PASS: UI button: Yukarı katla
+PASS: Final fold delivered order
+PASS: Real delivery unlocked chapter 2
+PASS: Delivery paid 30 gold once
+PASS: Result shows new chapter goals 0/3
+PASS: Rendered receipt announces chapter unlock
+PASS: Rendered viewport: 03-chapter-unlocked
+PASS: Screenshot saved: 03-chapter-unlocked
+ERROR: UI button: Fiş ayrıntıları
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_chapter_ui_playthrough.gd:15)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:87)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+SCRIPT ERROR: Assertion failed: UI button: Fiş ayrıntıları
+   at: require (res://tools/test_chapter_ui_playthrough.gd:17)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_chapter_ui_playthrough.gd:17)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:87)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+SCRIPT ERROR: Cannot call method 'get_parent' on a null value.
+   at: press (res://tools/test_chapter_ui_playthrough.gd:58)
+   GDScript backtrace (most recent call first):
+       [0] press (res://tools/test_chapter_ui_playthrough.gd:58)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Real UI consumption retains exact fractional cost
+ERROR: Optional receipt shows rounded cost and net only at display
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_chapter_ui_playthrough.gd:15)
+       [1] _run (res://tools/test_chapter_ui_playthrough.gd:223)
+       [2] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+SCRIPT ERROR: Assertion failed: Optional receipt shows rounded cost and net only at display
+   at: require (res://tools/test_chapter_ui_playthrough.gd:17)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_chapter_ui_playthrough.gd:17)
+       [1] _run (res://tools/test_chapter_ui_playthrough.gd:223)
+       [2] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Opening earnings details never charges the wallet
+PASS: Rendered viewport: 03b-earnings-details
+PASS: Screenshot saved: 03b-earnings-details

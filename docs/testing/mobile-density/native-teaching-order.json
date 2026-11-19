@@ -1,0 +1,20 @@
+[
+  {
+    "test": "test_mobile_teaching_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Mobile teaching UI: 56 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_chapter_ui_playthrough.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: actual UI chapter playthrough; checks=86; display=macOS"
+    ]
+  }
+]
