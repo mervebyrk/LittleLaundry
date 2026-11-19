@@ -1,6 +1,8 @@
 # #20 — Mobil başlık ve büyük yazı düzeni
 
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/20
+PR: https://github.com/mervebyrk/LittleLaundry/pull/48
+Kod/test8fb4ebd; ilk kanıt paketi58eb323.
 Branch: `issue/20-mobile-header-accessibility`; hedef: `release/v0.2.0`.
 Kod/test: `8fb4ebd`.
 Taban: `3fc6a5b`, açık PR #47 ve önceki zincire bağımlı. Upstream yok.

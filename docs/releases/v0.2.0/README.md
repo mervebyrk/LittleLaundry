@@ -207,7 +207,8 @@ Birleşim öncesi sıra/cihaz kapıları: [pre-merge-review.md](pre-merge-review
 
 ## #20 — İlk-release büyük yazı ve başlık dilimi
 
-`issue/20-mobile-header-accessibility`, taban3fc6a5b / açık PR #47 bağımlılığı.
+PR #48 açık/taslak. `issue/20-mobile-header-accessibility`,
+taban3fc6a5b / açık PR #47 bağımlılığı.
 Başlık/durum çubuğu, defter sekmeleri, dar kiralama satırları ve yatay ana ekran
 özeti düzenlendi; erişilebilir durum adları eklendi. Paket:
 [pr-20-mobile-header.md](pr-20-mobile-header.md), gerçek kanıt `docs/testing/ui20/`.
