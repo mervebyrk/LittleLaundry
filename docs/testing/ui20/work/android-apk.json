@@ -1,0 +1,26 @@
+{
+  "apk": "LittleLaundry-12ea7e4.apk",
+  "bytes": 77422911,
+  "sha256": "39fa23c75dd620eb7d93acc3b9c1e3601e89121a1038e05a0568583174378b85",
+  "abis": [
+    "arm64-v8a"
+  ],
+  "forbidden": [],
+  "missing": [],
+  "font_present": true,
+  "art_present": true,
+  "passed": true,
+  "device_test_performed": false,
+  "signature_verified_here": true,
+  "zipalign_16k_verified": true,
+  "signature_summary": [
+    "Verifies",
+    "Verified using v1 scheme (JAR signing): false",
+    "Verified using v2 scheme (APK Signature Scheme v2): true",
+    "Verified using v3 scheme (APK Signature Scheme v3): true",
+    "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+    "Verified using v4 scheme (APK Signature Scheme v4): false",
+    "Verified for SourceStamp: false",
+    "Number of signers: 1"
+  ]
+}

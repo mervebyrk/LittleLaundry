@@ -69,3 +69,48 @@ Ana checkout altında `exports/mobile/LittleLaundry-0.2.0-qa-8fb4ebd.apk`
 (77422911 byte, SHA256 `02a6bc1c7130444094ab020b7db1af61ae6666ea398ccfecfa6bdbc635de0c96`).
 Önceki80cdbdf dosyası korundu. APK üzerinde fiziksel cihaz testi yapılmadı;
 son native UI testleri kaynakla macOS üzerinde çalıştırıldı.
+
+
+## Devam — çalışma ekranları
+
+Kod/test `12ea7e4`; aynı #20 / açık PR #48. Başlangıçta64 çalışma görünümünde66 geometri hatası
+üretildi. Dar ekranda bölüm düğmesi durum çubuğundan ayrılıp tam genişlikte
+satır oldu; yatayda120 px alt sınırla çubukta kalır. Sonraki kontrollerde11,
+sonra6, sonra2 hata kaldı; bunlar başarı sayılmadı. Son iki hata yalnız büyük
+yazılı yatay TR ayırma kartının yüksekliğiydi; sepet minimumu yalnız kısa
+ekranda112'den100'e indirildi (dokunma hedefi48 px altına inmedi).
+
+Sepet görünür adları Beyaz/Renkli/Koyu; tam grup tooltip/erişilebilir adında
+korunur. Ürün seçimi kısa “1 uygulama · 1 doz” satırını kullanır. Yatayda
+şişe simgesi24 px ve eylem aralığı6 px; normal portre simgesi/boşluklar korunur.
+İş kuralları, ücret, ürün dozu, zarar/can ve kayıt şeması değişmedi.
+
+Matris dört boyut×TR/EN×8 aşama,%35 font büyütme ile64 görünümdür.
+Bunlar açık phase/bakiye fixture'larıyla geometri kontrolüdür; gerçek teslim
+ödülü veya InputEvent oynama diye sunulmaz. Öğretici film ve kural modalları
+fixture'da ayrı tutulur; bu modalların testi bu matrisin kapsamı değildir.
+İlk görüntülerde modal örtüsü vardı; son ekran görüntüleri açık çalışma alanıdır.
+TR normal,EN azaltılmış hareket; bütün hareket kombinasyonları denenmedi.
+
+Gerçek InputEvent ilk sipariş/bölüm2/diskten devam85 kontrol ve37 genel kontrol
+geçti. Pointer test yardımcı seçicisi kısa görünen grup etiketini tam erişilebilir
+adından da bulur; gerçek fare girdisiyle aynı sepet tıklanır. Bunlar son yalnız
+12 px minimum sepet yüksekliği ayarından önceki dilim üzerindedir; son geometri
+matrisi bu ayardan sonra ayrıca çalıştırılır. Kanıt `docs/testing/ui20/work/`.
+Bir ilk scope hatası düzeltildi; başarısız logu ayrı saklandı.
+
+İnceleme `tools/preview_work_large_text.gd`; ayrı geçici kayıt
+`/tmp/little-laundry-work-review/progress.json`, eski canlı incelemeyi değiştirmez.
+Genel #20 ve #46 fiziksel cihaz kapıları hâlâ açık, release'e merge yok.
+
+Önceki başlık matrisi bu devamda yeniden1108/0,56 görünüm geçti.
+
+Son çalışma matrisi: **1400 kontrol/0 hata,64 görünüm**; `final-work.json`.
+Sepetlerin kısa metninin tek parça sığması ve tam erişilebilir adı da kontrol edildi.
+
+Güncel Android QA kaynağı **12ea7e4**; yeni dosya
+`exports/mobile/LittleLaundry-0.2.0-qa-12ea7e4.apk` ana checkout'tadır.
+İmza v2/v3,ARM64,paket içeriği ve16KB hizalama geçti;77422911 byte,
+SHA256 `39fa23c75dd620eb7d93acc3b9c1e3601e89121a1038e05a0568583174378b85`.
+Önceki APK'lar korundu. Fiziksel cihazda kurulmadı/oynanmadı;
+rapor `docs/testing/ui20/work/android-apk.json`.

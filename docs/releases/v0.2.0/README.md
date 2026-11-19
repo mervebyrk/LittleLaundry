@@ -216,3 +216,10 @@ Genel #20 tamamlanmadı; fiziksel cihaz/kontrast/diğer ekran kabulleri açık.
 Yeni Android QA APK8fb4ebd üretildi; imza/içerik/hizalama geçti, fiziksel
 cihazda oynanmadı. Önceki80cdbdf dosyası korundu. Release'e alınmadı;
 onaysız merge yok, #46 fiziksel Android/iOS kabulü hâlâ bekler.
+
+#20/PR #48 çalışma ekranı devamı: bölüm girişi dar ekranda ayrı satır,
+sepetlerde kısa ad/tam erişilebilir ad, yatayda daha kısa kart/boşluk ve
+ürün seçiminde kısa doz satırı. Kod12ea7e4. Gerçek ilk sipariş85/0,
+genel37/0 ve başlık1108/0 yeniden geçti; son çalışma matrisi/Android
+kanıtları `docs/testing/ui20/work/` ve ilgili PR paketindedir. Fiziksel
+telefon veya birleşmiş release testi değildir; release'e entegre edilmedi.

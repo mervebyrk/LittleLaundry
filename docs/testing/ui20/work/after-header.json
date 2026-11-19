@@ -1,0 +1,21 @@
+[
+  {
+    "test": "test_work_large_text_ui.gd",
+    "passed": false,
+    "exit": 1,
+    "errors": [
+      "ERROR: Whole large-text shell fits: sort",
+      "ERROR: Header target/status visible: sort",
+      "ERROR: Action dock fits large-text work phase: sort",
+      "ERROR: Work action stays on screen: @Button@258",
+      "ERROR: Work action stays on screen: @Button@262",
+      "ERROR: Whole large-text shell fits: formula",
+      "ERROR: Action dock fits large-text work phase: formula",
+      "ERROR: Work action stays on screen: WorkPrimary",
+      "ERROR: Whole large-text shell fits: formula",
+      "ERROR: Action dock fits large-text work phase: formula",
+      "ERROR: Work action stays on screen: WorkPrimary"
+    ],
+    "completion": []
+  }
+]
