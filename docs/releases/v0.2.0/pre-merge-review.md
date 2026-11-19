@@ -56,3 +56,5 @@ upstream'siz; mevcut main → origin/main takibi korunur.
 İlk release dışı paketleme/düğme/ütü, çoklu sipariş ve gerçek reklam/IAP adaptörleri
 bu kontrol listesiyle tamamlandı sayılmaz; mevcut kapsam sınırı korunur.
 
+
+#46 test build devamı PR #47 açık/taslak, PR #45 sonrasına bağımlıdır. Android yerel QA APK hazır; iOS ve iki fiziksel cihaz kabulü açık. Kaynak `80cdbdf`, paket `pr-46-mobile-builds.md`; release'e entegre edilmedi.

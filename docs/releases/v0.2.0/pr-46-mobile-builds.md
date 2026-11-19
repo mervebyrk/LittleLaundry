@@ -1,6 +1,7 @@
 # #46 — Android QA APK ve iOS export hazırlığı
 
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/46
+PR: https://github.com/mervebyrk/LittleLaundry/pull/47
 Branch: `issue/46-mobile-device-builds`; hedef `release/v0.2.0`.
 Taban `f2ad593` / açık PR #45 ve önceki test edilmiş zincire bağımlı.
 Kod `f2bf1f4`, portre düzeltmesi/son build kaynağı `80cdbdf`. Upstream yok.
