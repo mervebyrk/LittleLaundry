@@ -1513,6 +1513,11 @@ func _direction_name(direction: String) -> String:
 func chapter_summary(language: String = "tr") -> Dictionary:
 	return chapters.summary(language)
 
+func delivery_objectives(language: String = "tr") -> Array[Dictionary]:
+	if phase != PHASE_DELIVERY or not last_delivery_accepted or not delivered_order_ids.has(order_job_id):
+		return []
+	return chapters.delivery_objectives(order_job_id,language)
+
 func _record_chapter_delivery() -> void:
 	# This is called only by the final successful fold, before save/changed signals.
 	if phase != PHASE_DELIVERY or fold_index != order_garments.size():

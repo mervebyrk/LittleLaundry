@@ -4,6 +4,9 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"+%d hedef daha": "+%d more goals",
+	"Bu teslimin hedefleri": "Goals advanced by this delivery",
+	"Kayıtlı leke işine dön": "Resume saved stain job",
 	"Bir ürün seç; her uygulama 1 doz harcar.": "Choose a product; each application uses 1 dose.",
 	"Uygula'ya dokun · 1 doz.": "Tap Apply · 1 dose.",
 	"Giyside hareketi yap veya düğmeye dokun.": "Use the gesture on the garment or tap the button.",
@@ -264,14 +267,11 @@ const MESSAGES := {
 	"Pamuk, kot": "Cotton, denim",
 	"İpek, yün": "Silk, wool",
 	"Yıkanıyor…": "Washing…",
-	"Beklerken leke işi yap": "Do a stain job while you wait",
 	"%d / %d yük başlatıldı": "%d / %d loads started",
 	"%d. makineyi kirala · %d dk · %d altın": "Rent machine %d · %d min · %d gold",
 	"Kiralık": "Rented",
 	"Kiralık · son yük": "Rented · last load",
 	"BEKLERKEN HIZLI BAKIM  ·  %d / %d": "QUICK CARE WHILE YOU WAIT  ·  %d / %d",
-	"Makine çalışırken başka bir müşterinin lekeli parçasını temizleyip %d altın kazan.": "Clean another customer's stained piece while the machine runs and earn %d gold.",
-	"HIZLI LEKE İŞİ AL": "TAKE A QUICK STAIN JOB",
 	"%s · %s lekesi": "%s · %s stain",
 	"%s · %d doz": "%s · %d left",
 	"HIZLI İŞİ BIRAK": "DROP THE QUICK JOB",
