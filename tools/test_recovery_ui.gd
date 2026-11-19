@@ -38,7 +38,10 @@ func start_wash_fixture(language: String) -> void:
 func _run() -> void:
 	output = "/tmp/ll-sock-wait-ui"
 	DirAccess.make_dir_recursive_absolute(output)
-	root.size = Vector2i(390,760)
+	var viewport := Vector2i(390, 760)
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	root.content_scale_size = viewport
+	root.size = viewport
 	for language in ["tr", "en"]:
 		await create_scene(language)
 		var job_id: String = main.game.order_job_id

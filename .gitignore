@@ -3,3 +3,4 @@ build/
 exports/
 .DS_Store
 
+tools/__pycache__/

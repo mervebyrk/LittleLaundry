@@ -42,3 +42,12 @@ PR #28'in simülasyon dilimi:10 senaryo iki kez,2792 kontrol/0 hata. Gerçek sip
 kurtarması ve can kapısında durma raporlandı. Üretim/UI kuralı değiştirilmedi.
 Rapor: [reward-scenario-report-v1.md](../../research/reward-scenario-report-v1.md).
 Can sözleşmesi bulgusu #29'a açıldı. #15 ve PR #28 taslak/açık; release'e alınmadı.
+
+
+## Kapsamlı fix doğrulaması — 15 Kasım 2026
+
+`fix/29-comprehensive-regression`, taban5759606 / PR #28 bağımlılığı. #29 kullanıcı
+kararına göre zararsız yanlış üründe can cezasını kaldırır; #30 eski sepetten kalan
+alım olayını sipariş kimliğiyle reddeder.13 model grubu ve12 native UI grubu
+(1187 pointer/UI-durum kontrolü) geçti. PR #31 açık. Paket: [pr-fix-29.md](pr-fix-29.md).
+Kanıt: [results.json](../../testing/fix29/results.json). Release'e alınmadı.

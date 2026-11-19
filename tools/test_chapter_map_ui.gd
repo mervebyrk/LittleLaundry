@@ -64,6 +64,11 @@ func press(control: Control, hold: float = 0.08) -> void:
 		parent = parent.get_parent()
 	await wait_ui(0.15)
 	var position := control.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = position
+	motion.global_position = position
+	root.push_input(motion,true)
+	for hover_frame in range(3): await process_frame
 	pointer(position, true)
 	await create_timer(hold).timeout
 	pointer(position, false)

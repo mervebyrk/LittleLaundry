@@ -64,6 +64,11 @@ func press(control: Control, hold: float = 0.08) -> void:
 		parent = parent.get_parent()
 	await wait_ui(0.15)
 	var position := control.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = position
+	motion.global_position = position
+	root.push_input(motion,true)
+	for hover_frame in range(3): await process_frame
 	pointer(position, true)
 	await create_timer(hold).timeout
 	pointer(position, false)
@@ -93,7 +98,10 @@ func capture(name: String) -> void:
 func _run() -> void:
 	output = "/tmp/ll-notebook-playthrough"
 	DirAccess.make_dir_recursive_absolute(output)
-	root.size = Vector2i(390, 844)
+	var viewport := Vector2i(390, 844)
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	root.content_scale_size = viewport
+	root.size = viewport
 	main = load("res://scenes/Main.tscn").instantiate()
 	main.preview_mode = true
 	main.dev_tools_enabled = false
@@ -128,7 +136,9 @@ func _run() -> void:
 	await capture("02-free-care")
 	main.settings.reduced_motion = true
 	main._set_language("en")
-	root.size = Vector2i(320, 568)
+	viewport = Vector2i(320, 568)
+	root.content_scale_size = viewport
+	root.size = viewport
 	main._open_book_tab("stains")
 	await wait_ui()
 	coffee = main.find_child("Recipe_coffee_dried", true, false) as Button

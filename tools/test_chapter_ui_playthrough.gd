@@ -62,6 +62,14 @@ func press(control: Control, hold: float = 0.08) -> void:
 		parent = parent.get_parent()
 	await wait_ui(0.15)
 	var position := control.get_global_rect().get_center()
+	# Native macOS input needs a settled hover frame before the press; otherwise a
+	# recycled/scrolling target can receive a stale click.
+	var motion := InputEventMouseMotion.new()
+	motion.position = position
+	motion.global_position = position
+	root.push_input(motion, true)
+	for _frame in range(3):
+		await process_frame
 	pointer(position, true)
 	await create_timer(hold).timeout
 	pointer(position, false)
@@ -150,7 +158,10 @@ func check_migration_notices() -> void:
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(output)
-	root.size = Vector2i(390, 844)
+	var viewport := Vector2i(390, 844)
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	root.content_scale_size = viewport
+	root.size = viewport
 	main = load("res://scenes/Main.tscn").instantiate()
 	main.preview_mode = true
 	main.preview_language = "tr"
@@ -223,6 +234,19 @@ func _run() -> void:
 		require(main.game.chapters.available("garments").has(garment), "Next order has no locked garment")
 	await wait_ui(0.5)
 	await capture("04-guaranteed-next-order")
+	# Exercise the approved policy after a real delivery/reset, not a phase skip.
+	await click("Talk pudrası al · 18 altın")
+	if main.demo_overlay.visible:
+		await click("Şimdi sen dene")
+	var soap: Control = main.find_child("ProductTile_liquid_soap",true,false)
+	require(soap != null and soap.is_visible_in_tree(),"Second real order offers soap as a wrong-product choice")
+	await press(soap)
+	await click("Uygula · 1 doz")
+	require(main.game.hearts == 5 and main.game.order_lives_lost == 0,"A harmless wrong dose after a real previous order costs no life")
+	require(main.game.stock.liquid_soap == 4 and main.game.piece_quality[main.game.stained_piece()] == 95 and main.game.coins == 24,"Second-order mistake spends one dose/quality, not extra wallet gold")
+	await capture("04b-second-order-wrong-product")
+	await resume_saved_session()
+	require(main.game.hearts == 5 and main.game.stock.liquid_soap == 4,"Real second-order restart keeps the corrected life/dose state")
 	await check_migration_notices()
 	print("PASS: actual UI chapter playthrough; checks=", checks, "; display=", DisplayServer.get_name())
 	main.queue_free()
