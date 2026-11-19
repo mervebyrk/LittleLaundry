@@ -5,6 +5,7 @@ const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
+const ChapterProgression = preload("res://scripts/chapter_progression.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
 
 signal changed
@@ -119,6 +120,11 @@ var stock := {
 }
 var discovered_stains: Array[String] = []
 var completed_orders := 0
+var chapters = ChapterProgression.new()
+# Independent of the random seed; persisted so resume/replay keeps the same identity.
+var order_job_id := ""
+var order_care := {"programs": {}, "drying": {}, "cleaned": []}
+var last_chapter_change: Dictionary = {}
 # The current customer order: garment type ids in basket order, and the stained
 # pieces as {id, variant, piece}. Each piece keeps its own care percent.
 var order_seed := 0
@@ -237,6 +243,8 @@ func perform_stain_action(action_id: String) -> bool:
 		stain_progress = mini(100, 70 + roundi(30.0 * stain_action_count / repeats))
 		if stain_action_count >= repeats:
 			stain_step = STAIN_COMPLETE
+			if not order_care.cleaned.has(stain_index):
+				order_care.cleaned.append(stain_index)
 			feedback = tr("%s lekesi tamamen çıktı!") % tr(stain.name)
 			_record_clean(stain.id, stain.variant)
 			save_requested.emit()
@@ -391,6 +399,9 @@ func active_garments() -> Array[Dictionary]:
 
 # Replaces the order with the given basket (tests, dev tools, old saves).
 func set_order(garment_ids: Array, stains: Array) -> void:
+	order_job_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	order_care = {"programs": {}, "drying": {}, "cleaned": []}
+	last_chapter_change = {}
 	order_garments.assign(garment_ids)
 	order_stains.clear()
 	for entry in stains:
@@ -585,6 +596,7 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 		feedback = tr("Boş makine yok. Çalışan yükün süresini odadan takip edebilirsin.")
 		changed.emit()
 		return false
+	order_care.programs[selected_wash_group] = program
 	wash_index += 1
 	selected_wash_group = ""
 	if wash_index == active_wash_order().size():
@@ -742,6 +754,7 @@ func dry_current(method: String) -> bool:
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
+	order_care.drying[str(dry_index)] = method
 	dry_index += 1
 	if dry_index == garments.size():
 		phase = PHASE_FOLD
@@ -779,6 +792,7 @@ func fold_current(direction: String) -> bool:
 		last_payment = calculate_payment()
 		last_delivery_accepted = true
 		coins += last_payment
+		_record_chapter_delivery()
 		completed_orders += 1
 		recent_order_percents.append(order_percent())
 		if recent_order_percents.size() > 2:
@@ -1260,3 +1274,33 @@ func _group_name(group: String) -> String:
 
 func _direction_name(direction: String) -> String:
 	return tr({"left": "sola", "right": "sağa", "up": "yukarı", "down": "aşağı"}.get(direction, direction))
+
+# Read-only presentation contract shared by the current screen and future chapter map.
+func chapter_summary(language: String = "tr") -> Dictionary:
+	return chapters.summary(language)
+
+func _record_chapter_delivery() -> void:
+	# This is called only by the final successful fold, before save/changed signals.
+	if phase != PHASE_DELIVERY or fold_index != order_garments.size():
+		return
+	var pieces: Array[Dictionary] = []
+	for garment in active_garments():
+		var piece := {"garment": garment.id, "fabric": garment.fabric,
+			"group": garment.group, "program": order_care.programs.get(garment.group, ""),
+			"dry_method": order_care.drying.get(str(garment.piece), "")}
+		# A dev-skipped/unwashed basket is not a completed content delivery.
+		if piece.program.is_empty() or piece.dry_method.is_empty():
+			return
+		pieces.append(piece)
+	for index in range(order_stains.size()):
+		if not order_care.cleaned.has(index):
+			return
+		var stain: Dictionary = order_stains[index]
+		var piece: Dictionary = pieces[int(stain.piece)].duplicate()
+		piece["recipe"] = StainCatalog.variant_key(stain.id, stain.variant)
+		pieces.append(piece)
+	var before := chapters.summary()
+	var changed_progress: bool = chapters.record_delivery({"job_id": order_job_id,
+		"kind": "main", "status": "delivered", "pieces": pieces})
+	if changed_progress:
+		last_chapter_change = {"before": before, "after": chapters.summary()}

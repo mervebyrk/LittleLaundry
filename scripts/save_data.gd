@@ -4,7 +4,7 @@ extends RefCounted
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
 
 const SAVE_PATH := "user://little_laundry_save.json"
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 
 static func to_dictionary(game) -> Dictionary:
 	return {
@@ -13,6 +13,10 @@ static func to_dictionary(game) -> Dictionary:
 		"stock": game.stock.duplicate(true),
 		"discovered_stains": game.discovered_stains.duplicate(),
 		"completed_orders": game.completed_orders,
+		"chapters": game.chapters.to_dictionary(),
+		"order_job_id": game.order_job_id,
+		"order_care": game.order_care.duplicate(true),
+		"last_chapter_change": game.last_chapter_change.duplicate(true),
 		"order_seed": game.order_seed,
 		"order_garments": game.order_garments.duplicate(),
 		"order_stains": game.order_stains.duplicate(true),
@@ -70,6 +74,35 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	game.coins = maxi(0, int(data.get("coins", game.coins)))
 	game.completed_orders = maxi(0, int(data.get("completed_orders", game.completed_orders)))
 	_apply_order(game, data)
+	# Additive v8 fields. Legacy chapter rights migration is handled in #6;
+	# missing chapter evidence never invents a completed objective.
+	game.chapters = game.ChapterProgression.new()
+	if data.get("chapters") is Dictionary:
+		game.chapters.apply_dictionary(data.chapters)
+	var saved_job: String = str(data.get("order_job_id", ""))
+	if not saved_job.is_empty():
+		game.order_job_id = saved_job
+	var care: Variant = data.get("order_care", {})
+	if care is Dictionary and care.get("programs") is Dictionary and care.get("drying") is Dictionary and care.get("cleaned") is Array:
+		game.order_care = {"programs": {}, "drying": {}, "cleaned": []}
+		for group in game.WASH_ORDER:
+			if care.programs.get(group, "") in ["normal", "delicate"]:
+				game.order_care.programs[group] = care.programs[group]
+		for index in range(game.order_garments.size()):
+			var key := str(index)
+			if care.drying.get(key, "") in ["sun", "shade", "flat"]:
+				game.order_care.drying[key] = care.drying[key]
+		for value in care.cleaned:
+			if (value is int or value is float) and value == int(value) and int(value) >= 0 and int(value) < game.order_stains.size() and not game.order_care.cleaned.has(int(value)):
+				game.order_care.cleaned.append(int(value))
+	game.last_chapter_change = {}
+	var change: Variant = data.get("last_chapter_change", {})
+	if change is Dictionary and change.get("before") is Dictionary:
+		var previous := int(change.before.get("index", -1))
+		if previous >= 0 and previous <= game.chapters.current_index():
+			var chapter: Dictionary = game.ChapterProgression.CHAPTERS[previous]
+			if change.before.get("chapter_id", "") == chapter.id:
+				game.last_chapter_change = {"before": {"index": previous, "chapter_id": chapter.id}, "after": game.chapter_summary()}
 	var valid_phases := [game.PHASE_FEEL, game.PHASE_FORMULA, game.PHASE_PREPARE, game.PHASE_SORT, game.PHASE_WASH, game.PHASE_DRY, game.PHASE_FOLD, game.PHASE_DELIVERY]
 	var saved_phase := str(data.get("phase", game.phase))
 	if saved_phase in valid_phases:

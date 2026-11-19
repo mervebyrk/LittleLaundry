@@ -2,6 +2,12 @@
 
 Little Laundry, çamaşır bakımını küçük dokunsal bulmacalara dönüştüren, dikey mobil ekran için tasarlanmış bir Godot oyun prototipidir.
 
+## Geliştirme süreci
+
+Issue işleri ayrı, upstream’siz branch’lerde geliştirilir; birkaç iş bir `release/vX.Y.Z`
+branch’inde birleştirilip test edilir ve hazır sürüm main’e alınır. Bağlayıcı akış:
+[Release ve PR çalışma düzeni](docs/development/release-workflow.md).
+
 ## Oynanabilir ilk dilim
 
 Mevcut prototip şu akışı baştan sona oynatır:
