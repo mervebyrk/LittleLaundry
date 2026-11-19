@@ -17,6 +17,7 @@ func capture(name: String) -> void:
 	var result := root.get_texture().get_image().save_png("/tmp/ll-mobile-pack-"+name+".png")
 	require(result == OK,"Packed viewport screenshot: "+name)
 func _run() -> void:
+	require(int(ProjectSettings.get_setting("display/window/handheld/orientation")) == 1,"Mobile QA uses the portrait design orientation")
 	require(not DirAccess.dir_exists_absolute("res://tools"),"Test harness excluded from pack")
 	require(not DirAccess.dir_exists_absolute("res://docs"),"Research and screenshots excluded from pack")
 	require(not DirAccess.dir_exists_absolute("res://addons"),"Editor addons excluded from pack")
@@ -52,7 +53,7 @@ func _run() -> void:
 	root.content_scale_size = Vector2i(844,390)
 	root.size = Vector2i(844,390)
 	await settle()
-	require(main.game.order_job_id == job and main.game.coins == 12,"Packed rotation preserves order and gold")
+	require(main.game.order_job_id == job and main.game.coins == 12,"Packed resized preview preserves order and gold")
 	require(Rect2(Vector2.ZERO,Vector2(844,390)).grow(1).encloses(main.root_layout.get_global_rect()),"Packed landscape layout fits viewport")
 	await capture("landscape")
 	print("Mobile pack UI: %d checks, %d failures" % [checks,failures])
