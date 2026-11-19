@@ -1,0 +1,15 @@
+{
+  "package": "org.littlelaundry.qa",
+  "version": "0.2.0-qa",
+  "version_code": 200,
+  "min_sdk": 24,
+  "target_sdk": 36,
+  "orientation": "portrait",
+  "orientation_verified": true,
+  "debuggable": true,
+  "source_commit": "80cdbdf",
+  "apk_sha256": "e2422445c52bdd3eb3316ea8cbc9c8301ebe63514b7f18cd484dbfb930abcd57",
+  "physical_device_tested": false,
+  "ios_exported": false,
+  "artifact_relative_path": "exports/mobile/LittleLaundry-0.2.0-qa-80cdbdf.apk"
+}

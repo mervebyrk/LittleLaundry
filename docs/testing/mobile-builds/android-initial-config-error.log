@@ -1,0 +1,334 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+Could not find version of build tools that matches Target SDK, using 35.0.1
+[   0% ] first_scan_filesystem | Started Projenin ilk başlatılması (5 steps)
+[   0% ] first_scan_filesystem | Dosya yapısı taranıyor...
+[  16% ] first_scan_filesystem | Genel sınıf isimleri yükleniyor...
+[  33% ] first_scan_filesystem | GDExtension'lar doğrulanıyor...
+[  50% ] first_scan_filesystem | Otomatik yükleme betikleri oluşturuluyor...
+[  66% ] first_scan_filesystem | Eklentiler başlatılıyor...
+[  83% ] first_scan_filesystem | Dosya taraması başlatılıyor...
+[ DONE ] first_scan_filesystem
+
+WARNING: Missing .uid file for path "res://scripts/navigation_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://scripts/reward_quote_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://scripts/reward_rules.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://scripts/supply_sort_art.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/build_result_ui_fixtures.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/economy_simulation_clock.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/export_reward_table.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/preview_results.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/simulate_reward_scenarios.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_chapter_catalog_contract.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_delivery_results_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_home_layout_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_legacy_reward_receipt_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_material_plan_layout_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_material_purchase_contract.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_mobile_navigation_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_order_economy.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_order_economy_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_product_life_policy.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_product_life_policy_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_purchase_routes_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_recovery_job.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_recovery_layout_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_recovery_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_release_chain_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_reward_contract.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_reward_quote_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_shared_order_access.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_stale_material_purchase_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_starter_economy.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_supply_sort.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_supply_sort_layout_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+WARNING: Missing .uid file for path "res://tools/test_supply_sort_ui.gd". The file was re-created from cache.
+   at: _process_file_system (editor/file_system/editor_file_system.cpp:1374)
+[   0% ] update_scripts_classes | Started Genel sınıflar kaydediliyor... (31 steps)
+[   0% ] update_scripts_classes | 
+[   3% ] update_scripts_classes | LaundryChapterProgression
+[   6% ] update_scripts_classes | 
+[   9% ] update_scripts_classes | DropBasket
+[  12% ] update_scripts_classes | LaundryFabricProbe
+[  15% ] update_scripts_classes | LaundryGameState
+[  18% ] update_scripts_classes | 
+[  21% ] update_scripts_classes | 
+[  25% ] update_scripts_classes | LaundryRubSurface
+[  28% ] update_scripts_classes | SwipePad
+[  31% ] update_scripts_classes | 
+[  34% ] update_scripts_classes | 
+[  37% ] update_scripts_classes | 
+[  40% ] update_scripts_classes | 
+[  43% ] update_scripts_classes | 
+[  46% ] update_scripts_classes | 
+[  50% ] update_scripts_classes | 
+[  53% ] update_scripts_classes | 
+[  56% ] update_scripts_classes | 
+[  59% ] update_scripts_classes | 
+[  62% ] update_scripts_classes | 
+[  65% ] update_scripts_classes | 
+[  68% ] update_scripts_classes | 
+[  71% ] update_scripts_classes | 
+[  75% ] update_scripts_classes | 
+[  78% ] update_scripts_classes | 
+[  81% ] update_scripts_classes | 
+[  84% ] update_scripts_classes | 
+[  87% ] update_scripts_classes | 
+[  90% ] update_scripts_classes | 
+[  93% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
+[   0% ] _update_scan_actions | Started Eylemler taranıyor... (68 steps)
+[   0% ] _update_scan_actions | all-chapters-finished.png
+[   1% ] _update_scan_actions | chapter-1-active-care.png
+[   2% ] _update_scan_actions | chapter-4-active-care.png
+[   4% ] _update_scan_actions | delivery-01-chapter-2.png
+[   5% ] _update_scan_actions | free-repeat-after-all-chapters.png
+[   7% ] _update_scan_actions | current-basket-purchase.png
+[   8% ] _update_scan_actions | second-order-wrong-dose.png
+[  10% ] _update_scan_actions | teaching-tr-320.png
+[  11% ] _update_scan_actions | traps-en-320.png
+[  13% ] _update_scan_actions | 320-active.png
+[  14% ] _update_scan_actions | 390-active.png
+[  15% ] _update_scan_actions | en-closet-bought.png
+[  17% ] _update_scan_actions | tr-recipe-bought.png
+[  18% ] _update_scan_actions | tr-restock-bought.png
+[  20% ] _update_scan_actions | en-large-alcohol.png
+[  21% ] _update_scan_actions | en-large-gall_soap.png
+[  23% ] _update_scan_actions | tr-large-alcohol.png
+[  24% ] _update_scan_actions | tr-large-gall_soap.png
+[  26% ] _update_scan_actions | chapter-unlock-320.png
+[  27% ] _update_scan_actions | chapter-unlock-en-large-320.png
+[  28% ] _update_scan_actions | receipt-legacy-known-320.png
+[  30% ] _update_scan_actions | receipt-legacy-unknown-320.png
+[  31% ] _update_scan_actions | receipt-simple-320.png
+[  33% ] _update_scan_actions | earned-progress-320.png
+[  34% ] _update_scan_actions | earned-unlock-320.png
+[  36% ] _update_scan_actions | product-320.png
+[  37% ] _update_scan_actions | result-normal-320.png
+[  39% ] _update_scan_actions | result-unlock-320.png
+[  40% ] _update_scan_actions | 320-delivery-01.png
+[  42% ] _update_scan_actions | 320-delivery-06.png
+[  43% ] _update_scan_actions | first-320-tr.png
+[  44% ] _update_scan_actions | locked-320-tr.png
+[  46% ] _update_scan_actions | product-320-tr.png
+[  47% ] _update_scan_actions | product-844-tr.png
+[  49% ] _update_scan_actions | gold-test-store.png
+[  50% ] _update_scan_actions | jobs.png
+[  52% ] _update_scan_actions | workshop.png
+[  53% ] _update_scan_actions | all-chapters-finished.png
+[  55% ] _update_scan_actions | delivery-01-chapter-2.png
+[  56% ] _update_scan_actions | delivery-06-chapter-5.png
+[  57% ] _update_scan_actions | 320-delivery-01.png
+[  59% ] _update_scan_actions | 320-delivery-06.png
+[  60% ] _update_scan_actions | saved-job-finished-after-washer.png
+[  62% ] _update_scan_actions | en-unknown.png
+[  63% ] _update_scan_actions | home-accepted.png
+[  65% ] _update_scan_actions | quote-accepted.png
+[  66% ] _update_scan_actions | quote-legacy.png
+[  68% ] _update_scan_actions | receipt-normal.png
+[  69% ] _update_scan_actions | work-accepted.png
+[  71% ] _update_scan_actions | before-kill-delivery.png
+[  72% ] _update_scan_actions | resumed-delivery.png
+[  73% ] _update_scan_actions | before-kill-product.png
+[  75% ] _update_scan_actions | resumed-product.png
+[  76% ] _update_scan_actions | 320-selected-tap.png
+[  78% ] _update_scan_actions | 320-tap-result.png
+[  79% ] _update_scan_actions | fold-2-normal.png
+[  81% ] _update_scan_actions | 320x568-tr-home.png
+[  82% ] _update_scan_actions | 390x740-tr-home.png
+[  84% ] _update_scan_actions | 844x390-en-home.png
+[  85% ] _update_scan_actions | landscape-unlock.png
+[  86% ] _update_scan_actions | phone-final.png
+[  88% ] _update_scan_actions | phone-large-text.png
+[  89% ] _update_scan_actions | phone-normal.png
+[  91% ] _update_scan_actions | phone-unlock.png
+[  92% ] _update_scan_actions | phone-zero-life.png
+[  94% ] _update_scan_actions | tr-normal-guarded-fold.png
+[  95% ] _update_scan_actions | tr-reduced-guarded-fold.png
+[  97% ] _update_scan_actions | phone-preparation-resumed.png
+[ DONE ] _update_scan_actions
+
+[   0% ] reimport | Started Varlıklar (Yeniden)İçe Aktarılıyor (68 steps)
+[   0% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[   1% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[   2% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[   4% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[   5% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[   7% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[   8% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  10% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  11% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  13% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  14% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  15% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  17% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  18% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  20% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  21% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  23% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  24% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  26% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  27% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  28% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  30% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  31% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  33% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  34% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  36% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  37% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  39% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  40% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  42% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  43% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  44% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  46% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  47% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  49% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  50% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  52% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  53% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  55% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  56% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  57% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  59% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  60% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  62% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  63% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  65% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  66% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  68% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  69% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  71% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  72% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  73% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  75% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  76% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  78% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  79% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  81% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  82% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  84% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  85% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  86% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  88% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  89% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  91% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  92% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  94% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  95% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[  97% ] reimport | Dosyalar, yeniden içe aktarma için hazırlanıyor...
+[   0% ] reimport | Yeniden içe aktarma öncesi işlemler yürütülüyor...
+[   0% ] reimport | resumed-delivery.png
+[   1% ] reimport | before-kill-delivery.png
+[   2% ] reimport | work-accepted.png
+[   4% ] reimport | receipt-normal.png
+[   5% ] reimport | quote-legacy.png
+[   7% ] reimport | quote-accepted.png
+[   8% ] reimport | home-accepted.png
+[  10% ] reimport | en-unknown.png
+[  11% ] reimport | saved-job-finished-after-washer.png
+[  13% ] reimport | 320-delivery-06.png
+[  14% ] reimport | 320-delivery-01.png
+[  15% ] reimport | delivery-06-chapter-5.png
+[  17% ] reimport | delivery-01-chapter-2.png
+[  18% ] reimport | all-chapters-finished.png
+[  20% ] reimport | workshop.png
+[  21% ] reimport | jobs.png
+[  23% ] reimport | gold-test-store.png
+[  24% ] reimport | phone-preparation-resumed.png
+[  26% ] reimport | tr-reduced-guarded-fold.png
+[  27% ] reimport | tr-normal-guarded-fold.png
+[  28% ] reimport | phone-zero-life.png
+[  30% ] reimport | phone-unlock.png
+[  31% ] reimport | phone-normal.png
+[  33% ] reimport | phone-large-text.png
+[  34% ] reimport | phone-final.png
+[  36% ] reimport | landscape-unlock.png
+[  37% ] reimport | 844x390-en-home.png
+[  39% ] reimport | 390x740-tr-home.png
+[  40% ] reimport | 320x568-tr-home.png
+[  42% ] reimport | fold-2-normal.png
+[  43% ] reimport | 320-tap-result.png
+[  44% ] reimport | 320-selected-tap.png
+[  46% ] reimport | resumed-product.png
+[  47% ] reimport | before-kill-product.png
+[  49% ] reimport | tr-large-alcohol.png
+[  50% ] reimport | en-large-gall_soap.png
+[  52% ] reimport | en-large-alcohol.png
+[  53% ] reimport | tr-restock-bought.png
+[  55% ] reimport | tr-recipe-bought.png
+[  56% ] reimport | en-closet-bought.png
+[  57% ] reimport | 390-active.png
+[  59% ] reimport | 320-active.png
+[  60% ] reimport | traps-en-320.png
+[  62% ] reimport | teaching-tr-320.png
+[  63% ] reimport | second-order-wrong-dose.png
+[  65% ] reimport | current-basket-purchase.png
+[  66% ] reimport | free-repeat-after-all-chapters.png
+[  68% ] reimport | delivery-01-chapter-2.png
+[  69% ] reimport | chapter-4-active-care.png
+[  71% ] reimport | chapter-1-active-care.png
+[  72% ] reimport | all-chapters-finished.png
+[  73% ] reimport | product-844-tr.png
+[  75% ] reimport | product-320-tr.png
+[  76% ] reimport | locked-320-tr.png
+[  78% ] reimport | first-320-tr.png
+[  79% ] reimport | 320-delivery-06.png
+[  81% ] reimport | 320-delivery-01.png
+[  82% ] reimport | result-unlock-320.png
+[  84% ] reimport | result-normal-320.png
+[  85% ] reimport | product-320.png
+[  86% ] reimport | earned-unlock-320.png
+[  88% ] reimport | earned-progress-320.png
+[  89% ] reimport | receipt-simple-320.png
+[  91% ] reimport | receipt-legacy-unknown-320.png
+[  92% ] reimport | receipt-legacy-known-320.png
+[  94% ] reimport | chapter-unlock-en-large-320.png
+[  95% ] reimport | chapter-unlock-320.png
+[  97% ] reimport | tr-large-gall_soap.png
+[  98% ] reimport | Varlık İçe Aktarımı Tamamlanıyor...
+[ DONE ] reimport
+
+[   0% ] reimport | Started Varlıklar (Yeniden)İçe Aktarılıyor (68 steps)
+[   0% ] reimport | Yeniden içe aktarma sonrası işlemler yürütülüyor...
+[ DONE ] reimport
+
+Could not find version of build tools that matches Target SDK, using 35.0.1
+ERROR: Cannot export project with preset "Android QA" due to configuration errors:
+
+   at: _fs_changed (editor/editor_node.cpp:1332)
+ERROR: Project export for preset "Android QA" failed.
+   at: _fs_changed (editor/editor_node.cpp:1348)
