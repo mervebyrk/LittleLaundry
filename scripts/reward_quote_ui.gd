@@ -9,7 +9,7 @@ static func add_chip(ui, parent: Control) -> void:
 	var quote: Dictionary = ui.game.order_reward_quote()
 	var chip: Button = ui._button("",ui.PAPER)
 	chip.name = "OrderRewardQuote"
-	chip.custom_minimum_size = Vector2(120,44)
+	chip.custom_minimum_size = Vector2(120,ui.Design.TOUCH_MIN)
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_END
 	chip.tooltip_text = summary(ui)
 	parent.add_child(chip)

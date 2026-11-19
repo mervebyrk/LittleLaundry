@@ -65,7 +65,7 @@ const GOLD := Design.GOLD
 const WOOD := Design.WOOD
 const RED := Design.RED
 const TITLE_BG := Design.PLUM
-const APPLY_GREEN := Design.GREEN
+const APPLY_GREEN := Design.GREEN_DARK
 const SAGE_LIGHT := Design.SAGE_LIGHT
 const ERROR_LIGHT := Design.ERROR_LIGHT
 const HONEY_LIGHT := Design.HONEY_LIGHT
@@ -504,7 +504,7 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 func _primary(label: String, action: Callable) -> Button:
 	var button := _button(label, APPLY_GREEN, Color.WHITE)
 	button.name = "WorkPrimary"
-	button.custom_minimum_size.y = 44 if get_viewport_rect().size.y < 700 else 52
+	button.custom_minimum_size.y = Design.TOUCH_MIN if get_viewport_rect().size.y < 700 else 52
 	button.add_theme_font_size_override("font_size", 16)
 	button.pressed.connect(action)
 	task_actions.add_child(button)
@@ -588,7 +588,7 @@ func _render() -> void:
 	_clear(content)
 	_clear(task_actions)
 	task_actions.alignment = BoxContainer.ALIGNMENT_BEGIN
-	task_actions.add_theme_constant_override("separation", 6 if get_viewport_rect().size.y < 450 else 10)
+	task_actions.add_theme_constant_override("separation", 4 if get_viewport_rect().size.y < 450 else 10)
 	current_art = null
 	current_texture = null
 	active_station = null
@@ -983,10 +983,11 @@ func _render_home() -> void:
 		var chapter_word_width := chapter_title.get_theme_font("font").get_string_size(chapter_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,chapter_title.get_theme_font_size("font_size")).x
 		chapter_cta.custom_minimum_size = Vector2(maxf(chapter_row.get_combined_minimum_size().x + 20,chapter_word_width + 48), maxf(60, chapter_row.get_combined_minimum_size().y + 12)))
 	if not game.order_material_quote().items.is_empty() or not game.upcoming_chapter_material_quote().is_empty():
-		var materials := _button(tr("Malzemeler"), PAPER)
+		var materials := _button(tr("Stok"), PAPER)
+		materials.accessibility_name = tr("Malzemeler")
 		materials.name = "HomeMaterials"
 		materials.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		materials.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		materials.autowrap_mode = TextServer.AUTOWRAP_WORD
 		materials.disabled = game.save_blocked
 		materials.tooltip_text = tr("Bu sepetin doz planını gör")
 		materials.pressed.connect(_open_home_materials_plan)
@@ -1943,7 +1944,7 @@ func _render_atlas() -> void:
 		var button := _button(tr({"stains": "Lekeler", "cards": "Bakım Defteri", "traps": "Tuzaklar"}[tab]), APPLY_GREEN if selected else PAPER, Color.WHITE if selected else INK)
 		button.name = "BookTab_" + tab
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size.y = 44
+		button.custom_minimum_size.y = Design.TOUCH_MIN
 		button.add_theme_font_size_override("font_size", 13)
 		button.pressed.connect(_set_book_tab.bind(tab))
 		tabs.add_child(button)
@@ -2020,7 +2021,7 @@ func _render_stain_pages() -> void:
 		filter.pressed.connect(func() -> void: book_filter = id; _queue_render())
 		filters.add_child(filter)
 	var variants := OptionButton.new()
-	variants.custom_minimum_size.y = 44
+	variants.custom_minimum_size.y = Design.TOUCH_MIN
 	variants.add_item(tr("Bütün varyantlar"))
 	var keys: Array[String] = [""]
 	for base in GameState.STAIN_ATLAS:
@@ -2345,7 +2346,7 @@ func _render_product_detail(product_id: String) -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 	var info := _button("i", CARD)
-	info.custom_minimum_size = Vector2(44,44)
+	info.custom_minimum_size = Vector2.ONE * Design.TOUCH_MIN
 	info.name = "ProductInfo_" + product_id
 	info.accessibility_name = tr("Ürün bilgisi")
 	info.pressed.connect(_open_product_information.bind(product_id, weakref(info)))
@@ -2566,7 +2567,7 @@ func _feel_test_button(test_id: String, nudge: bool) -> Button:
 	elif nudge:
 		border = APPLY_GREEN
 	_style_button(button, SAGE_LIGHT if done else CARD, INK, border)
-	button.custom_minimum_size.y = 44 if get_viewport_rect().size.y < 700 else 58
+	button.custom_minimum_size.y = Design.TOUCH_MIN if get_viewport_rect().size.y < 700 else 58
 	var stack := VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.add_theme_constant_override("separation", 0)
@@ -2835,7 +2836,7 @@ func _store_product_card(product_id: String) -> PanelContainer:
 	var missing: int = game.shelf_capacity(product_id) - int(game.stock[product_id])
 	stack.add_child(_small_label(tr("Raf dolu") if missing <= 0 else tr("Rafı doldur · +%d doz") % missing, 12, MUTED if missing <= 0 else GREEN, false))
 	var buy := _button(monetization.price_text(store_id), HONEY_LIGHT)
-	buy.custom_minimum_size.y = 42
+	buy.custom_minimum_size.y = Design.TOUCH_MIN
 	buy.add_theme_font_size_override("font_size", 13)
 	buy.disabled = not game.store_purchasable(store_id)
 	buy.pressed.connect(monetization.request_purchase.bind(store_id))

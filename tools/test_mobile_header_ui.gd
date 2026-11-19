@@ -34,6 +34,16 @@ func header_fits(view: String) -> void:
 			if node is Label:
 				require(chapter_entry.get_global_rect().grow(1).encloses(node.get_global_rect()),"Whole-word chapter text stays inside its target")
 				require(node.size.x+1 >= node.get_theme_font("font").get_string_size(node.text,HORIZONTAL_ALIGNMENT_LEFT,-1,node.get_theme_font_size("font_size")).x,"Chapter shortcut has room for the full word")
+	for node in nodes(main):
+		if node is Button and node.is_visible_in_tree():
+			require(node.size.x >= main.Design.TOUCH_MIN and node.size.y >= main.Design.TOUCH_MIN,"Visible button keeps a 48px touch target: "+str(node.name))
+		if node is Button and node.is_visible_in_tree() and not node.disabled and not node.text.is_empty():
+			var foreground: Color = node.get_theme_color("font_color")
+			if foreground.is_equal_approx(Color.WHITE):
+				for state in ["normal","hover","pressed"]:
+					var style := node.get_theme_stylebox(state) as StyleBoxFlat
+					if style != null:
+						require(contrast(foreground,style.bg_color) >= 4.5,"White button text remains readable in "+state+": "+str(node.name))
 	if main.nav_row.visible:
 		for key in ["home","workshop","atlas"]:
 			require(viewport.encloses(main.nav_buttons[key].get_global_rect()),"Large navigation target fits: "+key)
@@ -76,3 +86,11 @@ func _run() -> void:
 			await process_frame
 	print("Mobile header UI: %d checks, %d failures, %d views" % [checks,failures,inspected])
 	quit(1 if failures else 0)
+
+func luminance(color: Color) -> float:
+	var linear := color.srgb_to_linear()
+	return 0.2126*linear.r + 0.7152*linear.g + 0.0722*linear.b
+func contrast(a: Color,b: Color) -> float:
+	var first := luminance(a)
+	var second := luminance(b)
+	return (maxf(first,second)+0.05)/(minf(first,second)+0.05)

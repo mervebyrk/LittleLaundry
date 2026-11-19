@@ -4,6 +4,7 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Stok": "Stock",
 	"Beyaz": "Whites",
 	"Renkli": "Colors",
 	"Koyu": "Darks",
