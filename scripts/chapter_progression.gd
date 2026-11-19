@@ -100,7 +100,7 @@ func record_delivery(receipt: Dictionary) -> bool:
 	var chapter: Dictionary = CHAPTERS[current_index()]
 	var changed := false
 	for objective in chapter.objectives:
-		if not _matches(objective, pieces):
+		if not matches_objective(objective, pieces):
 			continue
 		var matched: Array = _matched_jobs.get(objective.id, [])
 		if matched.size() < int(objective.get("count", 1)):
@@ -109,7 +109,7 @@ func record_delivery(receipt: Dictionary) -> bool:
 			changed = true
 	return changed
 
-static func _matches(objective: Dictionary, pieces: Array) -> bool:
+static func matches_objective(objective: Dictionary, pieces: Array) -> bool:
 	var fabrics: Array[String] = []
 	for piece in pieces:
 		var fabric := str(piece.get("fabric", ""))
@@ -196,3 +196,19 @@ static func validation_errors() -> Array[String]:
 			if objective.has("recipe") and not unlocked.recipes.has(objective.recipe):
 				errors.append("Objective needs a locked recipe: " + objective.id)
 	return errors
+
+# Explicit developer operation; production events still require real deliveries.
+func debug_complete_objective(objective_id: String) -> bool:
+	if not OS.is_debug_build():
+		return false
+	for objective in CHAPTERS[current_index()].objectives:
+		if objective.id == objective_id:
+			var jobs: Array = _matched_jobs.get(objective_id, [])
+			if jobs.size() >= int(objective.get("count", 1)):
+				return false
+			var id := "dev:" + objective_id + ":" + str(jobs.size())
+			_processed_jobs[id] = true
+			jobs.append(id)
+			_matched_jobs[objective_id] = jobs
+			return true
+	return false

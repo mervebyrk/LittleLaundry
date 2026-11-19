@@ -15,6 +15,8 @@ static func to_dictionary(game) -> Dictionary:
 		"completed_orders": game.completed_orders,
 		"chapters": game.chapters.to_dictionary(),
 		"order_job_id": game.order_job_id,
+		"order_objective_id": game.order_objective_id,
+		"order_chapter_id": game.order_chapter_id,
 		"order_care": game.order_care.duplicate(true),
 		"last_chapter_change": game.last_chapter_change.duplicate(true),
 		"order_seed": game.order_seed,
@@ -79,6 +81,8 @@ static func apply_dictionary(game, data: Dictionary) -> void:
 	game.chapters = game.ChapterProgression.new()
 	if data.get("chapters") is Dictionary:
 		game.chapters.apply_dictionary(data.chapters)
+	game.order_objective_id = str(data.get("order_objective_id", ""))
+	game.order_chapter_id = str(data.get("order_chapter_id", ""))
 	var saved_job: String = str(data.get("order_job_id", ""))
 	if not saved_job.is_empty():
 		game.order_job_id = saved_job

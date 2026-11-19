@@ -2759,26 +2759,34 @@ func _render_dev() -> void:
 		action.pressed.connect(entry[1])
 		actions.add_child(action)
 
-	panel.add_child(_section_title("Aşamaya atla"))
-	panel.add_child(_wrapping_label("Seçilen aşamada yeni bir sipariş başlar; açık sipariş silinir.", 12, MUTED))
+	panel.add_child(_section_title("Bölüme atla"))
+	panel.add_child(_wrapping_label("Seçilen bölümde yeni bir sipariş başlar; açık sipariş silinir.", 12, MUTED))
 	var stages := GridContainer.new()
 	stages.columns = 2
 	stages.add_theme_constant_override("h_separation", 6)
 	stages.add_theme_constant_override("v_separation", 6)
 	panel.add_child(stages)
-	var current_stage := ProgressionRules.stage_for(game.completed_orders)
-	for stage in range(ProgressionRules.STAGE_NAMES.size()):
+	var current_stage: int = game.chapters.current_index()
+	for stage in range(game.ChapterProgression.CHAPTERS.size()):
 		var selected := stage == current_stage
-		var option := _button(ProgressionRules.STAGE_NAMES[stage], APPLY_GREEN if selected else PAPER, Color.WHITE if selected else INK)
+		var option := _button(game.ChapterProgression.CHAPTERS[stage].get(settings.language, game.ChapterProgression.CHAPTERS[stage].tr), APPLY_GREEN if selected else PAPER, Color.WHITE if selected else INK)
 		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		option.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		option.add_theme_font_size_override("font_size", 12)
 		option.pressed.connect(func() -> void: DevTools.jump_to_stage(game, stage))
 		stages.add_child(option)
 
+	panel.add_child(_section_title("Bölüm hedefini tamamla"))
+	for objective in game.chapter_summary(settings.language).objectives:
+		var complete := _button(str(objective.text), PAPER)
+		complete.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		complete.disabled = objective.completed >= objective.required
+		complete.pressed.connect(DevTools.complete_chapter_objective.bind(game, str(objective.id)))
+		panel.add_child(complete)
+
 	panel.add_child(_section_title("Durum"))
 	panel.add_child(_wrapping_label("Tamamlanan sipariş: %d · Aşama: %s\nBugünkü ürün reklamı hakkı: %d / %d · Mağaza %s\nMağaza ve reklamlar test modunda; gerçek ödeme ve reklam ağı yok." % [
-		game.completed_orders, ProgressionRules.STAGE_NAMES[current_stage],
+		game.completed_orders, game.chapter_summary(settings.language).title,
 		game.product_ads_left(now), EconomyRules.PRODUCT_AD_DAILY_LIMIT,
 		"açık" if _view_unlocked("store") else "kilitli"], 13, INK))
 

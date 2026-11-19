@@ -123,6 +123,8 @@ var completed_orders := 0
 var chapters = ChapterProgression.new()
 # Independent of the random seed; persisted so resume/replay keeps the same identity.
 var order_job_id := ""
+var order_objective_id := ""
+var order_chapter_id := ""
 var order_care := {"programs": {}, "drying": {}, "cleaned": []}
 var last_chapter_change: Dictionary = {}
 # The current customer order: garment type ids in basket order, and the stained
@@ -402,6 +404,8 @@ func set_order(garment_ids: Array, stains: Array) -> void:
 	order_job_id = Crypto.new().generate_random_bytes(16).hex_encode()
 	order_care = {"programs": {}, "drying": {}, "cleaned": []}
 	last_chapter_change = {}
+	order_objective_id = ""
+	order_chapter_id = ""
 	order_garments.assign(garment_ids)
 	order_stains.clear()
 	for entry in stains:
@@ -470,13 +474,28 @@ func seen_stain_ids() -> Array[String]:
 # formulas, so choices cannot be memorized by position or by elimination.
 func formula_product_options() -> Array[String]:
 	var count := ProgressionRules.product_choice_count(completed_orders)
+	if not order_chapter_id.is_empty():
+		count = [3, 5, 8, 8, 10, 10][chapters.current_index()]
 	if order_assist:
 		count = maxi(3, count - 3)
-	return product_options_for(current_stain(), stain_step, count, ProgressionRules.fabric_traps(completed_orders), 100 + stain_index * 10 + stain_step)
+	var traps := ProgressionRules.fabric_traps(completed_orders) if order_chapter_id.is_empty() else chapters.current_index() >= 4
+	var options := product_options_for(current_stain(), stain_step, count, traps, 100 + stain_index * 10 + stain_step)
+	if not order_chapter_id.is_empty():
+		var allowed: Array[String] = chapters.available("products")
+		var filtered: Array[String] = []
+		for product in options:
+			if allowed.has(product):
+				filtered.append(product)
+		return filtered
+	return options
 
 func formula_action_options() -> Array[String]:
 	var count := 3 if order_assist else ProgressionRules.action_choice_count(completed_orders)
-	return action_options_for(current_stain(), stain_step, count, ProgressionRules.hot_water_trap(completed_orders), 200 + stain_index * 10 + stain_step)
+	var hot_trap := ProgressionRules.hot_water_trap(completed_orders)
+	if not order_chapter_id.is_empty():
+		count = 4 if chapters.current_index() >= 4 and not order_assist else 3
+		hot_trap = chapters.current_index() >= 5
+	return action_options_for(current_stain(), stain_step, count, hot_trap, 200 + stain_index * 10 + stain_step)
 
 func product_options_for(stain: Dictionary, step: int, count: int, fabric_traps: bool, salt: int) -> Array[String]:
 	var needed: String = stain.product_one if step == STAIN_PRODUCT_ONE else stain.product_two
@@ -1134,8 +1153,12 @@ func _start_order(seed: int) -> void:
 	for percent in recent_order_percents:
 		if percent >= EconomyRules.ASSIST_BELOW_PERCENT:
 			order_assist = false
-	var order := OrderGenerator.generate(completed_orders, seed, seen_stains, stain_clean_counts)
+	var order := OrderGenerator.generate_for_chapter(chapters, seed, stain_clean_counts, known_fabrics, cleaned_variants)
+	if order.is_empty():
+		return
 	set_order(order.garments, order.stains)
+	order_objective_id = order.objective_id
+	order_chapter_id = order.chapter_id
 	order_customer = StainCatalog.CUSTOMERS[absi(seed) % StainCatalog.CUSTOMERS.size()]
 
 # A garment type whose piece was delivered spotless opens its care card.

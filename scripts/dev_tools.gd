@@ -66,12 +66,27 @@ static func discover_all_stains(game) -> void:
 # Jumps to a stage on the progression ladder (0 = first guided order,
 # 5 = Uzman) and starts a fresh order for it. The running order is discarded.
 static func jump_to_stage(game, stage: int) -> void:
-	game.completed_orders = ProgressionRules.STAGE_STARTS[clampi(stage, 0, ProgressionRules.STAGE_STARTS.size() - 1)]
+	if not OS.is_debug_build():
+		return
+	var target := clampi(stage, 0, game.ChapterProgression.CHAPTERS.size() - 1)
+	game.chapters = game.ChapterProgression.new()
+	for index in range(target):
+		for objective in game.ChapterProgression.CHAPTERS[index].objectives:
+			while not game.chapters.chapter_complete(index):
+				if not game.chapters.debug_complete_objective(objective.id):
+					break
 	game.wash_queue.jobs.clear()
 	game.last_delivery_accepted = true
 	game.hearts = maxi(1, game.hearts)
 	game.reset()
-	_done(game, "Geliştirici: aşama %s." % ProgressionRules.STAGE_NAMES[ProgressionRules.stage_for(game.completed_orders)])
+	_done(game, "Geliştirici: bölüm %s." % game.chapter_summary().title)
+
+static func complete_chapter_objective(game, objective_id: String) -> bool:
+	if not OS.is_debug_build() or not game.chapters.debug_complete_objective(objective_id):
+		return false
+	# Keep the basket/identity unchanged; only a new order consumes the new pool.
+	_done(game, "Geliştirici: hedef tamamlandı.")
+	return true
 
 # Overwrites every saved field with a brand-new game, as if the save were deleted.
 static func reset_progress(game) -> void:

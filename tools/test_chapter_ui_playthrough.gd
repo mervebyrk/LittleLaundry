@@ -144,6 +144,12 @@ func _run() -> void:
 	await capture("03-chapter-unlocked")
 	await click("Yeni sipariş")
 	require(main.game.chapter_summary().index == 1 and main.game.coins == 42, "Next order preserves chapter without paying twice")
+	require(main.game.order_objective_id == "oil_delivery", "Next visible order guarantees the missing oil objective")
+	require(main.game.current_stain().id == "oil" and main.game.current_stain().variant == "cotton", "Next care table contains the guaranteed oil recipe")
+	for garment in main.game.order_garments:
+		require(main.game.chapters.available("garments").has(garment), "Next order has no locked garment")
+	await wait_ui(0.5)
+	await capture("04-guaranteed-next-order")
 	print("PASS: actual UI chapter playthrough; checks=", checks, "; display=", DisplayServer.get_name())
 	main.queue_free()
 	await process_frame

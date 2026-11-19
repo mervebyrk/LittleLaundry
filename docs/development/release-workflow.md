@@ -38,6 +38,14 @@ git checkout --no-track -b issue/2-chapter-progression release/v0.2.0
 git checkout --no-track -b issue/3-order-generation release/v0.2.0
 ```
 
+## Yardımcı worktree ve VS Code geçişi
+
+Git aynı branch'i iki worktree'de aynı anda açmaz. Kullanıcının ana klasörden geçişini
+engellememek için commit/push/test bittikten sonra yardımcı worktree temizliği kontrol
+edilir; `git checkout --detach HEAD` ile aynı committe bırakılır. Branch ve commitler
+silinmez. Release yardımcı worktree'si için de aynı kural geçerlidir. Kirli çalışma
+force/reset ile temizlenmez. Ana klasörün branch'i kullanıcı istemeden değiştirilmez.
+
 ## Her issue için PR paketi
 
 Paket, Git bundle değildir. İncelemeyi sağlayan değişiklik ve belge kümesidir:
