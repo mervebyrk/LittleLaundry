@@ -582,6 +582,15 @@ func _render() -> void:
 	feedback_panel.visible = active_view != "home" and Time.get_ticks_msec() < feedback_until
 	_render_nav()
 	_render_feedback()
+	if not game.save_warning.is_empty():
+		var notice := PanelContainer.new()
+		notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		notice.add_theme_stylebox_override("panel", _panel_style(PAPER, 12, RED, 1, 10, 8))
+		notice.add_child(_wrapping_label(tr(game.save_warning), 13, RED))
+		if active_view == "home":
+			task_actions.add_child(notice)
+		else:
+			content.add_child(notice)
 	if active_view != "game":
 		title_label.text = "" if active_view == "home" else tr(VIEW_TITLES.get(active_view, "Little Laundry"))
 		match active_view:
@@ -758,13 +767,18 @@ func _view_unlocked(view_id: String) -> bool:
 		return dev_tools_enabled
 	if view_id == "store" and game.store_revealed:
 		return true
+	if game.permanent_unlocks.features.has(view_id):
+		return true
 	# The home tile opens with the first cleaned stain; the book button on the
 	# care screen works from the very first order.
 	return ProgressionRules.feature_unlocked(view_id, game.completed_orders, game.discovered_stains.size())
 
 func _save_progress() -> void:
 	if not preview_mode:
+		var warning: String = game.save_warning
 		SaveData.save_to_disk(game)
+		if warning != game.save_warning:
+			_queue_render()
 
 func _on_feedback_event(success: bool, intensity: String) -> void:
 	feedback_until = 0 if success else Time.get_ticks_msec() + 4500
@@ -823,6 +837,12 @@ func _on_monetization_unavailable(message: String) -> void:
 # --- Home / resume ----------------------------------------------------------
 
 func _render_home() -> void:
+	if bool(game.migration_info.get("legacy_access", false)):
+		task_actions.add_child(_wrapping_label(tr("Eski içerik hakların korundu. Bölüm hedefleri zorunlu değil."), 13, INK))
+		var mode := _button(tr("Bölüm hedeflerini takip et") if game.legacy_free_play else tr("Eski içeriklerle serbest oyna"), PAPER)
+		mode.tooltip_text = tr("Seçimin sonraki siparişlerde geçerli; açık sepet değişmez.")
+		mode.pressed.connect(game.set_legacy_free_play.bind(not game.legacy_free_play))
+		task_actions.add_child(mode)
 	var first := _order_is_untouched()
 	var layout: Dictionary = Responsive.metrics(get_viewport_rect().size)
 	var compact: bool = layout.compact_height

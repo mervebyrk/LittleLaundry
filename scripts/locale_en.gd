@@ -4,6 +4,14 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Eski içerik hakların korundu. Bölüm hedefleri zorunlu değil.": "Your previous content access is preserved. Chapter goals are optional.",
+	"Bölüm hedeflerini takip et": "Follow chapter goals",
+	"Eski içeriklerle serbest oyna": "Play your previous content freely",
+	"Seçimin sonraki siparişlerde geçerli; açık sepet değişmez.": "Your choice applies to the next order; the active basket stays unchanged.",
+	"Bu kayıt daha yeni bir sürümden. Oyunu güncelle; dosya korunuyor.": "This save needs a newer game version. Update the game; the file is preserved.",
+	"İlerleme kaydedilemedi. Mevcut kayıt dosyaları korundu.": "Progress could not be saved. Existing save files are preserved.",
+	"İlerleme son sağlam yedekten kurtarıldı.": "Progress was recovered from the last good backup.",
+	"Kayıt okunamadı. Dosyalar korunuyor; yeni ilerleme kaydedilmiyor.": "The save could not be loaded. Files are preserved; new progress is not being saved.",
 	"Bölüm %d · %s · %d/%d hedef": "Chapter %d · %s · %d/%d goals",
 	"Yeni bölüm açıldı!": "New chapter unlocked!",
 	"Tüm hedefler tamamlandı": "All goals completed",

@@ -1,6 +1,7 @@
 extends SceneTree
 
 # Real pointer events through the shipped UI. No GameState mutation or phase skips.
+const Save = preload("res://scripts/save_data.gd")
 const Probe = preload("res://scripts/fabric_probe.gd")
 var main: Control
 var checks := 0
@@ -87,6 +88,66 @@ func capture(name: String) -> void:
 	require(picture != null and not picture.is_empty(), "Rendered viewport: " + name)
 	require(picture.save_png(output + "/" + name + ".png") == OK, "Screenshot saved: " + name)
 
+func resume_saved_session() -> void:
+	var expected_phase: String = main.game.phase
+	var expected_id: String = main.game.order_job_id
+	var expected_coins: int = main.game.coins
+	var path := output + "/migration-playthrough.json"
+	require(Save.save_to_disk(main.game, path), "Atomic disk checkpoint during UI play")
+	main.queue_free()
+	await process_frame
+	main = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	main.preview_language = "tr"
+	main.dev_tools_enabled = false
+	root.add_child(main)
+	require(Save.load_from_disk(main.game, path), "Disk load into fresh game scene")
+	main._queue_render()
+	await wait_ui(0.8)
+	require(main.game.order_job_id == expected_id and main.game.coins == expected_coins, "Restart keeps job identity and gold")
+	require(main.game.phase == expected_phase, "Restart keeps current work stage")
+	await click("Fişi aç" if expected_phase == "delivery" else "Devam et")
+
+func check_migration_notices() -> void:
+	var legacy: Dictionary = Save.to_dictionary(main.game)
+	legacy.version = 7
+	legacy.completed_orders = 15
+	legacy.coins = 777
+	for key in ["order_job_id", "order_chapter_id", "order_objective_id", "order_care", "chapters", "delivered_order_ids", "permanent_unlocks", "migration_info", "extensions"]:
+		legacy.erase(key)
+	var path := output + "/legacy-v7.json"
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(legacy))
+	file = null
+	main.queue_free()
+	await process_frame
+	main = load("res://scenes/Main.tscn").instantiate()
+	main.preview_mode = true
+	main.preview_language = "tr"
+	main.dev_tools_enabled = false
+	root.add_child(main)
+	require(Save.load_from_disk(main.game, path), "Legacy v7 loaded into real home scene")
+	main._queue_render()
+	await wait_ui(0.8)
+	require(contains_text(main, "Eski içerik hakların korundu. Bölüm hedefleri zorunlu değil."), "Legacy access exception is visible")
+	require(main.game.coins == 777 and main.game.chapters.available("products").size() == 10 and main.game.chapter_summary().index == 0, "Legacy money/access survive without inventing completed goals")
+	await capture("05-legacy-access")
+	var active_job: String = main.game.order_job_id
+	await click("Bölüm hedeflerini takip et")
+	require(not main.game.legacy_free_play and main.game.order_job_id == active_job, "Legacy player can opt into goals without replacing basket")
+	await click("Eski içeriklerle serbest oyna")
+	require(main.game.legacy_free_play and main.game.order_job_id == active_job, "Legacy player can choose free play without losing access")
+	var future: Dictionary = Save.to_dictionary(main.game)
+	future.version = 999
+	file = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(future))
+	file = null
+	require(not Save.load_from_disk(main.game, path), "Future-version file rejected")
+	main._queue_render()
+	await wait_ui(0.6)
+	require(contains_text(main, main.game.save_warning), "Protected-save warning is visible")
+	await capture("06-save-protected")
+
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(output)
 	root.size = Vector2i(390, 844)
@@ -124,6 +185,7 @@ func _run() -> void:
 	for label in ["Cepleri boşalt", "Düğmeleri kapat", "Ters çevir", "Beyazlar", "Beyazlar", "Normal"]:
 		await click(label)
 	await capture("02-washing")
+	await resume_saved_session()
 	for _second in range(25):
 		if main.game.phase == "dry":
 			break
@@ -142,6 +204,8 @@ func _run() -> void:
 	await wait_ui(0.5)
 	require(contains_text(main, "Yeni bölüm açıldı!"), "Rendered receipt announces chapter unlock")
 	await capture("03-chapter-unlocked")
+	await resume_saved_session()
+	require(main.game.chapter_summary().index == 1, "Restart after payment retains unlocked chapter")
 	await click("Yeni sipariş")
 	require(main.game.chapter_summary().index == 1 and main.game.coins == 42, "Next order preserves chapter without paying twice")
 	require(main.game.order_objective_id == "oil_delivery", "Next visible order guarantees the missing oil objective")
@@ -150,6 +214,7 @@ func _run() -> void:
 		require(main.game.chapters.available("garments").has(garment), "Next order has no locked garment")
 	await wait_ui(0.5)
 	await capture("04-guaranteed-next-order")
+	await check_migration_notices()
 	print("PASS: actual UI chapter playthrough; checks=", checks, "; display=", DisplayServer.get_name())
 	main.queue_free()
 	await process_frame

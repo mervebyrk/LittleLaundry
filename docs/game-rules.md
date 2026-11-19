@@ -253,7 +253,7 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) ekr
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum, bu siparişte kesilmiş yıkama hataları), müşteri, Leke Kitabı sayfaları, temizlenmiş leke varyantları (yeni leke gösterimi için), bildirilen can kuralları ve bildirildikleri sipariş, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
+| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum, bu siparişte kesilmiş yıkama hataları), müşteri, Leke Kitabı sayfaları, temizlenmiş leke varyantları (yeni leke gösterimi için), bildirilen can kuralları ve bildirildikleri sipariş, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Kayıt v9 sağlama toplamı, atomik yazım ve son iyi yedek kullanır. Eski haklar ayrı korunur; bilinmeyen gelecek sürüm üzerine yazılmaz. Ayrıntı: `docs/development/save-migration.md` |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim, dev güçlendirmeleri ve DEV düğmesinin gizli olup olmadığı |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 
