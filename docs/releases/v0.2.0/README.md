@@ -123,3 +123,39 @@ yeniden hesaplanmaz. Native/InputEvent teklif208,ilk sipariş98,sonuç525,
 Paketler: [#15](pr-15-reward-contract.md), [#19](pr-19-visible-rewards.md).
 Kanıt: `docs/testing/reward-contract/`, `docs/testing/reward-ui/`. Geniş denge/
 yeni iş/gerçek sağlayıcı ve birleşmiş release kabulleri açık; merge yapılmadı.
+
+## Son gezinme ve çalışma ekranı paketleri
+
+- #17: `issue/17-three-tab-navigation`, `338f92b`, PR #39 açık/taslak.
+  İşler/Atölye/Kitap, ayrı yalnız-altın mağazası ve kaynak görünüme dönüşler
+  test edildi; kanıt `docs/testing/navigation/`. Release'e alınmadı.
+- #18: `issue/18-three-stage-workflow`, `99d153e`, PR #40 açık/taslak. PR paketi
+  [pr-18-work-stages.md](pr-18-work-stages.md). #39 tabanlı üç aşamalı gösterge ve
+  hazırlık kaydı dilimi; genel issue kapsamı açık. Release'e alınmadı.
+
+İki paket de upstream'sizdir. Release/main birleşimi ve etiket oluşturulmadı.
+
+### #18 odaklı çalışma devamı
+
+PR #40 içinde çalışma alanındaki sürekli tarif şeridi/yüzde ve yinelenen bölüm
+özeti azaltıldı. Tam tarif, demo ve gerekçeler ücretsiz kalır. Jest yüzeyinin
+Kitap/demo tıklamalarını engellemesi düzeltildi. Ayrı test kanıtı
+`docs/testing/focused-work/` içinde tutulur; issue genel kapsamı ve release
+entegrasyonu tamamlanmış sayılmaz. Branch `issue/18-three-stage-workflow` ve
+release hedefi değişmez.
+
+Odaklı çalışma devamı: `2c54669`; native odaklı UI388, ilk sipariş86 kontrol hatasız.
+17 model grubu ve son genel37 grup geçti; PR #40 açık kalır.
+
+### #18 ana iş olay güvenliği devamı
+
+Aynı PR #40 içinde eski düğme bağlamı, serbest bırakılan kontrol referansları,
+sepet sürükleme kimliği ve hızlı ikinci fiziksel tıklamanın yeni düğmeye geçmesi
+ele alındı. Kanıt `docs/testing/work-action-guards/`. Release entegrasyonu ve
+issue'nun kalan kesinti/jest/kullanıcı kabulleri açık kalır.
+
+Olay güvenliği dilimi: TR/EN × normal/azaltılmış hareket172 kontrol/0 hata.
+17 model grubu + son genel37 grup geçti; otomatik tıklama/kayıt ve gecikmiş
+Callable enjeksiyonu ayrıntıları PR paketindedir. Fiziksel mobil cihaz kabulü yok.
+
+Olay güvenliği commit: `c09154f`; ilk sipariş 86 kontrol geçti. PR #40 açık; release ve main'e birleştirilmedi.

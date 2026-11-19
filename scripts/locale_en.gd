@@ -4,6 +4,14 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Bir ürün seç; her uygulama 1 doz harcar.": "Choose a product; each application uses 1 dose.",
+	"Uygula'ya dokun · 1 doz.": "Tap Apply · 1 dose.",
+	"Giyside hareketi yap veya düğmeye dokun.": "Use the gesture on the garment or tap the button.",
+	"Süre temsili; beklemeden dokunabilirsin.": "Recipe time is illustrative; tap without waiting.",
+	"Bir test seç ve giyside dene.": "Choose a test and try it on the garment.",
+	"Kumaşı seç veya bir test daha yap.": "Choose the fabric or try another test.",
+	"Bakım": "Care",
+	"Makine": "Machine",
 	"Altınla paket alabilir veya raf işinden altın kazanabilirsin.": "Buy a pack with gold, or earn gold by sorting supplies.",
 	"İşler": "Jobs",
 	"Atölye": "Workshop",
@@ -629,7 +637,6 @@ const MESSAGES := {
 	"Makinen hızlı çalışıyor; yük birazdan biter.": "Your machine is running fast; the load is done soon.",
 	"Rafı doldur, sonra devam et.": "Restock the shelf, then carry on.",
 	"Doğru ürünü seç": "Pick the right product",
-	"Seçtin: %s. Şimdi Uygula'ya dokun.": "You picked %s. Now tap Apply.",
 	"Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar.": "Tap a bottle on the shelf, then press Apply. Each use takes 1 dose.",
 	"Doğru hareketi seç": "Pick the right move",
 	"Hareketi seç. Tekrar gerekiyorsa kalan sayı düğmede yazar.": "Pick the move. If it needs repeating, the count left is on the button.",
@@ -648,9 +655,7 @@ const MESSAGES := {
 	"Tariflerde: %s": "Used in: %s",
 	"İpekte ve yünde kullanma!": "Never on silk or wool!",
 	"Tarifleri gör": "See recipes",
-	"Bu kumaşı ilk kez görüyorsun. Bir test seç ve kıyafetin üstünde dene.": "You haven't met this fabric yet. Pick a test and try it on the garment.",
 	"Testler bitti. Bulduklarına göre kumaşı seç; yanlışı 1 can götürür.": "No tests left. Name the fabric from what you found; a wrong guess costs 1 life.",
-	"Bir test daha yapabilirsin ya da kumaşı hemen seç.": "Do one more test, or name the fabric now.",
 	"Sık: pamuk ve ipek ince, yün ve kot kalın.\nSu damlat: pamuk ve kot emer; ipek ve yünde boncuklanır.\nAvuçla: ipek serin, yün sıcak, pamuk ve kot ılık.\nIşığa tut: yalnız ipek parlar.": "Pinch: cotton and silk are thin, wool and denim thick.\nDrop water: cotton and denim soak it in; on silk and wool it beads up.\nPalm it: silk feels cool, wool warm, cotton and denim mild.\nLight: only silk shines.",
 	"Her yeni kumaşta 2 test hakkın var; hangilerini seçeceğin sana kalmış. Doğru bildiğin kumaş bir daha sorulmaz, yanlış tahmin 1 can götürür.": "You get 2 tests for each new fabric, and you choose which. A fabric you name correctly isn't asked again; a wrong guess costs 1 life.",
 	"Kumaşı bilmek önemli: ipekte ve yünde alkol ya da limon kullanma.": "Knowing the fabric matters: never use alcohol or lemon on silk or wool.",
