@@ -114,3 +114,27 @@ Güncel Android QA kaynağı **12ea7e4**; yeni dosya
 SHA256 `39fa23c75dd620eb7d93acc3b9c1e3601e89121a1038e05a0568583174378b85`.
 Önceki APK'lar korundu. Fiziksel cihazda kurulmadı/oynanmadı;
 rapor `docs/testing/ui20/work/android-apk.json`.
+
+
+## 20 Kasım — birleştirme öncesi son erişilebilirlik düzeltmesi
+
+Kullanıcı kalan ilk-release işleri giderip branch'leri release'e birleştirmeyi
+onayladı. İlk22 PR release'e alınırken #48'in son düzeltmeleri ayrıca test edilir.
+Beyaz yazılı ana/seçili yeşil düğmeler mevcut GREEN_DARK tonuna taşındı;
+normal durum hesaplanan kontrastı3,44'ten5,79'a yükseldi. Test normal/hover/pressed
+durumlarında beyaz metni ayrıca doğrular; bütün uygulamanın erişilebilirlik
+sertifikası veya gerçek ekran okuyucu testi değildir.
+
+44/42 mantıksal px kalan birincil eylem, kumaş testi, ürün bilgisi, fiş, ücret
+ve kitap kontrolleri ortak48px tabanına alındı. Kısa yatay eylem aralığı4px;
+düğme hedefleri küçültülmez. Büyük yazıda bölünen Malzemeler kısayolu Stok
+olarak kısaltıldı, tam erişilebilir adı Malzemeler kalır.
+
+Son native başlık1872/0,56 görünüm; çalışma1912/0,64 görünüm geçti.
+Görünen Button boyutları ve beyaz yazı kontrastı, mevcut yerleşim/kayıpsız
+gezinme kontrollerine eklendi. Kaynak üretim ekonomisi değişmedi.
+Kanıt `docs/testing/ui20/contrast/`. Fiziksel Android/iOS ve ekran okuyucu
+kabulleri #46/#20'de açık kalır; main/tag/yayın yapılmaz.
+
+Son kod `46ed117`: tüm10 ürün/80 büyük yazı durumu1057/0 geçti.
+1872 başlık ve1912 çalışma kontrolleri de aynı48px/kontrast kaynağı üzerindedir.
