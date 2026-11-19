@@ -73,3 +73,12 @@ eski kayıt modu Ayarlar'da. Başlık oda içinde, alt görsel menü kompakt.
 ile geçti. Malzeme alımı66 ve tam sipariş/kayıt/göç98 kontrol /0 hata. Paket: [pr-17.md](pr-17.md); görseller: `docs/testing/ui17/`.
 Bu, #17'nin acil düzeltme dilimidir; genel gezinme/mağaza/teklif kapsamı açık.
 Release/main'e alınmadı; kullanıcı incelemesi beklenir.
+
+
+## İlk release kabul devamı — #2
+
+Onaylanan kapsam: [scope.md](scope.md). `issue/2-chapter-release-acceptance`,
+#33/a6ea814 tabanlı #21 devam paketi; bölüm tanımları ve erişilebilirlik doğrulaması
+güçlendirildi.63 katalog kontrolü,98 native ilk-sipariş kontrolü ve bütün model
+grupları geçti. Paket: [pr-2-release-acceptance.md](pr-2-release-acceptance.md).
+#2 geniş kapsamı ve release birleşim kabulü açık; hiçbir PR merge edilmedi.
