@@ -105,3 +105,21 @@ malzeme66,raf kurtarması214 ve defter87 kontrol hatasız. Son UI kaynak korumas
 sonrasında37 genel grup ayrıca geçti. Fiyat/ödül/kayıt şeması değişmedi.
 Paket: [pr-5-safe-purchases.md](pr-5-safe-purchases.md); kanıt: `docs/testing/material-purchases/`.
 #13/#15/#19 ve çoklu iş sözleşmesi genel issue kapsamında açık; release'e alınmadı.
+
+
+## #15/#19 ilk-release teklif ve ödeme sözleşmesi
+
+#15 `issue/15-versioned-reward-quotes`, PR #37 /5e2ce1b, tabaneb69e06 /#36.
+Ana sepet ücreti ve kalite politikası sürümlü kabul snapshot'ında tutulur;
+teslim sonucu ve maliyet/net donmuştur. Mevcut30/10 ana ücretleri ve5 küçük iş
+ödülü değişmedi. Eski küçük iş sürümü korunur; ilk ana teklif eksikse tahmin
+olarak ayrılır.147 yeni kontrol ve18 model grubu geçti.
+
+#19 `issue/19-visible-reward-contract`, PR #38 taslak/açık; taban5e2ce1b /#37. Home'daki mevcut
+kısa satır fiyat üst sınırını, çalışma ekranındaki küçük düğme ücretsiz
+ayrıntıyı gösterir. Sonuç/fiş aynı donmuş sonuçtan okur; eski gerçek ödeme
+yeniden hesaplanmaz. Native/InputEvent teklif208,ilk sipariş98,sonuç525,
+çorap70,raf214,eski ödeme43 kontrol hatasız. Son çeviriyle37 genel grup da geçti.
+Paketler: [#15](pr-15-reward-contract.md), [#19](pr-19-visible-rewards.md).
+Kanıt: `docs/testing/reward-contract/`, `docs/testing/reward-ui/`. Geniş denge/
+yeni iş/gerçek sağlayıcı ve birleşmiş release kabulleri açık; merge yapılmadı.

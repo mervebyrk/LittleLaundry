@@ -1,0 +1,56 @@
+[
+  {
+    "test": "test_reward_quote_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Reward quote UI: 208 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_chapter_ui_playthrough.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: actual UI chapter playthrough; checks=98; display=macOS"
+    ]
+  },
+  {
+    "test": "test_delivery_results_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Delivery results UI: 525 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_recovery_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Wash-only sock UI: 70 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_supply_sort_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Supply sort pointer UI: 214 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_legacy_reward_receipt_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Legacy reward receipt UI: 43 checks, 0 failures"
+    ]
+  }
+]

@@ -20,6 +20,7 @@ const SupplySortArt = preload("res://scripts/supply_sort_art.gd")
 const DeliveryResultsUi = preload("res://scripts/delivery_results_ui.gd")
 const RecoverySock = preload("res://scripts/recovery_sock.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
+const RewardQuoteUi = preload("res://scripts/reward_quote_ui.gd")
 const HomeRoom = preload("res://scripts/home_room.gd")
 const StationArea = preload("res://scripts/station_area.gd")
 const CareMotion = preload("res://scripts/care_motion.gd")
@@ -639,7 +640,11 @@ func _render() -> void:
 	title_label.text = tr(PHASE_TITLES.get(game.phase, "Little Laundry"))
 	_render_journey()
 	if game.phase != GameState.PHASE_DELIVERY:
-		content.add_child(_wrapping_label(_chapter_progress_text(), 12, MUTED))
+		var progress_row := HBoxContainer.new()
+		progress_row.add_theme_constant_override("separation",8)
+		progress_row.add_child(_wrapping_label(_chapter_progress_text(),12,MUTED))
+		RewardQuoteUi.add_chip(self,progress_row)
+		content.add_child(progress_row)
 	match game.phase:
 		GameState.PHASE_FEEL:
 			_render_feel()
@@ -926,7 +931,7 @@ func _render_home() -> void:
 	heading.name = "HomeResumeHeading"
 	heading.add_theme_font_override("font", bold_font)
 	task_actions.add_child(heading)
-	var note := _home_order_status()
+	var note := _home_order_status() if game.phase == GameState.PHASE_DELIVERY else RewardQuoteUi.summary(self)
 	if game.phase == GameState.PHASE_WASH:
 		note = _home_timing_text()
 	var status := _wrapping_label(note, 12, MUTED)
@@ -3676,8 +3681,12 @@ func _chapter_progress_text() -> String:
 	return text
 
 # A small independent sheet; closing it preserves both this job and the main order.
+func _small_reward_amount(kind: String) -> int:
+	var quote: Dictionary = game.small_reward_quote(kind)
+	return int(quote.maximum_gross) if not quote.is_empty() else game.RewardRules.flat_reward(kind)
+
 func _recovery_entry() -> Button:
-	var entry := _button(tr("Çorap eşle · +%d altın") % EconomyRules.RECOVERY_SOCK_REWARD, HONEY_LIGHT)
+	var entry := _button(tr("Çorap eşle · +%d altın") % _small_reward_amount("socks"), HONEY_LIGHT)
 	entry.name = "RecoveryEntry"
 	entry.disabled = not game.recovery_available()
 	entry.pressed.connect(_open_recovery_job)
@@ -3691,7 +3700,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 	var task: Dictionary = game.recovery_job()
 	var active: bool = task.get("status") == "active"
 	var completed: bool = task.get("status") == "completed"
-	var reward := _wrapping_label(tr("+%d altın") % EconomyRules.RECOVERY_SOCK_REWARD, 28, GREEN)
+	var reward := _wrapping_label(tr("+%d altın") % _small_reward_amount("socks"), 28, GREEN)
 	reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_stack.add_child(reward)
 	if not recovery_was_available:
@@ -3754,7 +3763,7 @@ func _match_recovery_sock(job_id: String, step: int, sock_id: String) -> void:
 	_open_recovery_job(not matched)
 
 func _supply_sort_entry() -> Button:
-	var entry := _button(tr("Raf düzenle · +%d altın") % EconomyRules.RECOVERY_SORT_REWARD, HONEY_LIGHT)
+	var entry := _button(tr("Raf düzenle · +%d altın") % _small_reward_amount("supply_sort"), HONEY_LIGHT)
 	entry.name = "SupplySortEntry"
 	entry.pressed.connect(_open_supply_sort)
 	return entry
@@ -3764,7 +3773,7 @@ func _open_supply_sort(mismatch: bool = false) -> void:
 	var job: Dictionary = game.supply_sort_job()
 	var active: bool = job.get("status") == "active"
 	var completed: bool = job.get("status") == "completed"
-	modal_stack.add_child(_wrapping_label(tr("+%d altın") % EconomyRules.RECOVERY_SORT_REWARD, 25, GREEN))
+	modal_stack.add_child(_wrapping_label(tr("+%d altın") % _small_reward_amount("supply_sort"), 25, GREEN))
 	if active and game.supply_sort_available():
 		var target := CenterContainer.new()
 		var image := SupplySortArt.new(game.supply_sort_item())
@@ -3814,6 +3823,8 @@ func _shelve_supply(job_id: String, step: int, shelf: String) -> void:
 
 func _open_order_economy(expected_job_id: String = "") -> void:
 	if active_view != "game" or game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return
+	var result: Dictionary = game.order_reward_result()
+	var quote: Dictionary = game.order_reward_quote()
 	_open_modal(tr("Fiş ayrıntıları"))
 	modal_stack.add_child(_wrapping_label(tr("%s · %d parça") % [game.order_customer,game.receipt().size()],16,INK))
 	for piece in game.receipt():
@@ -3821,19 +3832,28 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 		if not piece.wrong_guess.is_empty():
 			status += " · " + tr("kumaş %s, sen %s dedin") % [tr(piece.fabric),tr(piece.wrong_guess)]
 		elif piece.percent < 100: status += " · " + tr("bakım hatası")
-		modal_stack.add_child(_receipt_piece_row(tr(piece.name),status,tr("%%%d · %d / %d altın") % [piece.percent,piece.payment,piece.price],INK))
-	modal_stack.add_child(_receipt_row(tr("Sipariş temizliği"),"%%%d" % game.order_percent(),INK))
+		var amount_text: String = "%%%d" % piece.percent if quote.source != "accepted" and result.is_empty() else tr("%%%d · %d / %d altın") % [piece.percent,piece.payment,piece.price]
+		modal_stack.add_child(_receipt_piece_row(tr(piece.name),status,amount_text,INK))
+	var percent: int = EconomyRules.average_percent(result.percents) if not result.is_empty() else game.order_percent()
+	modal_stack.add_child(_receipt_row(tr("Sipariş temizliği"),"%%%d" % percent,INK))
 	var full: int = game.full_price()
-	modal_stack.add_child(_receipt_row(tr("Tam ücret · eksik"),tr("%d · -%d altın") % [full,full-game.last_payment],MUTED))
+	if quote.source == "accepted":
+		var quoted_row := _receipt_row(tr("Tam ücret · eksik"),tr("%d · -%d altın") % [full,maxi(0,full-game.last_payment)],MUTED)
+		quoted_row.name = "ReceiptQuotedMaximum"
+		modal_stack.add_child(quoted_row)
+	else:
+		var legacy := _wrapping_label(tr("İlk teklif bu kayıtta yok. Ödenen tutar kayıtlı teslimden alınır."),13,MUTED)
+		legacy.name = "ReceiptQuoteLegacy"
+		modal_stack.add_child(legacy)
 	if game.last_payment <= 0:
-		modal_stack.add_child(_wrapping_label(tr("Sipariş %%%d'nin altında kaldığı için ödeme alınmadı.") % EconomyRules.MIN_PAID_ORDER_PERCENT,13,MUTED))
+		modal_stack.add_child(_wrapping_label(tr("Sipariş %%%d'nin altında kaldığı için ödeme alınmadı.") % int(quote.minimum_percent),13,MUTED))
 	if game.order_lives_lost > 0: modal_stack.add_child(_receipt_row(tr("Kaybedilen can"),str(game.order_lives_lost),RED))
 	if not game.new_care_cards.is_empty():
 		var titles: Array[String] = []
 		for id in game.new_care_cards: titles.append(tr(StainCatalog.CARE_CARDS[id].title))
 		modal_stack.add_child(_wrapping_label(tr("Bakım Defteri'ne yeni kart: %s") % ", ".join(titles),13,GREEN))
 	modal_stack.add_child(_wrapping_label(tr("Kazanç detayı"),16,INK))
-	var receipt: Dictionary = game.order_economy_receipt()
+	var receipt: Dictionary = result if not result.is_empty() else game.order_economy_receipt()
 	modal_stack.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN))
 	if not receipt.is_empty() and receipt.get("known",false):
 		var cost: String = "%.2f" % float(receipt.cost)
