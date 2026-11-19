@@ -337,8 +337,7 @@ func _build_shell() -> void:
 	chapter_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	chapter_button.pressed.connect(_open_chapter_map)
 	chapter_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_bar.add_child(chapter_button)
-	top_bar.move_child(chapter_button, 2)
+	root_layout.add_child(chapter_button)
 
 	journey_row = HBoxContainer.new()
 	journey_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -589,6 +588,7 @@ func _render() -> void:
 	_clear(content)
 	_clear(task_actions)
 	task_actions.alignment = BoxContainer.ALIGNMENT_BEGIN
+	task_actions.add_theme_constant_override("separation", 6 if get_viewport_rect().size.y < 450 else 10)
 	current_art = null
 	current_texture = null
 	active_station = null
@@ -620,6 +620,13 @@ func _render() -> void:
 	# Match the reference hierarchy on portrait home screens: life/status at the
 	# left, currency and settings at the right, with breathing room in between.
 	var top_bar := hearts_pill.get_parent()
+	# Keep the chapter label readable without squeezing it between status pills.
+	var wide_header: bool = Responsive.metrics(get_viewport_rect().size).wide
+	var chapter_parent: Node = top_bar if wide_header else root_layout
+	if chapter_button.get_parent() != chapter_parent:
+		chapter_button.reparent(chapter_parent, false)
+		if chapter_parent == root_layout: root_layout.move_child(chapter_button, 2)
+	chapter_button.custom_minimum_size.x = 120 if wide_header else 0
 	var portrait_home := active_view == "home" and get_viewport_rect().size.x <= get_viewport_rect().size.y
 	top_bar.move_child(hearts_pill, 0 if portrait_home else 3)
 	back_button.visible = active_view != "home"
@@ -1197,7 +1204,7 @@ func _render_formula() -> void:
 			_render_restock_support(needed)
 			return
 		var task_title: String = tr("%s kullan") % answer if named else tr("Doğru ürünü seç")
-		var line: String = tr("Bir ürün seç; her uygulama 1 doz harcar.") if named else clue
+		var line: String = tr("1 uygulama · 1 doz") if named else clue
 		if not game.selected_product.is_empty():
 			task_title = tr("Lekeye uygula")
 			line = tr("Uygula'ya dokun · 1 doz.")
@@ -1425,7 +1432,7 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 	icon.texture = _product_icon(product_id)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2(0, 40 if get_viewport_rect().size.y < 700 else 52)
+	icon.custom_minimum_size = Vector2(0, 24 if get_viewport_rect().size.y < 450 else (40 if get_viewport_rect().size.y < 700 else 52))
 	icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if stock <= 0:
 		icon.modulate = Color(1, 1, 1, 0.4)
@@ -1573,12 +1580,15 @@ func _render_sort() -> void:
 		var basket = BasketTarget.new()
 		basket.group_id = group
 		basket.expected_payload = drag.payload.duplicate(true)
-		basket.text = tr(GROUP_NAMES[group])
+		basket.text = tr({"white":"Beyaz", "colored":"Renkli", "dark":"Koyu"}[group])
+		basket.tooltip_text = tr(GROUP_NAMES[group])
+		basket.accessibility_name = tr(GROUP_NAMES[group])
+		basket.autowrap_mode = TextServer.AUTOWRAP_WORD
 		basket.icon = _basket_icon(group)
 		basket.expand_icon = true
 		basket.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		basket.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		basket.custom_minimum_size = Vector2(0, 112)
+		basket.custom_minimum_size = Vector2(0, 100 if get_viewport_rect().size.y < 450 else 112)
 		basket.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_style_button(basket, CARD, INK, APPLY_GREEN if guided and group == garment.group else Color.TRANSPARENT)
 		basket.add_theme_font_size_override("font_size", 13)

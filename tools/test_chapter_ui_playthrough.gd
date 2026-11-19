@@ -38,7 +38,7 @@ func contains_text(node: Node, text: String) -> bool:
 func find_button(text: String) -> Button:
 	for node in nodes(main):
 		if node is Button and node.is_visible_in_tree() and not node.disabled:
-			if node.text == text or node.text.begins_with(text + " ·") or contains_text(node, text):
+			if node.text == text or node.accessibility_name == text or node.text.begins_with(text + " ·") or contains_text(node, text):
 				return node
 	return null
 

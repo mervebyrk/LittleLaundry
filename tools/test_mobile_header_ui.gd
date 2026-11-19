@@ -16,6 +16,7 @@ func header_fits(view: String) -> void:
 	var controls: Array[Control] = [main.hearts_pill,main.coins_label.get_parent().get_parent()]
 	if main.back_button.visible: controls.append(main.back_button)
 	if main.settings_button.visible: controls.append(main.settings_button)
+	if main.chapter_button.visible: controls.append(main.chapter_button)
 	for control in controls:
 		require(viewport.encloses(control.get_global_rect()),"Header target/status visible: "+view)
 	for a in range(controls.size()):

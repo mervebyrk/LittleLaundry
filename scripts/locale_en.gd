@@ -4,6 +4,9 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Beyaz": "Whites",
+	"Renkli": "Colors",
+	"Koyu": "Darks",
 	"Seçili": "Selected",
 	"Tarifler ücretsiz.": "Free recipes.",
 	"Can: %d/%d": "Lives: %d/%d",
@@ -30,7 +33,7 @@ const MESSAGES := {
 	"Testi uygula": "Apply test",
 	"Giyside dene veya Testi uygula düğmesine dokun.": "Try on the garment or tap Apply test.",
 	"Kayıtlı leke işine dön": "Resume saved stain job",
-	"Bir ürün seç; her uygulama 1 doz harcar.": "Choose a product; each application uses 1 dose.",
+	"1 uygulama · 1 doz": "1 use · 1 dose",
 	"Uygula'ya dokun · 1 doz.": "Tap Apply · 1 dose.",
 	"Giyside hareketi yap veya düğmeye dokun.": "Use the gesture on the garment or tap the button.",
 	"Süre temsili; beklemeden dokunabilirsin.": "Recipe time is illustrative; tap without waiting.",
