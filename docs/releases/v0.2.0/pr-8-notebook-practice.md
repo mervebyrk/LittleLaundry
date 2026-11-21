@@ -1,0 +1,48 @@
+# #8 — Açılmış tarifleri ücretsiz ve ödülsüz deneme
+
+Issue: https://github.com/mervebyrk/LittleLaundry/issues/8
+
+- Branch `issue/8-notebook-practice`, upstream yok.
+- Base `release/v0.2.0` / `31e3a3d545b9c3dee63e1a5bde5ecea0b4a7c912`.
+- Uygulama ve otomasyon commit `eceab30`; kanıtlar ayrı belge commitindedir.
+- PR #51'den bağımsız dilim; release'e entegre edilmedi. Kullanıcıyla test bekliyor.
+
+## Değişiklik
+
+Tarif sayfasındaki Ücretsiz dene gerçek varyant adımlarıyla bağımsız pratik açar.
+Yanlış ürün/hareket serbestçe tekrar denenir. Tek ürünlü tarif boş aşama istemez;
+hareket tekrarları korunur. Ürün simgeleri, tarif şeridi, tek satır adım sayacı
+ve mevcut tarif filmi kullanılır. Film aynı pratik adımına döner. TR/EN var.
+
+Pratik stok/can/altın harcamaz veya kazandırmaz; bölüm, keşif ve ustalık açmaz.
+Normal oyun saati çalışır. Kapatılan/arka plana alınan pratik kaydedilmez.
+Eski düğme olayları ve çift dokunma adım atlatmaz. Kayıt şeması ve ücretler değişmedi.
+
+## Test ve sınırlar
+
+`docs/testing/notebook-practice/` gerçek sonuçları tutar.
+
+- 19/19 model/regresyon grubu geçti; yeni pratik modeli 12 varyantta264 kontrol/0 hata.
+- Yeni pratik UI: 161 kontrol/0 hata,7 senaryo; mevcut defter UI:87 kontrol geçti.
+- Native Godot UI testleri gerçek InputEvent kullanır; manuel test değildir.
+- Küçük telefon320×568 ve yatay844×390, TR/EN: sıfır kaynakla doğru/yanlış seçim,
+  demo dönüşü, tekrarlar, eski olay, tekrar başlatma ve gerçek disk kayıt/yükleme.
+- Taze kahve, ipek mürekkebi ve yün yağı UI kontrolleri açık tarifler için ayrı
+  kalıcı erişim fikstürü kullanır; bu erişim oynanarak kazanılmış gibi sunulmaz.
+- Tüm kayıt sözlüğü önce/sonra karşılaştırılır; doğal can saati başlangıçta kurulur.
+- Fiziksel telefon ve bu yeni ekran için kullanıcı kabulü henüz yapılmadı.
+
+İlk otomasyon yanlış Leke kitabı düğme adını aradı; gerçek Kitap gezinmesiyle
+düzeltildi. İlk tam kayıt karşılaştırmasında değişen tek alan next_life_at idi:
+sıfır can fikstüründe doğal saat henüz kurulmamıştı. Fark anahtarıyla teşhis edildi;
+başlangıçta refresh_time çalıştırılarak bütün kayıt için eşitlik korundu.
+İlk model grubunda eksik üç EN anahtarı ve sandbox ayar yazma engeli vardı;
+çeviriler eklendi, yazma erişimiyle son19 grubun tamamı geçti.
+Başarısız koşular ayrı kanıtlarda korunur; başarılı diye sunulmaz.
+
+## Kalan kapsam / birleşme
+
+#8 ücretli varyant bakımı, ana sipariş stok rezervi, çoklu iş kotası ve #14 diğer
+üç iş türü açık kalır. #8 kapanmaz. PR #51 teklif akışını kullanıcı anlaşılır buldu;
+o PR da halen ayrı/açıktır. İki paket bağımsız değerlendirilebilir; release'e
+alındıktan sonra ortak regresyon gerekir. Kullanıcı onayı olmadan merge yoktur.

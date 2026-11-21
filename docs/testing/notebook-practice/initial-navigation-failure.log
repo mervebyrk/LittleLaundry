@@ -1,0 +1,45 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+ERROR: UI button: Leke kitabı
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:87)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+SCRIPT ERROR: Cannot call method 'get_parent' on a null value.
+   at: press (res://tools/test_gold_materials_ui.gd:60)
+   GDScript backtrace (most recent call first):
+       [0] press (res://tools/test_gold_materials_ui.gd:60)
+       [1] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Visible pointer target: Recipe_coffee_dried
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] tap (res://tools/test_recovery_ui.gd:15)
+       [2] _run (res://tools/test_notebook_practice_ui.gd:20)
+       [3] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Visible pointer target: PracticeRecipe_coffee_dried
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] tap (res://tools/test_recovery_ui.gd:15)
+       [2] _run (res://tools/test_notebook_practice_ui.gd:21)
+       [3] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Zero lives/gold/stock does not block exercise
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_notebook_practice_ui.gd:22)
+       [2] click (res://tools/test_chapter_ui_playthrough.gd:88)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Rendered viewport: 320-tr-practice
+PASS: Screenshot saved: 320-tr-practice
+SCRIPT ERROR: Invalid call. Nonexistent function 'current' in base 'Nil'.
+   at: _run (res://tools/test_notebook_practice_ui.gd:25)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tools/test_notebook_practice_ui.gd:25)
+       [1] capture (res://tools/test_chapter_ui_playthrough.gd:97)
