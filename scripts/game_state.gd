@@ -6,6 +6,7 @@ const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
+const CustomerOffers = preload("res://scripts/customer_job_offers.gd")
 const SockCatalog = preload("res://scripts/recovery_sock.gd")
 const ChapterProgression = preload("res://scripts/chapter_progression.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
@@ -1574,6 +1575,80 @@ func acknowledge_chapter_notice() -> bool:
 	save_requested.emit()
 	return true
 
+# Common customer offer lifecycle. Work/payment remain in their existing job model.
+# Paused/completed views derive from the saved washer/job, avoiding duplicate flags.
+func customer_offer(now: int = -1) -> Dictionary:
+	var state := CustomerOffers.decode(save_extensions.get("customer_offers_v1", {}))
+	if state.is_empty() or state.current.is_empty(): return {}
+	var offer: Dictionary = state.current.duplicate(true)
+	if offer.kind != "socks": return {} # Only implemented/eligible work is exposed.
+	var balance := RewardRules.saved_balance_version(offer.balance_version)
+	if balance < 0 or offer.reward != RewardRules.flat_reward("socks",balance): return {}
+	if offer.status == "accepted":
+		var task := recovery_job()
+		if task.is_empty() or offer.job_id != task.id: return {}
+		if offer.reward != task.reward or offer.balance_version != task.balance_version: return {}
+		offer.status = "completed" if task.status == "completed" else ("accepted" if recovery_available(now) else "paused")
+	return offer
+
+func _store_customer_offers(state: Dictionary) -> void:
+	save_extensions["customer_offers_v1"] = state
+	changed.emit()
+	save_requested.emit()
+
+func ensure_customer_offer(now: int = -1) -> bool:
+	if not recovery_available(now): return false
+	var state := CustomerOffers.decode(save_extensions.get("customer_offers_v1", {}))
+	# Preserve unknown/corrupt extension data rather than silently resetting its order.
+	if state.is_empty() and save_extensions.has("customer_offers_v1"): return false
+	if state.is_empty(): state = CustomerOffers.initial(order_seed)
+	if not state.current.is_empty() and state.current.get("kind") != "socks": return false
+	var task := recovery_job()
+	if task.get("status") == "active" and state.current.get("job_id", "") != task.id:
+		# Adopt an already-paid-for legacy acceptance without resetting pairs or price.
+		state.last_kind = "socks"
+		state.current = {"id":("legacy:"+str(task.id)).sha256_text().substr(0,32),"kind":"socks",
+			"customer":order_customer,"status":"accepted","job_id":task.id,
+			"reward":task.reward,"balance_version":task.balance_version}
+		_store_customer_offers(state)
+		return true
+	if not state.current.is_empty(): return not customer_offer(now).is_empty()
+	state = CustomerOffers.next(state,["socks"],order_customer,RewardRules.flat_reward("socks"),RewardRules.CURRENT_BALANCE_VERSION)
+	if state.is_empty(): return false
+	_store_customer_offers(state)
+	return true
+
+func accept_customer_offer(offer_id: String, now: int = -1) -> bool:
+	var offer := customer_offer(now)
+	if not recovery_available(now) or offer.get("id") != offer_id or offer.get("status") != "offered": return false
+	if not _create_recovery_job(now,false): return false
+	var state := CustomerOffers.decode(save_extensions.customer_offers_v1)
+	var task: Dictionary = save_extensions.recovery_sock_job_v1
+	task.reward = offer.reward
+	task.balance_version = offer.balance_version
+	state.current.status = "accepted"
+	state.current.job_id = task.id
+	# Job, accepted quote and wallet share one autosave signal/snapshot.
+	_store_customer_offers(state)
+	return true
+
+func decline_customer_offer(offer_id: String, now: int = -1) -> bool:
+	var offer := customer_offer(now)
+	if not recovery_available(now) or offer.get("id") != offer_id or offer.get("status") != "offered": return false
+	var state := CustomerOffers.decode(save_extensions.customer_offers_v1)
+	state.current.status = "declined"
+	_store_customer_offers(state)
+	return true
+
+func next_customer_offer(offer_id: String, now: int = -1) -> bool:
+	var offer := customer_offer(now)
+	if not recovery_available(now) or offer.get("id") != offer_id or offer.get("status") not in ["declined","completed"]: return false
+	var state := CustomerOffers.decode(save_extensions.customer_offers_v1)
+	state = CustomerOffers.next(state,["socks"],order_customer,RewardRules.flat_reward("socks"),RewardRules.CURRENT_BALANCE_VERSION)
+	if state.is_empty(): return false
+	_store_customer_offers(state)
+	return true
+
 # Optional material-free job, available only during this order's active wash.
 # Coins and the completed status share the same atomic save snapshot (#6).
 func recovery_job() -> Dictionary:
@@ -1596,12 +1671,16 @@ func recovery_available(now: int = -1) -> bool:
 	return false
 
 func start_recovery_job(now: int = -1) -> bool:
+	return _create_recovery_job(now, true)
+
+func _create_recovery_job(now: int, notify: bool) -> bool:
 	if not recovery_available(now) or recovery_job().get("status") == "active": return false
 	save_extensions["recovery_sock_job_v1"] = {"version": 1,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
 		"status": "active", "reward": RewardRules.flat_reward("socks"), "balance_version":RewardRules.CURRENT_BALANCE_VERSION}
-	changed.emit()
-	save_requested.emit()
+	if notify:
+		changed.emit()
+		save_requested.emit()
 	return true
 
 # The UUID and saved step determine visuals and choice order. Existing v1 jobs

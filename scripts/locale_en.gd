@@ -4,6 +4,11 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Teklif sonraki yıkama için saklandı.": "Offer saved for the next wash.",
+	"Teklif reddedildi.": "Offer declined.",
+	"Yeni teklif": "Next offer",
+	"Reddet": "Decline",
+	"İşi al": "Accept job",
 	"Stok": "Stock",
 	"Beyaz": "Whites",
 	"Renkli": "Colors",
