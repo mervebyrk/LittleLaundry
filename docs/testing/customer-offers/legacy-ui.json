@@ -1,0 +1,20 @@
+[
+  {
+    "test": "test_recovery_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Wash-only sock UI: 72 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_recovery_layout_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Wash-only sock layout: 112 checks, 0 failures"
+    ]
+  }
+]

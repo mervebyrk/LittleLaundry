@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_customer_offers_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Customer offers UI: 392 checks, 0 failures, 8 cases"
+    ]
+  }
+]
