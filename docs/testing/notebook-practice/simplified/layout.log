@@ -1,0 +1,82 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Visible pointer target: Nav_atlas
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Exactly three visual choices
+PASS: Choice touch areas do not overlap
+PASS: Choice touch areas do not overlap
+PASS: All decisions visible without portrait scrolling
+PASS: All decisions visible without portrait scrolling
+PASS: All decisions visible without portrait scrolling
+PASS: All decisions visible without portrait scrolling
+PASS: All decisions visible without portrait scrolling
+PASS: Rendered viewport: 320-tr-simplified
+PASS: Screenshot saved: 320-tr-simplified
+PASS: Visible pointer target: Nav_atlas
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Exactly three visual choices
+PASS: Choice touch areas do not overlap
+PASS: Choice touch areas do not overlap
+PASS: All decisions visible without portrait scrolling
+PASS: All decisions visible without portrait scrolling
+PASS: All decisions visible without portrait scrolling
+PASS: All decisions visible without portrait scrolling
+PASS: All decisions visible without portrait scrolling
+PASS: Rendered viewport: 320-en-simplified
+PASS: Screenshot saved: 320-en-simplified
+PASS: Visible pointer target: Nav_atlas
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Exactly three visual choices
+PASS: Choice touch areas do not overlap
+PASS: Choice touch areas do not overlap
+PASS: Rendered viewport: 844-tr-simplified
+PASS: Screenshot saved: 844-tr-simplified
+PASS: Visible pointer target: Nav_atlas
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Choice retains mobile touch size
+PASS: Option label stays inside card
+PASS: Labels use card width instead of icon width
+PASS: Exactly three visual choices
+PASS: Choice touch areas do not overlap
+PASS: Choice touch areas do not overlap
+PASS: Rendered viewport: 844-en-simplified
+PASS: Screenshot saved: 844-en-simplified
+Practice layout UI: 78 checks, 0 failures

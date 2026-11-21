@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_practice_layout_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Practice layout UI: 78 checks, 0 failures"
+    ]
+  }
+]

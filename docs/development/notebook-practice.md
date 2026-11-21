@@ -30,3 +30,12 @@ oyuncunun normal kaydını değiştirmez. Açılan kahve sayfasında **Ücretsiz
 yanlış/doğru ürün, tarif filmi, hareket tekrarları, tekrar deneme ve deftere
 dönüş kontrol edilir. Bu kullanıcı testi sonrası PR açıkça onaylanırsa release'e
 alınabilir. PR #51'in kullanıcıca anlaşılır bulunması bu yeni dilimin kabulü değildir.
+
+## Kullanıcı geri bildirimiyle sadeleştirme
+
+İlk ekran kullanıcı tarafından fazla yoğun bulundu; kabul edilmedi.
+Tekrarlanan güvence satırları tek Ücretsiz · Ödülsüz başlığına indirildi.
+Tarif şeridi yerine ince ilerleme çubuğu; ürün/hareketler için yan yana üç
+simgeli kart; film için oynat simgesi ve dönüş için Geri düğmesi tek alt satırda kullanılır. Tamamlanma ekranı
+bir onay simgesi ve iki kısa eylemle kalır. Kart adları tam kart genişliğinde
+sarılır; erişilebilir adları ürün/hareket adını taşır. Yeni kullanıcı testi beklenir.

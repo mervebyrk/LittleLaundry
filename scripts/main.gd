@@ -2122,7 +2122,7 @@ func _start_notebook_practice(key: String) -> void:
 
 func _render_notebook_practice(note: String = "") -> void:
 	if notebook_practice == null: return
-	_open_modal(tr("PRATİK"))
+	_open_modal(tr("Ücretsiz · Ödülsüz"))
 	modal_stack.add_theme_constant_override("separation", 8)
 	var generation := modal_generation
 	var session := notebook_practice
@@ -2130,10 +2130,13 @@ func _render_notebook_practice(note: String = "") -> void:
 	var title := _wrapping_label(tr(stain.name) + " · " + tr(stain.variant_label), 18, INK)
 	title.name = "PracticeTitle"
 	modal_stack.add_child(title)
-	modal_stack.add_child(_small_label(tr("Ücretsiz · Ödülsüz"), 13, GREEN, true))
-	modal_stack.add_child(_wrapping_label(tr("Stok ve can harcanmaz."), 12, MUTED))
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 8)
 	if session.completed():
 		var done := _small_label(tr("Pratik tamamlandı!"), 20, GREEN, true)
+		var success := CenterContainer.new()
+		success.add_child(UiIcon.new("check", GREEN, 40))
+		modal_stack.add_child(success)
 		done.name = "PracticeCompleted"
 		modal_stack.add_child(done)
 		var again := _button(tr("Tekrar dene"), APPLY_GREEN, Color.WHITE)
@@ -2143,7 +2146,13 @@ func _render_notebook_practice(note: String = "") -> void:
 		modal_stack.add_child(again)
 	else:
 		var move: Dictionary = session.current()
-		modal_stack.add_child(_recipe_chips(stain,int(move.step),false))
+		var meter := ProgressBar.new()
+		meter.name = "PracticeMeter"
+		meter.max_value = session.moves.size()
+		meter.value = session.cursor
+		meter.show_percentage = false
+		meter.custom_minimum_size.y = 8
+		modal_stack.add_child(meter)
 		var prompt := tr("Ürünü seç") if move.kind == "product" else tr("Hareketi seç")
 		prompt += " · %d/%d" % [session.cursor+1,session.moves.size()]
 		var progress := _small_label(prompt,16,INK,true)
@@ -2153,33 +2162,59 @@ func _render_notebook_practice(note: String = "") -> void:
 			var feedback := _small_label(note,13,RED,true)
 			feedback.name = "PracticeFeedback"
 			modal_stack.add_child(feedback)
-		var choices := VBoxContainer.new()
-		choices.add_theme_constant_override("separation",6)
+		var choices := GridContainer.new()
+		choices.columns = 3
+		choices.add_theme_constant_override("h_separation",6)
 		modal_stack.add_child(choices)
 		var options: Array[String] = game.product_options_for(stain,int(move.step),3,false,790+session.cursor) if move.kind == "product" else game.action_options_for(stain,int(move.step),3,false,790+session.cursor)
 		for id in options:
 			var text: String = tr(GameState.PRODUCTS[id].name) if move.kind == "product" else tr(CareHints.ACTION_NAMES[id])
-			var choice := _button(text,CARD)
+			var choice := _button("",CARD)
 			choice.name = "PracticeChoice_"+id
-			choice.icon = _product_icon(id) if move.kind == "product" else null
-			choice.expand_icon = true
-			choice.add_theme_constant_override("icon_max_width",28)
+			choice.accessibility_name = text
+			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var compact: bool = get_viewport_rect().size.y < 450
+			choice.custom_minimum_size = Vector2(0,76 if compact else 104)
+			var face := VBoxContainer.new()
+			face.alignment = BoxContainer.ALIGNMENT_CENTER
+			face.add_theme_constant_override("separation",4)
+			var icon := CenterContainer.new()
+			icon.add_child(_recipe_icon({"kind":move.kind,"id":id},28 if compact else 40))
+			face.add_child(icon)
+			var label := _wrapping_label(text,12,INK)
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			label.custom_minimum_size.x = 0
+			face.add_child(label)
+			var padding := MarginContainer.new()
+			padding.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			for edge in ["left","right","top","bottom"]:
+				padding.add_theme_constant_override("margin_"+edge,4)
+			padding.add_child(face)
+			_ignore_mouse(padding)
+			choice.add_child(padding)
 			choice.pressed.connect(_practice_attempt.bind(session,generation,session.cursor,str(move.kind),id))
 			choices.add_child(choice)
-		var watch := _button(tr("Tarifi izle"),CARD)
+		var watch := _button("",CARD)
+		watch.custom_minimum_size = Vector2(48,48)
+		watch.accessibility_name = tr("Tarifi izle")
+		watch.tooltip_text = tr("Tarifi izle")
+		_center_child(watch,UiIcon.new("play",TITLE_BG,22))
 		watch.name = "PracticeWatch"
 		watch.pressed.connect(func() -> void:
 			if not _practice_live(session,generation): return
 			practice_demo_return = true
 			_open_demo(stain,false))
-		modal_stack.add_child(watch)
-	var close := _button(tr("Deftere dön"),CARD)
+		footer.add_child(watch)
+	var close := _button(tr("Geri"),CARD)
+	close.accessibility_name = tr("Deftere dön")
 	close.name = "PracticeClose"
 	close.pressed.connect(func() -> void:
 		if not _practice_live(session,generation): return
 		notebook_practice = null
 		modal_overlay.hide())
-	modal_stack.add_child(close)
+	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(close)
+	modal_stack.add_child(footer)
 
 func _practice_live(session: RefCounted, generation: int) -> bool:
 	return not app_input_suspended and modal_overlay.visible and not demo_overlay.visible and generation == modal_generation and notebook_practice == session

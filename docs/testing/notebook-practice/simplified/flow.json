@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_notebook_practice_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Notebook practice UI: 161 checks, 0 failures, 7 cases"
+    ]
+  }
+]

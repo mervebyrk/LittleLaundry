@@ -46,3 +46,28 @@ Başarısız koşular ayrı kanıtlarda korunur; başarılı diye sunulmaz.
 üç iş türü açık kalır. #8 kapanmaz. PR #51 teklif akışını kullanıcı anlaşılır buldu;
 o PR da halen ayrı/açıktır. İki paket bağımsız değerlendirilebilir; release'e
 alındıktan sonra ortak regresyon gerekir. Kullanıcı onayı olmadan merge yoktur.
+
+## Görsel inceleme düzeltmesi
+
+Kullanıcı ilk ekran için “Ekranı sadeleştirelim” dedi; insan kabulü verilmedi.
+Tekrarlanan iki açıklama kaldırıldı, tek ücretsiz/ödülsüz başlığı kaldı. Üç seçenek
+ürün/hareket simgeleriyle aynı satıra alındı; tarif şeridi ilerleme çubuğuna,
+iki büyük alt düğme tek satıra dönüştü. Tamamlanma onay simgesiyle gösterilir.
+İlk kart denemesinde ürün adının icon genişliğine sıkıştığı görsel incelemede
+bulundu; içerik tam kart genişliğine yayıldı. Aynı branch/PR güncellenir;
+kullanıcı yeni ekranı denemeden release'e birleştirilmez.
+
+İlk ek yerleşim testinde İngilizce alt düğme metni320px genişlikte taşma üretti
+(78 kontrolde2 başarısızlık). Metin oynat simgesi + kısa Geri düğmesine dönüştü;
+ek açıklama/ekran okuyucu adları korundu. İlk başarısız yerleşim sonucu da saklanır.
+Simgeli düzenin oynanış regresyonu161/0,7 senaryo geçti. En son değişiklik yalnız
+kart iç genişliği ve alt düğmelerin sunumudur; son yerleşim testi ayrıca çalışır.
+Bu görsel değişiklik için tüm model grupları yeniden çalıştırılmış sayılmaz;
+önceki19/19 sonuçları önceki uygulama commitine aittir.
+
+Son yerleşim testi:78 kontrol/0 hata; TR/EN dar/yatay ekranlarda kart yazısı,
+dokunma boyutu, çakışma ve portrede kaydırmasız tüm eylemlerin görünürlüğü geçti.
+Kanıt: `docs/testing/notebook-practice/simplified/`.
+
+Son kaynakta iki dilde dar ekran oynanış tekrarı:62 kontrol/0 hata,2 senaryo;
+film/dönüş, doğru-yanlış seçim, tekrar, kapanış ve diskten dönüş geçti.
