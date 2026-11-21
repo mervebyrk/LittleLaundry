@@ -1,5 +1,9 @@
 extends Control
 
+const NotebookPractice = preload("res://scripts/notebook_practice.gd")
+var notebook_practice: RefCounted
+var practice_demo_return := false
+
 const WorkFlowUi = preload("res://scripts/work_flow_ui.gd")
 const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
@@ -2103,7 +2107,87 @@ func _book_page(stain_id: String, only_variant: String, brief := false) -> Panel
 		watch.name = "WatchRecipe_" + option.id
 		watch.pressed.connect(_open_demo.bind(stain, false))
 		stack.add_child(watch)
+		if _recipe_access(key):
+			var practice := _button(tr("Ücretsiz dene"), CARD)
+			practice.name = "PracticeRecipe_" + key.replace(":", "_")
+			practice.pressed.connect(_start_notebook_practice.bind(key))
+			stack.add_child(practice)
 	return card
+
+# Notebook practice is independent of live orders, stock and discovery evidence.
+func _start_notebook_practice(key: String) -> void:
+	if app_input_suspended or not _recipe_access(key): return
+	notebook_practice = NotebookPractice.begin(key, game.chapters.eligible_content().recipes)
+	_render_notebook_practice()
+
+func _render_notebook_practice(note: String = "") -> void:
+	if notebook_practice == null: return
+	_open_modal(tr("PRATİK"))
+	modal_stack.add_theme_constant_override("separation", 8)
+	var generation := modal_generation
+	var session := notebook_practice
+	var stain: Dictionary = session.recipe
+	var title := _wrapping_label(tr(stain.name) + " · " + tr(stain.variant_label), 18, INK)
+	title.name = "PracticeTitle"
+	modal_stack.add_child(title)
+	modal_stack.add_child(_small_label(tr("Ücretsiz · Ödülsüz"), 13, GREEN, true))
+	modal_stack.add_child(_wrapping_label(tr("Stok ve can harcanmaz."), 12, MUTED))
+	if session.completed():
+		var done := _small_label(tr("Pratik tamamlandı!"), 20, GREEN, true)
+		done.name = "PracticeCompleted"
+		modal_stack.add_child(done)
+		var again := _button(tr("Tekrar dene"), APPLY_GREEN, Color.WHITE)
+		again.name = "PracticeAgain"
+		again.pressed.connect(func() -> void:
+			if _practice_live(session,generation): _start_notebook_practice(StainCatalog.variant_key(stain.id,stain.variant)))
+		modal_stack.add_child(again)
+	else:
+		var move: Dictionary = session.current()
+		modal_stack.add_child(_recipe_chips(stain,int(move.step),false))
+		var prompt := tr("Ürünü seç") if move.kind == "product" else tr("Hareketi seç")
+		prompt += " · %d/%d" % [session.cursor+1,session.moves.size()]
+		var progress := _small_label(prompt,16,INK,true)
+		progress.name = "PracticeProgress"
+		modal_stack.add_child(progress)
+		if not note.is_empty():
+			var feedback := _small_label(note,13,RED,true)
+			feedback.name = "PracticeFeedback"
+			modal_stack.add_child(feedback)
+		var choices := VBoxContainer.new()
+		choices.add_theme_constant_override("separation",6)
+		modal_stack.add_child(choices)
+		var options: Array[String] = game.product_options_for(stain,int(move.step),3,false,790+session.cursor) if move.kind == "product" else game.action_options_for(stain,int(move.step),3,false,790+session.cursor)
+		for id in options:
+			var text: String = tr(GameState.PRODUCTS[id].name) if move.kind == "product" else tr(CareHints.ACTION_NAMES[id])
+			var choice := _button(text,CARD)
+			choice.name = "PracticeChoice_"+id
+			choice.icon = _product_icon(id) if move.kind == "product" else null
+			choice.expand_icon = true
+			choice.add_theme_constant_override("icon_max_width",28)
+			choice.pressed.connect(_practice_attempt.bind(session,generation,session.cursor,str(move.kind),id))
+			choices.add_child(choice)
+		var watch := _button(tr("Tarifi izle"),CARD)
+		watch.name = "PracticeWatch"
+		watch.pressed.connect(func() -> void:
+			if not _practice_live(session,generation): return
+			practice_demo_return = true
+			_open_demo(stain,false))
+		modal_stack.add_child(watch)
+	var close := _button(tr("Deftere dön"),CARD)
+	close.name = "PracticeClose"
+	close.pressed.connect(func() -> void:
+		if not _practice_live(session,generation): return
+		notebook_practice = null
+		modal_overlay.hide())
+	modal_stack.add_child(close)
+
+func _practice_live(session: RefCounted, generation: int) -> bool:
+	return not app_input_suspended and modal_overlay.visible and not demo_overlay.visible and generation == modal_generation and notebook_practice == session
+
+func _practice_attempt(session: RefCounted, generation: int, cursor: int, kind: String, id: String) -> void:
+	if not _practice_live(session,generation): return
+	var correct: bool = session.attempt(kind,id,cursor)
+	_render_notebook_practice("" if correct else tr("Bir daha dene."))
 
 # Product details are read-only until the player explicitly buys a gold package.
 func _live_purchase_source(source: WeakRef) -> bool:
@@ -3297,6 +3381,10 @@ func _open_demo(stain: Dictionary, first_time: bool) -> void:
 func _close_demo() -> void:
 	demo_view.stop()
 	demo_overlay.hide()
+	if practice_demo_return:
+		practice_demo_return = false
+		_render_notebook_practice()
+		return
 	_maybe_rule_notice()
 
 # Portrait phones stack the film above its captions; wide screens put them side by side.
@@ -3423,6 +3511,8 @@ func _cancel_pending_interactions(node: Node) -> void:
 func _on_app_backgrounded() -> void:
 	if app_input_suspended: return
 	app_input_suspended = true
+	notebook_practice = null
+	practice_demo_return = false
 	background_was_visible = visible
 	action_generation += 1
 	modal_generation += 1

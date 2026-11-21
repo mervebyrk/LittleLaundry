@@ -1,0 +1,105 @@
+extends "res://tools/test_gold_materials_ui.gd"
+var cases := 0
+func _run() -> void:
+	output = "/tmp/ll-practice-ui"
+	DirAccess.make_dir_recursive_absolute(output)
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	var extents := [Vector2i(320,568)] if "--smoke" in OS.get_cmdline_user_args() else [Vector2i(320,568),Vector2i(844,390)]
+	for extent in extents:
+		root.content_scale_size = extent
+		root.size = extent
+		for language in ["tr","en"]:
+			cases += 1
+			await create_scene(language)
+			main.settings.reduced_motion = true
+			main.game.coins = 0
+			main.game.hearts = 0
+			for id in main.game.stock: main.game.stock[id] = 0
+			main.game.refresh_time()
+			var before: Dictionary = Save.to_dictionary(main.game)
+			# Navigate the actual notebook. Only zero-resource conditions are a fixture.
+			await click("Kitap" if language == "tr" else "Book")
+			await tap("Recipe_coffee_dried")
+			await tap("PracticeRecipe_coffee_dried")
+			require(main.notebook_practice != null and main.notebook_practice.cursor == 0,"Zero lives/gold/stock does not block exercise")
+			var session: RefCounted = main.notebook_practice
+			await capture("%d-%s-practice" % [extent.x,language])
+			var move: Dictionary = session.current()
+			var options: Array[String] = main.game.product_options_for(session.recipe,move.step,3,false,790)
+			var wrong: String = options[0] if options[0] != move.id else options[1]
+			await tap("PracticeChoice_"+wrong)
+			require(session.cursor == 0 and named("PracticeFeedback") != null,"Wrong product teaches without charging anything")
+			var old: Callable = named("PracticeChoice_"+move.id).pressed.get_connections()[0].callable
+			await tap("PracticeChoice_"+move.id)
+			old.call()
+			require(session.cursor == 1,"Stale double tap cannot skip an action")
+			await tap("PracticeWatch")
+			require(main.demo_overlay.visible,"Practice shares shipped recipe demonstration")
+			await tap("DemoClose")
+			require(main.modal_overlay.visible and main.notebook_practice == session and session.cursor == 1,"Demo returns to same exercise step")
+			while not session.completed():
+				var current: Dictionary = session.current()
+				await tap("PracticeChoice_"+current.id)
+			require(named("PracticeCompleted") != null,"Actual repeated actions reach completion")
+			var after: Dictionary = Save.to_dictionary(main.game)
+			for key in before:
+				if before[key] != after[key]: print("SNAPSHOT DIFFERENCE ",key,": ",JSON.stringify(before[key])," -> ",JSON.stringify(after[key]))
+			require(after == before,"Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged")
+			await capture("%d-%s-completed" % [extent.x,language])
+			await tap("PracticeAgain")
+			require(main.notebook_practice != session and main.notebook_practice.cursor == 0,"Restart makes a fresh rewardless session")
+			await tap("PracticeClose")
+			require(main.notebook_practice == null and not main.modal_overlay.visible,"Close returns to notebook")
+			old.call()
+			require(not main.modal_overlay.visible and Save.to_dictionary(main.game) == before,"Old closed choice cannot change game or reopen sheet")
+			var path: String = output+"/unchanged.json"
+			require(Save.save_to_disk(main.game,path),"Real save after practice succeeds")
+			main.queue_free()
+			await process_frame
+			await create_scene(language)
+			require(Save.load_from_disk(main.game,path),"Real saved game restores after exercise")
+			require(main.notebook_practice == null and main.game.coins == 0 and main.game.hearts == 0 and main.game.cleaned_variants.is_empty(),"Restart grants no practice reward or mastery")
+			main.queue_free()
+			await process_frame
+	if "--smoke" not in OS.get_cmdline_user_args():
+		for key in ["coffee:fresh","ink:silk","oil:wool"]:
+			await advanced_variant(key,"en" if key == "ink:silk" else "tr")
+	print("Notebook practice UI: %d checks, %d failures, %d cases" % [checks,failures,cases])
+	quit(1 if failures else 0)
+
+func advanced_variant(key: String, language: String) -> void:
+	cases += 1
+	root.content_scale_size = Vector2i(390,844)
+	root.size = Vector2i(390,844)
+	await create_scene(language)
+	main.settings.reduced_motion = true
+	# Explicit legacy-access fixture; no chapter delivery/unlock was earned here.
+	var recipes: Array = []
+	var garments: Array = []
+	for base in main.StainCatalog.STAINS:
+		for variant in base.variants: recipes.append(main.StainCatalog.variant_key(base.id,variant.id))
+	for garment in main.StainCatalog.GARMENTS: garments.append(garment.id)
+	main.game.chapters.apply_permanent_unlocks({"recipes":recipes,"garments":garments,"products":main.GameState.PRODUCTS.keys()})
+	main.game.coins = 0
+	main.game.hearts = 0
+	for id in main.game.stock: main.game.stock[id] = 0
+	main.game.refresh_time()
+	var before: Dictionary = Save.to_dictionary(main.game)
+	await tap("Nav_atlas")
+	await tap("Recipe_"+key.replace(":","_"))
+	await tap("PracticeRecipe_"+key.replace(":","_"))
+	var session: RefCounted = main.notebook_practice
+	require(session != null and session.recipe.variant == key.get_slice(":",1),"Exact unlocked variant starts: "+key)
+	if key == "coffee:fresh": require(session.current().step == 2,"Single-product UI starts at real second-product phase")
+	while not session.completed():
+		var move: Dictionary = session.current()
+		await tap("PracticeChoice_"+move.id)
+	require(named("PracticeCompleted") != null and Save.to_dictionary(main.game) == before,"Advanced practice is rewardless and leaves progress unchanged: "+key)
+	await tap("PracticeAgain")
+	main._on_app_backgrounded()
+	main._on_app_foregrounded()
+	await wait_ui()
+	require(main.notebook_practice == null and not main.modal_overlay.visible,"Background discards disposable practice without saving completion")
+	require(Save.to_dictionary(main.game) == before,"Foreground creates no exercise reward or mastery")
+	main.queue_free()
+	await process_frame

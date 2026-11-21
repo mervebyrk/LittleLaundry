@@ -4,6 +4,17 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Ürünü seç": "Choose the product",
+	"Hareketi seç": "Choose the move",
+	"Tekrar dene": "Try again",
+	"Ücretsiz dene": "Try for free",
+	"PRATİK": "PRACTICE",
+	"Ücretsiz · Ödülsüz": "Free · No rewards",
+	"Stok ve can harcanmaz.": "No supplies or lives used.",
+	"Pratik tamamlandı!": "Practice complete!",
+	"Deftere dön": "Back to notebook",
+	"Bir daha dene.": "Try again.",
+
 	"Stok": "Stock",
 	"Beyaz": "Whites",
 	"Renkli": "Colors",
