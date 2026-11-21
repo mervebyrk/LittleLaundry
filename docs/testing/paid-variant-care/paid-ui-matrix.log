@@ -1,0 +1,308 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: PaidCareEntry
+PASS: Customer sees approved sixteen-gold coffee offer
+PASS: Owned recipe supplies suffice with zero coins/lives
+PASS: Rendered viewport: 320-tr-offer
+PASS: Screenshot saved: 320-tr-offer
+PASS: Visible pointer target: PaidCareClose
+PASS: Visible pointer target: PaidCareEntry
+PASS: UI reopen preserves quote and job identity
+PASS: Visible pointer target: PaidCareAccept
+PASS: Accepting holds a job but spends no gold/dose
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: One real product dose; late old event cannot charge again
+PASS: Visible pointer target: PracticeWatch
+PASS: Visible pointer target: DemoClose
+PASS: Recipe film resumes paid customer at same step
+PASS: Rendered viewport: 320-tr-working
+PASS: Screenshot saved: 320-tr-working
+PASS: Visible pointer target: PracticeClose
+PASS: Paid quote/real dose/cursor written to disk
+PASS: Pending paid customer loaded into fresh UI scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: PaidCareEntry
+PASS: Disk/new scene retains frozen customer and first dose
+PASS: Washer completion pauses paid inputs and permits main drying
+PASS: Pausing charges nothing and pays nothing
+PASS: Rendered viewport: 320-tr-paused
+PASS: Screenshot saved: 320-tr-paused
+PASS: Visible pointer target: PaidCareClose
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Visible pointer target: PaidCareEntry
+PASS: New primary order resumes old paid customer
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Final repeated motion pays frozen sixteen gold once
+PASS: Exactly correct two recipe doses consumed
+PASS: Paid completion does not change main identity/quality/lives/chapter
+PASS: Quota follows origin, not currently viewed order
+PASS: Rendered viewport: 320-tr-paid
+PASS: Screenshot saved: 320-tr-paid
+PASS: Visible pointer target: PracticeAgain
+PASS: Visible pointer target: PaidCareAccept
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PaidCareCancel
+PASS: Abandon asks explicitly about spent doses
+PASS: Visible pointer target: PaidCareConfirmCancel
+PASS: Confirmed abandonment keeps spent dose without paying/refunding
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: PaidCareEntry
+PASS: Customer sees approved sixteen-gold coffee offer
+PASS: Owned recipe supplies suffice with zero coins/lives
+PASS: Rendered viewport: 320-en-offer
+PASS: Screenshot saved: 320-en-offer
+PASS: Visible pointer target: PaidCareClose
+PASS: Visible pointer target: PaidCareEntry
+PASS: UI reopen preserves quote and job identity
+PASS: Visible pointer target: PaidCareAccept
+PASS: Accepting holds a job but spends no gold/dose
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: One real product dose; late old event cannot charge again
+PASS: Visible pointer target: PracticeWatch
+PASS: Visible pointer target: DemoClose
+PASS: Recipe film resumes paid customer at same step
+PASS: Rendered viewport: 320-en-working
+PASS: Screenshot saved: 320-en-working
+PASS: Visible pointer target: PracticeClose
+PASS: Paid quote/real dose/cursor written to disk
+PASS: Pending paid customer loaded into fresh UI scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: PaidCareEntry
+PASS: Disk/new scene retains frozen customer and first dose
+PASS: Washer completion pauses paid inputs and permits main drying
+PASS: Pausing charges nothing and pays nothing
+PASS: Rendered viewport: 320-en-paused
+PASS: Screenshot saved: 320-en-paused
+PASS: Visible pointer target: PaidCareClose
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Visible pointer target: PaidCareEntry
+PASS: New primary order resumes old paid customer
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Final repeated motion pays frozen sixteen gold once
+PASS: Exactly correct two recipe doses consumed
+PASS: Paid completion does not change main identity/quality/lives/chapter
+PASS: Quota follows origin, not currently viewed order
+PASS: Rendered viewport: 320-en-paid
+PASS: Screenshot saved: 320-en-paid
+PASS: Visible pointer target: PracticeAgain
+PASS: Visible pointer target: PaidCareAccept
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PaidCareCancel
+PASS: Abandon asks explicitly about spent doses
+PASS: Visible pointer target: PaidCareConfirmCancel
+PASS: Confirmed abandonment keeps spent dose without paying/refunding
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: PaidCareEntry
+PASS: Customer sees approved sixteen-gold coffee offer
+PASS: Owned recipe supplies suffice with zero coins/lives
+PASS: Rendered viewport: 844-tr-offer
+PASS: Screenshot saved: 844-tr-offer
+PASS: Visible pointer target: PaidCareClose
+PASS: Visible pointer target: PaidCareEntry
+PASS: UI reopen preserves quote and job identity
+PASS: Visible pointer target: PaidCareAccept
+PASS: Accepting holds a job but spends no gold/dose
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: One real product dose; late old event cannot charge again
+PASS: Visible pointer target: PracticeWatch
+PASS: Visible pointer target: DemoClose
+PASS: Recipe film resumes paid customer at same step
+PASS: Rendered viewport: 844-tr-working
+PASS: Screenshot saved: 844-tr-working
+PASS: Visible pointer target: PracticeClose
+PASS: Paid quote/real dose/cursor written to disk
+PASS: Pending paid customer loaded into fresh UI scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: PaidCareEntry
+PASS: Disk/new scene retains frozen customer and first dose
+PASS: Washer completion pauses paid inputs and permits main drying
+PASS: Pausing charges nothing and pays nothing
+PASS: Rendered viewport: 844-tr-paused
+PASS: Screenshot saved: 844-tr-paused
+PASS: Visible pointer target: PaidCareClose
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Visible pointer target: PaidCareEntry
+PASS: New primary order resumes old paid customer
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Final repeated motion pays frozen sixteen gold once
+PASS: Exactly correct two recipe doses consumed
+PASS: Paid completion does not change main identity/quality/lives/chapter
+PASS: Quota follows origin, not currently viewed order
+PASS: Rendered viewport: 844-tr-paid
+PASS: Screenshot saved: 844-tr-paid
+PASS: Visible pointer target: PracticeAgain
+PASS: Visible pointer target: PaidCareAccept
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PaidCareCancel
+PASS: Abandon asks explicitly about spent doses
+PASS: Visible pointer target: PaidCareConfirmCancel
+PASS: Confirmed abandonment keeps spent dose without paying/refunding
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: PaidCareEntry
+PASS: Customer sees approved sixteen-gold coffee offer
+PASS: Owned recipe supplies suffice with zero coins/lives
+PASS: Rendered viewport: 844-en-offer
+PASS: Screenshot saved: 844-en-offer
+PASS: Visible pointer target: PaidCareClose
+PASS: Visible pointer target: PaidCareEntry
+PASS: UI reopen preserves quote and job identity
+PASS: Visible pointer target: PaidCareAccept
+PASS: Accepting holds a job but spends no gold/dose
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: One real product dose; late old event cannot charge again
+PASS: Visible pointer target: PracticeWatch
+PASS: Visible pointer target: DemoClose
+PASS: Recipe film resumes paid customer at same step
+PASS: Rendered viewport: 844-en-working
+PASS: Screenshot saved: 844-en-working
+PASS: Visible pointer target: PracticeClose
+PASS: Paid quote/real dose/cursor written to disk
+PASS: Pending paid customer loaded into fresh UI scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: PaidCareEntry
+PASS: Disk/new scene retains frozen customer and first dose
+PASS: Washer completion pauses paid inputs and permits main drying
+PASS: Pausing charges nothing and pays nothing
+PASS: Rendered viewport: 844-en-paused
+PASS: Screenshot saved: 844-en-paused
+PASS: Visible pointer target: PaidCareClose
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Visible pointer target: PaidCareEntry
+PASS: New primary order resumes old paid customer
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Final repeated motion pays frozen sixteen gold once
+PASS: Exactly correct two recipe doses consumed
+PASS: Paid completion does not change main identity/quality/lives/chapter
+PASS: Quota follows origin, not currently viewed order
+PASS: Rendered viewport: 844-en-paid
+PASS: Screenshot saved: 844-en-paid
+PASS: Visible pointer target: PracticeAgain
+PASS: Visible pointer target: PaidCareAccept
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PaidCareCancel
+PASS: Abandon asks explicitly about spent doses
+PASS: Visible pointer target: PaidCareConfirmCancel
+PASS: Confirmed abandonment keeps spent dose without paying/refunding
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PaidCareAccept
+PASS: Single-product paid job skips empty first product
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Correct variant pays its quote: coffee:fresh
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PaidCareAccept
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Correct variant pays its quote: ink:silk
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PaidCareAccept
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Correct variant pays its quote: oil:wool
+Paid care UI: 304 checks, 0 failures, 7 cases
