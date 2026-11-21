@@ -1,0 +1,123 @@
+extends "res://tools/test_gold_materials_ui.gd"
+var cases := 0
+func fixture(key: String, language: String) -> void:
+	await create_scene(language)
+	main.settings.reduced_motion = language == "en"
+	main.game.completed_orders = 2
+	var recipes: Array = []
+	for stain in main.StainCatalog.STAINS:
+		for variant in stain.variants: recipes.append(main.StainCatalog.variant_key(stain.id,variant.id))
+	main.game.chapters.apply_permanent_unlocks({"recipes":recipes,"garments":main.StainCatalog.garment_ids(),"products":main.GameState.PRODUCTS.keys()})
+	main.game.cleaned_variants.assign([key])
+	main.game.coins = 0
+	main.game.hearts = 0
+	for id in main.game.stock: main.game.stock[id] = 4
+	main.game.refresh_time()
+	await start_wash_fixture(language)
+func advance() -> void:
+	var cursor: int = main.game.paid_care_job().cursor
+	await tap("PracticeApply")
+	for attempt in range(20):
+		if main.game.paid_care_job().cursor != cursor: break
+		await wait_ui(0.1)
+	require(main.game.paid_care_job().cursor == cursor+1,"Real paid UI action advances exactly once")
+func goals() -> Dictionary:
+	return {"chapter":main.game.chapter_summary(),"quality":main.game.order_quality,"hearts":main.game.hearts,"id":main.game.order_job_id}
+func _run() -> void:
+	output = "/tmp/ll-paid-ui"
+	DirAccess.make_dir_recursive_absolute(output)
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	var smoke := "--smoke" in OS.get_cmdline_user_args()
+	for extent in ([Vector2i(320,568)] if smoke else [Vector2i(320,568),Vector2i(844,390)]):
+		root.content_scale_size = extent
+		root.size = extent
+		for language in (["tr"] if smoke else ["tr","en"]):
+			cases += 1
+			await fixture("coffee:dried",language)
+			var before: Dictionary = goals()
+			await tap("PaidCareEntry")
+			var offer: Dictionary = main.game.paid_care_job()
+			require(offer.status == "offered" and offer.gross == 16,"Customer sees approved sixteen-gold coffee offer")
+			require(not named("PaidCareAccept").disabled,"Owned recipe supplies suffice with zero coins/lives")
+			await capture("%d-%s-offer" % [extent.x,language])
+			await tap("PaidCareClose")
+			await tap("PaidCareEntry")
+			require(main.game.paid_care_job() == offer,"UI reopen preserves quote and job identity")
+			var old_accept: Callable = named("PaidCareAccept").pressed.get_connections()[0].callable
+			await tap("PaidCareAccept")
+			old_accept.call()
+			require(main.game.coins == 0 and main.game.stock.glycerin == 4,"Accepting holds a job but spends no gold/dose")
+			var old_step: Callable = named("PracticeApply").pressed.get_connections()[0].callable
+			await advance()
+			old_step.call()
+			require(main.game.paid_care_job().cursor == 1 and main.game.stock.glycerin == 3,"One real product dose; late old event cannot charge again")
+			await tap("PracticeWatch")
+			await tap("DemoClose")
+			require(main.game.paid_care_job().cursor == 1 and main.paid_lesson != null,"Recipe film resumes paid customer at same step")
+			await capture("%d-%s-working" % [extent.x,language])
+			await tap("PracticeClose")
+			var path: String = output+"/pending.json"
+			require(Save.save_to_disk(main.game,path),"Paid quote/real dose/cursor written to disk")
+			main.queue_free()
+			await process_frame
+			await create_scene(language)
+			main.settings.reduced_motion = language == "en"
+			require(Save.load_from_disk(main.game,path),"Pending paid customer loaded into fresh UI scene")
+			await tap("HomeStart")
+			await tap("PaidCareEntry")
+			require(main.game.paid_care_job().id == offer.id and main.game.paid_care_job().cursor == 1,"Disk/new scene retains frozen customer and first dose")
+			for machine in main.game.wash_queue.jobs: machine.finishes_at = int(Time.get_unix_time_from_system())+1
+			await wait_ui(2.5)
+			require(main.game.phase == "dry" and named("PracticeApply") == null,"Washer completion pauses paid inputs and permits main drying")
+			require(main.game.coins == 0 and main.game.paid_care_job().cursor == 1,"Pausing charges nothing and pays nothing")
+			await capture("%d-%s-paused" % [extent.x,language])
+			await tap("PaidCareClose")
+			# Explicit next-order/wash fixture; not an earned delivery/chapter claim.
+			main.game._start_order(1234)
+			main.game.completed_orders = 3
+			main.game.phase = "wash"
+			main.game.wash_index = 0
+			main.game.wash_queue.jobs.clear()
+			main._queue_render()
+			await wait_ui()
+			await click("Beyazlar" if language == "tr" else "Whites")
+			await click("Normal")
+			var resumed_main: Dictionary = goals()
+			await tap("PaidCareEntry")
+			require(main.game.paid_care_job().id == offer.id,"New primary order resumes old paid customer")
+			var bound := 0
+			while main.game.paid_care_job().status == "accepted" and bound < 12:
+				await advance()
+				bound += 1
+			require(main.game.coins == 16 and named("PracticeCompleted") != null,"Final repeated motion pays frozen sixteen gold once")
+			require(main.game.stock.glycerin == 3 and main.game.stock.liquid_soap == 3,"Exactly correct two recipe doses consumed")
+			require(goals() == resumed_main,"Paid completion does not change main identity/quality/lives/chapter")
+			require(main.game.paid_care_count(offer.order_id) == 1 and main.game.paid_care_count(main.game.order_job_id) == 0,"Quota follows origin, not currently viewed order")
+			await capture("%d-%s-paid" % [extent.x,language])
+			await tap("PracticeAgain")
+			await tap("PaidCareAccept")
+			await advance()
+			await tap("PaidCareCancel")
+			require(named("PaidCareConfirmCancel") != null,"Abandon asks explicitly about spent doses")
+			await tap("PaidCareConfirmCancel")
+			require(main.game.paid_care_job().status == "cancelled" and main.game.coins == 16 and main.game.stock.glycerin == 2,"Confirmed abandonment keeps spent dose without paying/refunding")
+			main.queue_free()
+			await process_frame
+	for key in ([] if smoke else ["coffee:fresh","ink:silk","oil:wool"]):
+		cases += 1
+		root.content_scale_size = Vector2i(390,844)
+		root.size = Vector2i(390,844)
+		await fixture(key,"tr")
+		await tap("PaidCareEntry")
+		var job: Dictionary = main.game.paid_care_job()
+		await tap("PaidCareAccept")
+		if key == "coffee:fresh": require(main.paid_lesson.current().step == 2,"Single-product paid job skips empty first product")
+		var bound := 0
+		while main.game.paid_care_job().status == "accepted" and bound < 12:
+			await advance()
+			bound += 1
+		require(main.game.coins == job.gross and main.game.paid_care_job().status == "completed","Correct variant pays its quote: "+key)
+		main.queue_free()
+		await process_frame
+	print("Paid care UI: %d checks, %d failures, %d cases" % [checks,failures,cases])
+	quit(1 if failures else 0)

@@ -2,6 +2,8 @@ class_name LaundryGameState
 extends RefCounted
 
 const RewardRules = preload("res://scripts/reward_rules.gd")
+const PaidCare = preload("res://scripts/paid_care_rules.gd")
+const PracticeLesson = preload("res://scripts/notebook_practice.gd")
 const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
@@ -654,11 +656,114 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 func wash_group(group: String) -> bool:
 	return select_wash_group(group)
 
+# Versioned paid variant work; independent of the legacy default-stain fields.
+func _paid_state() -> Dictionary:
+	return PaidCare.decode(save_extensions.get("paid_care_v1",{}))
+func paid_care_count(order_id: String) -> int:
+	var state := _paid_state()
+	return int(state.completed.get(order_id,0)) if not state.is_empty() else 0
+func paid_care_job() -> Dictionary:
+	var state := _paid_state()
+	return state.job.duplicate(true) if not state.is_empty() else {}
+func paid_care_running(now: int = -1) -> bool:
+	return recovery_available(now)
+func _save_paid(state: Dictionary) -> void:
+	save_extensions["paid_care_v1"] = state
+	changed.emit()
+	save_requested.emit()
+func ensure_paid_care_offer(now: int = -1) -> bool:
+	if not paid_care_running(now) or not ProgressionRules.feature_unlocked("side_care",completed_orders): return false
+	var state := _paid_state()
+	if state.is_empty() and save_extensions.has("paid_care_v1"): return false
+	if state.is_empty(): state = PaidCare.initial()
+	if not state.job.is_empty(): return true
+	if state.sequence >= 2147483647: return false
+	if paid_care_count(order_job_id)+side_tasks_completed >= side_care_limit(): return false
+	var candidates: Array[String] = []
+	for key in chapters.eligible_content().recipes:
+		if key in cleaned_variants: candidates.append(key)
+	if candidates.is_empty(): return false
+	candidates.sort()
+	state.sequence += 1
+	var key: String = candidates[_rng(910+state.sequence).randi_range(0,candidates.size()-1)]
+	var quote := PaidCare.quote(key)
+	state.job = {"id":Crypto.new().generate_random_bytes(16).hex_encode(),"order_id":order_job_id,"customer":order_customer,
+		"recipe":key,"status":"offered","cursor":0,"gross":quote.gross,"balance_version":1,"consumed":{}}
+	_save_paid(state)
+	return true
+func paid_care_materials() -> Dictionary:
+	var job := paid_care_job()
+	if job.is_empty(): return {}
+	var demand := PaidCare.remaining(job)
+	var reserve := order_material_demand()
+	var available := stock.duplicate()
+	for id in reserve: available[id] = maxi(0,int(stock.get(id,0))-int(reserve[id]))
+	var result := material_quote_for_demand(demand,available)
+	result["reserve"] = reserve
+	return result
+func can_accept_paid_care(id: String, now: int = -1) -> bool:
+	var job := paid_care_job()
+	return not job.is_empty() and job.id == id and job.status == "offered" and job.order_id == order_job_id \
+		and paid_care_running(now) and side_task_stain_index < 0 and recovery_job().get("status") != "active" \
+		and paid_care_count(order_job_id)+side_tasks_completed < side_care_limit() and paid_care_materials().gold == 0
+func accept_paid_care(id: String, now: int = -1) -> bool:
+	if not can_accept_paid_care(id,now): return false
+	var state := _paid_state()
+	state.job.status = "accepted"
+	_save_paid(state)
+	return true
+func decline_paid_care(id: String) -> bool:
+	var state := _paid_state()
+	if save_blocked or state.is_empty() or state.job.get("id") != id or state.job.get("status") != "offered": return false
+	state.job.status = "declined"
+	_save_paid(state)
+	return true
+func next_paid_care(id: String, now: int = -1) -> bool:
+	var state := _paid_state()
+	if not paid_care_running(now) or state.is_empty() or state.job.get("id") != id or state.job.get("status") not in ["completed","declined","cancelled"]: return false
+	# If no capacity remains, keep the paid result visible instead of erasing it.
+	if paid_care_count(order_job_id)+side_tasks_completed >= side_care_limit(): return false
+	var old := state.duplicate(true)
+	state.job = {}
+	save_extensions["paid_care_v1"] = state
+	if ensure_paid_care_offer(now): return true
+	save_extensions["paid_care_v1"] = old
+	return false
+func cancel_paid_care(id: String) -> bool:
+	var state := _paid_state()
+	if save_blocked or state.is_empty() or state.job.get("id") != id or state.job.get("status") != "accepted": return false
+	state.job.status = "cancelled"
+	_save_paid(state)
+	return true
+func advance_paid_care(id: String, cursor: int, now: int = -1) -> bool:
+	var state := _paid_state()
+	if state.is_empty() or not paid_care_running(now): return false
+	var job: Dictionary = state.job
+	if job.get("id") != id or job.get("status") != "accepted" or job.cursor != cursor: return false
+	var lesson = PracticeLesson.begin(job.recipe,[job.recipe])
+	lesson.cursor = cursor
+	var move: Dictionary = lesson.current()
+	if move.kind == "product":
+		# Recheck at consumption, not just acceptance: main work always comes first.
+		if paid_care_materials().gold > 0: return false
+		_use_dose(move.id)
+		if not dev_infinite_stock: job.consumed[move.id] = int(job.consumed.get(move.id,0))+1
+	job.cursor += 1
+	if job.cursor == lesson.moves.size():
+		job.status = "completed"
+		coins += int(job.gross)
+		state.completed[job.order_id] = int(state.completed.get(job.order_id,0))+1
+		_record_clean(lesson.recipe.id,lesson.recipe.variant)
+	# Cursor, real dose, payment and per-origin-order quota share one snapshot.
+	_save_paid(state)
+	return true
+
 func can_start_side_care(now: int = -1) -> bool:
 	return phase == PHASE_WASH \
 		and ProgressionRules.feature_unlocked("side_care", completed_orders) \
 		and side_task_stain_index < 0 \
-		and side_tasks_completed < side_care_limit() \
+		and side_tasks_completed + paid_care_count(order_job_id) < side_care_limit() \
+		and paid_care_job().get("status") != "accepted" \
 		and wash_queue.running_count(_resolve_time(now)) > 0
 
 func side_care_limit() -> int:
@@ -1596,6 +1701,7 @@ func recovery_available(now: int = -1) -> bool:
 	return false
 
 func start_recovery_job(now: int = -1) -> bool:
+	if paid_care_job().get("status") == "accepted": return false
 	if not recovery_available(now) or recovery_job().get("status") == "active": return false
 	save_extensions["recovery_sock_job_v1"] = {"version": 1,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
