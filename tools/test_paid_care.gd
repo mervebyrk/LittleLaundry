@@ -41,6 +41,7 @@ func _init() -> void:
 			check(not game.accept_paid_care("stale",now),"Stale offer cannot accept")
 			check(game.accept_paid_care(offer.id,now),"Accept with complete supplies")
 			check(main_snapshot(game) == main_before and game.coins == 0,"Acceptance charges no money or dose")
+			check(game.paid_care_running(now) and not game.recovery_available(now),"Shared sock availability blocks parallel work while paid resume remains available")
 			check(not game.start_recovery_job(now) and not game.start_side_care(now),"Only one accepted optional care/sock job")
 			var lesson = Lesson.begin(key,[key])
 			for cursor in range(lesson.moves.size()):

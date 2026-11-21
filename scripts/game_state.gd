@@ -666,7 +666,10 @@ func paid_care_job() -> Dictionary:
 	var state := _paid_state()
 	return state.job.duplicate(true) if not state.is_empty() else {}
 func paid_care_running(now: int = -1) -> bool:
-	return recovery_available(now)
+	if save_blocked or phase != PHASE_WASH: return false
+	for job in wash_queue.jobs_for_order(completed_orders):
+		if job.status == "running" and int(job.finishes_at) > _resolve_time(now): return true
+	return false
 func _save_paid(state: Dictionary) -> void:
 	save_extensions["paid_care_v1"] = state
 	changed.emit()
@@ -1694,14 +1697,13 @@ func recovery_job() -> Dictionary:
 	return {"version": 1, "id": str(raw.id), "step": step, "status": str(raw.status), "reward": int(raw.reward),"balance_version":balance}
 
 func recovery_available(now: int = -1) -> bool:
-	if save_blocked or phase != PHASE_WASH: return false
+	if save_blocked or phase != PHASE_WASH or paid_care_job().get("status") == "accepted": return false
 	var current_time := _resolve_time(now)
 	for job in wash_queue.jobs_for_order(completed_orders):
 		if str(job.status) == "running" and int(job.finishes_at) > current_time: return true
 	return false
 
 func start_recovery_job(now: int = -1) -> bool:
-	if paid_care_job().get("status") == "accepted": return false
 	if not recovery_available(now) or recovery_job().get("status") == "active": return false
 	save_extensions["recovery_sock_job_v1"] = {"version": 1,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
