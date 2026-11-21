@@ -17,4 +17,6 @@ func _launch() -> void:
 	main._set_active_view("atlas")
 	main._select_book_stain("coffee:dried")
 	root.title = "Little Laundry - #8 Ücretsiz Defter Pratiği"
+	await create_timer(0.8).timeout
+	main._start_notebook_practice("coffee:dried")
 	print("Notebook practice review ready; isolated save: "+main.test_save_path)

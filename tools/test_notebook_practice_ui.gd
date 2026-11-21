@@ -11,7 +11,7 @@ func _run() -> void:
 		for language in ["tr","en"]:
 			cases += 1
 			await create_scene(language)
-			main.settings.reduced_motion = true
+			main.settings.reduced_motion = language == "en"
 			main.game.coins = 0
 			main.game.hearts = 0
 			for id in main.game.stock: main.game.stock[id] = 0
@@ -24,13 +24,10 @@ func _run() -> void:
 			require(main.notebook_practice != null and main.notebook_practice.cursor == 0,"Zero lives/gold/stock does not block exercise")
 			var session: RefCounted = main.notebook_practice
 			await capture("%d-%s-practice" % [extent.x,language])
-			var move: Dictionary = session.current()
-			var options: Array[String] = main.game.product_options_for(session.recipe,move.step,3,false,790)
-			var wrong: String = options[0] if options[0] != move.id else options[1]
-			await tap("PracticeChoice_"+wrong)
-			require(session.cursor == 0 and named("PracticeFeedback") != null,"Wrong product teaches without charging anything")
-			var old: Callable = named("PracticeChoice_"+move.id).pressed.get_connections()[0].callable
-			await tap("PracticeChoice_"+move.id)
+			require(named("PracticeGarment") != null and named("PracticeInstruction") != null,"Garment and explicit instruction visible")
+			require(named("PracticeApply") != null and named("PracticeChoice_glycerin") == null,"Guided practice has one action and no quiz choices")
+			var old: Callable = named("PracticeApply").pressed.get_connections()[0].callable
+			await apply_step(session)
 			old.call()
 			require(session.cursor == 1,"Stale double tap cannot skip an action")
 			await tap("PracticeWatch")
@@ -38,8 +35,7 @@ func _run() -> void:
 			await tap("DemoClose")
 			require(main.modal_overlay.visible and main.notebook_practice == session and session.cursor == 1,"Demo returns to same exercise step")
 			while not session.completed():
-				var current: Dictionary = session.current()
-				await tap("PracticeChoice_"+current.id)
+				await apply_step(session)
 			require(named("PracticeCompleted") != null,"Actual repeated actions reach completion")
 			var after: Dictionary = Save.to_dictionary(main.game)
 			for key in before:
@@ -72,7 +68,7 @@ func advanced_variant(key: String, language: String) -> void:
 	root.content_scale_size = Vector2i(390,844)
 	root.size = Vector2i(390,844)
 	await create_scene(language)
-	main.settings.reduced_motion = true
+	main.settings.reduced_motion = language == "en"
 	# Explicit legacy-access fixture; no chapter delivery/unlock was earned here.
 	var recipes: Array = []
 	var garments: Array = []
@@ -92,8 +88,7 @@ func advanced_variant(key: String, language: String) -> void:
 	require(session != null and session.recipe.variant == key.get_slice(":",1),"Exact unlocked variant starts: "+key)
 	if key == "coffee:fresh": require(session.current().step == 2,"Single-product UI starts at real second-product phase")
 	while not session.completed():
-		var move: Dictionary = session.current()
-		await tap("PracticeChoice_"+move.id)
+		await apply_step(session)
 	require(named("PracticeCompleted") != null and Save.to_dictionary(main.game) == before,"Advanced practice is rewardless and leaves progress unchanged: "+key)
 	await tap("PracticeAgain")
 	main._on_app_backgrounded()
@@ -103,3 +98,11 @@ func advanced_variant(key: String, language: String) -> void:
 	require(Save.to_dictionary(main.game) == before,"Foreground creates no exercise reward or mastery")
 	main.queue_free()
 	await process_frame
+
+func apply_step(session: RefCounted) -> void:
+	var cursor: int = session.cursor
+	await tap("PracticeApply")
+	for attempt in range(20):
+		if session.cursor != cursor: break
+		await wait_ui(0.1)
+	require(session.cursor == cursor+1,"Single tap/animation advances exactly one real recipe step")
