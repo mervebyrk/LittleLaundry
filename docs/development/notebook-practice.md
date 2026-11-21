@@ -1,41 +1,42 @@
-# #8 — Ücretsiz defter pratiği
+# #8 — Yönlendirmeli ücretsiz defter pratiği
 
-`issue/8-notebook-practice`, taban `release/v0.2.0` / `31e3a3d`.
-Bağımsızdır; PR #51 müşteri teklifine ihtiyaç duymaz. Upstream yok, merge yok.
+Branch `issue/8-notebook-practice`, taban `release/v0.2.0` / `31e3a3d`.
+Açık taslak PR #52; upstream ve release birleşimi yok. PR #51'den bağımsızdır.
 
-Açılmış bir tarifin sayfasında **Ücretsiz dene** ile başlanır. Ürün simgeleri,
-tarif şeridi ve kısa hareket seçimleri kullanılır. **Tarifi izle** mevcut tarif
-filmini açar ve aynı pratik adımına döner. Yanlış seçim adımı değiştirmez;
-doğru seçim gerçek varyantın adımlarını ve tekrarlarını ilerletir. Tek ürünlü
-tarif boş ilk ürün/hareket istemez. İstenen kadar tekrar denenebilir.
+## Oyuncu akışı
 
-`NotebookPractice` geçici RefCounted oturumudur. GameState/cüzdan/kayıt referansı
-yoktur. UI yalnız uygun tarif listesini ve saf seçenek üreticilerini okur.
-Stok, can, altın, kalite, ücretli iş kotası, ustalık, keşif ve bölüm hedefi değişmez.
-Sıfır altın/stok/canla çalışır; kilitli tarif erişimini açmaz. Güncel UI oturumu
-ve modal generation eski/çift dokunmaları reddeder. Kapatma/arka plan/yeniden
-başlatma pratik oturumunu bırakır; kalıcı pratik ilerlemesi kaydedilmez.
-Oyunun doğal makine/can saatleri normal çalışır; bu ekran zamanı dondurmaz.
+Açılmış tarif sayfasında Ücretsiz dene ile başlanır. Her ekranda kıyafet/leke,
+"Lekeye Gliserin uygula" gibi tek kısa talimat, ürün adı ve yeşil Uygula düğmesi
+vardır. Hareket adımında Yumuşat/Tamponla gibi tek eylem gösterilir. Başlıkta
+adım sayısı vardır. Göster mevcut tarif filmini açıp aynı adıma döner; Kapat
+pratiği bırakıp önceki ekrana döner. Tek ürünlü tarifte boş ilk ürün/hareket yoktur.
 
-Hareketler erişilebilir düğme seçimidir; mevcut tarif filmi paylaşılır.
-Yeni ücretli bakım veya yeni çorap/paketleme/düğme/ütü oyunu değildir.
-Ücretli bakımın stok rezervi/çoklu sipariş kotası ve varyant sözleşmesi #8'de
-ayrıca devam eder. Bu dilim tüm #8'in bitmesi anlamına gelmez.
+Mevcut StainDemo çizicisi yalnız bilinçli dokunmada0,65 saniyelik uygulama/hareket
+animasyonu gösterir; sonra bir adım ilerlenir. Azaltılmış harekette yeni durum
+anında görünür. Tekrarlanan hareketlerin her biri ayrı dokunma ister. Pratik
+seçenekler arasında doğru cevap aranan bir quiz değildir.
 
-## Birlikte test
+## Model ve kayıt sınırı
 
-`tools/preview_notebook_practice.gd` ayrı
-`/tmp/little-laundry-notebook-practice-review/progress.json` kaydı kullanır;
-oyuncunun normal kaydını değiştirmez. Açılan kahve sayfasında **Ücretsiz dene**,
-yanlış/doğru ürün, tarif filmi, hareket tekrarları, tekrar deneme ve deftere
-dönüş kontrol edilir. Bu kullanıcı testi sonrası PR açıkça onaylanırsa release'e
-alınabilir. PR #51'in kullanıcıca anlaşılır bulunması bu yeni dilimin kabulü değildir.
+NotebookPractice geçici RefCounted oturumudur; GameState/cüzdan/kayıt referansı
+yoktur. Gerçek tarifin adım ve tekrarlarını kullanır. Stok/can/altın, ana kalite,
+ücretli iş kotası, ustalık, keşif veya bölüm hedefi değişmez. Sıfır kaynakla
+çalışır; kilitli tarif açmaz. Normal makine/can saatleri devam eder.
+Kapatma, arka plan ve yeniden başlatma oturumu bırakır; pratik ilerlemesi kalıcı
+değildir. Modal generation/cursor ve kaynak WeakRef kontrolleri eski/çift olayları
+reddeder. Animasyon kaynağı yok olmuşsa işlem yapılmaz.
 
-## Kullanıcı geri bildirimiyle sadeleştirme
+Ücretli varyant bakımı, ana stok rezervi, çoklu iş kotası ve #14 diğer iş türleri
+bu pakete dahil değildir; geniş #8 açık kalır.
 
-İlk ekran kullanıcı tarafından fazla yoğun bulundu; kabul edilmedi.
-Tekrarlanan güvence satırları tek Ücretsiz · Ödülsüz başlığına indirildi.
-Tarif şeridi yerine ince ilerleme çubuğu; ürün/hareketler için yan yana üç
-simgeli kart; film için oynat simgesi ve dönüş için Geri düğmesi tek alt satırda kullanılır. Tamamlanma ekranı
-bir onay simgesi ve iki kısa eylemle kalır. Kart adları tam kart genişliğinde
-sarılır; erişilebilir adları ürün/hareket adını taşır. Yeni kullanıcı testi beklenir.
+## Birlikte test ve kanıt
+
+`tools/preview_notebook_practice.gd` doğrudan yeni pratiği açar; ayrı
+`/tmp/little-laundry-notebook-practice-review/progress.json` kaydı kullanır.
+Normal oyuncu kaydı değişmez. Uygula, hareket tekrarları, Göster ile filmden
+geri dönüş ve Kapat kontrol edilir. Kullanıcı kabulü beklenir; önceki quiz ve
+üç simgeli tasarımlar kullanıcı tarafından kabul edilmedi.
+
+Güncel otomasyon kanıtı `docs/testing/notebook-practice/guided/` altındadır.
+Önceki klasörler tarihsel denemelerdir. Testler gerçek InputEvent kullanan
+otomatik macOS/Godot akışlarıdır; insan veya fiziksel telefon testi sayılmaz.
