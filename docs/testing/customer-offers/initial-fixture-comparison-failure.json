@@ -1,0 +1,18 @@
+[
+  {
+    "test": "test_customer_offers_ui.gd",
+    "passed": false,
+    "exit": 1,
+    "errors": [
+      "ERROR: Offers and optional work preserve main order, stock and chapter goals",
+      "ERROR: Offers and optional work preserve main order, stock and chapter goals",
+      "ERROR: Offers and optional work preserve main order, stock and chapter goals",
+      "ERROR: Offers and optional work preserve main order, stock and chapter goals",
+      "ERROR: Offers and optional work preserve main order, stock and chapter goals",
+      "ERROR: Offers and optional work preserve main order, stock and chapter goals",
+      "ERROR: Offers and optional work preserve main order, stock and chapter goals",
+      "ERROR: Offers and optional work preserve main order, stock and chapter goals"
+    ],
+    "completion": []
+  }
+]
