@@ -1,0 +1,18 @@
+[
+  {
+    "test": "test_notebook_practice_ui.gd",
+    "passed": false,
+    "exit": 1,
+    "errors": [
+      "ERROR: Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged",
+      "ERROR: Old closed choice cannot change game or reopen sheet",
+      "ERROR: Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged",
+      "ERROR: Old closed choice cannot change game or reopen sheet",
+      "ERROR: Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged",
+      "ERROR: Old closed choice cannot change game or reopen sheet",
+      "ERROR: Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged",
+      "ERROR: Old closed choice cannot change game or reopen sheet"
+    ],
+    "completion": []
+  }
+]

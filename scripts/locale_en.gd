@@ -4,6 +4,27 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Yumuşat": "Soften",
+	"Uygula": "Apply",
+	"Ücretsiz pratik": "Free practice",
+	"Lekeye %s uygula.": "Apply %s to the stain.",
+	"Göster": "Show me",
+	"Lekeyi yumuşat.": "Soften the stain.",
+	"Lekeye tampon yap.": "Dab the stain.",
+	"Lekeyi nazikçe ov.": "Gently rub the stain.",
+	"Lekeyi durula.": "Rinse the stain.",
+	"Tozu lekenin üzerine serp.": "Sprinkle powder over the stain.",
+	"Kumaşı suya bastır.": "Soak the fabric.",
+	"Kuruyan lekeyi fırçala.": "Brush the dried stain.",
+	"Lekeye macun sür.": "Spread paste on the stain.",
+	"Kumaşı güneşe bırak.": "Leave the fabric in the sun.",
+	"Lekeye limon sık.": "Squeeze lemon onto the stain.",
+	"Hareketi seç": "Choose the move",
+	"Tekrar dene": "Try again",
+	"Ücretsiz dene": "Try for free",
+	"Pratik tamamlandı!": "Practice complete!",
+	"Deftere dön": "Back to notebook",
+
 	"Teklif sonraki yıkama için saklandı.": "Offer saved for the next wash.",
 	"Teklif reddedildi.": "Offer declined.",
 	"Yeni teklif": "Next offer",

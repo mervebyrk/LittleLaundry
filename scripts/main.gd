@@ -1,5 +1,9 @@
 extends Control
 
+const NotebookPractice = preload("res://scripts/notebook_practice.gd")
+var notebook_practice: RefCounted
+var practice_demo_return := false
+
 const WorkFlowUi = preload("res://scripts/work_flow_ui.gd")
 const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
@@ -2103,7 +2107,133 @@ func _book_page(stain_id: String, only_variant: String, brief := false) -> Panel
 		watch.name = "WatchRecipe_" + option.id
 		watch.pressed.connect(_open_demo.bind(stain, false))
 		stack.add_child(watch)
+		if _recipe_access(key):
+			var practice := _button(tr("Ücretsiz dene"), CARD)
+			practice.name = "PracticeRecipe_" + key.replace(":", "_")
+			practice.pressed.connect(_start_notebook_practice.bind(key))
+			stack.add_child(practice)
 	return card
+
+# Notebook practice is independent of live orders, stock and discovery evidence.
+func _start_notebook_practice(key: String) -> void:
+	if app_input_suspended or not _recipe_access(key): return
+	notebook_practice = NotebookPractice.begin(key, game.chapters.eligible_content().recipes)
+	_render_notebook_practice()
+
+func _render_notebook_practice() -> void:
+	if notebook_practice == null: return
+	_open_modal(tr("Ücretsiz pratik"))
+	modal_stack.add_theme_constant_override("separation", 8)
+	var generation := modal_generation
+	var session := notebook_practice
+	var stain: Dictionary = session.recipe
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation",8)
+	var title := _wrapping_label(tr(stain.name) + " · " + tr(stain.variant_label), 16, INK)
+	title.name = "PracticeTitle"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(title)
+	var count := _small_label("%d/%d" % [mini(session.cursor+1,session.moves.size()),session.moves.size()],13,MUTED,true)
+	count.name = "PracticeProgress"
+	heading.add_child(count)
+	modal_stack.add_child(heading)
+	var compact: bool = get_viewport_rect().size.y < 450
+	var body: BoxContainer = HBoxContainer.new() if compact else VBoxContainer.new()
+	body.add_theme_constant_override("separation",10)
+	modal_stack.add_child(body)
+	var surface := StainDemo.new()
+	surface.name = "PracticeGarment"
+	surface.custom_minimum_size = Vector2(140 if compact else 0,120 if compact or get_viewport_rect().size.y < 650 else 180)
+	surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	surface.garment_texture = _stain_garment_texture(stain)
+	surface.stain_texture = _stain_overlay_texture(stain.id)
+	surface.stain_color = StainDemo.STAIN_COLORS.get(stain.id,Color("#7a4a22"))
+	# Use the existing garment film renderer, but advance only on a deliberate tap.
+	for index in range(session.moves.size()):
+		var move: Dictionary = session.moves[index]
+		var frame := {"kind":move.kind,"id":move.id,"opacity":1.0-float(index+1)/session.moves.size()}
+		if move.kind == "product":
+			frame.texture = _product_icon(move.id)
+			frame.color = GameState.PRODUCTS[move.id].color
+		surface.steps.append(frame)
+	body.add_child(surface)
+	surface.seek(session.cursor * StainDemo.STEP_SECONDS)
+	var teaching := VBoxContainer.new()
+	teaching.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	teaching.alignment = BoxContainer.ALIGNMENT_CENTER
+	teaching.add_theme_constant_override("separation",8)
+	body.add_child(teaching)
+	if session.completed():
+		var done := _wrapping_label(tr("Pratik tamamlandı!"),20,GREEN)
+		done.name = "PracticeCompleted"
+		teaching.add_child(done)
+		var again := _button(tr("Tekrar dene"),APPLY_GREEN,Color.WHITE)
+		again.name = "PracticeAgain"
+		again.pressed.connect(func() -> void:
+			if _practice_live(session,generation): _start_notebook_practice(StainCatalog.variant_key(stain.id,stain.variant)))
+		teaching.add_child(again)
+	else:
+		var move: Dictionary = session.current()
+		var directions := {"soften":"Lekeyi yumuşat.","dab":"Lekeye tampon yap.","rub":"Lekeyi nazikçe ov.","rinse":"Lekeyi durula.","sprinkle":"Tozu lekenin üzerine serp.","soak":"Kumaşı suya bastır.","brush":"Kuruyan lekeyi fırçala.","paste":"Lekeye macun sür.","sun":"Kumaşı güneşe bırak.","squeeze":"Lekeye limon sık."}
+		var instruction: String = tr("Lekeye %s uygula.") % tr(GameState.PRODUCTS[move.id].name) if move.kind == "product" else tr(directions.get(move.id,CareHints.ACTION_NAMES[move.id]))
+		var prompt := _wrapping_label(instruction,18,INK)
+		prompt.name = "PracticeInstruction"
+		teaching.add_child(prompt)
+		if move.kind == "product":
+			var tool := HBoxContainer.new()
+			tool.add_theme_constant_override("separation",8)
+			tool.add_child(_recipe_icon(move,32))
+			var label := _wrapping_label(tr(GameState.PRODUCTS[move.id].name),14,INK)
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tool.add_child(label)
+			teaching.add_child(tool)
+		var action_name: String = tr("Yumuşat") if move.id == "soften" else tr(CareHints.ACTION_NAMES.get(move.id,""))
+		var apply := _button(tr("Uygula") if move.kind == "product" else action_name,APPLY_GREEN,Color.WHITE)
+		apply.name = "PracticeApply"
+		apply.pressed.connect(_practice_apply.bind(session,generation,session.cursor,weakref(apply),weakref(surface)))
+		teaching.add_child(apply)
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation",8)
+	if not session.completed():
+		var watch := _button(tr("Göster"),CARD)
+		watch.name = "PracticeWatch"
+		watch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		watch.pressed.connect(func() -> void:
+			if not _practice_live(session,generation): return
+			practice_demo_return = true
+			_open_demo(stain,false))
+		footer.add_child(watch)
+	var close := _button(tr("Kapat"),CARD)
+	close.name = "PracticeClose"
+	close.accessibility_name = tr("Deftere dön")
+	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close.pressed.connect(func() -> void:
+		if not _practice_live(session,generation): return
+		notebook_practice = null
+		modal_overlay.hide())
+	footer.add_child(close)
+	modal_stack.add_child(footer)
+
+func _practice_live(session: RefCounted, generation: int) -> bool:
+	return not app_input_suspended and modal_overlay.visible and not demo_overlay.visible and generation == modal_generation and notebook_practice == session
+
+func _practice_apply(session: RefCounted, generation: int, cursor: int, source: WeakRef, surface_ref: WeakRef) -> void:
+	if not _practice_live(session,generation) or session.cursor != cursor: return
+	var button = source.get_ref()
+	var surface = surface_ref.get_ref()
+	if not is_instance_valid(button) or button.disabled or not is_instance_valid(surface): return
+	button.disabled = true
+	if settings.reduced_motion:
+		_finish_practice_step(session,generation,cursor)
+		return
+	var animation: Tween = surface.create_tween()
+	animation.tween_method(surface.seek,cursor*StainDemo.STEP_SECONDS,(cursor+1)*StainDemo.STEP_SECONDS-0.01,0.65)
+	animation.tween_callback(_finish_practice_step.bind(session,generation,cursor))
+
+func _finish_practice_step(session: RefCounted, generation: int, cursor: int) -> void:
+	if not _practice_live(session,generation) or session.cursor != cursor: return
+	var move: Dictionary = session.current()
+	if session.attempt(move.kind,move.id,cursor): _render_notebook_practice()
 
 # Product details are read-only until the player explicitly buys a gold package.
 func _live_purchase_source(source: WeakRef) -> bool:
@@ -3297,6 +3427,10 @@ func _open_demo(stain: Dictionary, first_time: bool) -> void:
 func _close_demo() -> void:
 	demo_view.stop()
 	demo_overlay.hide()
+	if practice_demo_return:
+		practice_demo_return = false
+		_render_notebook_practice()
+		return
 	_maybe_rule_notice()
 
 # Portrait phones stack the film above its captions; wide screens put them side by side.
@@ -3423,6 +3557,8 @@ func _cancel_pending_interactions(node: Node) -> void:
 func _on_app_backgrounded() -> void:
 	if app_input_suspended: return
 	app_input_suspended = true
+	notebook_practice = null
+	practice_demo_return = false
 	background_was_visible = visible
 	action_generation += 1
 	modal_generation += 1

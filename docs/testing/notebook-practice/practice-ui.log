@@ -1,0 +1,168 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: UI button: Kitap
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Zero lives/gold/stock does not block exercise
+PASS: Rendered viewport: 320-tr-practice
+PASS: Screenshot saved: 320-tr-practice
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Wrong product teaches without charging anything
+PASS: Visible pointer target: PracticeChoice_glycerin
+PASS: Stale double tap cannot skip an action
+PASS: Visible pointer target: PracticeWatch
+PASS: Practice shares shipped recipe demonstration
+PASS: Visible pointer target: DemoClose
+PASS: Demo returns to same exercise step
+PASS: Visible pointer target: PracticeChoice_soften
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Actual repeated actions reach completion
+PASS: Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged
+PASS: Rendered viewport: 320-tr-completed
+PASS: Screenshot saved: 320-tr-completed
+PASS: Visible pointer target: PracticeAgain
+PASS: Restart makes a fresh rewardless session
+PASS: Visible pointer target: PracticeClose
+PASS: Close returns to notebook
+PASS: Old closed choice cannot change game or reopen sheet
+PASS: Real save after practice succeeds
+PASS: Real saved game restores after exercise
+PASS: Restart grants no practice reward or mastery
+PASS: UI button: Book
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Zero lives/gold/stock does not block exercise
+PASS: Rendered viewport: 320-en-practice
+PASS: Screenshot saved: 320-en-practice
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Wrong product teaches without charging anything
+PASS: Visible pointer target: PracticeChoice_glycerin
+PASS: Stale double tap cannot skip an action
+PASS: Visible pointer target: PracticeWatch
+PASS: Practice shares shipped recipe demonstration
+PASS: Visible pointer target: DemoClose
+PASS: Demo returns to same exercise step
+PASS: Visible pointer target: PracticeChoice_soften
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Actual repeated actions reach completion
+PASS: Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged
+PASS: Rendered viewport: 320-en-completed
+PASS: Screenshot saved: 320-en-completed
+PASS: Visible pointer target: PracticeAgain
+PASS: Restart makes a fresh rewardless session
+PASS: Visible pointer target: PracticeClose
+PASS: Close returns to notebook
+PASS: Old closed choice cannot change game or reopen sheet
+PASS: Real save after practice succeeds
+PASS: Real saved game restores after exercise
+PASS: Restart grants no practice reward or mastery
+PASS: UI button: Kitap
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Zero lives/gold/stock does not block exercise
+PASS: Rendered viewport: 844-tr-practice
+PASS: Screenshot saved: 844-tr-practice
+PASS: Visible pointer target: PracticeChoice_gall_soap
+PASS: Wrong product teaches without charging anything
+PASS: Visible pointer target: PracticeChoice_glycerin
+PASS: Stale double tap cannot skip an action
+PASS: Visible pointer target: PracticeWatch
+PASS: Practice shares shipped recipe demonstration
+PASS: Visible pointer target: DemoClose
+PASS: Demo returns to same exercise step
+PASS: Visible pointer target: PracticeChoice_soften
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Actual repeated actions reach completion
+PASS: Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged
+PASS: Rendered viewport: 844-tr-completed
+PASS: Screenshot saved: 844-tr-completed
+PASS: Visible pointer target: PracticeAgain
+PASS: Restart makes a fresh rewardless session
+PASS: Visible pointer target: PracticeClose
+PASS: Close returns to notebook
+PASS: Old closed choice cannot change game or reopen sheet
+PASS: Real save after practice succeeds
+PASS: Real saved game restores after exercise
+PASS: Restart grants no practice reward or mastery
+PASS: UI button: Book
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Zero lives/gold/stock does not block exercise
+PASS: Rendered viewport: 844-en-practice
+PASS: Screenshot saved: 844-en-practice
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Wrong product teaches without charging anything
+PASS: Visible pointer target: PracticeChoice_glycerin
+PASS: Stale double tap cannot skip an action
+PASS: Visible pointer target: PracticeWatch
+PASS: Practice shares shipped recipe demonstration
+PASS: Visible pointer target: DemoClose
+PASS: Demo returns to same exercise step
+PASS: Visible pointer target: PracticeChoice_soften
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Actual repeated actions reach completion
+PASS: Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged
+PASS: Rendered viewport: 844-en-completed
+PASS: Screenshot saved: 844-en-completed
+PASS: Visible pointer target: PracticeAgain
+PASS: Restart makes a fresh rewardless session
+PASS: Visible pointer target: PracticeClose
+PASS: Close returns to notebook
+PASS: Old closed choice cannot change game or reopen sheet
+PASS: Real save after practice succeeds
+PASS: Real saved game restores after exercise
+PASS: Restart grants no practice reward or mastery
+PASS: Visible pointer target: Nav_atlas
+PASS: Visible pointer target: Recipe_coffee_fresh
+PASS: Visible pointer target: PracticeRecipe_coffee_fresh
+PASS: Exact unlocked variant starts: coffee:fresh
+PASS: Single-product UI starts at real second-product phase
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Advanced practice is rewardless and leaves progress unchanged: coffee:fresh
+PASS: Visible pointer target: PracticeAgain
+[Mock notification] in 8993s: Canların doldu - Beş canın hazır; yeni bir siparişe başlayabilirsin.
+PASS: Background discards disposable practice without saving completion
+PASS: Foreground creates no exercise reward or mastery
+PASS: Visible pointer target: Nav_atlas
+PASS: Visible pointer target: Recipe_ink_silk
+PASS: Visible pointer target: PracticeRecipe_ink_silk
+PASS: Exact unlocked variant starts: ink:silk
+PASS: Visible pointer target: PracticeChoice_glycerin
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Visible pointer target: PracticeChoice_rinse
+PASS: Advanced practice is rewardless and leaves progress unchanged: ink:silk
+PASS: Visible pointer target: PracticeAgain
+[Mock notification] in 8992s: Your lives are full - All five lives are ready; you can start a new order.
+PASS: Background discards disposable practice without saving completion
+PASS: Foreground creates no exercise reward or mastery
+PASS: Visible pointer target: Nav_atlas
+PASS: Visible pointer target: Recipe_oil_wool
+PASS: Visible pointer target: PracticeRecipe_oil_wool
+PASS: Exact unlocked variant starts: oil:wool
+PASS: Visible pointer target: PracticeChoice_talc
+PASS: Visible pointer target: PracticeChoice_sprinkle
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Advanced practice is rewardless and leaves progress unchanged: oil:wool
+PASS: Visible pointer target: PracticeAgain
+[Mock notification] in 8991s: Canların doldu - Beş canın hazır; yeni bir siparişe başlayabilirsin.
+PASS: Background discards disposable practice without saving completion
+PASS: Foreground creates no exercise reward or mastery
+Notebook practice UI: 161 checks, 0 failures, 7 cases

@@ -1,0 +1,66 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: UI button: Kitap
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Zero lives/gold/stock does not block exercise
+PASS: Rendered viewport: 320-tr-practice
+PASS: Screenshot saved: 320-tr-practice
+PASS: Visible pointer target: PracticeChoice_gall_soap
+PASS: Wrong product teaches without charging anything
+PASS: Visible pointer target: PracticeChoice_glycerin
+PASS: Stale double tap cannot skip an action
+PASS: Visible pointer target: PracticeWatch
+PASS: Practice shares shipped recipe demonstration
+PASS: Visible pointer target: DemoClose
+PASS: Demo returns to same exercise step
+PASS: Visible pointer target: PracticeChoice_soften
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Actual repeated actions reach completion
+PASS: Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged
+PASS: Rendered viewport: 320-tr-completed
+PASS: Screenshot saved: 320-tr-completed
+PASS: Visible pointer target: PracticeAgain
+PASS: Restart makes a fresh rewardless session
+PASS: Visible pointer target: PracticeClose
+PASS: Close returns to notebook
+PASS: Old closed choice cannot change game or reopen sheet
+PASS: Real save after practice succeeds
+PASS: Real saved game restores after exercise
+PASS: Restart grants no practice reward or mastery
+PASS: UI button: Book
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Zero lives/gold/stock does not block exercise
+PASS: Rendered viewport: 320-en-practice
+PASS: Screenshot saved: 320-en-practice
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Wrong product teaches without charging anything
+PASS: Visible pointer target: PracticeChoice_glycerin
+PASS: Stale double tap cannot skip an action
+PASS: Visible pointer target: PracticeWatch
+PASS: Practice shares shipped recipe demonstration
+PASS: Visible pointer target: DemoClose
+PASS: Demo returns to same exercise step
+PASS: Visible pointer target: PracticeChoice_soften
+PASS: Visible pointer target: PracticeChoice_liquid_soap
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Visible pointer target: PracticeChoice_dab
+PASS: Actual repeated actions reach completion
+PASS: Completed exercise leaves wallet/supply/lives/quality/goals/mastery unchanged
+PASS: Rendered viewport: 320-en-completed
+PASS: Screenshot saved: 320-en-completed
+PASS: Visible pointer target: PracticeAgain
+PASS: Restart makes a fresh rewardless session
+PASS: Visible pointer target: PracticeClose
+PASS: Close returns to notebook
+PASS: Old closed choice cannot change game or reopen sheet
+PASS: Real save after practice succeeds
+PASS: Real saved game restores after exercise
+PASS: Restart grants no practice reward or mastery
+Notebook practice UI: 62 checks, 0 failures, 2 cases
