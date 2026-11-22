@@ -1,0 +1,12 @@
+[
+  {
+    "test": "test_paid_stock_recovery_ui.gd",
+    "passed": false,
+    "exit": 1,
+    "errors": [
+      "SCRIPT ERROR: Parse Error: Cannot infer the type of \"path\" variable because the value doesn't have a set type.",
+      "ERROR: Failed to load script \"res://tools/test_paid_stock_recovery_ui.gd\" with error \"Parse error\"."
+    ],
+    "completion": []
+  }
+]
