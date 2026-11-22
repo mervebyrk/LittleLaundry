@@ -6,6 +6,14 @@ Main merge/tag/yayın yapılmadı. Güncel release üzerinde21 model grubu geçt
 altı bölüm1444/0 (10 sipariş,16 diskten dönüş) ve arka plan591/0
 (83 kontrol noktası) ile tamamlandı. 23 Kasım onaylı #8 dilimleri entegredir.
 
+## İnceleme bekleyen ek paket
+
+#8 stokta bekleyen ücretli işe raf kurtarmasından dönüş: `issue/8-paid-stock-recovery`,
+uygulama `39f792b`, base `7336330`; upstream yok.22/22 model ve783/0 native kontrol.
+[PR paketi](pr-8-paid-stock-recovery.md) kullanıcıyla test/inceleme bekler;
+**release'e entegre değildir**. Açık #55 tarihî varyant düzeltmesinden bağımsızdır.
+Bu ek paket geniş #8 kapsamını kapatmaz.
+
 ## 20 Kasım temel entegrasyonu
 
 20 Kasım 2026: Kullanıcı onayıyla23 geliştirme PR’ı `release/v0.2.0` içine

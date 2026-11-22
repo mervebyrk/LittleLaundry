@@ -2298,15 +2298,16 @@ func _open_paid_care() -> void:
 	else:
 		var recipe: Dictionary = StainCatalog.variant(job.recipe.get_slice(":",0),job.recipe.get_slice(":",1))
 		modal_stack.add_child(_wrapping_label(str(job.customer)+" · "+tr(recipe.name)+" · "+tr(recipe.variant_label),17,INK))
-		if job.status == "offered":
+		if job.status in ["offered","accepted"]:
 			modal_stack.add_child(_small_label(tr("Ödeme: %d altın") % job.gross,20,GREEN,true))
+		if job.status == "offered":
 			var reason := tr("Önce açık küçük işi bitir.")
 			if not game.paid_care_running(): reason = tr("Bakım için bir makine başlat.")
-			elif game.paid_care_materials().gold > 0: reason = tr("Malzeme eksik. Dolaptan tamamla.")
+			elif game.paid_care_materials().gold > 0: reason = tr("Malzeme eksik.")
 			elif game.paid_care_count(game.order_job_id)+game.side_tasks_completed >= game.side_care_limit(): reason = tr("Bu siparişin bakım hakkı doldu.")
 			modal_stack.add_child(_wrapping_label(reason,16,INK))
 		elif job.status == "accepted":
-			modal_stack.add_child(_wrapping_label(tr("İşin saklandı. Sonraki yıkamada devam edebilirsin.") if not game.paid_care_running() else tr("Malzeme eksik. Dolaptan tamamla."),16,INK))
+			modal_stack.add_child(_wrapping_label(tr("İşin saklandı. Sonraki yıkamada devam edebilirsin.") if not game.paid_care_running() else tr("Malzeme eksik."),16,INK))
 			var abandon := _button(tr("İşi bırak"),CARD)
 			abandon.name = "PaidCareCancel"
 			abandon.pressed.connect(_confirm_paid_cancel.bind(str(job.id),modal_generation))
@@ -2317,10 +2318,63 @@ func _open_paid_care() -> void:
 			next.name = "PaidCareNext"
 			next.pressed.connect(_paid_care_decision.bind(str(job.id),"next",modal_generation))
 			modal_stack.add_child(next)
+	_render_paid_care_restock(job)
 	var close := _button(tr("Kapat"),CARD)
 	close.name = "PaidCareClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
+
+func _render_paid_care_restock(job: Dictionary) -> void:
+	if job.is_empty(): return
+	var quote: Dictionary = game.paid_care_recovery_quote()
+	if quote.is_empty(): return
+	modal_stack.add_theme_constant_override("separation",8)
+	for item in quote.items:
+		if int(item.missing) <= 0: continue
+		var id: String = item.product_id
+		var product: Dictionary = GameState.PRODUCTS[id]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation",8)
+		row.add_child(_recipe_icon({"kind":"product","id":id},28))
+		var label := _wrapping_label(tr(product.name)+" · "+tr("%d doz") % product.doses,13,INK)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var buy := _button(tr("Al · %d altın") % product.price,HONEY_LIGHT)
+		buy.name = "PaidCareBuy_"+id
+		buy.disabled = game.save_blocked or game.coins < product.price or not game.product_unlocked(id) or game.stock[id]+product.doses > game.shelf_capacity(id)
+		buy.pressed.connect(_buy_paid_care_material.bind(id,str(job.id),game.order_job_id,weakref(buy),modal_generation))
+		row.add_child(buy)
+		modal_stack.add_child(row)
+	if game.supply_sort_available():
+		var earn := _button(tr("Altın kazan"),APPLY_GREEN,Color.WHITE)
+		earn.name = "PaidCareEarn"
+		earn.pressed.connect(_recover_paid_care.bind(str(job.id),modal_generation))
+		modal_stack.add_child(earn)
+
+func _buy_paid_care_material(product_id: String, paid_id: String, main_id: String, source: WeakRef, generation: int) -> void:
+	if not _modal_action_live(generation) or not _live_purchase_source(source): return
+	if game.order_job_id != main_id or game.paid_care_job().get("id") != paid_id: return
+	var quote: Dictionary = game.paid_care_recovery_quote()
+	var needed := false
+	for item in quote.get("items",[]):
+		if item.product_id == product_id and int(item.missing) > 0: needed = true
+	if not needed: return
+	source.get_ref().disabled = true
+	game.buy_product(product_id,main_id)
+	_open_paid_care()
+
+func _recover_paid_care(paid_id: String, generation: int) -> void:
+	if not _modal_action_live(generation) or game.paid_care_job().get("id") != paid_id: return
+	if not game.supply_sort_available(): return
+	if game.supply_sort_job().get("status") != "active": game.start_supply_sort()
+	_open_supply_sort(false,paid_id)
+
+func _return_from_supply_sort(paid_id: String, generation: int) -> void:
+	if not _modal_action_live(generation): return
+	var job: Dictionary = game.paid_care_job()
+	if not paid_id.is_empty() and job.get("id") == paid_id and job.get("status") in ["offered","accepted"]:
+		_open_paid_care()
+	else: _open_home_materials_plan()
 
 func _paid_care_decision(id: String, action: String, generation: int) -> void:
 	if app_input_suspended or not modal_overlay.visible or generation != modal_generation: return
@@ -4189,8 +4243,9 @@ func _supply_sort_entry() -> Button:
 	entry.pressed.connect(_open_supply_sort)
 	return entry
 
-func _open_supply_sort(mismatch: bool = false) -> void:
+func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> void:
 	if app_input_suspended: return
+	if game.paid_care_job().get("id") != return_paid_id or game.paid_care_job().get("status") not in ["offered","accepted"]: return_paid_id = ""
 	_open_modal(tr("RAF DÜZENLE"))
 	var job: Dictionary = game.supply_sort_job()
 	var active: bool = job.get("status") == "active"
@@ -4221,7 +4276,7 @@ func _open_supply_sort(mismatch: bool = false) -> void:
 			body.add_child(_small_label(tr(label),11,INK,true))
 			choice.add_child(body)
 			_ignore_mouse(body)
-			choice.pressed.connect(_shelve_supply.bind(str(job.id), int(job.step), kind, modal_generation))
+			choice.pressed.connect(_shelve_supply.bind(str(job.id), int(job.step), kind, modal_generation,return_paid_id))
 			shelves.add_child(choice)
 		modal_stack.add_child(shelves)
 		if mismatch: modal_stack.add_child(_wrapping_label(tr("Şekle bak, yeniden dene."),13,RED))
@@ -4234,17 +4289,17 @@ func _open_supply_sort(mismatch: bool = false) -> void:
 			start.pressed.connect(func() -> void:
 				if not _modal_action_live(generation): return
 				game.start_supply_sort()
-				_open_supply_sort())
+				_open_supply_sort(false,return_paid_id))
 			modal_stack.add_child(start)
-	var back := _button(tr("Malzemelere dön"), CARD)
+	var back := _button(tr("Bakım işine dön") if not return_paid_id.is_empty() else tr("Malzemelere dön"), CARD)
 	back.name = "SupplySortBack"
-	back.pressed.connect(_open_home_materials_plan)
+	back.pressed.connect(_return_from_supply_sort.bind(return_paid_id,modal_generation))
 	modal_stack.add_child(back)
 
-func _shelve_supply(job_id: String, step: int, shelf: String, generation: int) -> void:
+func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, return_paid_id: String = "") -> void:
 	if not _modal_action_live(generation): return
 	var accepted: bool = game.shelve_supply_item(job_id, step, shelf)
-	_open_supply_sort(not accepted)
+	_open_supply_sort(not accepted,return_paid_id)
 
 func _open_order_economy(expected_job_id: String = "") -> void:
 	if active_view != "game" or game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return

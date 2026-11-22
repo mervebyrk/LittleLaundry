@@ -4,6 +4,8 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Altın kazan": "Earn gold",
+	"Bakım işine dön": "Back to care",
 	"Yeni iş": "New job",
 	"Bakım için bir makine başlat.": "Start a washer to begin care.",
 	"Bu siparişin bakım hakkı doldu.": "No care jobs left for this order.",
@@ -17,7 +19,7 @@ const MESSAGES := {
 	"Ödeme: %d altın": "Payment: %d gold",
 	"Bırakırsan harcanan dozlar geri gelmez.": "Used supplies are not refunded if you abandon the job.",
 	"İşin saklandı. Sonraki yıkamada devam edebilirsin.": "Your job is saved. Continue during the next wash.",
-	"Malzeme eksik. Dolaptan tamamla.": "Missing supplies. Restock in the closet.",
+	"Malzeme eksik.": "Missing supplies.",
 	"Teklif kapandı.": "Offer closed.",
 	"Yumuşat": "Soften",
 	"Uygula": "Apply",
