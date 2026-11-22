@@ -40,6 +40,11 @@ const MESSAGES := {
 	"Pratik tamamlandı!": "Practice complete!",
 	"Deftere dön": "Back to notebook",
 
+	"Teklif sonraki yıkama için saklandı.": "Offer saved for the next wash.",
+	"Teklif reddedildi.": "Offer declined.",
+	"Yeni teklif": "Next offer",
+	"Reddet": "Decline",
+	"İşi al": "Accept job",
 	"Stok": "Stock",
 	"Beyaz": "Whites",
 	"Renkli": "Colors",

@@ -9,6 +9,7 @@ TESTS = {
     "test_paid_care_ui.gd": r"Paid care UI: \d+ checks, 0 failures, \d+ cases",
     "test_practice_layout_ui.gd": r"Practice layout UI: \d+ checks, 0 failures",
     "test_notebook_practice_ui.gd": r"Notebook practice UI: \d+ checks, 0 failures, \d+ cases",
+    "test_customer_offers_ui.gd": r"Customer offers UI: \d+ checks, 0 failures, \d+ cases",
     "test_work_large_text_ui.gd": r"Work large text UI: \d+ checks, 0 failures, \d+ views",
     "test_mobile_header_ui.gd": r"Mobile header UI: \d+ checks, 0 failures, \d+ views",
     "test_all_products_large_ui.gd": r"All products large UI: \d+ checks, 0 failures, \d+ product cases",
