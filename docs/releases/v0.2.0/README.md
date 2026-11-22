@@ -1,5 +1,13 @@
 # v0.2.0 — Birleşmiş release adayı
 
+23 Kasım 2026: Kullanıcı onayıyla #51/#52/#53 de release’e alındı.
+Güncel kaynak `b5c3a02`; [23 Kasım entegrasyon raporu](nov23-integration-report.md).
+Main merge/tag/yayın yapılmadı. Güncel release üzerinde21 model grubu geçti;
+altı bölüm1444/0 (10 sipariş,16 diskten dönüş) ve arka plan591/0
+(83 kontrol noktası) ile tamamlandı. 23 Kasım onaylı #8 dilimleri entegredir.
+
+## 20 Kasım temel entegrasyonu
+
 20 Kasım 2026: Kullanıcı onayıyla23 geliştirme PR’ı `release/v0.2.0` içine
 merge commitleriyle alındı. Kaynak `189fc01`; main `11f8ef8` kaldı.
 Yeni issue/release branch’lerinde upstream yok. Main merge/tag/yayın yapılmadı.
@@ -21,16 +29,17 @@ Yeni issue/release branch’lerinde upstream yok. Main merge/tag/yayın yapılma
 | #44 | Sonuç/ürün/bölüm metninin sadeleştirilmesi | #45 |
 | #46 | Android QA build’i ve iOS hazırlığı; fiziksel kabul bitmedi | #47 |
 | #20 | Büyük yazı taşmaları, kontrast ve48px düğme hedefleri | #48 |
+| #8 | Kalıcı çorap teklifi, ücretsiz yönlendirmeli pratik, doğrudan ücretli varyant bakımı | #51,#52,#53 |
 
 Bu tablo uygulanan dilimin entegrasyonudur; geniş issue kapsamını otomatik
-kapatmaz. #8/#14 için yalnız mevcut çorap/raf bileşenleri vardır; dört yeni
-müşteri türü tamamlanmış değildir.
+kapatmaz. #8’in yeni ücretli/pratik/teklif dilimleri de entegredir; #14’ün dört türünün
+tamamı ve geniş #8 kapsamı bitmiş değildir.
 
 Gerçek merge commitleri, kaynak ağaç doğrulaması ve test sınırları:
 [integration-report.md](integration-report.md).
 Makine tarafından okunabilir kanıt: `docs/testing/release-integration/`.
 
-## Kabul
+## 20 Kasım kabulü — tarihsel kaynak189fc01
 
 - [x]23 PR’ın kaynak/merge commitleri release geçmişinde.
 - [x] Birleşmiş release üzerinde18 model/kayıt/ekonomi grubu.
@@ -40,7 +49,7 @@ Makine tarafından okunabilir kanıt: `docs/testing/release-integration/`.
 - [ ] Gerçek Android/iOS, ekran okuyucu ve güvenli alan kabulü (#46/#20).
 - [ ] Main’e alınma ve yalnız gerçek main commitinde sürüm etiketi.
 
-Güncel QA APK ana checkout’ta:
+Önceki kaynağın QA APK’sı ana checkout’ta (yeni b5c3a02 kaynağını içermez):
 `exports/mobile/LittleLaundry-0.2.0-qa-189fc01.apk` (Git dışı).
 iOS Team ID ve tam Xcode yok; cihaz preflight’ında yetkili Android0.
 Bu engeller otomatik masaüstü testiyle tamamlandı sayılmaz.

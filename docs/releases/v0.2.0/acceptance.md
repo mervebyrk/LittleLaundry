@@ -1,3 +1,14 @@
+# Güncel kabul — 23 Kasım 2026
+
+#51/#52/#53 kullanıcı onayıyla release'e alındı; kaynak `b5c3a02`.
+21 model grubu geçti. Altı bölüm1444/0,10 sipariş ve16 diskten dönüş;
+arka plan/kayıt591/0 ve83 kontrol noktasıyla tamamlandı.
+Güncel sonuç [23 Kasım raporunda](nov23-integration-report.md) tutulur.
+Eski APK/PCK sonuçları bu yeni kaynağa taşınmış kabul edilmez. Fiziksel cihaz,
+main merge ve etiket hâlâ açıktır. Yeni #8 kayıt düzeltmesi ayrı PR'dır.
+
+---
+
 # v0.2.0 kabul kaydı — 20 Kasım 2026
 
 Test edilen birleşmiş release: `189fc01`.23 geliştirme PR’ı bu committe
