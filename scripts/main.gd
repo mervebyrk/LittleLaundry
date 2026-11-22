@@ -2136,7 +2136,8 @@ func _render_notebook_practice() -> void:
 
 func _render_care_lesson(lesson: RefCounted, paid: bool) -> void:
 	if lesson == null: return
-	_open_modal(tr("Bakım işi") if paid else tr("Ücretsiz pratik"))
+	_open_modal((tr("Bakım işi")+" · %d " % game.paid_care_job().gross+tr("altın")) if paid else tr("Ücretsiz pratik"))
+	if paid: modal_stack.get_child(0).name = "PaidCareReward"
 	if paid:
 		paid_sheet_open = true
 		paid_was_running = game.paid_care_running()
@@ -2186,7 +2187,7 @@ func _render_care_lesson(lesson: RefCounted, paid: bool) -> void:
 		teaching.add_child(done)
 		if paid:
 			teaching.add_child(_small_label("+%d %s" % [game.paid_care_job().gross,tr("altın")],20,GREEN,true))
-		var again := _button(tr("Yeni teklif") if paid else tr("Tekrar dene"),APPLY_GREEN,Color.WHITE)
+		var again := _button(tr("Yeni iş") if paid else tr("Tekrar dene"),APPLY_GREEN,Color.WHITE)
 		if paid: again.disabled = not game.paid_care_running() or game.paid_care_count(game.order_job_id)+game.side_tasks_completed >= game.side_care_limit()
 		if paid and again.disabled:
 			teaching.add_child(_wrapping_label(tr("Bu siparişin bakım hakkı doldu."),13,MUTED))
@@ -2277,9 +2278,10 @@ func _finish_practice_step(session: RefCounted, generation: int, cursor: int, pa
 		if session.attempt(move.kind,move.id,cursor): _render_notebook_practice()
 
 func _open_paid_care() -> void:
-	game.ensure_paid_care_offer()
+	game.begin_paid_care()
 	var job: Dictionary = game.paid_care_job()
 	paid_lesson = null
+	if job.get("status") == "offered" and job.get("order_id") != game.order_job_id: job = {}
 	if job.get("status") in ["accepted","completed"]:
 		var lesson = NotebookPractice.begin(job.recipe,[job.recipe])
 		lesson.cursor = job.cursor
@@ -2297,35 +2299,12 @@ func _open_paid_care() -> void:
 		var recipe: Dictionary = StainCatalog.variant(job.recipe.get_slice(":",0),job.recipe.get_slice(":",1))
 		modal_stack.add_child(_wrapping_label(str(job.customer)+" · "+tr(recipe.name)+" · "+tr(recipe.variant_label),17,INK))
 		if job.status == "offered":
-			var quote: Dictionary = game.PaidCare.quote(job.recipe)
 			modal_stack.add_child(_small_label(tr("Ödeme: %d altın") % job.gross,20,GREEN,true))
-			modal_stack.add_child(_wrapping_label(tr("Malzeme değeri: %.2f · Tahmini net: %.2f") % [quote.cost,quote.net],13,INK))
-			var doses := HBoxContainer.new()
-			for product in quote.demand:
-				doses.add_child(_recipe_icon({"kind":"product","id":product},28))
-				doses.add_child(_small_label("×%d" % quote.demand[product],13,INK,false))
-			modal_stack.add_child(doses)
-			modal_stack.add_child(_wrapping_label(tr("Bırakırsan harcanan dozlar geri gelmez."),12,MUTED))
-			var accept := _button(tr("İşi al"),APPLY_GREEN,Color.WHITE)
-			accept.name = "PaidCareAccept"
-			accept.disabled = not game.can_accept_paid_care(job.id)
-			accept.pressed.connect(_paid_care_decision.bind(str(job.id),"accept",modal_generation))
-			var decisions := HBoxContainer.new()
-			decisions.add_theme_constant_override("separation",8)
-			accept.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			decisions.add_child(accept)
-			var decline := _button(tr("Reddet"),CARD)
-			decline.name = "PaidCareDecline"
-			decline.pressed.connect(_paid_care_decision.bind(str(job.id),"decline",modal_generation))
-			decline.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			decisions.add_child(decline)
-			modal_stack.add_child(decisions)
-			if accept.disabled and game.paid_care_materials().gold == 0:
-				var reason := tr("Önce açık küçük işi bitir.")
-				if job.order_id != game.order_job_id: reason = tr("Bu teklif önceki siparişe ait. Reddedip yeni teklif iste.")
-				elif not game.paid_care_running(): reason = tr("Teklif için bir makine başlat.")
-				elif game.paid_care_count(game.order_job_id)+game.side_tasks_completed >= game.side_care_limit(): reason = tr("Bu siparişin bakım hakkı doldu.")
-				modal_stack.add_child(_wrapping_label(reason,13,MUTED))
+			var reason := tr("Önce açık küçük işi bitir.")
+			if not game.paid_care_running(): reason = tr("Bakım için bir makine başlat.")
+			elif game.paid_care_materials().gold > 0: reason = tr("Malzeme eksik. Dolaptan tamamla.")
+			elif game.paid_care_count(game.order_job_id)+game.side_tasks_completed >= game.side_care_limit(): reason = tr("Bu siparişin bakım hakkı doldu.")
+			modal_stack.add_child(_wrapping_label(reason,16,INK))
 		elif job.status == "accepted":
 			modal_stack.add_child(_wrapping_label(tr("İşin saklandı. Sonraki yıkamada devam edebilirsin.") if not game.paid_care_running() else tr("Malzeme eksik. Dolaptan tamamla."),16,INK))
 			var abandon := _button(tr("İşi bırak"),CARD)
@@ -2334,12 +2313,10 @@ func _open_paid_care() -> void:
 			modal_stack.add_child(abandon)
 		else:
 			modal_stack.add_child(_wrapping_label(tr("Teklif kapandı."),16,INK))
-			var next := _button(tr("Yeni teklif"),APPLY_GREEN,Color.WHITE)
+			var next := _button(tr("Yeni iş"),APPLY_GREEN,Color.WHITE)
 			next.name = "PaidCareNext"
 			next.pressed.connect(_paid_care_decision.bind(str(job.id),"next",modal_generation))
 			modal_stack.add_child(next)
-		if job.status in ["offered","accepted"] and game.paid_care_materials().get("gold",0) > 0:
-			modal_stack.add_child(_small_label(tr("Malzeme eksik. Dolaptan tamamla."),13,RED,false))
 	var close := _button(tr("Kapat"),CARD)
 	close.name = "PaidCareClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())

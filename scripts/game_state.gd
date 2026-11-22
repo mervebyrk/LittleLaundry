@@ -694,6 +694,22 @@ func ensure_paid_care_offer(now: int = -1) -> bool:
 		"recipe":key,"status":"offered","cursor":0,"gross":quote.gross,"balance_version":1,"consumed":{}}
 	_save_paid(state)
 	return true
+# Entering the care activity is the user's start action; no second acceptance UI.
+func begin_paid_care(now: int = -1) -> bool:
+	var state := _paid_state()
+	if not state.is_empty() and state.job.get("status") == "offered" and state.job.get("order_id") != order_job_id and paid_care_running(now):
+		# Only an unstarted proposal may be replaced. Accepted work keeps its origin.
+		var old := state.duplicate(true)
+		state.job = {}
+		save_extensions["paid_care_v1"] = state
+		if not ensure_paid_care_offer(now):
+			save_extensions["paid_care_v1"] = old
+			return false
+	if not ensure_paid_care_offer(now): return false
+	var job := paid_care_job()
+	if job.get("status") == "offered": return accept_paid_care(job.id,now)
+	return job.get("status") in ["accepted","completed"]
+
 func paid_care_materials() -> Dictionary:
 	var job := paid_care_job()
 	if job.is_empty(): return {}

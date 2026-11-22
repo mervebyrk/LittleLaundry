@@ -116,5 +116,23 @@ func _init() -> void:
 	saved.job.status = "completed"
 	saved.job.cursor = Lesson.begin(saved.job.recipe,[saved.job.recipe]).moves.size()
 	check(Rules.decode(saved).is_empty(),"Completed snapshot must include atomic origin quota evidence")
+	game = fixture("coffee:dried",now)
+	check(game.begin_paid_care(now),"One start action accepts eligible care")
+	var started: Dictionary = game.paid_care_job()
+	check(game.begin_paid_care(now) and game.paid_care_job() == started and game.stock.glycerin == 4 and game.coins == 0,"Repeated opens do not spend or restart work")
+	game._start_order(1234)
+	wash(game,now,120)
+	check(game.begin_paid_care(now) and game.paid_care_job().id == started.id,"Started job keeps customer and origin across orders")
+	game = fixture("coffee:dried",now)
+	check(game.ensure_paid_care_offer(now),"Unstarted old proposal fixture")
+	var old: Dictionary = game.paid_care_job()
+	game._start_order(1234)
+	wash(game,now,120)
+	check(game.begin_paid_care(now) and game.paid_care_job().id != old.id and game.paid_care_job().order_id == game.order_job_id,"Old unstarted offer cannot block the current order")
+	game = fixture("coffee:dried",now)
+	game.stock.glycerin = 0
+	check(not game.begin_paid_care(now) and game.paid_care_job().status == "offered" and game.stock.glycerin == 0,"Direct start retains supply guard")
+	game.stock.glycerin = 4
+	check(game.begin_paid_care(now) and game.paid_care_job().status == "accepted","Restock and reopen begins the same waiting job")
 	print("Paid care: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)

@@ -35,18 +35,32 @@ func _run() -> void:
 			cases += 1
 			await fixture("coffee:dried",language)
 			var before: Dictionary = goals()
-			await tap("PaidCareEntry")
+			if extent.x == 320:
+				require(main.game.ensure_paid_care_offer(),"Prepare old unstarted proposal fixture")
+				var old_id: String = main.game.paid_care_job().id
+				main.game._start_order(1234)
+				main.game.phase = "wash"
+				main.game.wash_index = main.game.active_wash_order().size()
+				main.game.wash_queue.jobs.clear()
+				main.game.wash_queue.start_job(main.game.completed_orders,"white","normal",int(Time.get_unix_time_from_system()),120)
+				main._queue_render()
+				await wait_ui()
+				await tap("PaidCareEntry")
+				require(main.game.paid_care_job().id != old_id and main.game.paid_care_job().status == "accepted","Old unstarted offer is replaced without reject/reaccept steps")
+			else: await tap("PaidCareEntry")
 			var offer: Dictionary = main.game.paid_care_job()
-			require(offer.status == "offered" and offer.gross == 16,"Customer sees approved sixteen-gold coffee offer")
-			require(not named("PaidCareAccept").disabled,"Owned recipe supplies suffice with zero coins/lives")
-			await capture("%d-%s-offer" % [extent.x,language])
-			await tap("PaidCareClose")
+			require(offer.status == "accepted" and offer.gross == 16,"Entering care starts the eligible job directly")
+			require(named("PaidCareAccept") == null and named("PaidCareDecline") == null,"No redundant accept/decline screen")
+			require(named("PaidCareReward") != null and named("PaidCareReward").text.contains("16"),"Payment stays visible while doing the job")
+			var copy := ""
+			for node in nodes(main.modal_stack):
+				if node is Label: copy += node.text
+			require(not copy.contains("Malzeme değeri") and not copy.contains("Tahmini net") and not copy.contains("Supply value") and not copy.contains("Estimated net"),"No analytical cost/net clutter")
+			await capture("%d-%s-direct" % [extent.x,language])
+			await tap("PracticeClose")
 			await tap("PaidCareEntry")
-			require(main.game.paid_care_job() == offer,"UI reopen preserves quote and job identity")
-			var old_accept: Callable = named("PaidCareAccept").pressed.get_connections()[0].callable
-			await tap("PaidCareAccept")
-			old_accept.call()
-			require(main.game.coins == 0 and main.game.stock.glycerin == 4,"Accepting holds a job but spends no gold/dose")
+			require(main.game.paid_care_job() == offer,"Reopen preserves started customer and progress")
+			require(main.game.coins == 0 and main.game.stock.glycerin == 4,"Opening the job spends no gold or dose")
 			var old_step: Callable = named("PracticeApply").pressed.get_connections()[0].callable
 			await advance()
 			old_step.call()
@@ -95,7 +109,6 @@ func _run() -> void:
 			require(main.game.paid_care_count(offer.order_id) == 1 and main.game.paid_care_count(main.game.order_job_id) == 0,"Quota follows origin, not currently viewed order")
 			await capture("%d-%s-paid" % [extent.x,language])
 			await tap("PracticeAgain")
-			await tap("PaidCareAccept")
 			await advance()
 			await tap("PaidCareCancel")
 			require(named("PaidCareConfirmCancel") != null,"Abandon asks explicitly about spent doses")
@@ -110,7 +123,6 @@ func _run() -> void:
 		await fixture(key,"tr")
 		await tap("PaidCareEntry")
 		var job: Dictionary = main.game.paid_care_job()
-		await tap("PaidCareAccept")
 		if key == "coffee:fresh": require(main.paid_lesson.current().step == 2,"Single-product paid job skips empty first product")
 		var bound := 0
 		while main.game.paid_care_job().status == "accepted" and bound < 12:
