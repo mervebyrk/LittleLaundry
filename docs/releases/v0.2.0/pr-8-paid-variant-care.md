@@ -10,27 +10,22 @@ Issue: https://github.com/mervebyrk/LittleLaundry/issues/8
 
 ## Davranış ve kapsam
 
-Makine çalışırken açık ve daha önce temizlenmiş tam varyantlardan kalıcı müşteri
-teklifi gösterilir. Kabul öncesi gerçek doz, brüt, kesirli malzeme değeri ve tahmini
-net görünür. İşi al / Reddet / Yeni teklif ayrı eylemlerdir; aç/kapat yeniden üretmez.
-Kabulde tam tarifin stok yeterliliği kontrol edilir; doz veya altın önceden kesilmez.
+Bakım işi alanına girince uygun ücretli iş doğrudan açılır. Ayrı İşi al/Reddet
+adımı, malzeme değeri ve tahmini net yazısı yoktur. Oyuncu yalnız kazanacağı altını,
+kıyafeti ve sıradaki uygulamayı görür. Aç/kapat aynı müşteriyi/adımı sürdürür;
+tamamlanınca Yeni iş sonraki uygun işe tek dokunuşla geçer.
 
-Kullanıcı kararı: G=ceil(C+5), C=doğru tarifin kesirli doz maliyeti, N=G−C.
-Örnek kahve10,8333 malzeme /16 brüt /5,1667 net. Paket nakdi farklıdır; malzeme
-değeri cüzdandan ikinci kez düşülmez. Tarihî v1 maliyet kataloğu ve ücret kabulde
-sabitlenir. Eski aktif12-altın işleri veya ana/çorap/raf tarifeleri yeniden fiyatlanmaz.
+Kullanıcıca onaylanan ücret hesabı backendde G=ceil(C+5) olarak korunur;
+C doğru tarifin kesirli doz maliyetidir. Ücret işe girişte sabitlenir. Girişte
+doz veya altın kesilmez; ilk gerçek Uygula dozu tüketir. Kaynak, makine, kota ve
+diğer aktif yan iş kontrolleri korunur. Eski siparişten kalmış hiç başlanmamış aday
+blokaj oluşturmadan güncellenir; başlanmış işin ücreti/adımı/kaynak kotası değişmez.
 
-#52'nin kıyafet/talimat/tek eylem arayüzü gerçek ücretli modele bağlandı. Dozlar ve
-hareket tekrarları gerçekten ilerler. Kayıt/sahne dönüşü ve sonraki yıkamada aynı
-müşteri/kimlik/varyant/adım korunur. Makine bittiğinde duraklar, ana kurutma engellenmez.
-İptal onaylıdır; harcanan dozlar iade edilmez, ödeme yoktur. Son adım brütü bir kez öder;
-aynı snapshotta tüketim, adım, cüzdan ve kaynak sipariş kotası kaydolur.
-
-Mevcut aktif ana siparişin kalan dozları önce ayrılır; tüketimde yeniden kontrol edilir.
-Kota eski kapasite kuralını ve kaynak sipariş kimliğini kullanır. Yeni ana sipariş
-eskisini kaybettirmez veya kotasını taşımaz. Ücretli iş sürerken ikinci ücretli/leke/
-çorap kabulü engellenir; raf kurtarması erişimi korunur. Gerçek temizleme ustalığa sayılır,
-ama ana teslim hedefi/kalite/can değişmez. Kayıt ana sürümü aynı; yeni uzantı `paid_care_v1`.
+Yönlendirmeli kıyafet/talimat/tek eylem gerçek doz ve hareketi ilerletir. Kayıttan
+ve sonraki yıkamadan aynı müşteri sürer. Makine sonu ana kurutmayı engellemez.
+İptal onaylıdır, doz iadesi ve ödeme yoktur. Son adım yalnız bir ödeme üretir;
+tüketim, adım, cüzdan ve kaynak sipariş kotası tek snapshotta kaydolur. Ana teslim
+hedefi/kalite/can korunur. Doğru tamamlanan bakım ustalık kaydı bırakır.
 
 ## Gerçek doğrulama
 
@@ -71,3 +66,15 @@ Ortak çorap erişim kontrolü aktif ücretli işi reddeder; ücretli işin kend
 kontrolü bağımsızdır. Böylece PR #51'in alternatif kabul yolu ortak kontrolü kullanır.
 PR #51 gerçekten birleştirilip test edilmiş gibi sunulmaz; release birleşimi sonrasında
 ortak regresyon hâlâ gereklidir. Önceki304/197/48 matrisleri ana uygulama dilimine aittir.
+
+## 22 Kasım — doğrudan giriş testi
+
+Kullanıcı hesap ayrıntılarını ve ayrı İşi al düğmesini istemedi. Güncel test
+sonuçları `docs/testing/paid-variant-care/direct-entry/` altında tutulur;
+önceki klasörler kabul sayfalı tarihsel akışa aittir. Eski siparişin başlanmamış
+adayından doğrudan güncel işe geçiş ve kabul düğmesinin/analitik yazıların yokluğu
+native girdilerle ayrıca kontrol edilir. Yeni kullanıcı incelemesi beklenir.
+
+Doğrudan giriş kodu `55f9d0d`:20/20 model grubu; ücretli bakım450/0,
+305/0 native UI kontrolü,7 senaryo. Eski başlanmamış teklifin güncellenmesi,
+başlamış işin korunması ve analitik/kabul bileşenlerinin bulunmaması dahil.

@@ -67,3 +67,21 @@ Ortak çorap erişimi `recovery_available` üzerinden de kapatılır; açık PR 
 aynı kontrolü kullandığından yeni kabul yolu engeli atlayamaz. `paid_care_running`
 yalnız gerçek makineyi kontrol eder; kendi işinin devamını engellemez. Bu, PR #51
 ile gerçek birleşmiş kaynak testi değildir; birleşim sonrası regresyon gerekir.
+
+## Güncel giriş akışı — 22 Kasım kullanıcı düzeltmesi
+
+Oyuncu Bakım işi alanına girince uygun iş doğrudan başlar; ayrı İşi al/Reddet
+sayfası yoktur. Yalnız kazanılacak altın, kıyafet ve sıradaki eylem görünür.
+Malzeme değeri ve tahmini net oyuncu ekranından kaldırıldı; onaylanan ücret
+hesabı backend ve araştırma tablosunda korunur. Kaynak/yan iş/makine/kota
+kontrolleri devam eder; giriş henüz doz harcamaz veya altın ödemez.
+
+Önceki siparişten kalmış ve hiç başlanmamış aday, güncel uygun adayla değiştirilir.
+Başlamış müşteri, ücret, adım ve kaynak sipariş kotası korunur. Aç/kapat aynı işi
+sürdürür. Tamamlanınca Yeni iş tek dokunuşla sonraki uygun işe geçer; kapanan/iptal
+edilen iş kendi kendine yeniden başlatılmaz. Kaynak eksiği kısa mesajla gösterilir.
+
+Yeni önizleme `--direct-review` ile ayrı
+`/tmp/little-laundry-paid-care-direct-review/progress.json` kullanır; önceki QA
+kaydı da normal oyuncu kaydı da korunur. Önceki kabul/hesap sayfasına ait
+belge cümleleri tarihsel tasarımı anlatır; güncel giriş yukarıdaki doğrudan akıştır.
