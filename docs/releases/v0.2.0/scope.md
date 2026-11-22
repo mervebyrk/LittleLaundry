@@ -8,7 +8,12 @@ güncel entegrasyon/kabul [README.md](README.md) ve
 
 İçerik: ana siparişlerle altı bölüm, mevcut çorap/raf işleri, tek altın cüzdanı,
 sürdürülebilir stok kurtarması, ücretsiz tarif bilgisi, güvenli kayıt ve
-sade ana ekran → Bakım/Makine/Teslim akışı. Yeni özellik havuzu büyütülmez.
+sade ana ekran → Bakım/Makine/Teslim akışı. 23 Kasım kullanıcı onayıyla PR #51–#53 de release’e alındı: kalıcı çorap
+müşteri teklifi, yönlendirmeli ücretsiz pratik ve doğrudan ücretli varyant bakımı.
+Ücretli bakım mevcut tek aktif ana siparişin dozlarını öncelikli ayırır ve
+kaynak sipariş kimliğine göre kota tutar. Kullanıcı maliyet/net ve ayrı kabul
+ekranını istemedi; arayüz yalnız altını ve yapılacak eylemi gösterir.
+Backend ücret G=ceil(doğru tarif maliyeti+5); ikinci para veya XP yoktur.
 
 Bölümler gerçek sipariş/içerik hedefleriyle açılır. Altın, reklam, IAP ve XP
 hedefin yerine geçmez. Zorunlu sipariş yalnız şansa bırakılmaz. Düşük bakiye
@@ -19,6 +24,8 @@ Sonraki sürümde kalan işler:
 
 - #7: gönüllülerle gerçek süre/erişilebilirlik/tekrar isteği araştırması.
 - #8/#14: paketleme/düğme/ütü ve dört tür ortak rastgele müşteri teklifi.
+- #8: eski varsayılan-dışı leke kaydının tam desteği, serbest yanlış ürünlü bakım;
+  yeni düzeltmeler ayrı PR’da kullanıcı testi sonrası değerlendirilir.
 - #9: çoklu ana sipariş ve gerçek istasyon/kapasite kuyruğu.
 - #10: isteğe bağlı müşteri hedefleri ve ileri ustalık/bonus akışı.
 - #11: su sıcaklığı, kase/karışım ve kısmi temizlik.

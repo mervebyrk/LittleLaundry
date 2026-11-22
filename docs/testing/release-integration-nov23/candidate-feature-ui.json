@@ -1,0 +1,38 @@
+[
+  {
+    "test": "test_customer_offers_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Customer offers UI: 392 checks, 0 failures, 8 cases"
+    ]
+  },
+  {
+    "test": "test_notebook_practice_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Notebook practice UI: 197 checks, 0 failures, 7 cases"
+    ]
+  },
+  {
+    "test": "test_paid_care_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Paid care UI: 305 checks, 0 failures, 7 cases"
+    ]
+  },
+  {
+    "test": "test_release_legacy_side_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Release legacy side UI: 80 checks, 0 failures"
+    ]
+  }
+]
