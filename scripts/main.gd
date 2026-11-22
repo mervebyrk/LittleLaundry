@@ -132,6 +132,7 @@ var feedback_panel: PanelContainer
 var feedback_icon_holder: CenterContainer
 var feedback_label: Label
 var coins_label: Label
+var life_countdown: Label
 var hearts_label: Label
 var hearts_pill: Control
 var title_label: Label
@@ -331,6 +332,14 @@ func _build_shell() -> void:
 	root_layout.add_child(title_label)
 	hearts_label = _stat_pill(top_bar, "heart", RED)
 	hearts_pill = hearts_label.get_parent().get_parent()
+	hearts_pill.name = "LifeStatus"
+	var life_copy := VBoxContainer.new()
+	life_copy.add_theme_constant_override("separation",0)
+	hearts_label.get_parent().add_child(life_copy)
+	hearts_label.reparent(life_copy,false)
+	life_countdown = _small_label("",11,MUTED,false)
+	life_countdown.name = "LifeCountdown"
+	life_copy.add_child(life_countdown)
 	coins_label = _stat_pill(top_bar, "coin", GOLD)
 	settings_button = _button("", PAPER)
 	settings_button.custom_minimum_size = Vector2.ONE * Design.TOUCH_MIN
@@ -623,8 +632,7 @@ func _render() -> void:
 		task_dock.custom_minimum_size.y = 0
 	coins_label.text = str(game.coins)
 	coins_label.accessibility_name = tr("%d altın") % game.coins
-	hearts_label.accessibility_name = tr("Can: %d/%d") % [game.hearts, EconomyRules.MAX_LIVES]
-	hearts_label.text = "%d/%d" % [game.hearts, EconomyRules.MAX_LIVES]
+	_update_life_header()
 	# Match the reference hierarchy on portrait home screens: life/status at the
 	# left, currency and settings at the right, with breathing room in between.
 	var top_bar := hearts_pill.get_parent()
@@ -882,8 +890,18 @@ func _on_life_lost() -> void:
 	drop.tween_property(minus, "modulate:a", 0.0, 0.9).set_delay(0.3)
 	drop.chain().tween_callback(minus.queue_free)
 
+func _update_life_header() -> void:
+	hearts_label.text = "%d/%d" % [game.hearts,EconomyRules.MAX_LIVES]
+	hearts_label.accessibility_name = tr("Can: %d/%d") % [game.hearts,EconomyRules.MAX_LIVES]
+	life_countdown.visible = game.hearts < EconomyRules.MAX_LIVES
+	if life_countdown.visible:
+		var duration := _format_duration(game.seconds_until_next_life())
+		life_countdown.text = "+1 · "+duration
+		life_countdown.accessibility_name = tr("Sonraki can: %s") % duration
+
 func _on_runtime_tick() -> void:
 	game.refresh_time()
+	_update_life_header()
 	if paid_sheet_open and modal_overlay.visible and paid_was_running != game.paid_care_running():
 		_open_paid_care()
 	if recovery_sheet_open and modal_overlay.visible and recovery_was_available != game.recovery_available():
@@ -943,7 +961,8 @@ func _render_home() -> void:
 	task_dock.custom_minimum_size.y = 0
 	task_dock.add_theme_stylebox_override("panel", _panel_style(PAPER, 22, TILE_EDGE, 1, 16, 14))
 	task_actions.add_theme_constant_override("separation", 8)
-	var heading := _wrapping_label(tr("İlk sepetin hazır") if first else _home_headline(), 17, TITLE_BG)
+	var waiting: bool = game.phase == GameState.PHASE_DELIVERY and game.hearts <= 0
+	var heading := _wrapping_label(tr("Canın yenileniyor") if waiting else (tr("İlk sepetin hazır") if first else _home_headline()), 17, TITLE_BG)
 	heading.name = "HomeResumeHeading"
 	heading.add_theme_font_override("font", bold_font)
 	var summary_parent: Node = content if layout.wide else task_actions
@@ -951,11 +970,15 @@ func _render_home() -> void:
 	var note := _home_order_status() if game.phase == GameState.PHASE_DELIVERY else RewardQuoteUi.summary(self)
 	if game.phase == GameState.PHASE_WASH:
 		note = _home_timing_text()
+	if game.phase == GameState.PHASE_DELIVERY:
+		note = tr("Bir can geldiğinde devam edebilirsin.") if waiting else tr("Sıradaki sepet hazır.")
 	var status := _wrapping_label(note, 12, MUTED)
 	status.name = "HomeResumeStatus"
 	summary_parent.add_child(status)
-	var start_label := tr("Oynamaya başla") if first else (tr("Fişi aç") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et"))
-	var start := _primary(start_label, _set_active_view.bind("game"))
+	var start_label := tr("Can bekleniyor") if waiting else (tr("Oynamaya başla") if first else (tr("Kaldığın yerden devam et") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et")))
+	var start := _primary(start_label, _resume_from_home.bind(game.order_job_id,action_generation))
+	start.disabled = waiting or game.save_blocked
+	start.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	start.name = "HomeStart"
 	var shortcuts := HBoxContainer.new()
 	shortcuts.name = "HomeShortcuts"
@@ -1002,6 +1025,20 @@ func _render_home() -> void:
 		materials.tooltip_text = tr("Bu sepetin doz planını gör")
 		materials.pressed.connect(_open_home_materials_plan)
 		shortcuts.add_child(materials)
+
+func _resume_from_home(job_id: String, generation: int) -> void:
+	if app_input_suspended or game.save_blocked or active_view != "home" or view_transitioning or care_motion.busy or modal_overlay.visible or help_overlay.visible or demo_overlay.visible: return
+	if game.order_job_id != job_id or action_generation != generation: return
+	game.refresh_time()
+	if game.phase == GameState.PHASE_DELIVERY and game.hearts <= 0: return
+	action_generation += 1
+	# A new chapter announcement still gets its own result screen once.
+	# A previously acknowledged receipt must not be the home resume destination.
+	if game.phase == GameState.PHASE_DELIVERY and game.pending_chapter_notice().is_empty() and game.save_extensions.get("life_wait_delivery_v1","") == job_id:
+		if not game.reset(): return
+		game.save_extensions.erase("life_wait_delivery_v1")
+		game.save_requested.emit()
+	_set_active_view("game")
 
 func _open_home_materials_plan(show_upcoming: bool = false) -> void:
 	if game.save_blocked: return
@@ -1934,6 +1971,7 @@ func _continue_delivery(expected_job_id: String, context: Dictionary = {}) -> vo
 	if game.hearts > 0:
 		game.reset()
 	else:
+		game.refresh_time()
 		_set_active_view("home")
 
 func _receipt_row(left: String, right: String, right_color: Color) -> HBoxContainer:

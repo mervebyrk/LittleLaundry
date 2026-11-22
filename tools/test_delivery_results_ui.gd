@@ -90,7 +90,7 @@ func _run() -> void:
 	old_details.call()
 	require(not main.modal_overlay.visible and main.active_view == "home","Old receipt event cannot reopen a sheet after returning home")
 	await tap("HomeStart")
-	require(named("DeliveryLifeWait") != null and named("ChapterUnlockContinue") == null,"Returning shows life timer without repeating unlock")
+	require(main.active_view == "home" and named("HomeStart").disabled and named("LifeCountdown") != null,"Waiting home keeps receipt acknowledged and shows life countdown")
 	main.queue_free()
 	await process_frame
 	print("Delivery results UI: %d checks, %d failures" % [checks,failures])

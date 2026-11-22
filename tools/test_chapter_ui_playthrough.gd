@@ -114,7 +114,7 @@ func resume_saved_session() -> void:
 	await wait_ui(0.8)
 	require(main.game.order_job_id == expected_id and main.game.coins == expected_coins, "Restart keeps job identity and gold")
 	require(main.game.phase == expected_phase, "Restart keeps current work stage")
-	await click("Fişi aç" if expected_phase == "delivery" else "Devam et")
+	await press(main.find_child("HomeStart",true,false))
 
 func check_migration_notices() -> void:
 	var legacy: Dictionary = Save.to_dictionary(main.game)

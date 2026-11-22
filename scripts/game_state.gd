@@ -1603,13 +1603,18 @@ func _life_note(lost: bool) -> String:
 	return " " + tr("1 can gitti.") if lost else ""
 
 func _refresh_lives(now: int) -> bool:
+	var did_change := false
+	if hearts <= 0 and phase == PHASE_DELIVERY and save_extensions.get("life_wait_delivery_v1","") != order_job_id:
+		save_extensions["life_wait_delivery_v1"] = order_job_id
+		did_change = true
 	if hearts >= EconomyRules.MAX_LIVES:
 		next_life_at = 0
 		return false
-	if next_life_at <= 0:
+	if next_life_at <= 0 or next_life_at > now + EconomyRules.LIFE_REGEN_SECONDS:
+		# Old/test/clock-shifted future deadlines must not make one life take
+		# longer than one interval. Valid deadlines and overdue catch-up survive.
 		next_life_at = now + EconomyRules.LIFE_REGEN_SECONDS
 		return true
-	var did_change := false
 	while hearts < EconomyRules.MAX_LIVES and now >= next_life_at:
 		hearts += 1
 		did_change = true
