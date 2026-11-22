@@ -1,0 +1,268 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: PaidCareEntry
+PASS: Zero resources retains frozen paid customer
+PASS: Missing supplies show earning route without redundant accept
+PASS: Unaffordable real package is disabled
+PASS: Rendered viewport: tr-missing
+PASS: Screenshot saved: tr-missing
+PASS: Visible pointer target: PaidCareEarn
+PASS: Earn action starts actual shelf work directly
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Wrong shelf gives no reward or penalty
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pending shelf and paid customer saved to actual disk
+PASS: Fresh rendered scene restores both tasks
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PaidCareEarn
+PASS: UI resumes same shelf piece after disk restart
+PASS: Returning does not reroll customer or price
+PASS: Rendered viewport: tr-sorting
+PASS: Screenshot saved: tr-sorting
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Earning offer stops when actual packages are affordable
+PASS: Visible pointer target: SupplySortBack
+PASS: Back returns directly to paid customer, not main material plan
+PASS: No unlimited earning button at covered budget
+PASS: Rendered viewport: tr-affordable
+PASS: Screenshot saved: tr-affordable
+PASS: Visible pointer target: PaidCareBuy_glycerin
+PASS: Visible pointer target: PaidCareBuy_liquid_soap
+PASS: Earned gold buys real package; stale purchase cannot repeat
+PASS: Actual restock resumes same job automatically
+PASS: Correct recipe input appears after restock
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Real recipe consumes a dose and pays frozen gross once
+PASS: Shelf and paid work preserve main order, quality, lives and chapter
+PASS: Rendered viewport: tr-paid
+PASS: Screenshot saved: tr-paid
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: PaidCareEntry
+PASS: Zero resources retains frozen paid customer
+PASS: Missing supplies show earning route without redundant accept
+PASS: Unaffordable real package is disabled
+PASS: Rendered viewport: en-missing
+PASS: Screenshot saved: en-missing
+PASS: Visible pointer target: PaidCareEarn
+PASS: Earn action starts actual shelf work directly
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Wrong shelf gives no reward or penalty
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pending shelf and paid customer saved to actual disk
+PASS: Fresh rendered scene restores both tasks
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PaidCareEarn
+PASS: UI resumes same shelf piece after disk restart
+PASS: Returning does not reroll customer or price
+PASS: Rendered viewport: en-sorting
+PASS: Screenshot saved: en-sorting
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer places one actual shelf piece
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer places one actual shelf piece
+PASS: Completed shelf pays five gold once
+PASS: Earning offer stops when actual packages are affordable
+PASS: Visible pointer target: SupplySortBack
+PASS: Back returns directly to paid customer, not main material plan
+PASS: No unlimited earning button at covered budget
+PASS: Rendered viewport: en-affordable
+PASS: Screenshot saved: en-affordable
+PASS: Visible pointer target: PaidCareBuy_liquid_soap
+PASS: Earned gold buys real package; stale purchase cannot repeat
+PASS: Actual restock resumes same job automatically
+PASS: Correct recipe input appears after restock
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Real recipe consumes a dose and pays frozen gross once
+PASS: Shelf and paid work preserve main order, quality, lives and chapter
+PASS: Rendered viewport: en-paid
+PASS: Screenshot saved: en-paid
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeClose
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PaidCareEarn
+PASS: Actual washer tick reaches drying during recovery
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Finishing shelf after washer preserves paid cursor, fee and consumed dose
+PASS: Visible pointer target: SupplySortBack
+PASS: Paused customer can earn missing supplies without charging care outside wash
+PASS: Rendered viewport: tr-partial-paused
+PASS: Screenshot saved: tr-partial-paused
+PASS: Visible pointer target: PaidCareEarn
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Visible pointer target: SupplySortBack
+PASS: Visible pointer target: PaidCareEarn
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Visible pointer target: SupplySortBack
+PASS: Visible pointer target: PaidCareEarn
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Visible pointer target: SupplySortBack
+PASS: Paused job earns only the remaining package budget
+PASS: Visible pointer target: PaidCareBuy_liquid_soap
+PASS: Restock while paused preserves consumed dose and frozen fee
+PASS: Buying supplies cannot bypass the washer requirement
+PASS: Visible pointer target: PaidCareClose
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Visible pointer target: PaidCareEntry
+PASS: Next actual program resumes the same partial job
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Partial job pays once without repeating the first dose
+PASS: Resumed paid care does not alter new main goals
+PASS: Rendered viewport: tr-partial-restocked-paid
+PASS: Screenshot saved: tr-partial-restocked-paid
+Paid stock recovery UI: 264 checks, 0 failures, 3 cases

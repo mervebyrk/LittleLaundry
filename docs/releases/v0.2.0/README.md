@@ -1,18 +1,24 @@
 # v0.2.0 — Birleşmiş release adayı
 
-23 Kasım 2026: Kullanıcı onayıyla #51/#52/#53 de release’e alındı.
-Güncel kaynak `b5c3a02`; [23 Kasım entegrasyon raporu](nov23-integration-report.md).
-Main merge/tag/yayın yapılmadı. Güncel release üzerinde21 model grubu geçti;
-altı bölüm1444/0 (10 sipariş,16 diskten dönüş) ve arka plan591/0
-(83 kontrol noktası) ile tamamlandı. 23 Kasım onaylı #8 dilimleri entegredir.
+23 Kasım 2026: Kullanıcı onayıyla #51/#52/#53 ve stok kurtarma #56 release'e
+alındı. Güncel üretim/test kaynağı `3da3437`; [son birleşim raporu](stock-recovery-integration-report.md).
+Birleşmiş kaynakta22/22 model ve1792/0 native kontrol geçti: kurtarma264,
+yan iş geçişi70 ve altı bölüm1458 (10 gerçek sipariş,16 diskten yeni sahne).
+Main merge/tag/yayın yapılmadı. Önceki23 Kasım kaynağı b5c3a02'nin arka plan591/0
+sonucu tarihsel olarak [önceki raporda](nov23-integration-report.md) korunur;
+son kaynakta yeniden çalıştırılmış gibi sunulmaz.
 
-## İnceleme bekleyen ek paket
+## Stok kurtarma birleşimi — 23 Kasım
 
-#8 stokta bekleyen ücretli işe raf kurtarmasından dönüş: `issue/8-paid-stock-recovery`,
-uygulama `39f792b`, base `7336330`; upstream yok.22/22 model ve783/0 native kontrol.
-[PR paketi](pr-8-paid-stock-recovery.md) kullanıcıyla test/inceleme bekler;
-**release'e entegre değildir**. Açık #55 tarihî varyant düzeltmesinden bağımsızdır.
-Bu ek paket geniş #8 kapsamını kapatmaz.
+Kullanıcı “Evet, akış anlaşılır” ekran kabulünden sonra release birleşimini açıkça
+istedi. PR #56 merge commit’i `3da343761a58bdb0d054c9f0a34e1ba594b1c1b3` ile
+release'e alındı. Stok bekleyen ücretli işe raf kazancı→paket alımı→aynı adıma dönüş
+artık entegredir. Üst #8/#5 kapsamları tamamen bitmediğinden açık kalır.
+[Birleşim ve regresyon raporu](stock-recovery-integration-report.md).
+
+Açık #55 tarihî varyant düzeltmesi bu birleşime dahil değildir. Yeni #57 model
+araştırması ayrı branch/PR'da incelenir; uygulama `528a8d5`, release'e alınmadı.
+Main/tag/yayın yoktur. Önceki189fc01 QA APK yeni kaynağı içermez.
 
 ## 20 Kasım temel entegrasyonu
 
@@ -37,7 +43,7 @@ Yeni issue/release branch’lerinde upstream yok. Main merge/tag/yayın yapılma
 | #44 | Sonuç/ürün/bölüm metninin sadeleştirilmesi | #45 |
 | #46 | Android QA build’i ve iOS hazırlığı; fiziksel kabul bitmedi | #47 |
 | #20 | Büyük yazı taşmaları, kontrast ve48px düğme hedefleri | #48 |
-| #8 | Kalıcı çorap teklifi, ücretsiz yönlendirmeli pratik, doğrudan ücretli varyant bakımı | #51,#52,#53 |
+| #8 | Kalıcı çorap teklifi, ücretsiz yönlendirmeli pratik, doğrudan ücretli varyant bakımı ve stok bekleyen işe kurtarma | #51,#52,#53,#56 |
 
 Bu tablo uygulanan dilimin entegrasyonudur; geniş issue kapsamını otomatik
 kapatmaz. #8’in yeni ücretli/pratik/teklif dilimleri de entegredir; #14’ün dört türünün
