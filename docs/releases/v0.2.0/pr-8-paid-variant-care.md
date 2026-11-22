@@ -78,3 +78,13 @@ native girdilerle ayrıca kontrol edilir. Yeni kullanıcı incelemesi beklenir.
 Doğrudan giriş kodu `55f9d0d`:20/20 model grubu; ücretli bakım450/0,
 305/0 native UI kontrolü,7 senaryo. Eski başlanmamış teklifin güncellenmesi,
 başlamış işin korunması ve analitik/kabul bileşenlerinin bulunmaması dahil.
+
+## 23 Kasım — release birleşimi onayı ve ortak kontrol
+
+Kullanıcı önceki işleri release'e birleştirmeyi açıkça istedi. #51 release merge
+`d990428`, #52 release merge `b16e3ea`. #53 bu gerçek ataları içerir; çeviri/test
+kayıtları ve iki yan işin kabul yolları birlikte korundu. Çorap/ücretli iş geçişi
+native UI'da70/0; müşteri392/0, pratik197/0, ücretli305/0, eski iş80/0 geçti.
+Birleşik model21/21 ve ücretli457/0. Kanıt `docs/testing/optional-work-integration/`.
+Kaynak hazırlığı `87895bf`, ek geçiş regresyonu `ac6bc3b`; yeni belge commitinde
+üretim kodu değişmez. Release'e alma sonrası gerçek release regresyonu ayrıca yapılır.
