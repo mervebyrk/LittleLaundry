@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_paid_care_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Paid care UI: 305 checks, 0 failures, 7 cases"
+    ]
+  }
+]
