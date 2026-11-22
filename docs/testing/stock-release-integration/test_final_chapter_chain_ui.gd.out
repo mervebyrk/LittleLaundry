@@ -1,0 +1,1462 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Visible pointer target: HomeStart
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sık
+PASS: New fabric has real test surface
+PASS: UI button: Pamuk
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Şimdi sen dene
+PASS: UI button: Anladım
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Atomic native checkpoint: chapter-1-active-care
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: chapter-1-active-care
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: chapter-1-active-care
+PASS: Screenshot saved: chapter-1-active-care
+PASS: UI button: 10 dk yumuşat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düğmeleri kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Anladım
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Correct native delivery earns gold and counts as accepted
+PASS: Wallet increases by actual payment exactly at final fold
+PASS: Frozen result equals the actual wallet payment
+PASS: Visible result shows the exact gold actually paid
+PASS: No ad, IAP or debug gold is needed
+PASS: Atomic native checkpoint: delivery-01
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: delivery-01
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: delivery-01-chapter-2
+PASS: Screenshot saved: delivery-01-chapter-2
+PASS: Loaded receipt has a reachable Continue action
+PASS: Continue creates exactly one new basket
+PASS: Old receipt cannot skip new basket, pay again or progress targets
+PASS: Materials route returns home after teaching
+PASS: Visible pointer target: HomeMaterials
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Paid package plan covers order
+PASS: Visible pointer target: MaterialPlanPlay
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Şimdi sen dene
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_talc
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Atomic native checkpoint: chapter-2-active-care
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: chapter-2-active-care
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: chapter-2-active-care
+PASS: Screenshot saved: chapter-2-active-care
+PASS: UI button: Serp ve beklet
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hafifçe ov
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hafifçe ov
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Bakım etiketini oku
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Correct native delivery earns gold and counts as accepted
+PASS: Wallet increases by actual payment exactly at final fold
+PASS: Frozen result equals the actual wallet payment
+PASS: Visible result shows the exact gold actually paid
+PASS: No ad, IAP or debug gold is needed
+PASS: Atomic native checkpoint: delivery-02
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: delivery-02
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: delivery-02-chapter-2
+PASS: Screenshot saved: delivery-02-chapter-2
+PASS: Loaded receipt has a reachable Continue action
+PASS: Continue creates exactly one new basket
+PASS: Old receipt cannot skip new basket, pay again or progress targets
+PASS: Materials route returns home after teaching
+PASS: Visible pointer target: HomeMaterials
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Paid package plan covers order
+PASS: Visible pointer target: MaterialPlanPlay
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Şimdi sen dene
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_salt
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Serp ve beklet
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_oxygen_bleach
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Soğuk suda beklet
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düğmeleri kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Correct native delivery earns gold and counts as accepted
+PASS: Wallet increases by actual payment exactly at final fold
+PASS: Frozen result equals the actual wallet payment
+PASS: Visible result shows the exact gold actually paid
+PASS: No ad, IAP or debug gold is needed
+PASS: Atomic native checkpoint: delivery-03
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: delivery-03
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: delivery-03-chapter-3
+PASS: Screenshot saved: delivery-03-chapter-3
+PASS: Loaded receipt has a reachable Continue action
+PASS: Continue creates exactly one new basket
+PASS: Old receipt cannot skip new basket, pay again or progress targets
+PASS: Materials route returns home after teaching
+PASS: Visible pointer target: HomeMaterials
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Paid package plan covers order
+PASS: Visible pointer target: MaterialPlanPlay
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sık
+PASS: New fabric has real test surface
+PASS: UI button: Kot kumaşı
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Şimdi sen dene
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_alcohol
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Atomic native checkpoint: chapter-3-active-care
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: chapter-3-active-care
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: chapter-3-active-care
+PASS: Screenshot saved: chapter-3-active-care
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_gall_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hafifçe ov
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hafifçe ov
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Fermuarı kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Correct native delivery earns gold and counts as accepted
+PASS: Wallet increases by actual payment exactly at final fold
+PASS: Frozen result equals the actual wallet payment
+PASS: Visible result shows the exact gold actually paid
+PASS: No ad, IAP or debug gold is needed
+PASS: Atomic native checkpoint: delivery-04
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: delivery-04
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: delivery-04-chapter-3
+PASS: Screenshot saved: delivery-04-chapter-3
+PASS: Loaded receipt has a reachable Continue action
+PASS: Continue creates exactly one new basket
+PASS: Old receipt cannot skip new basket, pay again or progress targets
+PASS: UI button: Şimdi sen dene
+PASS: Materials route returns home after teaching
+PASS: Visible pointer target: HomeMaterials
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Paid package plan covers order
+PASS: Visible pointer target: MaterialPlanPlay
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_gall_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Kuruyunca fırçala
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_baking_soda
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Macun yap
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Macun yap
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Fermuarı kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Correct native delivery earns gold and counts as accepted
+PASS: Wallet increases by actual payment exactly at final fold
+PASS: Frozen result equals the actual wallet payment
+PASS: Visible result shows the exact gold actually paid
+PASS: No ad, IAP or debug gold is needed
+PASS: Atomic native checkpoint: delivery-05
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: delivery-05
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: delivery-05-chapter-4
+PASS: Screenshot saved: delivery-05-chapter-4
+PASS: Loaded receipt has a reachable Continue action
+PASS: Continue creates exactly one new basket
+PASS: Old receipt cannot skip new basket, pay again or progress targets
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sık
+PASS: New fabric has real test surface
+PASS: UI button: İpek
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Şimdi sen dene
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Atomic native checkpoint: chapter-4-active-care
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: chapter-4-active-care
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: chapter-4-active-care
+PASS: Screenshot saved: chapter-4-active-care
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Soğuk suyla durula
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düğmeleri kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hassas
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Correct native delivery earns gold and counts as accepted
+PASS: Wallet increases by actual payment exactly at final fold
+PASS: Frozen result equals the actual wallet payment
+PASS: Visible result shows the exact gold actually paid
+PASS: No ad, IAP or debug gold is needed
+PASS: Atomic native checkpoint: delivery-06
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: delivery-06
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: delivery-06-chapter-5
+PASS: Screenshot saved: delivery-06-chapter-5
+PASS: Loaded receipt has a reachable Continue action
+PASS: Continue creates exactly one new basket
+PASS: Old receipt cannot skip new basket, pay again or progress targets
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sık
+PASS: New fabric has real test surface
+PASS: UI button: Yün
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Şimdi sen dene
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_talc
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Atomic native checkpoint: chapter-5-active-care
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: chapter-5-active-care
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: chapter-5-active-care
+PASS: Screenshot saved: chapter-5-active-care
+PASS: UI button: Serp ve beklet
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Bakım etiketini oku
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_gall_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Kuruyunca fırçala
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_baking_soda
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Macun yap
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Macun yap
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Fermuarı kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hassas
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düz ser
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Correct native delivery earns gold and counts as accepted
+PASS: Wallet increases by actual payment exactly at final fold
+PASS: Frozen result equals the actual wallet payment
+PASS: Visible result shows the exact gold actually paid
+PASS: No ad, IAP or debug gold is needed
+PASS: Atomic native checkpoint: delivery-07
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: delivery-07
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: delivery-07-chapter-6
+PASS: Screenshot saved: delivery-07-chapter-6
+PASS: Loaded receipt has a reachable Continue action
+PASS: Continue creates exactly one new basket
+PASS: Old receipt cannot skip new basket, pay again or progress targets
+PASS: UI button: Şimdi sen dene
+PASS: Materials route returns home after teaching
+PASS: Visible pointer target: HomeMaterials
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Paid package plan covers order
+PASS: Visible pointer target: MaterialPlanPlay
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_baking_soda
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Atomic native checkpoint: chapter-6-active-care
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: chapter-6-active-care
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: chapter-6-active-care
+PASS: Screenshot saved: chapter-6-active-care
+PASS: UI button: Macun yap
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_vinegar
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Soğuk suyla durula
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düğmeleri kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: 10 dk yumuşat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düğmeleri kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Soğuk suyla durula
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düğmeleri kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hassas
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hassas
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düz ser
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Correct native delivery earns gold and counts as accepted
+PASS: Wallet increases by actual payment exactly at final fold
+PASS: Frozen result equals the actual wallet payment
+PASS: Visible result shows the exact gold actually paid
+PASS: No ad, IAP or debug gold is needed
+PASS: Atomic native checkpoint: delivery-08
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: delivery-08
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: delivery-08-chapter-6
+PASS: Screenshot saved: delivery-08-chapter-6
+PASS: Loaded receipt has a reachable Continue action
+PASS: Continue creates exactly one new basket
+PASS: Old receipt cannot skip new basket, pay again or progress targets
+PASS: Materials route returns home after teaching
+PASS: Visible pointer target: HomeMaterials
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Paid package plan covers order
+PASS: Visible pointer target: MaterialPlanPlay
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Şimdi sen dene
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_lemon
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Limon sık
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_salt
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte beklet
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düğmeleri kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_alcohol
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_gall_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hafifçe ov
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hafifçe ov
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Fermuarı kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: 10 dk yumuşat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Tamponla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düğmeleri kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hassas
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düz ser
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Correct native delivery earns gold and counts as accepted
+PASS: Wallet increases by actual payment exactly at final fold
+PASS: Frozen result equals the actual wallet payment
+PASS: Visible result shows the exact gold actually paid
+PASS: No ad, IAP or debug gold is needed
+PASS: Atomic native checkpoint: delivery-09
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: delivery-09
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: delivery-09-chapter-6
+PASS: Screenshot saved: delivery-09-chapter-6
+PASS: Loaded receipt has a reachable Continue action
+PASS: Continue creates exactly one new basket
+PASS: Old receipt cannot skip new basket, pay again or progress targets
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Şimdi sen dene
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: 10 dk yumuşat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_oxygen_bleach
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Soğuk suda beklet
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düğmeleri kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_talc
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Serp ve beklet
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hafifçe ov
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hafifçe ov
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Bakım etiketini oku
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_baking_soda
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Macun yap
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_vinegar
+PASS: UI button: Uygula · 1 doz
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Soğuk suyla durula
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Hazırla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Cepleri boşalt
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Düğmeleri kapat
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Ters çevir
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Beyazlar
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Renkliler
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Koyular
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Normal
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Gölgede as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Güneşte as
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sola katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Sağa katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: UI button: Yukarı katla
+PASS: Real job income covers all required material purchases
+PASS: Accepted order price stays fixed through all work steps
+PASS: Correct native delivery earns gold and counts as accepted
+PASS: Wallet increases by actual payment exactly at final fold
+PASS: Frozen result equals the actual wallet payment
+PASS: Visible result shows the exact gold actually paid
+PASS: No ad, IAP or debug gold is needed
+PASS: Atomic native checkpoint: delivery-10
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: delivery-10
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: Rendered viewport: delivery-10-chapter-6
+PASS: Screenshot saved: delivery-10-chapter-6
+PASS: Latest UI completes every chapter in the actual game
+PASS: Every chapter resumes active care from disk
+PASS: Bounded orders and all delivery/active checkpoints were verified
+PASS: Rendered viewport: all-chapters-finished
+PASS: Screenshot saved: all-chapters-finished
+Final chapter chain UI: 1458 checks, 0 failures, 10 orders, 16 restarts

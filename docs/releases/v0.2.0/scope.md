@@ -14,6 +14,9 @@ müşteri teklifi, yönlendirmeli ücretsiz pratik ve doğrudan ücretli varyant
 kaynak sipariş kimliğine göre kota tutar. Kullanıcı maliyet/net ve ayrı kabul
 ekranını istemedi; arayüz yalnız altını ve yapılacak eylemi gösterir.
 Backend ücret G=ceil(doğru tarif maliyeti+5); ikinci para veya XP yoktur.
+23 Kasım sonraki kullanıcı onayıyla PR #56 da `3da3437` içinde entegredir:
+stok bekleyen bakımdan sınırlı raf kazancı→gerçek paket→aynı müşteri/adıma dönüş.
+Yeni #57 tekrarlı ekonomi araştırması ayrı incelemededir; üretim fiyatı değiştirmez.
 
 Bölümler gerçek sipariş/içerik hedefleriyle açılır. Altın, reklam, IAP ve XP
 hedefin yerine geçmez. Zorunlu sipariş yalnız şansa bırakılmaz. Düşük bakiye
