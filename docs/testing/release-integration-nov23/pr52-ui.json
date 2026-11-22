@@ -1,0 +1,18 @@
+[
+  {
+    "test": "test_customer_offers_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "completion": [
+      "Customer offers UI: 84 checks, 0 failures, 2 cases"
+    ]
+  },
+  {
+    "test": "test_notebook_practice_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "completion": [
+      "Notebook practice UI: 74 checks, 0 failures, 2 cases"
+    ]
+  }
+]

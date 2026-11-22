@@ -1,3 +1,11 @@
+# Entegrasyon kayıtları
+
+Güncel #51/#52/#53 birleşimi ve gerçek release regresyonu:
+[23 Kasım raporu](nov23-integration-report.md).
+Aşağıdaki20 Kasım raporu189fc01 kaynağının tarihsel kanıtıdır.
+
+---
+
 # v0.2.0 release entegrasyonu — 20 Kasım 2026
 
 Kullanıcı kalan ilk-release düzeltmelerini ve branch birleşimlerini açıkça onayladı.
