@@ -3,6 +3,10 @@ extends Control
 const NotebookPractice = preload("res://scripts/notebook_practice.gd")
 var notebook_practice: RefCounted
 var practice_demo_return := false
+var paid_demo_return := false
+var paid_lesson: RefCounted
+var paid_sheet_open := false
+var paid_was_running := false
 
 const WorkFlowUi = preload("res://scripts/work_flow_ui.gd")
 const GameState = preload("res://scripts/game_state.gd")
@@ -880,6 +884,8 @@ func _on_life_lost() -> void:
 
 func _on_runtime_tick() -> void:
 	game.refresh_time()
+	if paid_sheet_open and modal_overlay.visible and paid_was_running != game.paid_care_running():
+		_open_paid_care()
 	if recovery_sheet_open and modal_overlay.visible and recovery_was_available != game.recovery_available():
 		_open_recovery_job()
 	var now := int(Time.get_unix_time_from_system())
@@ -1617,6 +1623,11 @@ func _render_wash() -> void:
 			_primary(tr("Makineye dön"), _perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
 		return
 	_render_machine_area(jobs, now)
+	if game.paid_care_running(now) and (game.paid_care_job().get("status") == "accepted" or (ProgressionRules.feature_unlocked("side_care",game.completed_orders) and not game.cleaned_variants.is_empty())):
+		var paid := _button(tr("Bakım işi"),CARD)
+		paid.name = "PaidCareEntry"
+		paid.pressed.connect(_open_paid_care)
+		content.add_child(paid)
 	_wash_timer(jobs, now)
 	if game.wash_index < wash_order.size() and available > 0:
 		var next_group: String = wash_order[game.wash_index]
@@ -2121,11 +2132,18 @@ func _start_notebook_practice(key: String) -> void:
 	_render_notebook_practice()
 
 func _render_notebook_practice() -> void:
-	if notebook_practice == null: return
-	_open_modal(tr("Ücretsiz pratik"))
+	_render_care_lesson(notebook_practice,false)
+
+func _render_care_lesson(lesson: RefCounted, paid: bool) -> void:
+	if lesson == null: return
+	_open_modal((tr("Bakım işi")+" · %d " % game.paid_care_job().gross+tr("altın")) if paid else tr("Ücretsiz pratik"))
+	if paid: modal_stack.get_child(0).name = "PaidCareReward"
+	if paid:
+		paid_sheet_open = true
+		paid_was_running = game.paid_care_running()
 	modal_stack.add_theme_constant_override("separation", 8)
 	var generation := modal_generation
-	var session := notebook_practice
+	var session := lesson
 	var stain: Dictionary = session.recipe
 	var heading := HBoxContainer.new()
 	heading.add_theme_constant_override("separation",8)
@@ -2164,13 +2182,22 @@ func _render_notebook_practice() -> void:
 	teaching.add_theme_constant_override("separation",8)
 	body.add_child(teaching)
 	if session.completed():
-		var done := _wrapping_label(tr("Pratik tamamlandı!"),20,GREEN)
+		var done := _wrapping_label(tr("İş tamamlandı!") if paid else tr("Pratik tamamlandı!"),20,GREEN)
 		done.name = "PracticeCompleted"
 		teaching.add_child(done)
-		var again := _button(tr("Tekrar dene"),APPLY_GREEN,Color.WHITE)
+		if paid:
+			teaching.add_child(_small_label("+%d %s" % [game.paid_care_job().gross,tr("altın")],20,GREEN,true))
+		var again := _button(tr("Yeni iş") if paid else tr("Tekrar dene"),APPLY_GREEN,Color.WHITE)
+		if paid: again.disabled = not game.paid_care_running() or game.paid_care_count(game.order_job_id)+game.side_tasks_completed >= game.side_care_limit()
+		if paid and again.disabled:
+			teaching.add_child(_wrapping_label(tr("Bu siparişin bakım hakkı doldu."),13,MUTED))
 		again.name = "PracticeAgain"
 		again.pressed.connect(func() -> void:
-			if _practice_live(session,generation): _start_notebook_practice(StainCatalog.variant_key(stain.id,stain.variant)))
+			if not _practice_live(session,generation,paid): return
+			if paid:
+				game.next_paid_care(str(session.get_meta("job_id")))
+				_open_paid_care()
+			else: _start_notebook_practice(StainCatalog.variant_key(stain.id,stain.variant)))
 		teaching.add_child(again)
 	else:
 		var move: Dictionary = session.current()
@@ -2190,7 +2217,7 @@ func _render_notebook_practice() -> void:
 		var action_name: String = tr("Yumuşat") if move.id == "soften" else tr(CareHints.ACTION_NAMES.get(move.id,""))
 		var apply := _button(tr("Uygula") if move.kind == "product" else action_name,APPLY_GREEN,Color.WHITE)
 		apply.name = "PracticeApply"
-		apply.pressed.connect(_practice_apply.bind(session,generation,session.cursor,weakref(apply),weakref(surface)))
+		apply.pressed.connect(_practice_apply.bind(session,generation,session.cursor,weakref(apply),weakref(surface),paid))
 		teaching.add_child(apply)
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation",8)
@@ -2198,42 +2225,127 @@ func _render_notebook_practice() -> void:
 		var watch := _button(tr("Göster"),CARD)
 		watch.name = "PracticeWatch"
 		watch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if paid: watch.add_theme_font_size_override("font_size",13)
 		watch.pressed.connect(func() -> void:
-			if not _practice_live(session,generation): return
-			practice_demo_return = true
+			if not _practice_live(session,generation,paid): return
+			practice_demo_return = not paid
+			paid_demo_return = paid
 			_open_demo(stain,false))
 		footer.add_child(watch)
+		if paid:
+			var cancel := _button(tr("İptal"),CARD)
+			cancel.add_theme_font_size_override("font_size",13)
+			cancel.name = "PaidCareCancel"
+			cancel.pressed.connect(_confirm_paid_cancel.bind(str(session.get_meta("job_id")),generation))
+			footer.add_child(cancel)
 	var close := _button(tr("Kapat"),CARD)
 	close.name = "PracticeClose"
 	close.accessibility_name = tr("Deftere dön")
+	if paid: close.add_theme_font_size_override("font_size",13)
 	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close.pressed.connect(func() -> void:
-		if not _practice_live(session,generation): return
-		notebook_practice = null
+		if not _practice_live(session,generation,paid): return
+		if paid: paid_lesson = null
+		else: notebook_practice = null
 		modal_overlay.hide())
 	footer.add_child(close)
 	modal_stack.add_child(footer)
 
-func _practice_live(session: RefCounted, generation: int) -> bool:
-	return not app_input_suspended and modal_overlay.visible and not demo_overlay.visible and generation == modal_generation and notebook_practice == session
+func _practice_live(session: RefCounted, generation: int, paid: bool = false) -> bool:
+	if app_input_suspended or not modal_overlay.visible or demo_overlay.visible or generation != modal_generation: return false
+	return paid_lesson == session and game.paid_care_job().get("id") == str(session.get_meta("job_id","")) if paid else notebook_practice == session
 
-func _practice_apply(session: RefCounted, generation: int, cursor: int, source: WeakRef, surface_ref: WeakRef) -> void:
-	if not _practice_live(session,generation) or session.cursor != cursor: return
+func _practice_apply(session: RefCounted, generation: int, cursor: int, source: WeakRef, surface_ref: WeakRef, paid: bool = false) -> void:
+	if not _practice_live(session,generation,paid) or session.cursor != cursor: return
 	var button = source.get_ref()
 	var surface = surface_ref.get_ref()
 	if not is_instance_valid(button) or button.disabled or not is_instance_valid(surface): return
 	button.disabled = true
 	if settings.reduced_motion:
-		_finish_practice_step(session,generation,cursor)
+		_finish_practice_step(session,generation,cursor,paid)
 		return
 	var animation: Tween = surface.create_tween()
 	animation.tween_method(surface.seek,cursor*StainDemo.STEP_SECONDS,(cursor+1)*StainDemo.STEP_SECONDS-0.01,0.65)
-	animation.tween_callback(_finish_practice_step.bind(session,generation,cursor))
+	animation.tween_callback(_finish_practice_step.bind(session,generation,cursor,paid))
 
-func _finish_practice_step(session: RefCounted, generation: int, cursor: int) -> void:
-	if not _practice_live(session,generation) or session.cursor != cursor: return
-	var move: Dictionary = session.current()
-	if session.attempt(move.kind,move.id,cursor): _render_notebook_practice()
+func _finish_practice_step(session: RefCounted, generation: int, cursor: int, paid: bool = false) -> void:
+	if not _practice_live(session,generation,paid) or session.cursor != cursor: return
+	if paid:
+		game.advance_paid_care(str(session.get_meta("job_id")),cursor)
+		_open_paid_care()
+	else:
+		var move: Dictionary = session.current()
+		if session.attempt(move.kind,move.id,cursor): _render_notebook_practice()
+
+func _open_paid_care() -> void:
+	game.begin_paid_care()
+	var job: Dictionary = game.paid_care_job()
+	paid_lesson = null
+	if job.get("status") == "offered" and job.get("order_id") != game.order_job_id: job = {}
+	if job.get("status") in ["accepted","completed"]:
+		var lesson = NotebookPractice.begin(job.recipe,[job.recipe])
+		lesson.cursor = job.cursor
+		lesson.set_meta("job_id",job.id)
+		if job.status == "completed" or (game.paid_care_running() and (lesson.current().kind != "product" or game.paid_care_materials().gold == 0)):
+			paid_lesson = lesson
+			_render_care_lesson(lesson,true)
+			return
+	_open_modal(tr("Bakım işi"))
+	paid_sheet_open = true
+	paid_was_running = game.paid_care_running()
+	if job.is_empty():
+		modal_stack.add_child(_wrapping_label(tr("Şimdilik yeni bakım işi yok."),16,INK))
+	else:
+		var recipe: Dictionary = StainCatalog.variant(job.recipe.get_slice(":",0),job.recipe.get_slice(":",1))
+		modal_stack.add_child(_wrapping_label(str(job.customer)+" · "+tr(recipe.name)+" · "+tr(recipe.variant_label),17,INK))
+		if job.status == "offered":
+			modal_stack.add_child(_small_label(tr("Ödeme: %d altın") % job.gross,20,GREEN,true))
+			var reason := tr("Önce açık küçük işi bitir.")
+			if not game.paid_care_running(): reason = tr("Bakım için bir makine başlat.")
+			elif game.paid_care_materials().gold > 0: reason = tr("Malzeme eksik. Dolaptan tamamla.")
+			elif game.paid_care_count(game.order_job_id)+game.side_tasks_completed >= game.side_care_limit(): reason = tr("Bu siparişin bakım hakkı doldu.")
+			modal_stack.add_child(_wrapping_label(reason,16,INK))
+		elif job.status == "accepted":
+			modal_stack.add_child(_wrapping_label(tr("İşin saklandı. Sonraki yıkamada devam edebilirsin.") if not game.paid_care_running() else tr("Malzeme eksik. Dolaptan tamamla."),16,INK))
+			var abandon := _button(tr("İşi bırak"),CARD)
+			abandon.name = "PaidCareCancel"
+			abandon.pressed.connect(_confirm_paid_cancel.bind(str(job.id),modal_generation))
+			modal_stack.add_child(abandon)
+		else:
+			modal_stack.add_child(_wrapping_label(tr("Teklif kapandı."),16,INK))
+			var next := _button(tr("Yeni iş"),APPLY_GREEN,Color.WHITE)
+			next.name = "PaidCareNext"
+			next.pressed.connect(_paid_care_decision.bind(str(job.id),"next",modal_generation))
+			modal_stack.add_child(next)
+	var close := _button(tr("Kapat"),CARD)
+	close.name = "PaidCareClose"
+	close.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(close)
+
+func _paid_care_decision(id: String, action: String, generation: int) -> void:
+	if app_input_suspended or not modal_overlay.visible or generation != modal_generation: return
+	match action:
+		"accept": game.accept_paid_care(id)
+		"decline": game.decline_paid_care(id)
+		"next": game.next_paid_care(id)
+	_open_paid_care()
+
+func _confirm_paid_cancel(id: String, source_generation: int) -> void:
+	if source_generation != modal_generation or not modal_overlay.visible: return
+	if app_input_suspended or game.paid_care_job().get("id") != id or game.paid_care_job().get("status") != "accepted": return
+	_open_modal(tr("İşi bırak"))
+	modal_stack.add_child(_wrapping_label(tr("Bırakırsan harcanan dozlar geri gelmez."),16,INK))
+	var confirm := _button(tr("İşi bırak"),Color("#c96461"),Color.WHITE)
+	confirm.name = "PaidCareConfirmCancel"
+	var generation := modal_generation
+	confirm.pressed.connect(func() -> void:
+		if app_input_suspended or generation != modal_generation or not modal_overlay.visible: return
+		game.cancel_paid_care(id)
+		_open_paid_care())
+	modal_stack.add_child(confirm)
+	var back := _button(tr("Geri"),CARD)
+	back.pressed.connect(_open_paid_care)
+	modal_stack.add_child(back)
 
 # Product details are read-only until the player explicitly buys a gold package.
 func _live_purchase_source(source: WeakRef) -> bool:
@@ -3297,6 +3409,7 @@ func _open_modal(caption: String, reserve_scrollbar := false) -> void:
 	# appears. Reserving its width avoids repeated container-size oscillation.
 	modal_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE if reserve_scrollbar else ScrollContainer.SCROLL_MODE_AUTO
 	recovery_sheet_open = false
+	paid_sheet_open = false
 	_clear(modal_stack)
 	modal_stack.add_theme_constant_override("separation", 14)
 	help_overlay.hide()
@@ -3427,6 +3540,10 @@ func _open_demo(stain: Dictionary, first_time: bool) -> void:
 func _close_demo() -> void:
 	demo_view.stop()
 	demo_overlay.hide()
+	if paid_demo_return:
+		paid_demo_return = false
+		_open_paid_care()
+		return
 	if practice_demo_return:
 		practice_demo_return = false
 		_render_notebook_practice()
@@ -3558,6 +3675,9 @@ func _on_app_backgrounded() -> void:
 	if app_input_suspended: return
 	app_input_suspended = true
 	notebook_practice = null
+	paid_lesson = null
+	paid_sheet_open = false
+	paid_demo_return = false
 	practice_demo_return = false
 	background_was_visible = visible
 	action_generation += 1
@@ -4027,7 +4147,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 			var generation := modal_generation
 			var start := _button(tr("Yeni teklif") if completed or declined else tr("İşi al"), APPLY_GREEN, Color.WHITE)
 			start.name = "RecoveryNext" if completed or declined else "RecoveryStart"
-			start.disabled = game.save_blocked
+			start.disabled = game.save_blocked or game.paid_care_job().get("status") == "accepted"
 			start.pressed.connect(_customer_offer_action.bind(str(offer.id),"next" if completed or declined else "accept",generation))
 			var decision_row := HBoxContainer.new()
 			decision_row.add_theme_constant_override("separation",8)

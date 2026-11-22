@@ -1,0 +1,29 @@
+[
+  {
+    "test": "test_notebook_practice_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Notebook practice UI: 197 checks, 0 failures, 7 cases"
+    ]
+  },
+  {
+    "test": "test_practice_layout_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Practice layout UI: 48 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_recovery_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Wash-only sock UI: 70 checks, 0 failures"
+    ]
+  }
+]

@@ -4,6 +4,21 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Yeni iş": "New job",
+	"Bakım için bir makine başlat.": "Start a washer to begin care.",
+	"Bu siparişin bakım hakkı doldu.": "No care jobs left for this order.",
+	"Önce açık küçük işi bitir.": "Finish the current small job first.",
+	"İptal": "Cancel",
+	"Bakım işi": "Care job",
+	"İş tamamlandı!": "Job complete!",
+	"altın": "gold",
+	"İşi bırak": "Abandon job",
+	"Şimdilik yeni bakım işi yok.": "No new care jobs right now.",
+	"Ödeme: %d altın": "Payment: %d gold",
+	"Bırakırsan harcanan dozlar geri gelmez.": "Used supplies are not refunded if you abandon the job.",
+	"İşin saklandı. Sonraki yıkamada devam edebilirsin.": "Your job is saved. Continue during the next wash.",
+	"Malzeme eksik. Dolaptan tamamla.": "Missing supplies. Restock in the closet.",
+	"Teklif kapandı.": "Offer closed.",
 	"Yumuşat": "Soften",
 	"Uygula": "Apply",
 	"Ücretsiz pratik": "Free practice",
