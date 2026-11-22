@@ -3959,18 +3959,30 @@ func _recovery_entry() -> Button:
 
 func _open_recovery_job(mismatch: bool = false) -> void:
 	if app_input_suspended: return
+	game.ensure_customer_offer()
 	_open_modal(tr("KÜÇÜK İŞ · ÇORAP EŞLE"))
 	recovery_sheet_open = true
 	recovery_was_available = game.recovery_available()
-	modal_stack.add_theme_constant_override("separation", 10)
+	modal_stack.add_theme_constant_override("separation", 6 if get_viewport_rect().size.y < 450 else 10)
 	var task: Dictionary = game.recovery_job()
+	var offer: Dictionary = game.customer_offer()
 	var active: bool = task.get("status") == "active"
-	var completed: bool = task.get("status") == "completed"
-	var reward := _wrapping_label(tr("+%d altın") % _small_reward_amount("socks"), 28, GREEN)
+	var completed: bool = offer.get("status") == "completed"
+	var declined: bool = offer.get("status") == "declined"
+	var amount: int = int(offer.get("reward", _small_reward_amount("socks")))
+	if not offer.is_empty():
+		var customer := _wrapping_label(str(offer.customer),14,INK)
+		customer.name = "CustomerOfferName"
+		modal_stack.add_child(customer)
+	var reward := _wrapping_label(tr("+%d altın") % amount, 28, GREEN)
+	reward.name = "CustomerOfferReward"
 	reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_stack.add_child(reward)
 	if not recovery_was_available:
-		modal_stack.add_child(_wrapping_label(tr("Makine bitti. Çorap işin sonraki yıkama için saklandı."), 15, INK))
+		var stopped := tr("Makine bitti. Çorap işin sonraki yıkama için saklandı.") if active else tr("Teklif sonraki yıkama için saklandı.")
+		if completed: stopped = tr("İş tamamlandı. Altının eklendi.")
+		elif declined: stopped = tr("Teklif reddedildi.")
+		modal_stack.add_child(_wrapping_label(stopped, 15, INK))
 	elif active:
 		var target := CenterContainer.new()
 		var sock := RecoverySock.new(game.recovery_sock_id())
@@ -4009,22 +4021,39 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		if mismatch:
 			modal_stack.add_child(_wrapping_label(tr("Desenleri karşılaştır, yeniden dene."), 13, RED))
 	else:
-		modal_stack.add_child(_wrapping_label(tr("İş tamamlandı. Altının eklendi.") if completed else tr("3 çifti eşle. Malzeme ve can gerekmez."), 15, INK))
-		var start := _button(tr("Yeni küçük iş") if completed else tr("Başla"), APPLY_GREEN, Color.WHITE)
-		start.name = "RecoveryStart"
-		start.disabled = game.save_blocked
-		var generation := modal_generation
-		start.pressed.connect(func() -> void:
-			if not _modal_action_live(generation): return
-			game.start_recovery_job()
-			_open_recovery_job())
-		modal_stack.add_child(start)
+		var text := tr("İş tamamlandı. Altının eklendi.") if completed else (tr("Teklif reddedildi.") if declined else tr("3 çifti eşle. Malzeme ve can gerekmez."))
+		modal_stack.add_child(_wrapping_label(text, 15, INK))
+		if not offer.is_empty():
+			var generation := modal_generation
+			var start := _button(tr("Yeni teklif") if completed or declined else tr("İşi al"), APPLY_GREEN, Color.WHITE)
+			start.name = "RecoveryNext" if completed or declined else "RecoveryStart"
+			start.disabled = game.save_blocked
+			start.pressed.connect(_customer_offer_action.bind(str(offer.id),"next" if completed or declined else "accept",generation))
+			var decision_row := HBoxContainer.new()
+			decision_row.add_theme_constant_override("separation",8)
+			modal_stack.add_child(decision_row)
+			start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			decision_row.add_child(start)
+			if offer.get("status") == "offered":
+				var reject := _button(tr("Reddet"),CARD)
+				reject.name = "CustomerOfferDecline"
+				reject.pressed.connect(_customer_offer_action.bind(str(offer.id),"decline",generation))
+				reject.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				decision_row.add_child(reject)
 	var back := _button(tr("İşe dön"), CARD)
 	back.name = "RecoveryBack"
 	back.pressed.connect(func() -> void:
 		recovery_sheet_open = false
 		modal_overlay.hide())
 	modal_stack.add_child(back)
+
+func _customer_offer_action(offer_id: String, action: String, generation: int) -> void:
+	if not _modal_action_live(generation): return
+	match action:
+		"accept": game.accept_customer_offer(offer_id)
+		"decline": game.decline_customer_offer(offer_id)
+		"next": game.next_customer_offer(offer_id)
+	_open_recovery_job()
 
 func _modal_action_live(generation: int) -> bool:
 	return not app_input_suspended and modal_overlay.visible and generation == modal_generation

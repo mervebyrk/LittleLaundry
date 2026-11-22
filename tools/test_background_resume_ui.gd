@@ -116,6 +116,11 @@ func action_button(kind: String) -> Button:
 		return next if next != null else named("DeliveryContinue")
 	return named("WorkPrimary")
 func raw_action(button: Button) -> void:
+	if button == null or button.disabled:
+		var diagnostic := {"phase":main.game.phase,"step":main.game.stain_step,"selected":main.game.selected_product,"modal":main.modal_overlay.visible,"help":main.help_overlay.visible,"demo":main.demo_overlay.visible,"suspended":main.app_input_suspended}
+		var file := FileAccess.open(output+"/unusable-action.json",FileAccess.WRITE)
+		file.store_string(JSON.stringify(diagnostic,"  "))
+		file.close()
 	require(button != null and not button.disabled,"Fresh microstep has a usable actual action")
 	var p := button.get_global_rect().get_center()
 	pointer(p,false)
@@ -202,6 +207,7 @@ func modal_checkpoint(kind: String) -> void:
 	await cycle(kind+"-paid")
 	if kind == "socks":
 		await tap(entry)
+		await tap("RecoveryNext")
 		await tap(start)
 		await tap(target+main.game.recovery_sock_id())
 		var correct: String = main.game.recovery_sock_id()

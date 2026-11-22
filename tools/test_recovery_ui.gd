@@ -71,6 +71,7 @@ func _run() -> void:
 		require(main.game.recovery_job().id == id and main.game.recovery_job().step == 1, "Same task resumes on waiting screen")
 		for step in range(1,3): await tap("RecoveryChoice_" + main.game.recovery_sock_id())
 		require(main.game.coins == 17, "Final match awards five gold exactly once")
+		await tap("RecoveryNext")
 		await tap("RecoveryStart")
 		await tap("RecoveryChoice_" + main.game.recovery_sock_id())
 		var pending: Dictionary = main.game.recovery_job()
