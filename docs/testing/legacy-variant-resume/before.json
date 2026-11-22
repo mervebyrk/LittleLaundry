@@ -1,0 +1,7 @@
+{
+  "test": "before",
+  "exit": 1,
+  "completion": [
+    "Legacy variant resume: 722 checks, 16 failures"
+  ]
+}

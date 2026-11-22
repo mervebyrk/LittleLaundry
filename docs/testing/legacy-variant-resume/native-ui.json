@@ -1,0 +1,20 @@
+[
+  {
+    "test": "test_legacy_variant_resume_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Legacy variant UI: 124 checks, 0 failures, 6 cases"
+    ]
+  },
+  {
+    "test": "test_release_legacy_side_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Release legacy side UI: 80 checks, 0 failures"
+    ]
+  }
+]
