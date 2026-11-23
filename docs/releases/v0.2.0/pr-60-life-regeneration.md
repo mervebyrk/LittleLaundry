@@ -51,3 +51,12 @@ fiziksel telefon veya yeni insan kabulü değildir. Testte ilk deadline2 saniyey
 `/tmp/little-laundry-life-pattern-review/progress.json`. Eski inceleme/oyuncu
 kaydı korunur. F8 yalnız QA'da sonraki canın sınırını geçirir. Normal oyun30
 dakika kullanır. Kullanıcı görünüm testinden sonra ayrıca birleşim onayı beklenir.
+
+## Son görsel düzeltme — kalpteki sayı hizası
+
+Kullanıcı sayıyı kaymış gördü. `fe8986b` Label'ı4px yukarı taşıyan ek ofseti
+kaldırır.0/1/5 rakamları normal ve%35 büyük fontta,320×568/844×390 gerçek
+Godot renderinde12 gösterge görüntüsüyle incelendi. Kanıt:
+`docs/testing/life-pattern-review/alignment/`. Ekonomi/oynanış değişmedi;
+önceki2448/0 testi f8f642d kaynağı olarak korunur, tekrar koşulmuş sayılmaz.
+Yeni kullanıcı görünüm kabulü ve release birleşimi hâlâ beklenir.
