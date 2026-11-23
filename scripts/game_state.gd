@@ -89,6 +89,7 @@ var dev_infinite_lives := false
 var dev_infinite_stock := false
 var wash_queue = WashQueue.new()
 var side_task_stain_index := -1
+var side_task_variant_id := ""
 var side_task_step := STAIN_PRODUCT_ONE
 var side_task_action_count := 0
 var side_tasks_completed := 0
@@ -794,6 +795,7 @@ func start_side_care(now: int = -1) -> bool:
 		feedback = tr("Hızlı iş için bir makine çalışıyor olmalı ve elin boş olmalı.")
 		changed.emit()
 		return false
+	side_task_variant_id = ""
 	side_task_stain_index = _pick_side_stain()
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
@@ -820,7 +822,8 @@ func current_side_stain() -> Dictionary:
 	if side_task_stain_index < 0 or side_task_stain_index >= STAIN_ATLAS.size():
 		return {}
 	var stain_id: String = STAIN_ATLAS[side_task_stain_index].id
-	return StainCatalog.variant(stain_id, StainCatalog.default_variant(stain_id))
+	var variant_id := side_task_variant_id if StainCatalog.has_variant(stain_id,side_task_variant_id) else StainCatalog.default_variant(stain_id)
+	return StainCatalog.variant(stain_id,variant_id)
 
 func side_product_options() -> Array[String]:
 	var stain := current_side_stain()
@@ -889,6 +892,7 @@ func perform_side_action(action_id: String, now: int = -1) -> bool:
 	side_tasks_completed += 1
 	_record_clean(stain.id, stain.variant)
 	side_task_stain_index = -1
+	side_task_variant_id = ""
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
 	feedback = tr("Hızlı iş bitti: +%d altın!") % EconomyRules.SIDE_CARE_REWARD
@@ -901,6 +905,7 @@ func cancel_side_care() -> bool:
 	if side_task_stain_index < 0:
 		return false
 	side_task_stain_index = -1
+	side_task_variant_id = ""
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
 	feedback = tr("Hızlı işi bıraktın. Harcanan dozlar geri gelmez.")
@@ -1339,6 +1344,7 @@ func reset(now: int = -1) -> bool:
 	wash_index = 0
 	selected_wash_group = ""
 	side_task_stain_index = -1
+	side_task_variant_id = ""
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
 	side_tasks_completed = 0

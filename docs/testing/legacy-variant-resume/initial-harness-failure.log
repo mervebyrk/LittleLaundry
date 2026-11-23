@@ -1,0 +1,13 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+ERROR: Valid historical recipe snapshot loads
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:19)
+SCRIPT ERROR: Invalid access to property or key 'variant' on a base object of type 'Dictionary'.
+   at: _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:21)
+   GDScript backtrace (most recent call first):
+       [0] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:21)
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1028)

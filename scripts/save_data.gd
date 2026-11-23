@@ -238,12 +238,16 @@ static func apply_dictionary(game, data: Dictionary) -> bool:
 	if saved_queue is Dictionary:
 		game.wash_queue.apply_dictionary(saved_queue)
 	game.side_task_stain_index = -1
+	game.side_task_variant_id = ""
 	var side_key: String = data.get("side_task_recipe_id", "")
 	if not side_key.is_empty():
 		for index in range(game.STAIN_ATLAS.size()):
 			if game.STAIN_ATLAS[index].id == side_key.get_slice(":", 0):
 				game.side_task_stain_index = index
+				game.side_task_variant_id = side_key.get_slice(":",1)
 	game.side_task_step = clampi(int(data.get("side_task_step", game.STAIN_PRODUCT_ONE)), game.STAIN_PRODUCT_ONE, game.STAIN_ACTION_TWO)
+	if not game.current_side_stain().is_empty() and game.current_side_stain().product_one.is_empty() and game.side_task_step < game.STAIN_PRODUCT_TWO:
+		game.side_task_step = game.STAIN_PRODUCT_TWO
 	game.side_task_action_count = maxi(0, int(data.get("side_task_action_count", 0)))
 	game.side_tasks_completed = clampi(int(data.get("side_tasks_completed", 0)), 0, game.side_care_limit())
 	var saved_sorted: Variant = data.get("sorted", {})
@@ -606,7 +610,7 @@ static func _valid_nested(data: Dictionary) -> bool:
 	var side: String = data.get("side_task_recipe_id", "")
 	if not side.is_empty():
 		if not StainCatalog.has_variant(side.get_slice(":", 0), side.get_slice(":", 1)): return false
-		if side.get_slice(":", 1) != StainCatalog.default_variant(side.get_slice(":", 0)): return false
+		if side.get_slice_count(":") != 2: return false
 	if int(data.version) == SAVE_VERSION:
 		if not _valid_job_id(data.order_job_id) or data.order_garments.is_empty() or data.order_stains.is_empty(): return false
 		for value in data.delivered_order_ids:
