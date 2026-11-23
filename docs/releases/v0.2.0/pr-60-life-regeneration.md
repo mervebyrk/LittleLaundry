@@ -60,3 +60,5 @@ Godot renderinde12 gösterge görüntüsüyle incelendi. Kanıt:
 `docs/testing/life-pattern-review/alignment/`. Ekonomi/oynanış değişmedi;
 önceki2448/0 testi f8f642d kaynağı olarak korunur, tekrar koşulmuş sayılmaz.
 Yeni kullanıcı görünüm kabulü ve release birleşimi hâlâ beklenir.
+
+Son kullanıcı incelemesinde sayı2px daha aşağı istendi; üst/alt ofsetler+2px oldu.12 render ile tekrar kontrol edildi. Kanıt `docs/testing/life-pattern-review/alignment-down2/`.

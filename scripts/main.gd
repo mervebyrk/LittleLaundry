@@ -553,6 +553,8 @@ func _build_life_badge(parent: Control) -> void:
 	hearts_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	heart.add_child(hearts_label)
 	hearts_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hearts_label.offset_top = 2
+	hearts_label.offset_bottom = 2
 	var info := VBoxContainer.new()
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
