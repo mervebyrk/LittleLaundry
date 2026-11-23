@@ -2,7 +2,7 @@ extends SceneTree
 func _initialize() -> void:
 	_launch.call_deferred()
 func _launch() -> void:
-	var folder := "/tmp/little-laundry-life-review"
+	var folder := "/tmp/little-laundry-life-pattern-review" if "--pattern-review" in OS.get_cmdline_user_args() else "/tmp/little-laundry-life-review"
 	DirAccess.make_dir_recursive_absolute(folder)
 	var path := folder+"/progress.json"
 	var first := not FileAccess.file_exists(path)

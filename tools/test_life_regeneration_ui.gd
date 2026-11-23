@@ -16,7 +16,7 @@ func _run() -> void:
 			main._queue_render()
 			await wait_ui()
 			require(named("DeliveryLifeWait") != null and not named("DeliveryLifeWait").text.contains(":"),"Result uses short waiting state, no long footer countdown")
-			require(named("LifeCountdown") != null and named("LifeCountdown").text.contains("+1"),"Countdown belongs to life badge")
+			require(named("LifeCountdown") != null and named("LifeCountdown").text.begins_with("Yeni can: " if language == "tr" else "Next life: "),"Life badge explicitly names the next life countdown")
 			await capture("%d-%s-result-wait" % [extent.x,language])
 			await tap("ChapterUnlockContinue")
 			require(main.active_view == "home" and named("HomeStart").disabled,"Zero lives show waiting home instead of receipt CTA")
@@ -32,9 +32,19 @@ func _run() -> void:
 			await create_scene(language)
 			require(Save.load_from_disk(main.game,path),"Waiting state loads into new scene")
 			# Clock-boundary fixture only; no life is granted by the test.
-			main.game.next_life_at = int(Time.get_unix_time_from_system())+2
 			main._queue_render()
+			await wait_ui()
+			var wallet_before_sheet: int = main.game.coins
+			await press(main.hearts_pill)
+			require(named("LifeDetailsTimer") != null and named("LifeDetailsHearts").get_child_count() == 5,"Heart button explains next life with five visual slots")
+			var title: Label = main.modal_stack.get_child(0)
+			require(title.text.begins_with("Canlar" if language == "tr" else "Lives"),"Life sheet title uses the selected language")
+			await capture("%d-%s-life-details-zero" % [extent.x,language])
+			main.game.next_life_at = int(Time.get_unix_time_from_system())+2
 			await wait_ui(3.2)
+			require(main.game.hearts == 1 and named("LifeSlot_0").color == main.RED and named("LifeSlot_1").color != main.RED,"Open sheet updates to one filled heart at live regeneration")
+			require(main.game.coins == wallet_before_sheet,"Life information never spends or grants gold")
+			await tap("LifeDetailsClose")
 			require(main.game.hearts == 1 and not named("HomeStart").disabled,"First actual runtime tick enables play with only one life")
 			require(main.game.coins == paid and main.game.order_job_id == old_job,"Recharging cannot repay or replace basket")
 			require(main.game.seconds_until_next_life() > 1790 and main.game.seconds_until_next_life() <= 1800,"Next life has its own thirty-minute interval")
@@ -66,7 +76,12 @@ func _run() -> void:
 			main.game.refresh_time()
 			main._queue_render()
 			await wait_ui()
-			require(named("LifeCountdown") == null and main.game.next_life_at == 0,"Full lives hide timer")
+			require(named("LifeCountdown") != null and named("LifeCountdown").text == ("Dolu" if language == "tr" else "Full") and main.game.next_life_at == 0,"Full lives show explicit Full status without countdown")
+			await press(main.hearts_pill)
+			require(named("LifeDetailsTimer") == null and named("LifeDetailsHearts").get_child_count() == 5,"Full life sheet shows all five hearts without a timer")
+			await capture("%d-%s-life-details-full" % [extent.x,language])
+			await tap("LifeDetailsClose")
+			await capture("%d-%s-home-full" % [extent.x,language])
 			main.queue_free()
 			await process_frame
 	print("Life regeneration UI: %d checks, %d failures, %d cases" % [checks,failures,cases])

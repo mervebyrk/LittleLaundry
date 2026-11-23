@@ -4,7 +4,13 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
-	"Sonraki can: %s": "Next life: %s",
+	"Canlar": "Lives",
+	"Dolu": "Full",
+	"Canların dolu": "Lives full",
+	"Sonraki can": "Next life",
+	"Oynamaya hazırsın.": "Ready to play.",
+	"Her 30 dakikada 1 can yenilenir.": "One life recharges every 30 minutes.",
+	"Yeni can: %s": "Next life: %s",
 	"Canın yenileniyor": "Life recharging",
 	"Bir can geldiğinde devam edebilirsin.": "Continue when one life is ready.",
 	"Sıradaki sepet hazır.": "Your next basket is ready.",

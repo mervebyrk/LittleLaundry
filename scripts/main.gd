@@ -132,6 +132,9 @@ var feedback_panel: PanelContainer
 var feedback_icon_holder: CenterContainer
 var feedback_label: Label
 var coins_label: Label
+var life_sheet_open := false
+var life_sheet_count := -1
+var life_detail_timer: Label
 var life_countdown: Label
 var hearts_label: Label
 var hearts_pill: Control
@@ -528,12 +531,28 @@ func _primary(label: String, action: Callable) -> Button:
 	return button
 
 func _stat_pill(parent: Control, icon_kind: String, icon_color: Color) -> Label:
-	var pill := PanelContainer.new()
-	pill.add_theme_stylebox_override("panel", _panel_style(PAPER, 23, TILE_EDGE, 2, 10, 6))
+	var clickable := icon_kind == "heart"
+	var pill = Button.new() if clickable else PanelContainer.new()
+	if clickable:
+		for state in ["normal","hover","pressed"]:
+			pill.add_theme_stylebox_override(state,_panel_style(PAPER,23,TILE_EDGE,2,10,6))
+		pill.add_theme_stylebox_override("focus",_panel_style(Color.TRANSPARENT,23,GOLD,2,0,0))
+		pill.pressed.connect(_open_life_details)
+	else: pill.add_theme_stylebox_override("panel", _panel_style(PAPER, 23, TILE_EDGE, 2, 10, 6))
 	parent.add_child(pill)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	pill.add_child(row)
+	if clickable:
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 10
+		row.offset_right = -10
+		row.offset_top = 6
+		row.offset_bottom = -6
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.minimum_size_changed.connect(func() -> void:
+			pill.custom_minimum_size = row.get_combined_minimum_size()+Vector2(20,12)
+			pill.custom_minimum_size.y = maxf(Design.TOUCH_MIN,pill.custom_minimum_size.y))
 	row.add_child(UiIcon.new(icon_kind, icon_color, 17))
 	var label := Label.new()
 	label.add_theme_font_override("font", bold_font)
@@ -893,15 +912,57 @@ func _on_life_lost() -> void:
 func _update_life_header() -> void:
 	hearts_label.text = "%d/%d" % [game.hearts,EconomyRules.MAX_LIVES]
 	hearts_label.accessibility_name = tr("Can: %d/%d") % [game.hearts,EconomyRules.MAX_LIVES]
-	life_countdown.visible = game.hearts < EconomyRules.MAX_LIVES
-	if life_countdown.visible:
+	life_countdown.visible = true
+	if game.hearts < EconomyRules.MAX_LIVES:
 		var duration := _format_duration(game.seconds_until_next_life())
-		life_countdown.text = "+1 · "+duration
-		life_countdown.accessibility_name = tr("Sonraki can: %s") % duration
+		life_countdown.text = tr("Yeni can: %s") % duration
+		life_countdown.accessibility_name = life_countdown.text
+	else:
+		life_countdown.text = tr("Dolu")
+		life_countdown.accessibility_name = tr("Canların dolu")
+	hearts_pill.accessibility_name = hearts_label.accessibility_name+" · "+life_countdown.accessibility_name
+
+func _open_life_details() -> void:
+	if app_input_suspended: return
+	_open_modal(tr("Canlar")+" · %d/%d" % [game.hearts,EconomyRules.MAX_LIVES])
+	life_sheet_open = true
+	life_sheet_count = game.hearts
+	life_detail_timer = null
+	var hearts := HBoxContainer.new()
+	hearts.name = "LifeDetailsHearts"
+	hearts.alignment = BoxContainer.ALIGNMENT_CENTER
+	hearts.add_theme_constant_override("separation",12)
+	for index in range(EconomyRules.MAX_LIVES):
+		var icon := UiIcon.new("heart",RED if index < game.hearts else Color("#d2c8c4"),28)
+		icon.name = "LifeSlot_%d" % index
+		hearts.add_child(icon)
+	modal_stack.add_child(hearts)
+	var status := _wrapping_label(tr("Canların dolu") if game.hearts == EconomyRules.MAX_LIVES else (tr("Oynamaya hazırsın.") if game.hearts > 0 else tr("Bir can geldiğinde devam edebilirsin.")),18,INK)
+	status.name = "LifeDetailsStatus"
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(status)
+	if game.hearts < EconomyRules.MAX_LIVES:
+		var caption := _small_label(tr("Sonraki can"),13,MUTED,false)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		modal_stack.add_child(caption)
+		life_detail_timer = _small_label(_format_duration(game.seconds_until_next_life()),30,GREEN,true)
+		life_detail_timer.name = "LifeDetailsTimer"
+		life_detail_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		modal_stack.add_child(life_detail_timer)
+	modal_stack.add_child(_wrapping_label(tr("Her 30 dakikada 1 can yenilenir."),13,MUTED))
+	var close := _button(tr("Tamam"),APPLY_GREEN,Color.WHITE)
+	close.name = "LifeDetailsClose"
+	close.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(close)
 
 func _on_runtime_tick() -> void:
 	game.refresh_time()
 	_update_life_header()
+	if life_sheet_open and modal_overlay.visible:
+		if life_sheet_count != game.hearts: _open_life_details()
+		elif is_instance_valid(life_detail_timer):
+			life_detail_timer.text = _format_duration(game.seconds_until_next_life())
+			life_detail_timer.accessibility_name = tr("Yeni can: %s") % life_detail_timer.text
 	if paid_sheet_open and modal_overlay.visible and paid_was_running != game.paid_care_running():
 		_open_paid_care()
 	if recovery_sheet_open and modal_overlay.visible and recovery_was_available != game.recovery_available():
@@ -3496,6 +3557,7 @@ func _build_modal_overlay() -> void:
 	modal_overlay.hide()
 
 func _open_modal(caption: String, reserve_scrollbar := false) -> void:
+	life_sheet_open = false
 	modal_generation += 1
 	# Long wrapping receipts must keep the same text width when the scrollbar
 	# appears. Reserving its width avoids repeated container-size oscillation.
