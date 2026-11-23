@@ -50,3 +50,10 @@ net altın/dakika, hata yapan/yavaş oyuncu örneklemi, gerçek telefon, dört y
 reklam/IAP/kira/kapasite duyarlılığı veya nihai fiyat optimizasyonu değildir.
 #15/#7 ve geniş #8 bunlar için açık kalır. Bu paket üretim fiyatı değiştirmez.
 PR onaylanmadan release'e birleştirilmez. Main/tag/yayın yoktur.
+
+## Sonraki kullanıcı onayı ve gerçek birleşim
+
+Kullanıcı diğer açık işleri de release’e birleştirmeyi açıkça istedi. PR #58
+771d540 ile release/v0.2.0’a alındı. Önceki açık/inceleme/birleşmedi ifadeleri
+geliştirme geçmişidir. Güncel ortak test ve scope: [birleşim raporu](remaining-integration-report.md).
+Main/tag/yayın yoktur; geniş üst issue kapsamları otomatik kapatılmaz.

@@ -58,3 +58,10 @@ birleşimi yalnız release belgesini ekledi, üretim/test kodunu değiştirmedi.
 Geniş #8 hâlâ diğer üç tür/ortak rastgele talep, serbest yanlış ürünlü bakım ve
 çoklu ana sipariş rezervi için açık kalır. Bu PR kullanıcı testi sonrası ayrı
 kararla release'e alınabilir; otomatik merge yoktur.
+
+## Sonraki kullanıcı onayı ve gerçek birleşim
+
+Kullanıcı diğer açık işleri de release’e birleştirmeyi açıkça istedi. PR #55
+be1a0d5 ile release/v0.2.0’a alındı. Önceki açık/inceleme/birleşmedi ifadeleri
+geliştirme geçmişidir. Güncel ortak test ve scope: [birleşim raporu](remaining-integration-report.md).
+Main/tag/yayın yoktur; geniş üst issue kapsamları otomatik kapatılmaz.

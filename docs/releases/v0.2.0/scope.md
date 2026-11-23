@@ -16,7 +16,9 @@ ekranını istemedi; arayüz yalnız altını ve yapılacak eylemi gösterir.
 Backend ücret G=ceil(doğru tarif maliyeti+5); ikinci para veya XP yoktur.
 23 Kasım sonraki kullanıcı onayıyla PR #56 da `3da3437` içinde entegredir:
 stok bekleyen bakımdan sınırlı raf kazancı→gerçek paket→aynı müşteri/adıma dönüş.
-Yeni #57 tekrarlı ekonomi araştırması ayrı incelemededir; üretim fiyatı değiştirmez.
+Diğer açık işler için sonraki kullanıcı onayıyla PR #55 eski varyant devamı ve
+PR #58 / #57 tekrarlı ekonomi araştırması da entegredir (771d540). Araştırma
+üretim fiyatı değiştirmez; eski kabul edilmiş bakım12-altın sözleşmesini korur.
 
 23 Kasım kullanıcı onayıyla PR #61 `b00b913` içinde entegredir. Canlar30 dakikada
 birer birer yenilenir; kapasite5, yeni boş döngünün tam dolumu150 dakikadır.
@@ -32,8 +34,7 @@ Sonraki sürümde kalan işler:
 
 - #7: gönüllülerle gerçek süre/erişilebilirlik/tekrar isteği araştırması.
 - #8/#14: paketleme/düğme/ütü ve dört tür ortak rastgele müşteri teklifi.
-- #8: eski varsayılan-dışı leke kaydının tam desteği, serbest yanlış ürünlü bakım;
-  yeni düzeltmeler ayrı PR’da kullanıcı testi sonrası değerlendirilir.
+- #8: serbest yanlış ürünlü bakım; eski varsayılan-dışı kayıt devamı #55 ile entegredir.
 - #9: çoklu ana sipariş ve gerçek istasyon/kapasite kuyruğu.
 - #10: isteğe bağlı müşteri hedefleri ve ileri ustalık/bonus akışı.
 - #11: su sıcaklığı, kase/karışım ve kısmi temizlik.
