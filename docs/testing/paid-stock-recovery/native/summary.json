@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_paid_stock_recovery_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Paid stock recovery UI: 264 checks, 0 failures, 3 cases"
+    ]
+  }
+]

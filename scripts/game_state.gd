@@ -1609,13 +1609,18 @@ func _life_note(lost: bool) -> String:
 	return " " + tr("1 can gitti.") if lost else ""
 
 func _refresh_lives(now: int) -> bool:
+	var did_change := false
+	if hearts <= 0 and phase == PHASE_DELIVERY and save_extensions.get("life_wait_delivery_v1","") != order_job_id:
+		save_extensions["life_wait_delivery_v1"] = order_job_id
+		did_change = true
 	if hearts >= EconomyRules.MAX_LIVES:
 		next_life_at = 0
 		return false
-	if next_life_at <= 0:
+	if next_life_at <= 0 or next_life_at > now + EconomyRules.LIFE_REGEN_SECONDS:
+		# Old/test/clock-shifted future deadlines must not make one life take
+		# longer than one interval. Valid deadlines and overdue catch-up survive.
 		next_life_at = now + EconomyRules.LIFE_REGEN_SECONDS
 		return true
-	var did_change := false
 	while hearts < EconomyRules.MAX_LIVES and now >= next_life_at:
 		hearts += 1
 		did_change = true
@@ -1859,15 +1864,42 @@ func supply_sort_job() -> Dictionary:
 	var balance := RewardRules.saved_balance_version(raw.get("balance_version",1))
 	if balance < 0 or raw.get("reward") != RewardRules.flat_reward("supply_sort",balance): return {}
 	if raw.get("status") != ("completed" if step == 3 else "active"): return {}
-	return {"version": 1, "id": str(raw.id), "step": step, "reward": int(raw.reward), "status": str(raw.status),"balance_version":balance}
+	var result := {"version": 1, "id": str(raw.id), "step": step, "reward": int(raw.reward), "status": str(raw.status),"balance_version":balance}
+	if raw.has("recovery_for_paid"):
+		if not PaidCare.uuid(raw.recovery_for_paid): return {}
+		result["recovery_for_paid"] = str(raw.recovery_for_paid)
+	return result
+
+# One whole-pack budget for the current main reservation plus unfinished paid care.
+# This is an actual shortage budget, never the analytical dose/net value.
+func paid_care_recovery_quote() -> Dictionary:
+	var job := paid_care_job()
+	if job.is_empty() or job.status not in ["offered","accepted"]: return {}
+	if job.status == "offered" and job.order_id != order_job_id: return {}
+	if int(paid_care_materials().get("gold",0)) <= 0: return {}
+	var demand := order_material_demand()
+	var remaining := PaidCare.remaining(job)
+	for id in remaining: demand[id] = int(demand.get(id,0))+int(remaining[id])
+	var quote := material_quote_for_demand(demand,stock)
+	quote["paid_job_id"] = job.id
+	return quote
 
 func supply_sort_available(now: int = -1) -> bool:
-	if save_blocked or phase not in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]: return false
-	var current_time := _resolve_time(now)
+	if save_blocked: return false
+	var active := supply_sort_job()
+	# A recovery already earned in this context may finish after the customer
+	# is cancelled, stock arrives or the washer ends; it cannot start a repeat.
+	if active.get("status") == "active" and active.has("recovery_for_paid"): return true
+	var paid_quote := paid_care_recovery_quote()
+	if not paid_quote.is_empty():
+		for item in paid_quote.items:
+			if int(item.missing) > 0 and not product_unlocked(item.product_id): return false
+		if active.get("status") == "active" or int(paid_quote.gold) > coins: return true
+	# Preserve the original main-only recovery policy outside paid shortages.
+	if phase not in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]: return false
 	for job in wash_queue.jobs:
-		if str(job.status) == "running" and int(job.finishes_at) > current_time: return false
-	# A pending task can finish even if another source adds gold.
-	if supply_sort_job().get("status") == "active": return true
+		if str(job.status) == "running" and int(job.finishes_at) > _resolve_time(now): return false
+	if active.get("status") == "active": return true
 	var quote := order_material_quote()
 	if int(quote.gold) <= coins: return false
 	for item in quote.items:
@@ -1879,6 +1911,8 @@ func start_supply_sort(now: int = -1) -> bool:
 	save_extensions["supply_sort_job_v1"] = {"version": 1,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
 		"status": "active", "reward": RewardRules.flat_reward("supply_sort"), "balance_version":RewardRules.CURRENT_BALANCE_VERSION}
+	var paid_quote := paid_care_recovery_quote()
+	if not paid_quote.is_empty(): save_extensions.supply_sort_job_v1["recovery_for_paid"] = str(paid_quote.paid_job_id)
 	changed.emit()
 	save_requested.emit()
 	return true

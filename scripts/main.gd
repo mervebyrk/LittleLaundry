@@ -132,6 +132,12 @@ var feedback_panel: PanelContainer
 var feedback_icon_holder: CenterContainer
 var feedback_label: Label
 var coins_label: Label
+var life_sheet_open := false
+var life_sheet_count := -1
+var life_detail_timer: Label
+var life_progress: ProgressBar
+var life_clock: Control
+var life_countdown: Label
 var hearts_label: Label
 var hearts_pill: Control
 var title_label: Label
@@ -329,8 +335,7 @@ func _build_shell() -> void:
 	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(header_spacer)
 	root_layout.add_child(title_label)
-	hearts_label = _stat_pill(top_bar, "heart", RED)
-	hearts_pill = hearts_label.get_parent().get_parent()
+	_build_life_badge(top_bar)
 	coins_label = _stat_pill(top_bar, "coin", GOLD)
 	settings_button = _button("", PAPER)
 	settings_button.custom_minimum_size = Vector2.ONE * Design.TOUCH_MIN
@@ -518,6 +523,65 @@ func _primary(label: String, action: Callable) -> Button:
 	task_actions.add_child(button)
 	return button
 
+func _build_life_badge(parent: Control) -> void:
+	var button := _button("",PAPER)
+	hearts_pill = button
+	button.name = "LifeStatus"
+	for state in ["normal","hover","pressed"]:
+		button.add_theme_stylebox_override(state,_panel_style(PAPER,18,TILE_EDGE,1,8,5))
+	button.add_theme_stylebox_override("focus",_panel_style(Color.TRANSPARENT,18,GOLD,2,0,0))
+	button.pressed.connect(_open_life_details)
+	parent.add_child(button)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",8)
+	button.add_child(row)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 8
+	row.offset_right = -8
+	row.offset_top = 5
+	row.offset_bottom = -5
+	var heart := Control.new()
+	heart.custom_minimum_size = Vector2(36,36)
+	heart.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(heart)
+	var icon := UiIcon.new("heart",RED,36)
+	heart.add_child(icon)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hearts_label = _small_label("",18,Color.WHITE,true)
+	hearts_label.name = "LifeCount"
+	hearts_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hearts_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	heart.add_child(hearts_label)
+	hearts_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hearts_label.offset_top = 4
+	hearts_label.offset_bottom = 4
+	var info := VBoxContainer.new()
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.add_theme_constant_override("separation",3)
+	row.add_child(info)
+	var timing := HBoxContainer.new()
+	timing.add_theme_constant_override("separation",4)
+	info.add_child(timing)
+	life_clock = UiIcon.new("timer",MUTED,14)
+	life_clock.name = "LifeClock"
+	timing.add_child(life_clock)
+	life_countdown = _small_label("",14,INK,true)
+	life_countdown.name = "LifeCountdown"
+	timing.add_child(life_countdown)
+	life_progress = ProgressBar.new()
+	life_progress.name = "LifeRefillProgress"
+	life_progress.custom_minimum_size.y = 3
+	life_progress.show_percentage = false
+	life_progress.max_value = EconomyRules.LIFE_REGEN_SECONDS
+	life_progress.add_theme_stylebox_override("background",_panel_style(Color("#e9dfd8"),2,Color.TRANSPARENT,0,0,0))
+	life_progress.add_theme_stylebox_override("fill",_panel_style(GREEN,2,Color.TRANSPARENT,0,0,0))
+	info.add_child(life_progress)
+	row.minimum_size_changed.connect(func() -> void:
+		button.custom_minimum_size = row.get_combined_minimum_size()+Vector2(16,10)
+		button.custom_minimum_size.y = maxf(50,button.custom_minimum_size.y))
+	_ignore_mouse(row)
+
 func _stat_pill(parent: Control, icon_kind: String, icon_color: Color) -> Label:
 	var pill := PanelContainer.new()
 	pill.add_theme_stylebox_override("panel", _panel_style(PAPER, 23, TILE_EDGE, 2, 10, 6))
@@ -623,8 +687,7 @@ func _render() -> void:
 		task_dock.custom_minimum_size.y = 0
 	coins_label.text = str(game.coins)
 	coins_label.accessibility_name = tr("%d altın") % game.coins
-	hearts_label.accessibility_name = tr("Can: %d/%d") % [game.hearts, EconomyRules.MAX_LIVES]
-	hearts_label.text = "%d/%d" % [game.hearts, EconomyRules.MAX_LIVES]
+	_update_life_header()
 	# Match the reference hierarchy on portrait home screens: life/status at the
 	# left, currency and settings at the right, with breathing room in between.
 	var top_bar := hearts_pill.get_parent()
@@ -858,7 +921,7 @@ func _on_feedback_event(success: bool, intensity: String) -> void:
 func _on_life_lost() -> void:
 	if not is_instance_valid(hearts_pill) or not hearts_pill.is_inside_tree():
 		return
-	hearts_label.text = "%d/%d" % [game.hearts, EconomyRules.MAX_LIVES]
+	hearts_label.text = str(game.hearts)
 	hearts_pill.pivot_offset = hearts_pill.size * 0.5
 	hearts_pill.modulate = Color(1.0, 0.62, 0.56)
 	var shake := create_tween()
@@ -882,8 +945,63 @@ func _on_life_lost() -> void:
 	drop.tween_property(minus, "modulate:a", 0.0, 0.9).set_delay(0.3)
 	drop.chain().tween_callback(minus.queue_free)
 
+func _update_life_header() -> void:
+	hearts_label.text = str(game.hearts)
+	hearts_label.accessibility_name = tr("Can: %d/%d") % [game.hearts,EconomyRules.MAX_LIVES]
+	life_countdown.visible = true
+	life_clock.visible = game.hearts < EconomyRules.MAX_LIVES
+	life_progress.visible = life_clock.visible
+	if game.hearts < EconomyRules.MAX_LIVES:
+		var duration := _format_duration(game.seconds_until_next_life())
+		life_countdown.text = duration
+		life_countdown.accessibility_name = tr("Can yenilenmesi: %s") % duration
+		life_progress.value = EconomyRules.LIFE_REGEN_SECONDS-game.seconds_until_next_life()
+	else:
+		life_countdown.text = tr("Dolu")
+		life_countdown.accessibility_name = tr("Canların dolu")
+	hearts_pill.accessibility_name = hearts_label.accessibility_name+" · "+life_countdown.accessibility_name
+
+func _open_life_details() -> void:
+	if app_input_suspended: return
+	_open_modal(tr("Canlar")+" · %d/%d" % [game.hearts,EconomyRules.MAX_LIVES])
+	life_sheet_open = true
+	life_sheet_count = game.hearts
+	life_detail_timer = null
+	var hearts := HBoxContainer.new()
+	hearts.name = "LifeDetailsHearts"
+	hearts.alignment = BoxContainer.ALIGNMENT_CENTER
+	hearts.add_theme_constant_override("separation",12)
+	for index in range(EconomyRules.MAX_LIVES):
+		var icon := UiIcon.new("heart",RED if index < game.hearts else Color("#d2c8c4"),28)
+		icon.name = "LifeSlot_%d" % index
+		hearts.add_child(icon)
+	modal_stack.add_child(hearts)
+	var status := _wrapping_label(tr("Canların dolu") if game.hearts == EconomyRules.MAX_LIVES else (tr("Oynamaya hazırsın.") if game.hearts > 0 else tr("Bir can geldiğinde devam edebilirsin.")),18,INK)
+	status.name = "LifeDetailsStatus"
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(status)
+	if game.hearts < EconomyRules.MAX_LIVES:
+		var caption := _small_label(tr("Yenilenme"),13,MUTED,false)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		modal_stack.add_child(caption)
+		life_detail_timer = _small_label(_format_duration(game.seconds_until_next_life()),30,GREEN,true)
+		life_detail_timer.name = "LifeDetailsTimer"
+		life_detail_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		modal_stack.add_child(life_detail_timer)
+	modal_stack.add_child(_wrapping_label(tr("Her 30 dakikada 1 can yenilenir."),13,MUTED))
+	var close := _button(tr("Tamam"),APPLY_GREEN,Color.WHITE)
+	close.name = "LifeDetailsClose"
+	close.pressed.connect(func() -> void: modal_overlay.hide())
+	modal_stack.add_child(close)
+
 func _on_runtime_tick() -> void:
 	game.refresh_time()
+	_update_life_header()
+	if life_sheet_open and modal_overlay.visible:
+		if life_sheet_count != game.hearts: _open_life_details()
+		elif is_instance_valid(life_detail_timer):
+			life_detail_timer.text = _format_duration(game.seconds_until_next_life())
+			life_detail_timer.accessibility_name = tr("Can yenilenmesi: %s") % life_detail_timer.text
 	if paid_sheet_open and modal_overlay.visible and paid_was_running != game.paid_care_running():
 		_open_paid_care()
 	if recovery_sheet_open and modal_overlay.visible and recovery_was_available != game.recovery_available():
@@ -943,7 +1061,8 @@ func _render_home() -> void:
 	task_dock.custom_minimum_size.y = 0
 	task_dock.add_theme_stylebox_override("panel", _panel_style(PAPER, 22, TILE_EDGE, 1, 16, 14))
 	task_actions.add_theme_constant_override("separation", 8)
-	var heading := _wrapping_label(tr("İlk sepetin hazır") if first else _home_headline(), 17, TITLE_BG)
+	var waiting: bool = game.phase == GameState.PHASE_DELIVERY and game.hearts <= 0
+	var heading := _wrapping_label(tr("Canın yenileniyor") if waiting else (tr("İlk sepetin hazır") if first else _home_headline()), 17, TITLE_BG)
 	heading.name = "HomeResumeHeading"
 	heading.add_theme_font_override("font", bold_font)
 	var summary_parent: Node = content if layout.wide else task_actions
@@ -951,11 +1070,15 @@ func _render_home() -> void:
 	var note := _home_order_status() if game.phase == GameState.PHASE_DELIVERY else RewardQuoteUi.summary(self)
 	if game.phase == GameState.PHASE_WASH:
 		note = _home_timing_text()
+	if game.phase == GameState.PHASE_DELIVERY:
+		note = tr("Bir can geldiğinde devam edebilirsin.") if waiting else tr("Sıradaki sepet hazır.")
 	var status := _wrapping_label(note, 12, MUTED)
 	status.name = "HomeResumeStatus"
 	summary_parent.add_child(status)
-	var start_label := tr("Oynamaya başla") if first else (tr("Fişi aç") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et"))
-	var start := _primary(start_label, _set_active_view.bind("game"))
+	var start_label := tr("Can bekleniyor") if waiting else (tr("Oynamaya başla") if first else (tr("Kaldığın yerden devam et") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et")))
+	var start := _primary(start_label, _resume_from_home.bind(game.order_job_id,action_generation))
+	start.disabled = waiting or game.save_blocked
+	start.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	start.name = "HomeStart"
 	var shortcuts := HBoxContainer.new()
 	shortcuts.name = "HomeShortcuts"
@@ -1002,6 +1125,20 @@ func _render_home() -> void:
 		materials.tooltip_text = tr("Bu sepetin doz planını gör")
 		materials.pressed.connect(_open_home_materials_plan)
 		shortcuts.add_child(materials)
+
+func _resume_from_home(job_id: String, generation: int) -> void:
+	if app_input_suspended or game.save_blocked or active_view != "home" or view_transitioning or care_motion.busy or modal_overlay.visible or help_overlay.visible or demo_overlay.visible: return
+	if game.order_job_id != job_id or action_generation != generation: return
+	game.refresh_time()
+	if game.phase == GameState.PHASE_DELIVERY and game.hearts <= 0: return
+	action_generation += 1
+	# A new chapter announcement still gets its own result screen once.
+	# A previously acknowledged receipt must not be the home resume destination.
+	if game.phase == GameState.PHASE_DELIVERY and game.pending_chapter_notice().is_empty() and game.save_extensions.get("life_wait_delivery_v1","") == job_id:
+		if not game.reset(): return
+		game.save_extensions.erase("life_wait_delivery_v1")
+		game.save_requested.emit()
+	_set_active_view("game")
 
 func _open_home_materials_plan(show_upcoming: bool = false) -> void:
 	if game.save_blocked: return
@@ -1934,6 +2071,7 @@ func _continue_delivery(expected_job_id: String, context: Dictionary = {}) -> vo
 	if game.hearts > 0:
 		game.reset()
 	else:
+		game.refresh_time()
 		_set_active_view("home")
 
 func _receipt_row(left: String, right: String, right_color: Color) -> HBoxContainer:
@@ -2298,15 +2436,16 @@ func _open_paid_care() -> void:
 	else:
 		var recipe: Dictionary = StainCatalog.variant(job.recipe.get_slice(":",0),job.recipe.get_slice(":",1))
 		modal_stack.add_child(_wrapping_label(str(job.customer)+" · "+tr(recipe.name)+" · "+tr(recipe.variant_label),17,INK))
-		if job.status == "offered":
+		if job.status in ["offered","accepted"]:
 			modal_stack.add_child(_small_label(tr("Ödeme: %d altın") % job.gross,20,GREEN,true))
+		if job.status == "offered":
 			var reason := tr("Önce açık küçük işi bitir.")
 			if not game.paid_care_running(): reason = tr("Bakım için bir makine başlat.")
-			elif game.paid_care_materials().gold > 0: reason = tr("Malzeme eksik. Dolaptan tamamla.")
+			elif game.paid_care_materials().gold > 0: reason = tr("Malzeme eksik.")
 			elif game.paid_care_count(game.order_job_id)+game.side_tasks_completed >= game.side_care_limit(): reason = tr("Bu siparişin bakım hakkı doldu.")
 			modal_stack.add_child(_wrapping_label(reason,16,INK))
 		elif job.status == "accepted":
-			modal_stack.add_child(_wrapping_label(tr("İşin saklandı. Sonraki yıkamada devam edebilirsin.") if not game.paid_care_running() else tr("Malzeme eksik. Dolaptan tamamla."),16,INK))
+			modal_stack.add_child(_wrapping_label(tr("İşin saklandı. Sonraki yıkamada devam edebilirsin.") if not game.paid_care_running() else tr("Malzeme eksik."),16,INK))
 			var abandon := _button(tr("İşi bırak"),CARD)
 			abandon.name = "PaidCareCancel"
 			abandon.pressed.connect(_confirm_paid_cancel.bind(str(job.id),modal_generation))
@@ -2317,10 +2456,63 @@ func _open_paid_care() -> void:
 			next.name = "PaidCareNext"
 			next.pressed.connect(_paid_care_decision.bind(str(job.id),"next",modal_generation))
 			modal_stack.add_child(next)
+	_render_paid_care_restock(job)
 	var close := _button(tr("Kapat"),CARD)
 	close.name = "PaidCareClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
+
+func _render_paid_care_restock(job: Dictionary) -> void:
+	if job.is_empty(): return
+	var quote: Dictionary = game.paid_care_recovery_quote()
+	if quote.is_empty(): return
+	modal_stack.add_theme_constant_override("separation",8)
+	for item in quote.items:
+		if int(item.missing) <= 0: continue
+		var id: String = item.product_id
+		var product: Dictionary = GameState.PRODUCTS[id]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation",8)
+		row.add_child(_recipe_icon({"kind":"product","id":id},28))
+		var label := _wrapping_label(tr(product.name)+" · "+tr("%d doz") % product.doses,13,INK)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var buy := _button(tr("Al · %d altın") % product.price,HONEY_LIGHT)
+		buy.name = "PaidCareBuy_"+id
+		buy.disabled = game.save_blocked or game.coins < product.price or not game.product_unlocked(id) or game.stock[id]+product.doses > game.shelf_capacity(id)
+		buy.pressed.connect(_buy_paid_care_material.bind(id,str(job.id),game.order_job_id,weakref(buy),modal_generation))
+		row.add_child(buy)
+		modal_stack.add_child(row)
+	if game.supply_sort_available():
+		var earn := _button(tr("Altın kazan"),APPLY_GREEN,Color.WHITE)
+		earn.name = "PaidCareEarn"
+		earn.pressed.connect(_recover_paid_care.bind(str(job.id),modal_generation))
+		modal_stack.add_child(earn)
+
+func _buy_paid_care_material(product_id: String, paid_id: String, main_id: String, source: WeakRef, generation: int) -> void:
+	if not _modal_action_live(generation) or not _live_purchase_source(source): return
+	if game.order_job_id != main_id or game.paid_care_job().get("id") != paid_id: return
+	var quote: Dictionary = game.paid_care_recovery_quote()
+	var needed := false
+	for item in quote.get("items",[]):
+		if item.product_id == product_id and int(item.missing) > 0: needed = true
+	if not needed: return
+	source.get_ref().disabled = true
+	game.buy_product(product_id,main_id)
+	_open_paid_care()
+
+func _recover_paid_care(paid_id: String, generation: int) -> void:
+	if not _modal_action_live(generation) or game.paid_care_job().get("id") != paid_id: return
+	if not game.supply_sort_available(): return
+	if game.supply_sort_job().get("status") != "active": game.start_supply_sort()
+	_open_supply_sort(false,paid_id)
+
+func _return_from_supply_sort(paid_id: String, generation: int) -> void:
+	if not _modal_action_live(generation): return
+	var job: Dictionary = game.paid_care_job()
+	if not paid_id.is_empty() and job.get("id") == paid_id and job.get("status") in ["offered","accepted"]:
+		_open_paid_care()
+	else: _open_home_materials_plan()
 
 func _paid_care_decision(id: String, action: String, generation: int) -> void:
 	if app_input_suspended or not modal_overlay.visible or generation != modal_generation: return
@@ -3404,6 +3596,7 @@ func _build_modal_overlay() -> void:
 	modal_overlay.hide()
 
 func _open_modal(caption: String, reserve_scrollbar := false) -> void:
+	life_sheet_open = false
 	modal_generation += 1
 	# Long wrapping receipts must keep the same text width when the scrollbar
 	# appears. Reserving its width avoids repeated container-size oscillation.
@@ -4189,8 +4382,9 @@ func _supply_sort_entry() -> Button:
 	entry.pressed.connect(_open_supply_sort)
 	return entry
 
-func _open_supply_sort(mismatch: bool = false) -> void:
+func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> void:
 	if app_input_suspended: return
+	if game.paid_care_job().get("id") != return_paid_id or game.paid_care_job().get("status") not in ["offered","accepted"]: return_paid_id = ""
 	_open_modal(tr("RAF DÜZENLE"))
 	var job: Dictionary = game.supply_sort_job()
 	var active: bool = job.get("status") == "active"
@@ -4221,7 +4415,7 @@ func _open_supply_sort(mismatch: bool = false) -> void:
 			body.add_child(_small_label(tr(label),11,INK,true))
 			choice.add_child(body)
 			_ignore_mouse(body)
-			choice.pressed.connect(_shelve_supply.bind(str(job.id), int(job.step), kind, modal_generation))
+			choice.pressed.connect(_shelve_supply.bind(str(job.id), int(job.step), kind, modal_generation,return_paid_id))
 			shelves.add_child(choice)
 		modal_stack.add_child(shelves)
 		if mismatch: modal_stack.add_child(_wrapping_label(tr("Şekle bak, yeniden dene."),13,RED))
@@ -4234,17 +4428,17 @@ func _open_supply_sort(mismatch: bool = false) -> void:
 			start.pressed.connect(func() -> void:
 				if not _modal_action_live(generation): return
 				game.start_supply_sort()
-				_open_supply_sort())
+				_open_supply_sort(false,return_paid_id))
 			modal_stack.add_child(start)
-	var back := _button(tr("Malzemelere dön"), CARD)
+	var back := _button(tr("Bakım işine dön") if not return_paid_id.is_empty() else tr("Malzemelere dön"), CARD)
 	back.name = "SupplySortBack"
-	back.pressed.connect(_open_home_materials_plan)
+	back.pressed.connect(_return_from_supply_sort.bind(return_paid_id,modal_generation))
 	modal_stack.add_child(back)
 
-func _shelve_supply(job_id: String, step: int, shelf: String, generation: int) -> void:
+func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, return_paid_id: String = "") -> void:
 	if not _modal_action_live(generation): return
 	var accepted: bool = game.shelve_supply_item(job_id, step, shelf)
-	_open_supply_sort(not accepted)
+	_open_supply_sort(not accepted,return_paid_id)
 
 func _open_order_economy(expected_job_id: String = "") -> void:
 	if active_view != "game" or game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return

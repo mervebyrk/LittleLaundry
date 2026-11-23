@@ -1,0 +1,218 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Visible pointer target: HomeMaterials
+PASS: Zero-stock plan needs fifty gold
+PASS: Socks are not offered without a washer
+PASS: Visible pointer target: SupplySortEntry
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Wrong shelf leaves state and gold unchanged
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Correct pointer places one item
+PASS: Rendered viewport: tr-active
+PASS: Screenshot saved: tr-active
+PASS: Save pending sorting job to disk
+PASS: Reload pending sorting job from disk
+PASS: Visible pointer target: HomeMaterials
+PASS: Visible pointer target: SupplySortEntry
+PASS: Reload resumes the same job and item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Recovery ends when full package budget is affordable
+PASS: Visible pointer target: SupplySortBack
+PASS: Visible pointer target: MaterialPlanBuy_glycerin
+PASS: Visible pointer target: MaterialPlanBuy_liquid_soap
+PASS: Earned gold purchases both full packages
+PASS: Recovery preserves main basket, goals and lives
+PASS: Stocked basket no longer offers recovery
+PASS: Rendered viewport: tr-supplied
+PASS: Screenshot saved: tr-supplied
+PASS: Visible pointer target: MaterialPlanPlay
+PASS: UI button: Şimdi sen dene
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: UI button: Uygula · 1 doz
+PASS: Actual care consumes earned supply and resumes stalled order
+PASS: Visible pointer target: HomeMaterials
+PASS: Zero-stock plan needs fifty gold
+PASS: Socks are not offered without a washer
+PASS: Visible pointer target: SupplySortEntry
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Wrong shelf leaves state and gold unchanged
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Correct pointer places one item
+PASS: Rendered viewport: en-active
+PASS: Screenshot saved: en-active
+PASS: Save pending sorting job to disk
+PASS: Reload pending sorting job from disk
+PASS: Visible pointer target: HomeMaterials
+PASS: Visible pointer target: SupplySortEntry
+PASS: Reload resumes the same job and item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Visible pointer target: SupplySortStart
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Pointer sorts exactly one item
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Pointer sorts exactly one item
+PASS: Three pieces pay five gold once
+PASS: Recovery ends when full package budget is affordable
+PASS: Visible pointer target: SupplySortBack
+PASS: Visible pointer target: MaterialPlanBuy_glycerin
+PASS: Visible pointer target: MaterialPlanBuy_liquid_soap
+PASS: Earned gold purchases both full packages
+PASS: Recovery preserves main basket, goals and lives
+PASS: Stocked basket no longer offers recovery
+PASS: Rendered viewport: en-supplied
+PASS: Screenshot saved: en-supplied
+PASS: Visible pointer target: MaterialPlanPlay
+PASS: UI button: Your turn
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: UI button: Apply · 1 dose
+PASS: Actual care consumes earned supply and resumes stalled order
+Supply sort pointer UI: 214 checks, 0 failures

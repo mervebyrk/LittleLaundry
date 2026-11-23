@@ -9,6 +9,8 @@ import subprocess
 
 TESTS = {
     "test_legacy_variant_resume.gd": r"Legacy variant resume: \d+ checks, 0 failures",
+    "test_life_regeneration.gd": r"Life regeneration: \d+ checks, 0 failures",
+    "test_paid_stock_recovery.gd": r"Paid stock recovery: \d+ checks, 0 failures",
     "test_paid_care.gd": r"Paid care: \d+ checks, 0 failures",
     "test_notebook_practice.gd": r"Notebook practice: \d+ checks, 0 failures",
     "test_customer_offers.gd": r"Customer offers: \d+ checks, 0 failures",

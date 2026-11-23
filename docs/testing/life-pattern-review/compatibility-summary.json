@@ -1,0 +1,20 @@
+[
+  {
+    "test": "test_home_layout_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Home layout UI: 352 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_mobile_header_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Mobile header UI: 1928 checks, 0 failures, 56 views"
+    ]
+  }
+]

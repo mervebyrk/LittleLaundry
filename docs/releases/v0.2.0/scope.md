@@ -14,6 +14,14 @@ müşteri teklifi, yönlendirmeli ücretsiz pratik ve doğrudan ücretli varyant
 kaynak sipariş kimliğine göre kota tutar. Kullanıcı maliyet/net ve ayrı kabul
 ekranını istemedi; arayüz yalnız altını ve yapılacak eylemi gösterir.
 Backend ücret G=ceil(doğru tarif maliyeti+5); ikinci para veya XP yoktur.
+23 Kasım sonraki kullanıcı onayıyla PR #56 da `3da3437` içinde entegredir:
+stok bekleyen bakımdan sınırlı raf kazancı→gerçek paket→aynı müşteri/adıma dönüş.
+Yeni #57 tekrarlı ekonomi araştırması ayrı incelemededir; üretim fiyatı değiştirmez.
+
+23 Kasım kullanıcı onayıyla PR #61 `b00b913` içinde entegredir. Canlar30 dakikada
+birer birer yenilenir; kapasite5, yeni boş döngünün tam dolumu150 dakikadır.
+Ana göstergede kalp sayısı/saat/dolum çizgisi, tam dolumda Dolu vardır.0 canla
+bekleme sonrasında ilk canla devam edilebilir; görülen eski fiş yeniden açılmaz.
 
 Bölümler gerçek sipariş/içerik hedefleriyle açılır. Altın, reklam, IAP ve XP
 hedefin yerine geçmez. Zorunlu sipariş yalnız şansa bırakılmaz. Düşük bakiye
