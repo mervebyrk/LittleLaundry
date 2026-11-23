@@ -1,0 +1,356 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: 320x568-tr-home
+PASS: Screenshot saved: 320x568-tr-home
+PASS: Visible pointer target: HomeMaterials
+PASS: Materials opens actual plan
+PASS: Visible pointer target: MaterialPlanClose
+PASS: Visible pointer target: HomeChapterCTA
+PASS: Chapter shortcut opens chapter map
+PASS: Back returns to home
+PASS: Legacy mode remains accessible in Settings
+PASS: Visible pointer target: LegacyPlayMode
+PASS: Legacy switch preserves current basket
+PASS: Visible pointer target: HomeStart
+PASS: Continue resumes same order without spending
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: 320x568-en-home
+PASS: Screenshot saved: 320x568-en-home
+PASS: Visible pointer target: HomeMaterials
+PASS: Materials opens actual plan
+PASS: Visible pointer target: MaterialPlanClose
+PASS: Visible pointer target: HomeChapterCTA
+PASS: Chapter shortcut opens chapter map
+PASS: Back returns to home
+PASS: Legacy mode remains accessible in Settings
+PASS: Visible pointer target: LegacyPlayMode
+PASS: Legacy switch preserves current basket
+PASS: Visible pointer target: HomeStart
+PASS: Continue resumes same order without spending
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: 390x740-tr-home
+PASS: Screenshot saved: 390x740-tr-home
+PASS: Visible pointer target: HomeMaterials
+PASS: Materials opens actual plan
+PASS: Visible pointer target: MaterialPlanClose
+PASS: Visible pointer target: HomeChapterCTA
+PASS: Chapter shortcut opens chapter map
+PASS: Back returns to home
+PASS: Legacy mode remains accessible in Settings
+PASS: Visible pointer target: LegacyPlayMode
+PASS: Legacy switch preserves current basket
+PASS: Visible pointer target: HomeStart
+PASS: Continue resumes same order without spending
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: 390x740-en-home
+PASS: Screenshot saved: 390x740-en-home
+PASS: Visible pointer target: HomeMaterials
+PASS: Materials opens actual plan
+PASS: Visible pointer target: MaterialPlanClose
+PASS: Visible pointer target: HomeChapterCTA
+PASS: Chapter shortcut opens chapter map
+PASS: Back returns to home
+PASS: Legacy mode remains accessible in Settings
+PASS: Visible pointer target: LegacyPlayMode
+PASS: Legacy switch preserves current basket
+PASS: Visible pointer target: HomeStart
+PASS: Continue resumes same order without spending
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: 390x844-tr-home
+PASS: Screenshot saved: 390x844-tr-home
+PASS: Visible pointer target: HomeMaterials
+PASS: Materials opens actual plan
+PASS: Visible pointer target: MaterialPlanClose
+PASS: Visible pointer target: HomeChapterCTA
+PASS: Chapter shortcut opens chapter map
+PASS: Back returns to home
+PASS: Legacy mode remains accessible in Settings
+PASS: Visible pointer target: LegacyPlayMode
+PASS: Legacy switch preserves current basket
+PASS: Visible pointer target: HomeStart
+PASS: Continue resumes same order without spending
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: 390x844-en-home
+PASS: Screenshot saved: 390x844-en-home
+PASS: Visible pointer target: HomeMaterials
+PASS: Materials opens actual plan
+PASS: Visible pointer target: MaterialPlanClose
+PASS: Visible pointer target: HomeChapterCTA
+PASS: Chapter shortcut opens chapter map
+PASS: Back returns to home
+PASS: Legacy mode remains accessible in Settings
+PASS: Visible pointer target: LegacyPlayMode
+PASS: Legacy switch preserves current basket
+PASS: Visible pointer target: HomeStart
+PASS: Continue resumes same order without spending
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: 844x390-tr-home
+PASS: Screenshot saved: 844x390-tr-home
+PASS: Visible pointer target: HomeMaterials
+PASS: Materials opens actual plan
+PASS: Visible pointer target: MaterialPlanClose
+PASS: Visible pointer target: HomeChapterCTA
+PASS: Chapter shortcut opens chapter map
+PASS: Back returns to home
+PASS: Legacy mode remains accessible in Settings
+PASS: Visible pointer target: LegacyPlayMode
+PASS: Legacy switch preserves current basket
+PASS: Visible pointer target: HomeStart
+PASS: Continue resumes same order without spending
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: 844x390-en-home
+PASS: Screenshot saved: 844x390-en-home
+PASS: Visible pointer target: HomeMaterials
+PASS: Materials opens actual plan
+PASS: Visible pointer target: MaterialPlanClose
+PASS: Visible pointer target: HomeChapterCTA
+PASS: Chapter shortcut opens chapter map
+PASS: Back returns to home
+PASS: Legacy mode remains accessible in Settings
+PASS: Visible pointer target: LegacyPlayMode
+PASS: Legacy switch preserves current basket
+PASS: Visible pointer target: HomeStart
+PASS: Continue resumes same order without spending
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: 768x1024-tr-home
+PASS: Screenshot saved: 768x1024-tr-home
+PASS: Visible pointer target: HomeMaterials
+PASS: Materials opens actual plan
+PASS: Visible pointer target: MaterialPlanClose
+PASS: Visible pointer target: HomeChapterCTA
+PASS: Chapter shortcut opens chapter map
+PASS: Back returns to home
+PASS: Legacy mode remains accessible in Settings
+PASS: Visible pointer target: LegacyPlayMode
+PASS: Legacy switch preserves current basket
+PASS: Visible pointer target: HomeStart
+PASS: Continue resumes same order without spending
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: 768x1024-en-home
+PASS: Screenshot saved: 768x1024-en-home
+PASS: Visible pointer target: HomeMaterials
+PASS: Materials opens actual plan
+PASS: Visible pointer target: MaterialPlanClose
+PASS: Visible pointer target: HomeChapterCTA
+PASS: Chapter shortcut opens chapter map
+PASS: Back returns to home
+PASS: Legacy mode remains accessible in Settings
+PASS: Visible pointer target: LegacyPlayMode
+PASS: Legacy switch preserves current basket
+PASS: Visible pointer target: HomeStart
+PASS: Continue resumes same order without spending
+PASS: Home action fully visible: HomeStart
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeChapterCTA
+PASS: Home action has touch height
+PASS: Home action fully visible: HomeMaterials
+PASS: Home action has touch height
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Home actions do not overlap
+PASS: Brand belongs inside room viewport
+PASS: No developer tab over home
+PASS: Migration controls do not clutter home
+PASS: Home room has no vertical overflow
+PASS: Home panel clears bottom navigation
+PASS: Navigation visible: home
+PASS: Navigation clears actions
+PASS: Navigation visible: workshop
+PASS: Navigation clears actions
+PASS: Navigation visible: atlas
+PASS: Navigation clears actions
+PASS: Rendered viewport: expand-390x740-home
+PASS: Screenshot saved: expand-390x740-home
+Home layout UI: 352 checks, 0 failures
