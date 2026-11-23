@@ -9,6 +9,6 @@ Testler aynı kaynakta, önceden import edilmiş `/private/tmp/littlelaundry-leg
 - Ekran görüntüleri yerel `/tmp/ll-fix29-product-ui/`; `320-tr-teaching.png` görsel olarak incelendi. Bunlar otomatik masaüstü kontrolleridir; manuel oynanış/fiziksel telefon testi değildir.
 - `git diff --check`: geçti.
 
-Kaynak karşılaştırması: `GameState.apply_formula`, `guess_fabric`, `run_wash_program`, `dry_current`, `_penalize_wrong_move`, `_lose_life`, `announce_rule`, `rule_armed`, `_told_rule_life`; `EconomyRules.PENALTY_*`; `StainCatalog.damages_fabric`; `Main._maybe_rule_notice`. Can başına 30 dakika ve sipariş başına 2 can sınırı değiştirilmedi.
+Kaynak karşılaştırması: `GameState.apply_formula`, `identify_fabric`, `run_wash_program`, `dry_current`, `_penalize_wrong_move`, `_lose_life`, `announce_rule`, `rule_armed`, `_told_rule_life`; `EconomyRules.PENALTY_*`; `StainCatalog.damages_fabric`; `Main._maybe_rule_notice`. Can başına 30 dakika ve sipariş başına 2 can sınırı değiştirilmedi.
 
 Yalnız rehberin bölüm 2 hata tablosu ve bölüm 3 ürün/can açıklamaları düzeltildi. Diğer eski ekonomi/mağaza bölümlerinin tam güncelliği bu işin kabulü değildir.
