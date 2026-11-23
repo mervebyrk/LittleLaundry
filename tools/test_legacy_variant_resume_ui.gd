@@ -24,6 +24,8 @@ func _run() -> void:
 			await process_frame
 			await create_scene(language)
 			require(Save.load_from_disk(main.game,path),"Historical variant restores in new UI scene")
+			main._queue_render()
+			await wait_ui()
 			await tap("HomeStart")
 			await tap("LegacySideCareResume")
 			require(main.game.current_side_stain().variant == key.get_slice(":",1),"Correct cloth/variant rendered after load")

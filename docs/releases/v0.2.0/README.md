@@ -1,12 +1,22 @@
 # v0.2.0 — Birleşmiş release adayı
 
-23 Kasım 2026: Kullanıcı onayıyla son can sistemi/görsel düzeltmeleri PR #61
-release'e alındı. Güncel üretim/test kaynağı `b00b913`; [can birleşim raporu](life-integration-report.md).
-Birleşmiş kaynakta23/23 model ve2448/0 native kontrol geçti: can168,
-ana ekran352 ve mobil başlık1928 (56 görünüm). Son sayı hizası da entegredir.
-Main merge/tag/yayın yapılmadı. Önceki3da3437 altı bölüm1458/0 ve b5c3a02
-arka plan591/0 sonuçları kendi tarihsel raporlarında korunur; yeni kaynakta
-tekrar çalıştırılmış gibi sunulmaz.
+23 Kasım 2026: Kullanıcının diğer açık işleri birleştirme onayıyla PR #55
+(eski varyant devamı) ve #58 (tekrarlı ekonomi araştırması) da release'e alındı.
+Güncel üretim/model kaynağı `771d540`; UI yükleme hazırlığı `7b991a8`.
+[Son ortak birleşim raporu](remaining-integration-report.md).
+
+25/25 model ve2290/0 native kontrol geçti: eski varyant124, eski bakım80,
+ücretli bakım305, can168 ve altı bölüm1613 (11 sipariş,17 diskten yeni sahne).
+Üretim can/diğer oynanış koduna test onarımı eklenmedi; üç test sürücüsü kayıt
+yükledikten sonra ekranı yenileyecek şekilde düzeltildi. Önceki testler kendi
+kaynaklarıyla tarihsel raporlarda kalır. Main merge/tag/yayın yapılmadı.
+
+## Diğer hazır işler — 23 Kasım
+
+- PR #55 / #8: `be1a0d5`, tam tarihî varyant/adım/tekrar devamı; eski12-altın sözleşmesi.
+- PR #58 / #57: `771d540`, gerçek paket/doz/cüzdan araştırması; üretim fiyatı değişmez.
+- #57 zaten model kapsamıyla tamamlanıp atanarak kapatılmıştı; artık entegredir.
+- Geniş #8/#15/#7 ve doküman #63/cihaz #46 kapsamları ayrıca açık kalır.
 
 ## Can sistemi birleşimi — 23 Kasım
 
@@ -14,7 +24,7 @@ PR #61 `b00b913bea887ee8452c02fc230472ac0d08a351` merge commit'inde entegredir.
 30 dakikada1 can,5 kapasite ve ilk canla devam; kalp içi sayı, saat/süre,
 yenilenme çizgisi, Dolu ve dokunarak açılan beş kalpli bilgi ekranı vardır.
 Kullanıcı son yerleşimden sonra release'e birleşimi açıkça istedi. #60'ın
-kapsamı tamamlandı; yapılanlar/testleri yazılarak mervebyrk'e atanıp kapatılır.
+kapsamı tamamlandı; yapılanlar/testleri yazılarak mervebyrk'e atanıp kapatıldı.
 [Kanıt ve kapsam](life-integration-report.md).
 
 ## Stok kurtarma birleşimi — 23 Kasım
@@ -25,8 +35,8 @@ release'e alındı. Stok bekleyen ücretli işe raf kazancı→paket alımı→a
 artık entegredir. Üst #8/#5 kapsamları tamamen bitmediğinden açık kalır.
 [Birleşim ve regresyon raporu](stock-recovery-integration-report.md).
 
-Açık #55 tarihî varyant düzeltmesi bu birleşime dahil değildir. Yeni #57 model
-araştırması ayrı branch/PR'da incelenir; uygulama `528a8d5`, release'e alınmadı.
+Bu tarihsel #56 kaynağında #55/#58 henüz dahil değildi; sonraki kullanıcı onayıyla
+yukarıdaki diğer hazır işler birleşiminde entegre edildiler.
 Main/tag/yayın yoktur. Önceki189fc01 QA APK yeni kaynağı içermez.
 
 ## 20 Kasım temel entegrasyonu
@@ -52,8 +62,9 @@ Yeni issue/release branch’lerinde upstream yok. Main merge/tag/yayın yapılma
 | #44 | Sonuç/ürün/bölüm metninin sadeleştirilmesi | #45 |
 | #46 | Android QA build’i ve iOS hazırlığı; fiziksel kabul bitmedi | #47 |
 | #20 | Büyük yazı taşmaları, kontrast ve48px düğme hedefleri | #48 |
-| #8 | Kalıcı çorap teklifi, ücretsiz yönlendirmeli pratik, doğrudan ücretli varyant bakımı ve stok bekleyen işe kurtarma | #51,#52,#53,#56 |
+| #8 | Çorap teklifi, ücretsiz pratik, ücretli bakım, eski tam varyant kaydı ve stok kurtarması | #51,#52,#53,#55,#56 |
 | #60 | 30-dakika tek-can sistemi, görsel can göstergesi ve ilk canla devam | #61 |
+| #57 / #15 | Tekrarlı ücretli bakımda paket/sarf/cüzdan model araştırması | #58 |
 
 Bu tablo uygulanan dilimin entegrasyonudur; geniş issue kapsamını otomatik
 kapatmaz. #8’in yeni ücretli/pratik/teklif dilimleri de entegredir; #14’ün dört türünün

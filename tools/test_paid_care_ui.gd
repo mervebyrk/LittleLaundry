@@ -77,6 +77,8 @@ func _run() -> void:
 			await create_scene(language)
 			main.settings.reduced_motion = language == "en"
 			require(Save.load_from_disk(main.game,path),"Pending paid customer loaded into fresh UI scene")
+			main._queue_render()
+			await wait_ui()
 			await tap("HomeStart")
 			await tap("PaidCareEntry")
 			require(main.game.paid_care_job().id == offer.id and main.game.paid_care_job().cursor == 1,"Disk/new scene retains frozen customer and first dose")

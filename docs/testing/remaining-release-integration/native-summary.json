@@ -1,0 +1,47 @@
+[
+  {
+    "test": "test_legacy_variant_resume_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Legacy variant UI: 124 checks, 0 failures, 6 cases"
+    ]
+  },
+  {
+    "test": "test_release_legacy_side_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Release legacy side UI: 80 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_paid_care_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Paid care UI: 305 checks, 0 failures, 7 cases"
+    ]
+  },
+  {
+    "test": "test_life_regeneration_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Life regeneration UI: 168 checks, 0 failures, 4 cases"
+    ]
+  },
+  {
+    "test": "test_final_chapter_chain_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Final chapter chain UI: 1613 checks, 0 failures, 11 orders, 17 restarts"
+    ]
+  }
+]

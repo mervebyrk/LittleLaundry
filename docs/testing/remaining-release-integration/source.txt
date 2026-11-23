@@ -1,0 +1,4 @@
+Production/model source: 771d54036e8872880d59d294fe1520654f3b7524
+UI driver: 7b991a86707711f2d91599a53a47ea7648a81ad4
+UI driver changes only three test harnesses; scripts/scenes/project.godot unchanged.
+Main preserved: 11f8ef80654f22f1f3bbb9d12747660b31f62333

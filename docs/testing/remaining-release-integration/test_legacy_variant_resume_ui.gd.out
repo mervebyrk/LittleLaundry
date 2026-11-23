@@ -1,0 +1,128 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Accepted historic exact-variant fixture loads
+PASS: Historical variant fixture written to real disk
+PASS: Historical variant restores in new UI scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Correct cloth/variant rendered after load
+PASS: Fresh coffee never asks for empty first product
+PASS: Rendered viewport: coffee-fresh-tr-restored
+PASS: Screenshot saved: coffee-fresh-tr-restored
+PASS: Visible pointer target: LegacySideProduct_liquid_soap
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Real UI completes historical fee without repricing
+PASS: Real UI credits correct variant mastery
+PASS: No main quality/life/chapter changes
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Accepted historic exact-variant fixture loads
+PASS: Historical variant fixture written to real disk
+PASS: Historical variant restores in new UI scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Correct cloth/variant rendered after load
+PASS: Fresh coffee never asks for empty first product
+PASS: Rendered viewport: coffee-fresh-en-restored
+PASS: Screenshot saved: coffee-fresh-en-restored
+PASS: Visible pointer target: LegacySideProduct_liquid_soap
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Real UI completes historical fee without repricing
+PASS: Real UI credits correct variant mastery
+PASS: No main quality/life/chapter changes
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Accepted historic exact-variant fixture loads
+PASS: Historical variant fixture written to real disk
+PASS: Historical variant restores in new UI scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Correct cloth/variant rendered after load
+PASS: Late event from another variant cannot consume product
+PASS: Rendered viewport: ink-silk-tr-restored
+PASS: Screenshot saved: ink-silk-tr-restored
+PASS: Visible pointer target: LegacySideProduct_glycerin
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideProduct_liquid_soap
+PASS: Visible pointer target: LegacySideAction_rinse
+PASS: Real UI completes historical fee without repricing
+PASS: Real UI credits correct variant mastery
+PASS: No main quality/life/chapter changes
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Accepted historic exact-variant fixture loads
+PASS: Historical variant fixture written to real disk
+PASS: Historical variant restores in new UI scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Correct cloth/variant rendered after load
+PASS: Late event from another variant cannot consume product
+PASS: Rendered viewport: ink-silk-en-restored
+PASS: Screenshot saved: ink-silk-en-restored
+PASS: Visible pointer target: LegacySideProduct_glycerin
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideProduct_liquid_soap
+PASS: Visible pointer target: LegacySideAction_rinse
+PASS: Real UI completes historical fee without repricing
+PASS: Real UI credits correct variant mastery
+PASS: No main quality/life/chapter changes
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Accepted historic exact-variant fixture loads
+PASS: Historical variant fixture written to real disk
+PASS: Historical variant restores in new UI scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Correct cloth/variant rendered after load
+PASS: Old last-repeat work remains reachable after washer finishes
+PASS: Rendered viewport: oil-wool-tr-restored
+PASS: Screenshot saved: oil-wool-tr-restored
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Real UI completes historical fee without repricing
+PASS: Real UI credits correct variant mastery
+PASS: No main quality/life/chapter changes
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Accepted historic exact-variant fixture loads
+PASS: Historical variant fixture written to real disk
+PASS: Historical variant restores in new UI scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Correct cloth/variant rendered after load
+PASS: Old last-repeat work remains reachable after washer finishes
+PASS: Rendered viewport: oil-wool-en-restored
+PASS: Screenshot saved: oil-wool-en-restored
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Real UI completes historical fee without repricing
+PASS: Real UI credits correct variant mastery
+PASS: No main quality/life/chapter changes
+Legacy variant UI: 124 checks, 0 failures, 6 cases
