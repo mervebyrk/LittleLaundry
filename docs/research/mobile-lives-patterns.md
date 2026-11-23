@@ -19,9 +19,10 @@ motoru ve kayıt testleriyle doğrulanır.
 1. Mevcut5 kapasite ve30-dakika tek-can döngüsü korunur. Yeni boş sayacın0→5
    dolumu5×30=150 dakikadır; bu süre aritmetik çıkarımdır. İlk can oynama kapısını
    açar; tam dolum beklenmez.
-2. Kalp göstergesi sayı+durum taşır: kapasite altında `Yeni can: 25:13`, kapasitede
-   `Dolu`. Böylece eksik canı dolduran süreyle mevcut can sayısı ayrılır. Kullanıcı
-   anlaşılır bulmadığı için `+1 · 25:13` kısaltması kaldırılır.
+2. Kalbin içinde yalnız mevcut can sayısı bulunur. Kapasite altında yanında saat
+   simgesi+MM:SS ve ince yenilenme çubuğu; kapasitede yalnız Dolu vardır. Kullanıcı
+   “Yeni can” metnini de istemediğinden başlıktaki açıklama kaldırıldı. Açıklama,
+   bilgi panelinde tutulur; erişilebilir ad yenilenme süresini açık söyler.
 3. Kalp48px dokunma hedefidir. Dokununca kısa Canlar paneli açılır: sayılı başlık,
    beş dolu/boş kalp, sıradaki canın büyük sayacı ve tek cümlelik30-dakika kuralı.
    Sayının yazıyla da verilmesi yalnız renge bağlılığı azaltır.

@@ -28,5 +28,5 @@ func _launch() -> void:
 		main._save_progress()
 	main.active_view = "home"
 	main._queue_render()
-	root.title = "Little Laundry - #60 Can (30 dk; F8 bir cani test et)"
+	root.title = "Little Laundry - #60 Canlar (F8: 1 can testi)"
 	print("Life review ready; isolated save: "+path)

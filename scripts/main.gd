@@ -135,6 +135,8 @@ var coins_label: Label
 var life_sheet_open := false
 var life_sheet_count := -1
 var life_detail_timer: Label
+var life_progress: ProgressBar
+var life_clock: Control
 var life_countdown: Label
 var hearts_label: Label
 var hearts_pill: Control
@@ -333,16 +335,7 @@ func _build_shell() -> void:
 	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(header_spacer)
 	root_layout.add_child(title_label)
-	hearts_label = _stat_pill(top_bar, "heart", RED)
-	hearts_pill = hearts_label.get_parent().get_parent()
-	hearts_pill.name = "LifeStatus"
-	var life_copy := VBoxContainer.new()
-	life_copy.add_theme_constant_override("separation",0)
-	hearts_label.get_parent().add_child(life_copy)
-	hearts_label.reparent(life_copy,false)
-	life_countdown = _small_label("",11,MUTED,false)
-	life_countdown.name = "LifeCountdown"
-	life_copy.add_child(life_countdown)
+	_build_life_badge(top_bar)
 	coins_label = _stat_pill(top_bar, "coin", GOLD)
 	settings_button = _button("", PAPER)
 	settings_button.custom_minimum_size = Vector2.ONE * Design.TOUCH_MIN
@@ -530,29 +523,72 @@ func _primary(label: String, action: Callable) -> Button:
 	task_actions.add_child(button)
 	return button
 
+func _build_life_badge(parent: Control) -> void:
+	var button := _button("",PAPER)
+	hearts_pill = button
+	button.name = "LifeStatus"
+	for state in ["normal","hover","pressed"]:
+		button.add_theme_stylebox_override(state,_panel_style(PAPER,18,TILE_EDGE,1,8,5))
+	button.add_theme_stylebox_override("focus",_panel_style(Color.TRANSPARENT,18,GOLD,2,0,0))
+	button.pressed.connect(_open_life_details)
+	parent.add_child(button)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",8)
+	button.add_child(row)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 8
+	row.offset_right = -8
+	row.offset_top = 5
+	row.offset_bottom = -5
+	var heart := Control.new()
+	heart.custom_minimum_size = Vector2(36,36)
+	heart.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(heart)
+	var icon := UiIcon.new("heart",RED,36)
+	heart.add_child(icon)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hearts_label = _small_label("",18,Color.WHITE,true)
+	hearts_label.name = "LifeCount"
+	hearts_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hearts_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	heart.add_child(hearts_label)
+	hearts_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hearts_label.offset_top = -4
+	hearts_label.offset_bottom = -4
+	var info := VBoxContainer.new()
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.add_theme_constant_override("separation",3)
+	row.add_child(info)
+	var timing := HBoxContainer.new()
+	timing.add_theme_constant_override("separation",4)
+	info.add_child(timing)
+	life_clock = UiIcon.new("timer",MUTED,14)
+	life_clock.name = "LifeClock"
+	timing.add_child(life_clock)
+	life_countdown = _small_label("",14,INK,true)
+	life_countdown.name = "LifeCountdown"
+	timing.add_child(life_countdown)
+	life_progress = ProgressBar.new()
+	life_progress.name = "LifeRefillProgress"
+	life_progress.custom_minimum_size.y = 3
+	life_progress.show_percentage = false
+	life_progress.max_value = EconomyRules.LIFE_REGEN_SECONDS
+	life_progress.add_theme_stylebox_override("background",_panel_style(Color("#e9dfd8"),2,Color.TRANSPARENT,0,0,0))
+	life_progress.add_theme_stylebox_override("fill",_panel_style(GREEN,2,Color.TRANSPARENT,0,0,0))
+	info.add_child(life_progress)
+	row.minimum_size_changed.connect(func() -> void:
+		button.custom_minimum_size = row.get_combined_minimum_size()+Vector2(16,10)
+		button.custom_minimum_size.y = maxf(50,button.custom_minimum_size.y))
+	_ignore_mouse(row)
+
 func _stat_pill(parent: Control, icon_kind: String, icon_color: Color) -> Label:
-	var clickable := icon_kind == "heart"
-	var pill = Button.new() if clickable else PanelContainer.new()
-	if clickable:
-		for state in ["normal","hover","pressed"]:
-			pill.add_theme_stylebox_override(state,_panel_style(PAPER,23,TILE_EDGE,2,10,6))
-		pill.add_theme_stylebox_override("focus",_panel_style(Color.TRANSPARENT,23,GOLD,2,0,0))
-		pill.pressed.connect(_open_life_details)
-	else: pill.add_theme_stylebox_override("panel", _panel_style(PAPER, 23, TILE_EDGE, 2, 10, 6))
+	var pill := PanelContainer.new()
+	pill.add_theme_stylebox_override("panel", _panel_style(PAPER, 23, TILE_EDGE, 2, 10, 6))
 	parent.add_child(pill)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	pill.add_child(row)
-	if clickable:
-		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		row.offset_left = 10
-		row.offset_right = -10
-		row.offset_top = 6
-		row.offset_bottom = -6
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.minimum_size_changed.connect(func() -> void:
-			pill.custom_minimum_size = row.get_combined_minimum_size()+Vector2(20,12)
-			pill.custom_minimum_size.y = maxf(Design.TOUCH_MIN,pill.custom_minimum_size.y))
 	row.add_child(UiIcon.new(icon_kind, icon_color, 17))
 	var label := Label.new()
 	label.add_theme_font_override("font", bold_font)
@@ -885,7 +921,7 @@ func _on_feedback_event(success: bool, intensity: String) -> void:
 func _on_life_lost() -> void:
 	if not is_instance_valid(hearts_pill) or not hearts_pill.is_inside_tree():
 		return
-	hearts_label.text = "%d/%d" % [game.hearts, EconomyRules.MAX_LIVES]
+	hearts_label.text = str(game.hearts)
 	hearts_pill.pivot_offset = hearts_pill.size * 0.5
 	hearts_pill.modulate = Color(1.0, 0.62, 0.56)
 	var shake := create_tween()
@@ -910,13 +946,16 @@ func _on_life_lost() -> void:
 	drop.chain().tween_callback(minus.queue_free)
 
 func _update_life_header() -> void:
-	hearts_label.text = "%d/%d" % [game.hearts,EconomyRules.MAX_LIVES]
+	hearts_label.text = str(game.hearts)
 	hearts_label.accessibility_name = tr("Can: %d/%d") % [game.hearts,EconomyRules.MAX_LIVES]
 	life_countdown.visible = true
+	life_clock.visible = game.hearts < EconomyRules.MAX_LIVES
+	life_progress.visible = life_clock.visible
 	if game.hearts < EconomyRules.MAX_LIVES:
 		var duration := _format_duration(game.seconds_until_next_life())
-		life_countdown.text = tr("Yeni can: %s") % duration
-		life_countdown.accessibility_name = life_countdown.text
+		life_countdown.text = duration
+		life_countdown.accessibility_name = tr("Can yenilenmesi: %s") % duration
+		life_progress.value = EconomyRules.LIFE_REGEN_SECONDS-game.seconds_until_next_life()
 	else:
 		life_countdown.text = tr("Dolu")
 		life_countdown.accessibility_name = tr("Canların dolu")
@@ -942,7 +981,7 @@ func _open_life_details() -> void:
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_stack.add_child(status)
 	if game.hearts < EconomyRules.MAX_LIVES:
-		var caption := _small_label(tr("Sonraki can"),13,MUTED,false)
+		var caption := _small_label(tr("Yenilenme"),13,MUTED,false)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		modal_stack.add_child(caption)
 		life_detail_timer = _small_label(_format_duration(game.seconds_until_next_life()),30,GREEN,true)
@@ -962,7 +1001,7 @@ func _on_runtime_tick() -> void:
 		if life_sheet_count != game.hearts: _open_life_details()
 		elif is_instance_valid(life_detail_timer):
 			life_detail_timer.text = _format_duration(game.seconds_until_next_life())
-			life_detail_timer.accessibility_name = tr("Yeni can: %s") % life_detail_timer.text
+			life_detail_timer.accessibility_name = tr("Can yenilenmesi: %s") % life_detail_timer.text
 	if paid_sheet_open and modal_overlay.visible and paid_was_running != game.paid_care_running():
 		_open_paid_care()
 	if recovery_sheet_open and modal_overlay.visible and recovery_was_available != game.recovery_available():
