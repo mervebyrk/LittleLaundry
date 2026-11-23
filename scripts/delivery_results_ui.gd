@@ -65,13 +65,9 @@ static func render(ui) -> void:
 		bar.accessibility_name = chapter_text
 		stack.add_child(bar)
 	if ui.game.hearts <= 0:
-		var timer: Label = ui._wrapping_label("",13,ui.MUTED)
-		timer.name = "DeliveryLifeWait"
-		ui.task_actions.add_child(timer)
-		var remaining: int = ui.game.seconds_until_next_life()
-		var prefix: String = ui.tr("Ücretsiz can: ")
-		timer.text = prefix+ui._format_duration(remaining)
-		ui.countdowns.append({"label":timer,"ends_at":int(Time.get_unix_time_from_system())+remaining,"prefix":prefix})
+		var waiting: Label = ui._wrapping_label(ui.tr("Canın yenileniyor"),13,ui.MUTED)
+		waiting.name = "DeliveryLifeWait"
+		ui.task_actions.add_child(waiting)
 	var label: String = ui.tr("Devam et") if not notice.is_empty() else ui.tr("Yeni sipariş")
 	if ui.game.hearts <= 0: label = ui.tr("Çamaşırhaneye dön")
 	var next: Button = ui._primary(label,ui._continue_delivery.bind(str(ui.game.order_job_id),ui.WorkFlowUi.action_context(ui)))

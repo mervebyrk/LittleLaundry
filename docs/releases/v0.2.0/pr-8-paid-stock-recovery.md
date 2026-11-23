@@ -61,3 +61,12 @@ incelemesi devam eder. #55 tarihî kayıt düzeltmesi ayrı açık PR'dır.
 
 Yeni paket kullanıcıyla test edilir; onaydan sonra release'e alınabilir. Yeni
 birleşim sonrası ortak regresyon gerekir. Main/tag/yayın bu paketin işlemi değildir.
+
+## Kullanıcı kabulü ve gerçek release birleşimi
+
+Kullanıcı akışı anlaşılır buldu; bu ilk yanıt yalnız ekran kabulü olarak kaydedildi.
+Sonraki açık “release ile birleştir” talebiyle PR #56,
+`3da343761a58bdb0d054c9f0a34e1ba594b1c1b3` commit’inde release'e alındı.
+Önceki bölümdeki “hazırlık/entegre edilmedi” ifadeleri paket geçmişidir.
+Yeni birleşim regresyonu [raporda](stock-recovery-integration-report.md) ayrıca
+izlenir. Geniş #8 tamamlanmadı; #55 bu birleşime dahil değildir. Main/tag/yayın yok.

@@ -1,0 +1,529 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Load actual receipt: normal
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 320-tr-normal
+PASS: Screenshot saved: 320-tr-normal
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unlock
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 320-tr-unlock
+PASS: Screenshot saved: 320-tr-unlock
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: final
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 320-tr-final
+PASS: Screenshot saved: 320-tr-final
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unpaid
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 320-tr-unpaid
+PASS: Screenshot saved: 320-tr-unpaid
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: zero-life
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 320-tr-zero-life
+PASS: Screenshot saved: 320-tr-zero-life
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: normal
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 320-en-normal
+PASS: Screenshot saved: 320-en-normal
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unlock
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 320-en-unlock
+PASS: Screenshot saved: 320-en-unlock
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: final
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 320-en-final
+PASS: Screenshot saved: 320-en-final
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unpaid
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 320-en-unpaid
+PASS: Screenshot saved: 320-en-unpaid
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: zero-life
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 320-en-zero-life
+PASS: Screenshot saved: 320-en-zero-life
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: normal
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 390-tr-normal
+PASS: Screenshot saved: 390-tr-normal
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unlock
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 390-tr-unlock
+PASS: Screenshot saved: 390-tr-unlock
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: final
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 390-tr-final
+PASS: Screenshot saved: 390-tr-final
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unpaid
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 390-tr-unpaid
+PASS: Screenshot saved: 390-tr-unpaid
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: zero-life
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 390-tr-zero-life
+PASS: Screenshot saved: 390-tr-zero-life
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: normal
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 390-en-normal
+PASS: Screenshot saved: 390-en-normal
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unlock
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 390-en-unlock
+PASS: Screenshot saved: 390-en-unlock
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: final
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 390-en-final
+PASS: Screenshot saved: 390-en-final
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unpaid
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 390-en-unpaid
+PASS: Screenshot saved: 390-en-unpaid
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: zero-life
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 390-en-zero-life
+PASS: Screenshot saved: 390-en-zero-life
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: normal
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 844-tr-normal
+PASS: Screenshot saved: 844-tr-normal
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unlock
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 844-tr-unlock
+PASS: Screenshot saved: 844-tr-unlock
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: final
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 844-tr-final
+PASS: Screenshot saved: 844-tr-final
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unpaid
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 844-tr-unpaid
+PASS: Screenshot saved: 844-tr-unpaid
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: zero-life
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 844-tr-zero-life
+PASS: Screenshot saved: 844-tr-zero-life
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: normal
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 844-en-normal
+PASS: Screenshot saved: 844-en-normal
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unlock
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 844-en-unlock
+PASS: Screenshot saved: 844-en-unlock
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: final
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 844-en-final
+PASS: Screenshot saved: 844-en-final
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unpaid
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 844-en-unpaid
+PASS: Screenshot saved: 844-en-unpaid
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: zero-life
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 844-en-zero-life
+PASS: Screenshot saved: 844-en-zero-life
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: normal
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 768-tr-normal
+PASS: Screenshot saved: 768-tr-normal
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unlock
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 768-tr-unlock
+PASS: Screenshot saved: 768-tr-unlock
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: final
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 768-tr-final
+PASS: Screenshot saved: 768-tr-final
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unpaid
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 768-tr-unpaid
+PASS: Screenshot saved: 768-tr-unpaid
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: zero-life
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 768-tr-zero-life
+PASS: Screenshot saved: 768-tr-zero-life
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: normal
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 768-en-normal
+PASS: Screenshot saved: 768-en-normal
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unlock
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 768-en-unlock
+PASS: Screenshot saved: 768-en-unlock
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: final
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 768-en-final
+PASS: Screenshot saved: 768-en-final
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: unpaid
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 768-en-unpaid
+PASS: Screenshot saved: 768-en-unpaid
+PASS: Visible pointer target: ReceiptEconomy
+PASS: One receipt path contains complete accounting
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Receipt closes back to result
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: zero-life
+PASS: Result title visible without scrolling
+PASS: Actual payment visible without scrolling
+PASS: Primary action visible in the safe dock
+PASS: Scroll body does not overlap fixed actions
+PASS: Entire result layout fits viewport
+PASS: Duplicate journey and payment banners are removed
+PASS: No decorative stage pushes the receipt down
+PASS: Rendered viewport: 768-en-zero-life
+PASS: Screenshot saved: 768-en-zero-life
+PASS: Presentation and details never pay or progress
+PASS: Load actual receipt: before-payment
+PASS: UI button: Sola katla
+PASS: UI button: Sağa katla
+PASS: UI button: Yukarı katla
+PASS: Actual last fold pays once
+PASS: Acknowledgement renders after the last fold animation
+PASS: Save before presentation acknowledgement
+PASS: Visible pointer target: ReceiptEconomy
+PASS: Continue is ignored while details are open
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Visible pointer target: ChapterUnlockContinue
+PASS: Single continue starts next order without paying again
+PASS: Old duplicate continue cannot skip the new basket
+PASS: Save after acknowledge and next order
+PASS: Reload keeps new basket and acknowledgement
+PASS: Load actual receipt: zero-life
+PASS: Visible pointer target: ChapterUnlockContinue
+PASS: Zero-life continue safely returns home without a new order
+PASS: Old receipt event cannot reopen a sheet after returning home
+PASS: Visible pointer target: HomeStart
+PASS: Waiting home keeps receipt acknowledged and shows life countdown
+Delivery results UI: 525 checks, 0 failures

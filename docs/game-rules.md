@@ -52,6 +52,8 @@ Her test kıyafetin üstünde yapılan bir harekettir; hareket sürerken kumaş 
 - **Sipariş temizliği %20'nin altındaysa** (`MIN_PAID_ORDER_PERCENT`) siparişin tamamı 0 altın getirir.
 - Örnek: 6 parçalık, 2 lekeli kusursuz sipariş 2 × 30 + 4 × 10 = 100 altın getirir.
 - **Can:** en fazla 5. Eksikse her 30 dakikada 1 can ücretsiz yenilenir. Can 0 iken yeni sipariş başlamaz; açık sipariş bitirilebilir.
+- **Yenilenme ve devam (#60):** yeni boş döngüde5 can150 dakikada dolar; ilk can gelince yeni siparişe dönülebilir. Geçerli sayaç her açılışta yeniden başlamaz; uygulama kapalıyken geçen süre hesaplanır.
+- **Can göstergesi:** kalbin içinde sayı, yanında saat ve geri sayım, altında ince yenilenme çizgisi; tam dolumda Dolu. Kalbe dokununca beş kalpli kısa bilgi ekranı açılır.0 canla bekledikten sonra ana ekrandaki devam düğmesi ilk canla açılır; daha önce görülen sonuç fişi tekrar açılmaz.
 - **Can yalnız kıyafet gerçekten bozulunca ya da sipariş kaybedilince gider**, her olayda 1 can:
   - ipek ya da yünde alkol veya limon (renk açılır),
   - hassas parça içeren yükü Normal programda yıkamak (ipek ve yün yıpranır; tersi, sağlam yükü Hassas programda yıkamak yalnız yüzde düşürür),
