@@ -62,3 +62,11 @@ Godot renderinde12 gösterge görüntüsüyle incelendi. Kanıt:
 Yeni kullanıcı görünüm kabulü ve release birleşimi hâlâ beklenir.
 
 Son kullanıcı incelemesinde sayı2px daha aşağı istendi; üst/alt ofsetler+2px oldu.12 render ile tekrar kontrol edildi. Kanıt `docs/testing/life-pattern-review/alignment-down2/`.
+
+## Gerçek release birleşimi
+
+Kullanıcı son hizalama sonrasında açıkça release birleşimini istedi. PR #61
+`b00b913bea887ee8452c02fc230472ac0d08a351` içinde entegredir. Önceki açık PR/
+birleşim bekleniyor ifadeleri geliştirme geçmişine aittir. Birleşmiş kaynakta
+23/23 model ve2448/0 native kontrol tekrar geçti. [Rapor](life-integration-report.md).
+#60 tamamlanma/test açıklamasıyla mervebyrk'e atanıp kapatılır. Main/tag/yayın yoktur.
