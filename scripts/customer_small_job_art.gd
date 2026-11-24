@@ -43,7 +43,7 @@ func _draw() -> void:
 				var center := box.position+box.size*Vector2(0.5,0.35+0.2*index)
 				route.append(center)
 				draw_circle(center,7,GREEN if int(task.step)>index+1 else PAPER)
-			if int(task.step)>1: draw_polyline(route.slice(0,mini(int(task.step),3)),GREEN,3,true)
+			if int(task.step)>2: draw_polyline(route.slice(0,mini(int(task.step)-1,3)),GREEN,3,true)
 		else:
 			for index in range(3):
 				if index<int(task.step): continue

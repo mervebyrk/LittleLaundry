@@ -1819,7 +1819,7 @@ func customer_small_job() -> Dictionary:
 	if not PaidCare.uuid(raw.get("id")) or raw.get("kind") not in SmallJob.KINDS: return {}
 	if not CustomerOffers.whole(raw.get("step"),SmallJob.total(str(raw.kind))): return {}
 	var balance := RewardRules.saved_balance_version(raw.get("balance_version"))
-	if balance < 0 or raw.get("reward") != RewardRules.flat_reward(str(raw.kind),balance): return {}
+	if balance < 0 or RewardRules.flat_reward(str(raw.kind),balance) < 0 or raw.get("reward") != RewardRules.flat_reward(str(raw.kind),balance): return {}
 	if raw.get("status") != ("completed" if int(raw.step) == SmallJob.total(str(raw.kind)) else "active"): return {}
 	return {"version":1,"id":str(raw.id),"kind":str(raw.kind),"step":int(raw.step),"status":str(raw.status),"reward":int(raw.reward),"balance_version":balance}
 

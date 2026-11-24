@@ -94,5 +94,9 @@ func _init() -> void:
 	malformed.step=0
 	malformed.balance_version=99
 	check(pending.customer_small_job().is_empty(),"Unknown balance rejected")
+	malformed.balance_version=1
+	malformed.reward=-1
+	pending.save_extensions.customer_small_job_v1=malformed
+	check(pending.customer_small_job().is_empty(),"Old balance without this kind cannot validate negative sentinel reward")
 	print("Four customer jobs: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
