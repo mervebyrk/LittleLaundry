@@ -99,5 +99,5 @@ func _symbol(id: String, center: Vector2, radius: float) -> void:
 		draw_circle(center+Vector2(0.32,-0.2)*radius,radius*0.5,INK)
 		draw_colored_polygon(PackedVector2Array([center+Vector2(-0.8,0)*radius,center+Vector2(0.8,0)*radius,center+Vector2(0,0.95)*radius]),INK)
 	else:
-		draw_colored_polygon(PackedVector2Array([center+Vector2(-0.8,0.5)*radius,center+Vector2(-0.5,-0.6)*radius,center+Vector2(0.8,-0.6)*radius,center+Vector2(0.5,0.5)*radius]),INK)
+		draw_colored_polygon(PackedVector2Array([center+Vector2(-0.85,0.55)*radius,center+Vector2(-0.85,-0.05)*radius,center+Vector2(-0.55,-0.65)*radius,center+Vector2(0.1,-0.9)*radius,center+Vector2(0.85,-0.75)*radius,center+Vector2(0.8,-0.1)*radius,center+Vector2(0.5,0.5)*radius,center+Vector2(-0.2,0.7)*radius]),INK)
 		draw_line(center+Vector2(-0.7,0.7)*radius,center+Vector2(0.6,-0.4)*radius,PAPER,2,true)
