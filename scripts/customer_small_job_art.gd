@@ -99,4 +99,3 @@ func _panel(color: Color) -> StyleBoxFlat:
 	panel.set_border_width_all(1)
 	panel.set_corner_radius_all(8)
 	return panel
-

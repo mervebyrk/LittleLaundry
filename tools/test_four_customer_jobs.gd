@@ -6,6 +6,7 @@ func unlock(game, index: int) -> void:
 			game.chapters.debug_complete_objective(str(goal.id))
 
 func _init() -> void:
+	check(Game.SmallJob.options({"kind":"packing","step":0})==["shirt","trousers","towel"],"Packing exposes real garment identities instead of abstract tokens")
 	var now := int(Time.get_unix_time_from_system())+10
 	for chapter in range(6):
 		var access = Game.new()

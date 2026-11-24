@@ -87,13 +87,19 @@ func click(text: String) -> void:
 	require(button != null, "UI button: " + text)
 	await press(button)
 
+func _focus_native_window() -> void:
+	if OS.get_name()=="macOS":
+		# Moving the window alone does not activate an occluded macOS application.
+		OS.execute("/usr/bin/osascript",PackedStringArray(["-e",'tell application id "org.godotengine.godot" to activate']))
+	root.move_to_foreground()
+	await wait_ui(0.2)
+
 func capture(name: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		print("SKIP render: ", name)
 		return
 	# macOS can stop drawing an occluded window; request the real test frame.
-	root.move_to_foreground()
-	await process_frame
+	await _focus_native_window()
 	await RenderingServer.frame_post_draw
 	var picture := root.get_texture().get_image()
 	require(picture != null and not picture.is_empty(), "Rendered viewport: " + name)

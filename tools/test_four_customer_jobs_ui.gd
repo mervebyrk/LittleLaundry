@@ -44,6 +44,9 @@ func _run() -> void:
 					# Real machine tick after every step boundary: choice controls pause.
 					for job in main.game.wash_queue.jobs:job.finishes_at=int(Time.get_unix_time_from_system())+1
 					await wait_ui(2.5)
+					for tick in range(15):
+						if main.game.phase=="dry":break
+						await wait_ui(0.2)
 					require(main.game.customer_offer().status=="paused" and named("SmallJobChoice_"+correct)==null,"Every task step pauses when washer finishes")
 					stale.call()
 					require(main.game.customer_small_job().step==step and main.game.coins==12,"Removed action cannot advance paused work")
@@ -52,7 +55,7 @@ func _run() -> void:
 					# Next wash fixture resumes exactly the same saved customer work.
 					main.game.phase="wash"
 					main.game.wash_queue.jobs.clear()
-					main.game.wash_queue.start_job(main.game.completed_orders,"white","normal",int(Time.get_unix_time_from_system()),120)
+					main.game.wash_queue.start_job(main.game.completed_orders,"white","normal",int(Time.get_unix_time_from_system()),900)
 					var path: String=output+"/resume.json"
 					require(Save.save_to_disk(main.game,path),"Every kind/step saves to disk")
 					main.queue_free()
