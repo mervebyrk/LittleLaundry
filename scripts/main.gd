@@ -27,6 +27,7 @@ const StainCatalog = preload("res://scripts/stain_catalog.gd")
 const UiIcon = preload("res://scripts/ui_icon.gd")
 const SupplySortArt = preload("res://scripts/supply_sort_art.gd")
 const DeliveryResultsUi = preload("res://scripts/delivery_results_ui.gd")
+const CustomerSmallJobArt = preload("res://scripts/customer_small_job_art.gd")
 const RecoverySock = preload("res://scripts/recovery_sock.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
 const RewardQuoteUi = preload("res://scripts/reward_quote_ui.gd")
@@ -4264,7 +4265,7 @@ func _small_reward_amount(kind: String) -> int:
 	return int(quote.maximum_gross) if not quote.is_empty() else game.RewardRules.flat_reward(kind)
 
 func _recovery_entry() -> Button:
-	var entry := _button(tr("Çorap eşle · +%d altın") % _small_reward_amount("socks"), HONEY_LIGHT)
+	var entry := _button(tr("Küçük müşteri işi · +%d altın") % _small_reward_amount("socks"), HONEY_LIGHT)
 	entry.name = "RecoveryEntry"
 	entry.disabled = not game.recovery_available()
 	entry.pressed.connect(_perform_work_action.bind(_open_recovery_job, WorkFlowUi.action_context(self)))
@@ -4273,12 +4274,13 @@ func _recovery_entry() -> Button:
 func _open_recovery_job(mismatch: bool = false) -> void:
 	if app_input_suspended: return
 	game.ensure_customer_offer()
-	_open_modal(tr("KÜÇÜK İŞ · ÇORAP EŞLE"))
+	var offer: Dictionary = game.customer_offer()
+	var kind: String = str(offer.get("kind","socks"))
+	_open_modal(_customer_job_title(kind))
 	recovery_sheet_open = true
 	recovery_was_available = game.recovery_available()
 	modal_stack.add_theme_constant_override("separation", 6 if get_viewport_rect().size.y < 450 else 10)
-	var task: Dictionary = game.recovery_job()
-	var offer: Dictionary = game.customer_offer()
+	var task: Dictionary = game.recovery_job() if kind == "socks" else game.customer_small_job()
 	var active: bool = task.get("status") == "active"
 	var completed: bool = offer.get("status") == "completed"
 	var declined: bool = offer.get("status") == "declined"
@@ -4292,10 +4294,12 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 	reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_stack.add_child(reward)
 	if not recovery_was_available:
-		var stopped := tr("Makine bitti. Çorap işin sonraki yıkama için saklandı.") if active else tr("Teklif sonraki yıkama için saklandı.")
+		var stopped := tr("Makine bitti. İşin sonraki yıkama için saklandı.") if active else tr("Teklif sonraki yıkama için saklandı.")
 		if completed: stopped = tr("İş tamamlandı. Altının eklendi.")
 		elif declined: stopped = tr("Teklif reddedildi.")
 		modal_stack.add_child(_wrapping_label(stopped, 15, INK))
+	elif active and kind != "socks":
+		_render_customer_small_job(task,mismatch)
 	elif active:
 		var target := CenterContainer.new()
 		var sock := RecoverySock.new(game.recovery_sock_id())
@@ -4334,7 +4338,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		if mismatch:
 			modal_stack.add_child(_wrapping_label(tr("Desenleri karşılaştır, yeniden dene."), 13, RED))
 	else:
-		var text := tr("İş tamamlandı. Altının eklendi.") if completed else (tr("Teklif reddedildi.") if declined else tr("3 çifti eşle. Malzeme ve can gerekmez."))
+		var text := tr("İş tamamlandı. Altının eklendi.") if completed else (tr("Teklif reddedildi.") if declined else _customer_job_instruction(kind))
 		modal_stack.add_child(_wrapping_label(text, 15, INK))
 		if not offer.is_empty():
 			var generation := modal_generation
@@ -4359,6 +4363,83 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		recovery_sheet_open = false
 		modal_overlay.hide())
 	modal_stack.add_child(back)
+
+func _customer_job_title(kind: String) -> String:
+	match kind:
+		"packing": return tr("PAKETLE")
+		"buttons": return tr("DÜĞME DİK")
+		"ironing": return tr("ÜTÜLE")
+	return tr("KÜÇÜK İŞ · ÇORAP EŞLE")
+
+func _customer_job_instruction(kind: String) -> String:
+	match kind:
+		"packing": return tr("3 paketi aynı etiketle eşle.")
+		"buttons": return tr("Düğmeyi seç, 3 noktayı sırayla dik.")
+		"ironing": return tr("3 kırışıklığı sırayla düzelt.")
+	return tr("3 çifti eşle. Malzeme ve can gerekmez.")
+
+func _customer_choice_name(choice: String) -> String:
+	match choice:
+		"star": return tr("Yıldız")
+		"heart": return tr("Kalp")
+		"leaf": return tr("Yaprak")
+		"two_holes": return tr("2 delik")
+		"four_holes": return tr("4 delik")
+		"shank": return tr("Halkalı")
+	if choice.begins_with("point_"): return tr("%d. nokta") % int(choice.get_slice("_",1))
+	return tr("%d. kırışıklık") % (int(choice.get_slice("_",1))+1)
+
+func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
+	var compact: bool = get_viewport_rect().size.y < 450
+	var instruction := _customer_job_instruction(str(task.kind))
+	if task.kind == "buttons": instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else tr("İşaretli noktaya dokun.")
+	var tip := _wrapping_label(instruction,16,INK)
+	tip.name = "SmallJobInstruction"
+	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(tip)
+	var image := CustomerSmallJobArt.new(task)
+	image.name = "SmallJobArt"
+	image.custom_minimum_size = Vector2(100,70 if compact else 108)
+	modal_stack.add_child(image)
+	var progress := _wrapping_label("%d/%d" % [int(task.step),game.SmallJob.total(str(task.kind))],14,MUTED)
+	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(progress)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",6)
+	modal_stack.add_child(row)
+	for option in game.SmallJob.options(task):
+		var label := _customer_choice_name(str(option))
+		var button := _button("",CARD)
+		button.name = "SmallJobChoice_"+str(option)
+		button.custom_minimum_size = Vector2(0,72 if compact else 90)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.accessibility_name = label
+		var body := VBoxContainer.new()
+		body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		body.offset_left=4
+		body.offset_right=-4
+		body.offset_top=4
+		body.offset_bottom=-4
+		if task.kind == "packing" or (task.kind == "buttons" and int(task.step)==0):
+			var art := CustomerSmallJobArt.new(task,str(option))
+			art.custom_minimum_size = Vector2(0,32)
+			art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			body.add_child(art)
+		else:
+			var symbol := _wrapping_label("●" if option == game.SmallJob.target(task) else "○",24,GREEN)
+			symbol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			body.add_child(symbol)
+		body.add_child(_small_label(label,12,INK,true))
+		button.add_child(body)
+		_ignore_mouse(body)
+		button.pressed.connect(_customer_small_job_action.bind(str(task.id),int(task.step),str(option),modal_generation))
+		row.add_child(button)
+	if mismatch: modal_stack.add_child(_wrapping_label(tr("İşareti karşılaştır, yeniden dene."),13,RED))
+
+func _customer_small_job_action(job_id: String, step: int, choice: String, generation: int) -> void:
+	if not _modal_action_live(generation): return
+	var matched: bool = game.perform_customer_small_job(job_id,step,choice)
+	_open_recovery_job(not matched)
 
 func _customer_offer_action(offer_id: String, action: String, generation: int) -> void:
 	if not _modal_action_live(generation): return

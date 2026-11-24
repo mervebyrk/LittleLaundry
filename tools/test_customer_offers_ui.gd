@@ -52,6 +52,8 @@ func _run() -> void:
 			await process_frame
 			await create_scene(language)
 			require(Save.load_from_disk(main.game,path),"Accepted customer work loaded into fresh scene")
+			main._queue_render()
+			await wait_ui()
 			await tap("HomeStart")
 			await tap("RecoveryEntry")
 			require(main.game.customer_offer().id == next.id and main.game.recovery_job().step == 1,"Offer identity and actual pair resume together")

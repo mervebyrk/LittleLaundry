@@ -4,6 +4,26 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Küçük müşteri işi · +%d altın": "Customer task · +%d gold",
+	"Makine bitti. İşin sonraki yıkama için saklandı.": "The wash is done. Your task is saved for the next wash.",
+	"PAKETLE": "PACK",
+	"DÜĞME DİK": "SEW BUTTON",
+	"ÜTÜLE": "IRON",
+	"3 paketi aynı etiketle eşle.": "Match 3 parcels to their labels.",
+	"Düğmeyi seç, 3 noktayı sırayla dik.": "Choose a button, then sew 3 points in order.",
+	"3 kırışıklığı sırayla düzelt.": "Smooth 3 creases in order.",
+	"Yıldız": "Star",
+	"Kalp": "Heart",
+	"Yaprak": "Leaf",
+	"2 delik": "2 holes",
+	"4 delik": "4 holes",
+	"Halkalı": "Shank",
+	"%d. nokta": "Point %d",
+	"%d. kırışıklık": "Crease %d",
+	"4 delikli düğmeyi seç.": "Choose the 4-hole button.",
+	"İşaretli noktaya dokun.": "Tap the marked point.",
+	"İşareti karşılaştır, yeniden dene.": "Compare the marks and try again.",
+
 	"Canlar": "Lives",
 	"Dolu": "Full",
 	"Canların dolu": "Lives full",
@@ -163,9 +183,7 @@ const MESSAGES := {
 	"Dalgalı": "Wavy",
 	"Yıldızlı": "Starred",
 	"Kesik çizgi": "Dashed",
-	"Makine bitti. Çorap işin sonraki yıkama için saklandı.": "The wash is finished. Your sock job is saved for the next wash.",
 
-	"Çorap eşle · +%d altın": "Match socks · +%d gold",
 	"KÜÇÜK İŞ · ÇORAP EŞLE": "SMALL JOB · MATCH SOCKS",
 	"+%d altın": "+%d gold",
 	"Eşini bul · %d/3": "Find the match · %d/3",

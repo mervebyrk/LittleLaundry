@@ -8,6 +8,7 @@ const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
+const SmallJob = preload("res://scripts/customer_small_job.gd")
 const CustomerOffers = preload("res://scripts/customer_job_offers.gd")
 const SockCatalog = preload("res://scripts/recovery_sock.gd")
 const ChapterProgression = preload("res://scripts/chapter_progression.gd")
@@ -725,7 +726,7 @@ func paid_care_materials() -> Dictionary:
 func can_accept_paid_care(id: String, now: int = -1) -> bool:
 	var job := paid_care_job()
 	return not job.is_empty() and job.id == id and job.status == "offered" and job.order_id == order_job_id \
-		and paid_care_running(now) and side_task_stain_index < 0 and recovery_job().get("status") != "active" \
+		and paid_care_running(now) and side_task_stain_index < 0 and recovery_job().get("status") != "active" and customer_small_job().get("status") != "active" \
 		and paid_care_count(order_job_id)+side_tasks_completed < side_care_limit() and paid_care_materials().gold == 0
 func accept_paid_care(id: String, now: int = -1) -> bool:
 	if not can_accept_paid_care(id,now): return false
@@ -1036,12 +1037,14 @@ func order_reward_result() -> Dictionary:
 	return result
 
 func small_reward_quote(kind: String) -> Dictionary:
-	var job := recovery_job() if kind == "socks" else (supply_sort_job() if kind == "supply_sort" else {})
+	var job := recovery_job() if kind == "socks" else (supply_sort_job() if kind == "supply_sort" else customer_small_job())
+	if kind in SmallJob.KINDS and job.get("kind") != kind: return {}
 	if job.is_empty(): return {}
 	return RewardRules.quote(str(job.id),kind,[],int(job.balance_version))
 
 func small_reward_result(kind: String) -> Dictionary:
-	var job := recovery_job() if kind == "socks" else (supply_sort_job() if kind == "supply_sort" else {})
+	var job := recovery_job() if kind == "socks" else (supply_sort_job() if kind == "supply_sort" else customer_small_job())
+	if kind in SmallJob.KINDS and job.get("kind") != kind: return {}
 	if job.get("status") != "completed": return {}
 	var result := RewardRules.settle(small_reward_quote(kind))
 	result["known"] = true
@@ -1716,11 +1719,12 @@ func customer_offer(now: int = -1) -> Dictionary:
 	var state := CustomerOffers.decode(save_extensions.get("customer_offers_v1", {}))
 	if state.is_empty() or state.current.is_empty(): return {}
 	var offer: Dictionary = state.current.duplicate(true)
-	if offer.kind != "socks": return {} # Only implemented/eligible work is exposed.
+	if offer.kind not in CustomerOffers.KINDS: return {}
 	var balance := RewardRules.saved_balance_version(offer.balance_version)
-	if balance < 0 or offer.reward != RewardRules.flat_reward("socks",balance): return {}
+	if balance < 0 or offer.reward != RewardRules.flat_reward(str(offer.kind),balance): return {}
 	if offer.status == "accepted":
-		var task := recovery_job()
+		var task := recovery_job() if offer.kind == "socks" else customer_small_job()
+		if offer.kind != "socks" and task.get("kind") != offer.kind: return {}
 		if task.is_empty() or offer.job_id != task.id: return {}
 		if offer.reward != task.reward or offer.balance_version != task.balance_version: return {}
 		offer.status = "completed" if task.status == "completed" else ("accepted" if recovery_available(now) else "paused")
@@ -1737,7 +1741,7 @@ func ensure_customer_offer(now: int = -1) -> bool:
 	# Preserve unknown/corrupt extension data rather than silently resetting its order.
 	if state.is_empty() and save_extensions.has("customer_offers_v1"): return false
 	if state.is_empty(): state = CustomerOffers.initial(order_seed)
-	if not state.current.is_empty() and state.current.get("kind") != "socks": return false
+	if not state.current.is_empty() and state.current.get("kind") != "socks": return not customer_offer(now).is_empty()
 	var task := recovery_job()
 	if task.get("status") == "active" and state.current.get("job_id", "") != task.id:
 		# Adopt an already-paid-for legacy acceptance without resetting pairs or price.
@@ -1748,7 +1752,7 @@ func ensure_customer_offer(now: int = -1) -> bool:
 		_store_customer_offers(state)
 		return true
 	if not state.current.is_empty(): return not customer_offer(now).is_empty()
-	state = CustomerOffers.next(state,["socks"],order_customer,RewardRules.flat_reward("socks"),RewardRules.CURRENT_BALANCE_VERSION)
+	state = _next_customer_offer_state(state)
 	if state.is_empty(): return false
 	_store_customer_offers(state)
 	return true
@@ -1756,9 +1760,19 @@ func ensure_customer_offer(now: int = -1) -> bool:
 func accept_customer_offer(offer_id: String, now: int = -1) -> bool:
 	var offer := customer_offer(now)
 	if not recovery_available(now) or offer.get("id") != offer_id or offer.get("status") != "offered": return false
-	if not _create_recovery_job(now,false): return false
+	if offer.kind not in eligible_customer_job_kinds(): return false
 	var state := CustomerOffers.decode(save_extensions.customer_offers_v1)
-	var task: Dictionary = save_extensions.recovery_sock_job_v1
+	var task: Dictionary
+	if offer.kind == "socks":
+		if not _create_recovery_job(now,false): return false
+		task = save_extensions.recovery_sock_job_v1
+	else:
+		if customer_small_job().get("status") == "active" or recovery_job().get("status") == "active": return false
+		# Never overwrite a future/corrupt saved job to make a new proposal work.
+		if save_extensions.has("customer_small_job_v1") and customer_small_job().is_empty(): return false
+		task = {"version":1,"id":("small:"+str(offer.id)).sha256_text().substr(0,32),
+			"kind":str(offer.kind),"step":0,"status":"active","reward":int(offer.reward),"balance_version":int(offer.balance_version)}
+		save_extensions["customer_small_job_v1"] = task
 	task.reward = offer.reward
 	task.balance_version = offer.balance_version
 	state.current.status = "accepted"
@@ -1779,9 +1793,51 @@ func next_customer_offer(offer_id: String, now: int = -1) -> bool:
 	var offer := customer_offer(now)
 	if not recovery_available(now) or offer.get("id") != offer_id or offer.get("status") not in ["declined","completed"]: return false
 	var state := CustomerOffers.decode(save_extensions.customer_offers_v1)
-	state = CustomerOffers.next(state,["socks"],order_customer,RewardRules.flat_reward("socks"),RewardRules.CURRENT_BALANCE_VERSION)
+	state = _next_customer_offer_state(state)
 	if state.is_empty(): return false
 	_store_customer_offers(state)
+	return true
+
+# Each new chapter introduces one material-free task. No equipment purchase is
+# required; these jobs use the workshop tools already present on their card.
+func eligible_customer_job_kinds() -> Array:
+	var result: Array = ["socks"]
+	for index in range(mini(chapters.current_index(),3)):
+		result.append(SmallJob.KINDS[index])
+	return result
+
+func _next_customer_offer_state(state: Dictionary) -> Dictionary:
+	var result := CustomerOffers.next(state,eligible_customer_job_kinds(),order_customer,RewardRules.flat_reward("socks"),RewardRules.CURRENT_BALANCE_VERSION)
+	if not result.is_empty() and result.current.kind in SmallJob.KINDS:
+		result.current.balance_version = RewardRules.SMALL_JOBS_BALANCE_VERSION
+		result.current.reward = RewardRules.flat_reward(str(result.current.kind),RewardRules.SMALL_JOBS_BALANCE_VERSION)
+	return result
+
+func customer_small_job() -> Dictionary:
+	var raw: Variant = save_extensions.get("customer_small_job_v1",{})
+	if not raw is Dictionary or raw.get("version") != 1: return {}
+	if not PaidCare.uuid(raw.get("id")) or raw.get("kind") not in SmallJob.KINDS: return {}
+	if not CustomerOffers.whole(raw.get("step"),SmallJob.total(str(raw.kind))): return {}
+	var balance := RewardRules.saved_balance_version(raw.get("balance_version"))
+	if balance < 0 or raw.get("reward") != RewardRules.flat_reward(str(raw.kind),balance): return {}
+	if raw.get("status") != ("completed" if int(raw.step) == SmallJob.total(str(raw.kind)) else "active"): return {}
+	return {"version":1,"id":str(raw.id),"kind":str(raw.kind),"step":int(raw.step),"status":str(raw.status),"reward":int(raw.reward),"balance_version":balance}
+
+func perform_customer_small_job(job_id: String, step: int, choice: String, now: int = -1) -> bool:
+	var task := customer_small_job()
+	var offer := customer_offer(now)
+	if not recovery_available(now) or task.get("status") != "active" or task.id != job_id or int(task.step) != step: return false
+	if offer.get("status") != "accepted" or offer.get("job_id") != job_id or offer.kind != task.kind: return false
+	if choice != SmallJob.target(task): return false
+	task.step += 1
+	if task.step == SmallJob.total(str(task.kind)):
+		task.status = "completed"
+		coins += int(RewardRules.settle(RewardRules.quote(task.id,task.kind,[],task.balance_version)).gross)
+	save_extensions["customer_small_job_v1"] = task
+	# Completion status and gold are committed together by the existing atomic save.
+	changed.emit()
+	save_requested.emit()
+	feedback_event.emit(true,"complete" if task.status == "completed" else "light")
 	return true
 
 # Optional material-free job, available only during this order's active wash.
@@ -1809,7 +1865,7 @@ func start_recovery_job(now: int = -1) -> bool:
 	return _create_recovery_job(now, true)
 
 func _create_recovery_job(now: int, notify: bool) -> bool:
-	if not recovery_available(now) or recovery_job().get("status") == "active": return false
+	if not recovery_available(now) or recovery_job().get("status") == "active" or customer_small_job().get("status") == "active": return false
 	save_extensions["recovery_sock_job_v1"] = {"version": 1,
 		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
 		"status": "active", "reward": RewardRules.flat_reward("socks"), "balance_version":RewardRules.CURRENT_BALANCE_VERSION}
@@ -1841,6 +1897,8 @@ func recovery_sock_options() -> Array[String]:
 # advance a new pair or grant a second reward, even across reload/new jobs.
 func match_recovery_sock(job_id: String, expected_step: int, sock_id: String, now: int = -1) -> bool:
 	var task := recovery_job()
+	var offer := customer_offer(now)
+	if not offer.is_empty() and offer.get("status") in ["accepted","paused"] and offer.kind != "socks": return false
 	if not recovery_available(now) or task.get("status") != "active" or task.id != job_id or int(task.step) != expected_step: return false
 	if sock_id != recovery_sock_id(): return false
 	task.step = int(task.step) + 1
