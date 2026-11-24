@@ -4373,16 +4373,16 @@ func _customer_job_title(kind: String) -> String:
 
 func _customer_job_instruction(kind: String) -> String:
 	match kind:
-		"packing": return tr("3 paketi aynı etiketle eşle.")
+		"packing": return tr("3 parçayı doğru pakete yerleştir.")
 		"buttons": return tr("Düğmeyi seç, 3 noktayı sırayla dik.")
 		"ironing": return tr("3 kırışıklığı sırayla düzelt.")
 	return tr("3 çifti eşle. Malzeme ve can gerekmez.")
 
 func _customer_choice_name(choice: String) -> String:
 	match choice:
-		"star": return tr("Yıldız")
-		"heart": return tr("Kalp")
-		"leaf": return tr("Yaprak")
+		"shirt": return tr("Tişört")
+		"trousers": return tr("Pantolon")
+		"towel": return tr("Havlu")
 		"two_holes": return tr("2 delik")
 		"four_holes": return tr("4 delik")
 		"shank": return tr("Halkalı")
@@ -4392,6 +4392,11 @@ func _customer_choice_name(choice: String) -> String:
 func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 	var compact: bool = get_viewport_rect().size.y < 450
 	var instruction := _customer_job_instruction(str(task.kind))
+	if task.kind == "packing":
+		match game.SmallJob.target(task):
+			"shirt": instruction=tr("Tişörtü paketle.")
+			"trousers": instruction=tr("Pantolonu paketle.")
+			"towel": instruction=tr("Havluyu paketle.")
 	if task.kind == "buttons": instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else tr("İşaretli noktaya dokun.")
 	var tip := _wrapping_label(instruction,16,INK)
 	tip.name = "SmallJobInstruction"
@@ -4443,7 +4448,7 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 		_ignore_mouse(body)
 		button.pressed.connect(_customer_small_job_action.bind(str(task.id),int(task.step),str(option),modal_generation))
 		row.add_child(button)
-	if mismatch: modal_stack.add_child(_wrapping_label(tr("İşareti karşılaştır, yeniden dene."),13,RED))
+	if mismatch: modal_stack.add_child(_wrapping_label(tr("Giysiyi karşılaştır, yeniden dene.") if task.kind == "packing" else tr("İşareti karşılaştır, yeniden dene."),13,RED))
 
 func _customer_small_job_action(job_id: String, step: int, choice: String, generation: int) -> void:
 	if not _modal_action_live(generation): return

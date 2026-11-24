@@ -49,37 +49,48 @@ func _draw() -> void:
 				var y: float = box.position.y+box.size.y*(0.38+index*0.18)
 				draw_polyline(PackedVector2Array([Vector2(box.position.x+box.size.x*0.32,y),Vector2(box.position.x+box.size.x*0.45,y-5),Vector2(box.position.x+box.size.x*0.57,y+5),Vector2(box.position.x+box.size.x*0.68,y)]),INK,2,true)
 
-func _packing_art(mark: String) -> void:
+func _packing_art(garment: String) -> void:
 	var scale_factor := minf(size.x/100.0,size.y/88.0)
 	draw_set_transform((size-Vector2(100,88)*scale_factor)*0.5,0,Vector2.ONE*scale_factor)
-	# A folded linen bundle in a paper sleeve, tied with the workshop's sage ribbon.
-	draw_style_box(_panel(Color(Design.INK,0.12)),Rect2(13,73,76,5))
-	draw_style_box(_panel(Color("d9b38c")),Rect2(9,29,82,45))
-	draw_style_box(_panel(Design.SAGE_LIGHT),Rect2(17,9,65,47))
-	draw_style_box(_panel(Design.PAPER),Rect2(17,29,65,27))
-	draw_line(Vector2(23,18),Vector2(76,18),Design.GREEN,1.2,true)
-	for x in range(23,77,5): draw_line(Vector2(x,24),Vector2(x+2,24),Design.GREEN,0.8,true)
-	var sleeve := PackedVector2Array([Vector2(9,34),Vector2(50,45),Vector2(91,34),Vector2(91,71),Vector2(9,71),Vector2(9,34)])
+	if choice.is_empty():
+		# The order shows the actual garment, not an arbitrary matching token.
+		_garment(garment,Rect2(5,0,90,88))
+		return
+	# Open laundry parcels expose different silhouettes above the paper sleeve.
+	draw_style_box(_panel(Color(Design.INK,0.12)),Rect2(12,81,76,5))
+	draw_style_box(_panel(Color("d9b38c")),Rect2(8,45,84,36))
+	_garment(garment,Rect2(10,0,80,70))
+	var sleeve := PackedVector2Array([Vector2(8,58),Vector2(50,64),Vector2(92,58),Vector2(92,81),Vector2(8,81),Vector2(8,58)])
 	draw_colored_polygon(sleeve,Color("e4c7a5"))
 	draw_polyline(sleeve,Color("98765d"),1.4,true)
-	draw_line(Vector2(11,69),Vector2(89,69),Color("c7a47f"),1,true)
-	draw_rect(Rect2(38,10,9,62),Design.GREEN)
-	draw_rect(Rect2(40,10,2,62),Color("a9c3ad"))
-	draw_rect(Rect2(10,49,80,8),Design.GREEN)
-	draw_line(Vector2(11,51),Vector2(88,51),Color("a9c3ad"),1,true)
-	var bow_left := PackedVector2Array([Vector2(43,50),Vector2(28,40),Vector2(24,43),Vector2(28,49),Vector2(43,52)])
-	var bow_right := PackedVector2Array([Vector2(43,50),Vector2(51,39),Vector2(57,41),Vector2(54,48),Vector2(43,52)])
-	draw_colored_polygon(bow_left,Design.SAGE_LIGHT)
-	draw_colored_polygon(bow_right,Design.SAGE_LIGHT)
-	draw_polyline(bow_left,Design.GREEN_DARK,1.2,true)
-	draw_polyline(bow_right,Design.GREEN_DARK,1.2,true)
-	draw_circle(Vector2(43,51),3,Design.GREEN_DARK)
-	draw_line(Vector2(45,51),Vector2(58,45),Color("98765d"),1.5,true)
-	var tag := PackedVector2Array([Vector2(61,38),Vector2(87,38),Vector2(87,69),Vector2(54,69),Vector2(54,45),Vector2(61,38)])
-	draw_colored_polygon(tag,Design.PAPER)
-	draw_polyline(tag,Color("b39474"),1.2,true)
-	draw_circle(Vector2(60,45),1.6,Color("b39474"))
-	_symbol(mark,Vector2(72,55),10)
+	draw_line(Vector2(10,78),Vector2(90,78),Color("c7a47f"),1,true)
+	draw_rect(Rect2(44,62,8,19),Design.GREEN)
+	draw_rect(Rect2(9,69,82,6),Design.GREEN)
+	var bow := PackedVector2Array([Vector2(48,72),Vector2(35,65),Vector2(30,68),Vector2(35,73),Vector2(48,72),Vector2(61,65),Vector2(66,68),Vector2(61,73),Vector2(48,72)])
+	draw_polyline(bow,Design.GREEN_DARK,2,true)
+	draw_circle(Vector2(48,72),2.5,Design.GREEN_DARK)
+
+func _garment(kind: String, box: Rect2) -> void:
+	var points: PackedVector2Array
+	var color := Design.SAGE_LIGHT
+	match kind:
+		"shirt": points=PackedVector2Array([Vector2(24,10),Vector2(8,23),Vector2(18,39),Vector2(27,33),Vector2(27,72),Vector2(60,72),Vector2(60,33),Vector2(69,39),Vector2(79,23),Vector2(61,10),Vector2(51,10),Vector2(44,18),Vector2(35,10)])
+		"trousers":
+			points=PackedVector2Array([Vector2(22,8),Vector2(61,8),Vector2(68,74),Vector2(47,74),Vector2(41,37),Vector2(35,74),Vector2(14,74)])
+			color=Color("b9aed0")
+		_:
+			points=PackedVector2Array([Vector2(14,12),Vector2(68,12),Vector2(68,71),Vector2(14,71)])
+			color=Color("f4e2ba")
+	for index in range(points.size()):points[index]=box.position+points[index]*box.size/80.0
+	draw_colored_polygon(points,color)
+	points.append(points[0])
+	draw_polyline(points,INK,1.7,true)
+	if kind == "towel":
+		for y in [19,24,59,64]: draw_line(box.position+Vector2(17,y)*box.size/80.0,box.position+Vector2(65,y)*box.size/80.0,Color("bd936a"),1.6,true)
+	elif kind == "trousers":
+		draw_line(box.position+Vector2(23,18)*box.size/80.0,box.position+Vector2(60,18)*box.size/80.0,INK,1.3,true)
+	else:
+		draw_line(box.position+Vector2(30,63)*box.size/80.0,box.position+Vector2(57,63)*box.size/80.0,Color("7f9f7e"),1.2,true)
 
 func _panel(color: Color) -> StyleBoxFlat:
 	var panel := StyleBoxFlat.new()
@@ -89,15 +100,3 @@ func _panel(color: Color) -> StyleBoxFlat:
 	panel.set_corner_radius_all(8)
 	return panel
 
-func _symbol(id: String, center: Vector2, radius: float) -> void:
-	if id == "star":
-		var points := PackedVector2Array()
-		for index in range(10): points.append(center+Vector2.from_angle(-PI/2+index*PI/5)*(radius if index%2==0 else radius*0.45))
-		draw_colored_polygon(points,INK)
-	elif id == "heart":
-		draw_circle(center+Vector2(-0.32,-0.2)*radius,radius*0.5,INK)
-		draw_circle(center+Vector2(0.32,-0.2)*radius,radius*0.5,INK)
-		draw_colored_polygon(PackedVector2Array([center+Vector2(-0.8,0)*radius,center+Vector2(0.8,0)*radius,center+Vector2(0,0.95)*radius]),INK)
-	else:
-		draw_colored_polygon(PackedVector2Array([center+Vector2(-0.85,0.55)*radius,center+Vector2(-0.85,-0.05)*radius,center+Vector2(-0.55,-0.65)*radius,center+Vector2(0.1,-0.9)*radius,center+Vector2(0.85,-0.75)*radius,center+Vector2(0.8,-0.1)*radius,center+Vector2(0.5,0.5)*radius,center+Vector2(-0.2,0.7)*radius]),INK)
-		draw_line(center+Vector2(-0.7,0.7)*radius,center+Vector2(0.6,-0.4)*radius,PAPER,2,true)
