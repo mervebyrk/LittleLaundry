@@ -4464,13 +4464,13 @@ func _customer_small_job_action(job_id: String, step: int, choice: String, gener
 	else: _open_recovery_job(not matched)
 
 func _animate_packing_selection(task: Dictionary, choice: String, generation: int) -> void:
-	var source: Control=modal_stack.find_child("SmallJobArt",true,false)
+	var source = modal_stack.find_child("SmallJobArt",true,false)
 	var button: Control=modal_stack.find_child("SmallJobChoice_"+choice,true,false)
 	var parcel = button.find_child("SmallJobParcelArt",true,false) if button!=null else null
 	if source==null or parcel==null:
 		_open_recovery_job()
 		return
-	var start: Rect2=source.get_global_rect()
+	var start: Rect2=source.packing_garment_global_rect()
 	var finish: Rect2=parcel.get_global_rect()
 	for option in game.SmallJob.options(task):
 		var candidate: Button=modal_stack.find_child("SmallJobChoice_"+str(option),true,false)
@@ -4500,17 +4500,30 @@ func _animate_packing_selection(task: Dictionary, choice: String, generation: in
 	else:
 		source.modulate.a=0.0
 		parcel.parcel_has_contents=false
+		var carrier:=Node2D.new()
+		carrier.name="PackingCarrier"
+		layer.add_child(carrier)
 		var garment:=CustomerSmallJobArt.new(task)
 		garment.name="PackingFlight"
-		garment.size=start.size
-		garment.pivot_offset=start.size*0.5
-		layer.add_child(garment)
-		garment.global_position=start.position
-		var final_scale:=clampf(finish.size.y/start.size.y,0.25,0.85)
-		tween.set_parallel(true)
-		tween.tween_property(garment,"global_position",finish.get_center()-start.size*0.5,0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tween.tween_property(garment,"scale",Vector2.ONE*final_scale,0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		garment.garment_only=true
+		garment.size=Vector2(80,80)
+		garment.position=Vector2(-40,-40)
+		carrier.add_child(garment)
+		# Animate a centre-based Node2D, with a fixed child frame. Animating a
+		# Control's global_position and pivot scale together displaced its origin.
+		# Both flight endpoints now match the renderer's real garment frame;
+		# swapping back to the parcel cannot change the garment's centre or size.
+		var transfer: Callable=func(weight: float) -> void:
+			var destination: Rect2=parcel.packing_garment_global_rect()
+			var parent_scale: Vector2=layer.get_global_transform().get_scale().abs()
+			carrier.position=layer.to_local(start.get_center().lerp(destination.get_center(),weight))
+			carrier.scale=start.size.lerp(destination.size,weight)/parent_scale/Vector2(80,80)
+		transfer.call(0.0)
+		layer.set_meta("flight_start_rect",garment.get_global_rect())
+		tween.tween_method(transfer,0.0,1.0,0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		tween.chain().tween_callback(func() -> void:
+			layer.set_meta("flight_landing_rect",garment.get_global_rect())
+			layer.set_meta("parcel_landing_rect",parcel.packing_garment_global_rect())
 			garment.hide()
 			parcel.parcel_has_contents=true)
 		tween.chain().tween_property(parcel,"packing_progress",1.0,0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

@@ -3,6 +3,7 @@ extends Control
 # without colour, audio, hovering or precision gestures.
 var task: Dictionary = {}
 var choice := ""
+var garment_only := false
 var packing_progress := 0.0:
 	set(value):
 		packing_progress=clampf(value,0.0,1.0)
@@ -24,6 +25,9 @@ func _init(work: Dictionary = {}, option: String = "") -> void:
 
 func _draw() -> void:
 	if task.is_empty(): return
+	if garment_only:
+		_garment(preload("res://scripts/customer_small_job.gd").target(task),Rect2(Vector2.ZERO,size))
+		return
 	var extent := Vector2(minf(size.x-10,(size.y-10)*1.35),size.y-10)
 	var box := Rect2((size-extent)*0.5,extent)
 	if task.kind == "packing":
@@ -56,6 +60,15 @@ func _draw() -> void:
 				if index<int(task.step): continue
 				var y: float = box.position.y+box.size.y*(0.38+index*0.18)
 				draw_polyline(PackedVector2Array([Vector2(box.position.x+box.size.x*0.32,y),Vector2(box.position.x+box.size.x*0.45,y-5),Vector2(box.position.x+box.size.x*0.57,y+5),Vector2(box.position.x+box.size.x*0.68,y)]),INK,2,true)
+
+# The flight uses the actual garment frame, not the wide Control or the entire
+# parcel. The two render frames differ in size and vertical centre.
+func packing_garment_global_rect() -> Rect2:
+	if garment_only:return get_global_rect()
+	var factor := minf(size.x/100.0,size.y/88.0)
+	var origin := (size-Vector2(100,88)*factor)*0.5
+	var frame := Rect2(5,0,90,88) if choice.is_empty() else Rect2(10,packing_progress*42,80,70-packing_progress*28)
+	return get_global_transform()*Rect2(origin+frame.position*factor,frame.size*factor)
 
 func _packing_art(garment: String) -> void:
 	var scale_factor := minf(size.x/100.0,size.y/88.0)
