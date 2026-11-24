@@ -1,0 +1,20 @@
+[
+  {
+    "test": "test_packing_geometry_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Packing geometry UI: 761 checks, 0 failures, 4 cases, 12 transfers"
+    ]
+  },
+  {
+    "test": "test_packing_animation_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Packing animation UI: 126 checks, 0 failures, 5 cases"
+    ]
+  }
+]

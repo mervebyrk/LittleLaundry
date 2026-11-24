@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_packing_animation_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Packing animation UI: 122 checks, 0 failures, 5 cases"
+    ]
+  }
+]

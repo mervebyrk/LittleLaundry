@@ -22,8 +22,9 @@ kaynaklarıyla tarihsel raporlarda kalır. Main merge/tag/yayın yapılmadı.
 
 `issue/14-four-customer-jobs`, taban `055aa91`: paketleme, düğme ve ütü,
 mevcut çorapla aynı kayıtlı teklif/askı/ödül akışına bağlandı. Kullanıcı onaylı
-test ücreti her türde5 altın. Son kod26/26 model grubu,19333/0 yeni model kontrolü.
-Native matris ve birlikte kullanıcı incelemesi sürüyor. Bu iş henüz release’e
+test ücreti her türde5 altın. Başlangıç26/26 model grubu; son19334/0 model ve PASS37 genel grup.
+Gerçek giysi hizalama761/0 ve son kesinti126/0 geçti.
+Birlikte düzeltilmiş hizalama incelemesi sürüyor. Bu iş henüz release’e
 alınmadı; eski sürüm kapsamı kendiliğinden genişlemedi.
 [PR paketi](pr-14-four-customer-jobs.md), [atanmış işlerin kabul eksikleri](assigned-acceptance-audit.md).
 
