@@ -29,7 +29,8 @@ func _launch() -> void:
 		main.game.ensure_customer_offer()
 		for turn in range(4):
 			var offer: Dictionary=main.game.customer_offer()
-			if offer.is_empty() or offer.kind=="packing" or offer.status in ["accepted","paused"]:break
+			if offer.is_empty() or offer.status in ["accepted","paused"]:break
+			if offer.kind=="packing" and offer.status=="offered":break
 			if offer.status=="offered":main.game.decline_customer_offer(offer.id)
 			main.game.next_customer_offer(offer.id)
 	main.active_view="game"

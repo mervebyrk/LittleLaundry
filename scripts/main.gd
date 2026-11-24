@@ -4485,6 +4485,9 @@ func _animate_packing_selection(task: Dictionary, choice: String, generation: in
 	modal_stack.add_child(layer)
 	var check:=_wrapping_label("✓",24,GREEN)
 	check.name="PackingReady"
+	check.size=Vector2(36,36)
+	check.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	check.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	check.accessibility_name=tr("Paket hazır")
 	layer.add_child(check)
 	check.global_position=finish.get_center()+Vector2(12,-14)

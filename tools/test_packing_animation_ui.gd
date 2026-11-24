@@ -41,7 +41,7 @@ func _run() -> void:
 	root.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_IGNORE
 	root.content_scale_size=Vector2i(390,844)
 	root.size=Vector2i(390,844)
-	for mode in ["normal","reduced","back","machine","background"]:
+	for mode in (["normal"] if "--normal-only" in OS.get_cmdline_user_args() else ["normal","reduced","back","machine","background"]):
 		cases+=1
 		await setup_packing(mode=="reduced")
 		var task: Dictionary=main.game.customer_small_job()
@@ -56,14 +56,20 @@ func _run() -> void:
 		if layer==null:
 			quit(1)
 			return
+		var ready: Control=layer.find_child("PackingReady",true,false)
+		require(ready!=null and ready.size.x>=24 and ready.size.y>=24,"Parcel-ready mark has visible drawing bounds")
 		require(bool(layer.get_meta("reduced_motion"))==(mode=="reduced"),"Motion follows accessibility preference")
 		require((layer.find_child("PackingFlight",true,false)!=null)==(mode!="reduced"),"Reduced motion has no moving garment")
 		old_action.call()
 		require(main.game.customer_small_job().step==1 and main.game.coins==12,"Duplicate action during tween is ignored")
 		if mode=="normal":
+			var flight: Control=layer.find_child("PackingFlight",true,false)
+			var initial_position:=flight.global_position
+			await wait_ui(0.1)
+			require(flight.global_position.distance_to(initial_position)>5.0,"Garment actually moves toward the selected parcel")
 			await RenderingServer.frame_post_draw
 			var picture:=root.get_texture().get_image()
-			require(picture.save_png(output+"/garment-in-flight.png")==OK,"Actual animated frame captured")
+			require(picture.save_png(output+"/packing-motion-frame.png")==OK,"Actual animated frame captured")
 		if mode=="back":
 			await fast_tap("RecoveryBack")
 			await wait_ui(0.8)
