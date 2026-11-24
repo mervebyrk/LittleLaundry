@@ -23,6 +23,15 @@ func _launch() -> void:
 				main.game.chapters.debug_complete_objective(str(goal.id))
 		main.next_test_wash()
 	elif "--next-wash" in OS.get_cmdline_user_args():main.next_test_wash()
+	if "--packing-first" in OS.get_cmdline_user_args():
+		# Review fixture: use the real decline/next lifecycle; never replace an
+		# accepted or paused task merely to show a different screen.
+		main.game.ensure_customer_offer()
+		for turn in range(4):
+			var offer: Dictionary=main.game.customer_offer()
+			if offer.is_empty() or offer.kind=="packing" or offer.status in ["accepted","paused"]:break
+			if offer.status=="offered":main.game.decline_customer_offer(offer.id)
+			main.game.next_customer_offer(offer.id)
 	main.active_view="game"
 	main._queue_render()
 	root.title="Little Laundry - #14 Dort kucuk is (test sepeti; F8 bitir, F9 yeni yikama)"
