@@ -70,6 +70,9 @@ func _run() -> void:
 					require(main.game.customer_small_job().id==job_id and main.game.customer_small_job().step==step,"Same identity and placements resume")
 					stale=named("SmallJobChoice_"+correct).pressed.get_connections()[0].callable
 					await tap("SmallJobChoice_"+correct)
+					for frame in range(15):
+						if main.modal_stack.find_child("PackingMotion",true,false)==null:break
+						await wait_ui(0.1)
 					require(main.game.customer_small_job().step==step+1,"Real pointer advances one task step")
 					stale.call()
 					require(main.game.customer_small_job().step==step+1,"Old action cannot advance twice")

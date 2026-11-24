@@ -3,6 +3,14 @@ extends Control
 # without colour, audio, hovering or precision gestures.
 var task: Dictionary = {}
 var choice := ""
+var packing_progress := 0.0:
+	set(value):
+		packing_progress=clampf(value,0.0,1.0)
+		queue_redraw()
+var parcel_has_contents := true:
+	set(value):
+		parcel_has_contents=value
+		queue_redraw()
 const Design = preload("res://scripts/design_tokens.gd")
 const INK := Design.INK
 const PAPER := Color("fff8eb")
@@ -59,16 +67,18 @@ func _packing_art(garment: String) -> void:
 	# Open laundry parcels expose different silhouettes above the paper sleeve.
 	draw_style_box(_panel(Color(Design.INK,0.12)),Rect2(12,81,76,5))
 	draw_style_box(_panel(Color("d9b38c")),Rect2(8,45,84,36))
-	_garment(garment,Rect2(10,0,80,70))
-	var sleeve := PackedVector2Array([Vector2(8,58),Vector2(50,64),Vector2(92,58),Vector2(92,81),Vector2(8,81),Vector2(8,58)])
+	if parcel_has_contents: _garment(garment,Rect2(10,packing_progress*42,80,70-packing_progress*28))
+	var top := lerpf(58.0,29.0,packing_progress)
+	var sleeve := PackedVector2Array([Vector2(8,top),Vector2(50,top+6),Vector2(92,top),Vector2(92,81),Vector2(8,81),Vector2(8,top)])
 	draw_colored_polygon(sleeve,Color("e4c7a5"))
 	draw_polyline(sleeve,Color("98765d"),1.4,true)
 	draw_line(Vector2(10,78),Vector2(90,78),Color("c7a47f"),1,true)
-	draw_rect(Rect2(44,62,8,19),Design.GREEN)
-	draw_rect(Rect2(9,69,82,6),Design.GREEN)
+	draw_rect(Rect2(44,lerpf(62.0,30.0,packing_progress),8,lerpf(19.0,51.0,packing_progress)),Design.GREEN)
+	draw_rect(Rect2(9,lerpf(69.0,54.0,packing_progress),82,6),Design.GREEN)
 	var bow := PackedVector2Array([Vector2(48,72),Vector2(35,65),Vector2(30,68),Vector2(35,73),Vector2(48,72),Vector2(61,65),Vector2(66,68),Vector2(61,73),Vector2(48,72)])
+	for index in range(bow.size()):bow[index]+=Vector2(0,-packing_progress*15.0)
 	draw_polyline(bow,Design.GREEN_DARK,2,true)
-	draw_circle(Vector2(48,72),2.5,Design.GREEN_DARK)
+	draw_circle(Vector2(48,72-packing_progress*15),2.5,Design.GREEN_DARK)
 
 func _garment(kind: String, box: Rect2) -> void:
 	var points: PackedVector2Array

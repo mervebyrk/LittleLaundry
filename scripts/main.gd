@@ -197,6 +197,7 @@ var demo_recipe: Array[Dictionary] = []
 var demo_first_time := false
 var recovery_sheet_open := false
 var recovery_was_available := false
+var packing_motion_generation := -1
 var demo_origin := ""
 var demo_auto_key := ""
 @export var auto_demo := true
@@ -4436,6 +4437,7 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 		body.offset_bottom=-4
 		if task.kind == "packing" or (task.kind == "buttons" and int(task.step)==0):
 			var art := CustomerSmallJobArt.new(task,str(option))
+			art.name="SmallJobParcelArt"
 			art.custom_minimum_size = Vector2(0,32)
 			art.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			body.add_child(art)
@@ -4451,9 +4453,71 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 	if mismatch: modal_stack.add_child(_wrapping_label(tr("Giysiyi karşılaştır, yeniden dene.") if task.kind == "packing" else tr("İşareti karşılaştır, yeniden dene."),13,RED))
 
 func _customer_small_job_action(job_id: String, step: int, choice: String, generation: int) -> void:
-	if not _modal_action_live(generation): return
+	if not _modal_action_live(generation) or packing_motion_generation==generation: return
+	var before: Dictionary=game.customer_small_job()
 	var matched: bool = game.perform_customer_small_job(job_id,step,choice)
-	_open_recovery_job(not matched)
+	if matched and before.get("kind")=="packing":
+		# Commit the step/gold before the cosmetic tween. Interrupting, closing or
+		# loading can never rerun an animation callback to claim a reward.
+		packing_motion_generation=generation
+		_animate_packing_selection(before,choice,generation)
+	else: _open_recovery_job(not matched)
+
+func _animate_packing_selection(task: Dictionary, choice: String, generation: int) -> void:
+	var source: Control=modal_stack.find_child("SmallJobArt",true,false)
+	var button: Control=modal_stack.find_child("SmallJobChoice_"+choice,true,false)
+	var parcel = button.find_child("SmallJobParcelArt",true,false) if button!=null else null
+	if source==null or parcel==null:
+		_open_recovery_job()
+		return
+	var start: Rect2=source.get_global_rect()
+	var finish: Rect2=parcel.get_global_rect()
+	for option in game.SmallJob.options(task):
+		var candidate: Button=modal_stack.find_child("SmallJobChoice_"+str(option),true,false)
+		if candidate!=null:candidate.disabled=true
+	button.accessibility_name=tr("Paketleniyor…")
+	# Node2D is ignored by VBox layout. Clearing the sheet frees this node and
+	# its bound tween along with the parcel; no tween can address freed controls.
+	var layer:=Node2D.new()
+	layer.name="PackingMotion"
+	layer.z_index=30
+	layer.set_meta("reduced_motion",settings.reduced_motion)
+	modal_stack.add_child(layer)
+	var check:=_wrapping_label("✓",24,GREEN)
+	check.name="PackingReady"
+	check.accessibility_name=tr("Paket hazır")
+	layer.add_child(check)
+	check.global_position=finish.get_center()+Vector2(12,-14)
+	check.modulate.a=0.0
+	var tween: Tween=layer.create_tween()
+	if settings.reduced_motion:
+		parcel.packing_progress=1.0
+		check.modulate.a=1.0
+		tween.tween_interval(0.12)
+	else:
+		source.modulate.a=0.0
+		parcel.parcel_has_contents=false
+		var garment:=CustomerSmallJobArt.new(task)
+		garment.name="PackingFlight"
+		garment.size=start.size
+		garment.pivot_offset=start.size*0.5
+		layer.add_child(garment)
+		garment.global_position=start.position
+		var final_scale:=clampf(finish.size.y/start.size.y,0.25,0.85)
+		tween.set_parallel(true)
+		tween.tween_property(garment,"global_position",finish.get_center()-start.size*0.5,0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_property(garment,"scale",Vector2.ONE*final_scale,0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tween.chain().tween_callback(func() -> void:
+			garment.hide()
+			parcel.parcel_has_contents=true)
+		tween.chain().tween_property(parcel,"packing_progress",1.0,0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tween.chain().tween_callback(func() -> void:check.modulate.a=1.0)
+		parcel.pivot_offset=parcel.size*0.5
+		tween.chain().tween_property(parcel,"scale",Vector2.ONE*1.04,0.06)
+		tween.chain().tween_property(parcel,"scale",Vector2.ONE,0.08)
+	tween.chain().tween_callback(func() -> void:
+		if _modal_action_live(generation) and packing_motion_generation==generation:_open_recovery_job()
+		if is_instance_valid(layer):layer.queue_free())
 
 func _customer_offer_action(offer_id: String, action: String, generation: int) -> void:
 	if not _modal_action_live(generation): return

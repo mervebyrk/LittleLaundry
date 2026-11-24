@@ -4,6 +4,8 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Paketleniyor…": "Packing…",
+	"Paket hazır": "Parcel ready",
 	"3 parçayı doğru pakete yerleştir.": "Put 3 items in the right parcels.",
 	"Tişörtü paketle.": "Pack the T-shirt.",
 	"Pantolonu paketle.": "Pack the trousers.",
