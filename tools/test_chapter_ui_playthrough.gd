@@ -91,6 +91,9 @@ func capture(name: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		print("SKIP render: ", name)
 		return
+	# macOS can stop drawing an occluded window; request the real test frame.
+	root.move_to_foreground()
+	await process_frame
 	await RenderingServer.frame_post_draw
 	var picture := root.get_texture().get_image()
 	require(picture != null and not picture.is_empty(), "Rendered viewport: " + name)
