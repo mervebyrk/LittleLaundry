@@ -9,7 +9,7 @@ func _run() -> void:
 		root.content_scale_size=extent
 		root.size=extent
 		for language in ["tr","en"]:
-			for kind in ["packing","buttons","ironing"]:
+			for kind in (["packing"] if "--packing-only" in OS.get_cmdline_user_args() else ["packing","buttons","ironing"]):
 				cases+=1
 				await create_scene(language)
 				main.settings.reduced_motion=language=="en"

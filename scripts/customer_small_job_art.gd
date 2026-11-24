@@ -3,7 +3,8 @@ extends Control
 # without colour, audio, hovering or precision gestures.
 var task: Dictionary = {}
 var choice := ""
-const INK := Color("62516c")
+const Design = preload("res://scripts/design_tokens.gd")
+const INK := Design.INK
 const PAPER := Color("fff8eb")
 const GREEN := Color("4b806b")
 
@@ -18,10 +19,8 @@ func _draw() -> void:
 	var extent := Vector2(minf(size.x-10,(size.y-10)*1.35),size.y-10)
 	var box := Rect2((size-extent)*0.5,extent)
 	if task.kind == "packing":
-		draw_style_box(_panel(Color("d7ae80")),box.grow(-4))
-		var label := Rect2(box.position+box.size*Vector2(0.2,0.27),box.size*Vector2(0.6,0.46))
-		draw_style_box(_panel(PAPER),label)
-		_symbol(choice if not choice.is_empty() else preload("res://scripts/customer_small_job.gd").target(task),label.get_center(),minf(label.size.x,label.size.y)*0.3)
+		_packing_art(choice if not choice.is_empty() else preload("res://scripts/customer_small_job.gd").target(task))
+
 	elif task.kind == "buttons" and (not choice.is_empty() and not choice.begins_with("point_")):
 		var center := box.get_center()
 		var radius := minf(box.size.x,box.size.y)*0.36
@@ -49,6 +48,38 @@ func _draw() -> void:
 				if index<int(task.step): continue
 				var y: float = box.position.y+box.size.y*(0.38+index*0.18)
 				draw_polyline(PackedVector2Array([Vector2(box.position.x+box.size.x*0.32,y),Vector2(box.position.x+box.size.x*0.45,y-5),Vector2(box.position.x+box.size.x*0.57,y+5),Vector2(box.position.x+box.size.x*0.68,y)]),INK,2,true)
+
+func _packing_art(mark: String) -> void:
+	var scale_factor := minf(size.x/100.0,size.y/88.0)
+	draw_set_transform((size-Vector2(100,88)*scale_factor)*0.5,0,Vector2.ONE*scale_factor)
+	# A folded linen bundle in a paper sleeve, tied with the workshop's sage ribbon.
+	draw_style_box(_panel(Color(Design.INK,0.12)),Rect2(13,73,76,5))
+	draw_style_box(_panel(Color("d9b38c")),Rect2(9,29,82,45))
+	draw_style_box(_panel(Design.SAGE_LIGHT),Rect2(17,9,65,47))
+	draw_style_box(_panel(Design.PAPER),Rect2(17,29,65,27))
+	draw_line(Vector2(23,18),Vector2(76,18),Design.GREEN,1.2,true)
+	for x in range(23,77,5): draw_line(Vector2(x,24),Vector2(x+2,24),Design.GREEN,0.8,true)
+	var sleeve := PackedVector2Array([Vector2(9,34),Vector2(50,45),Vector2(91,34),Vector2(91,71),Vector2(9,71),Vector2(9,34)])
+	draw_colored_polygon(sleeve,Color("e4c7a5"))
+	draw_polyline(sleeve,Color("98765d"),1.4,true)
+	draw_line(Vector2(11,69),Vector2(89,69),Color("c7a47f"),1,true)
+	draw_rect(Rect2(38,10,9,62),Design.GREEN)
+	draw_rect(Rect2(40,10,2,62),Color("a9c3ad"))
+	draw_rect(Rect2(10,49,80,8),Design.GREEN)
+	draw_line(Vector2(11,51),Vector2(88,51),Color("a9c3ad"),1,true)
+	var bow_left := PackedVector2Array([Vector2(43,50),Vector2(28,40),Vector2(24,43),Vector2(28,49),Vector2(43,52)])
+	var bow_right := PackedVector2Array([Vector2(43,50),Vector2(51,39),Vector2(57,41),Vector2(54,48),Vector2(43,52)])
+	draw_colored_polygon(bow_left,Design.SAGE_LIGHT)
+	draw_colored_polygon(bow_right,Design.SAGE_LIGHT)
+	draw_polyline(bow_left,Design.GREEN_DARK,1.2,true)
+	draw_polyline(bow_right,Design.GREEN_DARK,1.2,true)
+	draw_circle(Vector2(43,51),3,Design.GREEN_DARK)
+	draw_line(Vector2(45,51),Vector2(58,45),Color("98765d"),1.5,true)
+	var tag := PackedVector2Array([Vector2(61,38),Vector2(87,38),Vector2(87,69),Vector2(54,69),Vector2(54,45),Vector2(61,38)])
+	draw_colored_polygon(tag,Design.PAPER)
+	draw_polyline(tag,Color("b39474"),1.2,true)
+	draw_circle(Vector2(60,45),1.6,Color("b39474"))
+	_symbol(mark,Vector2(72,55),10)
 
 func _panel(color: Color) -> StyleBoxFlat:
 	var panel := StyleBoxFlat.new()
