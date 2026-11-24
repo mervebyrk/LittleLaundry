@@ -4399,14 +4399,23 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 	modal_stack.add_child(tip)
 	var image := CustomerSmallJobArt.new(task)
 	image.name = "SmallJobArt"
-	image.custom_minimum_size = Vector2(100,70 if compact else 108)
-	modal_stack.add_child(image)
+	image.custom_minimum_size = Vector2(120 if compact else 100,96 if compact else 108)
+	var choices_parent: VBoxContainer = modal_stack
+	if compact:
+		var deck := HBoxContainer.new()
+		deck.add_theme_constant_override("separation",12)
+		modal_stack.add_child(deck)
+		deck.add_child(image)
+		choices_parent=VBoxContainer.new()
+		choices_parent.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		deck.add_child(choices_parent)
+	else: modal_stack.add_child(image)
 	var progress := _wrapping_label("%d/%d" % [int(task.step),game.SmallJob.total(str(task.kind))],14,MUTED)
 	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	modal_stack.add_child(progress)
+	choices_parent.add_child(progress)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",6)
-	modal_stack.add_child(row)
+	choices_parent.add_child(row)
 	for option in game.SmallJob.options(task):
 		var label := _customer_choice_name(str(option))
 		var button := _button("",CARD)
