@@ -18,6 +18,15 @@ kaynaklarıyla tarihsel raporlarda kalır. Main merge/tag/yayın yapılmadı.
 - #57 zaten model kapsamıyla tamamlanıp atanarak kapatılmıştı; artık entegredir.
 - Geniş #8/#15/#7 ve doküman #63/cihaz #46 kapsamları ayrıca açık kalır.
 
+## İncelemedeki dört küçük iş — #14
+
+`issue/14-four-customer-jobs`, taban `055aa91`: paketleme, düğme ve ütü,
+mevcut çorapla aynı kayıtlı teklif/askı/ödül akışına bağlandı. Kullanıcı onaylı
+test ücreti her türde5 altın. Son kod26/26 model grubu,19333/0 yeni model kontrolü.
+Native matris ve birlikte kullanıcı incelemesi sürüyor. Bu iş henüz release’e
+alınmadı; eski sürüm kapsamı kendiliğinden genişlemedi.
+[PR paketi](pr-14-four-customer-jobs.md), [atanmış işlerin kabul eksikleri](assigned-acceptance-audit.md).
+
 ## Can sistemi birleşimi — 23 Kasım
 
 PR #61 `b00b913bea887ee8452c02fc230472ac0d08a351` merge commit'inde entegredir.
