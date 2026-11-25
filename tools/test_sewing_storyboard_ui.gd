@@ -20,7 +20,13 @@ func _run() -> void:
 			var art=main.modal_stack.find_child("SmallJobArt",true,false)
 			var surface: Control=named("SmallJobSurface")
 			var screen:=Rect2(Vector2.ZERO,Vector2(extent))
-			require(screen.grow(1).encloses(named("RecoveryBack").get_global_rect()),"Return action stays visible with revised fabric proportions")
+			var back: Control=named("RecoveryBack")
+			require(screen.grow(1).encloses(back.get_global_rect()),"Return action stays visible with revised fabric proportions")
+			var ancestor: Node=back.get_parent()
+			while ancestor!=null:
+				if ancestor is Control and ancestor.clip_contents:
+					require(ancestor.get_global_rect().grow(1).encloses(back.get_global_rect()),"Return action is fully inside each clipping parent")
+				ancestor=ancestor.get_parent()
 			require(art.work_point(2).y>art.sewing_center().y+art.sewing_radius(),"Securing loop is visibly below the button")
 			await capture("%d-stitch-%d-ready"%[extent.x,step])
 			require(absf(art.sewing_thread_slack(0.5999)-art.sewing_thread_slack(0.6001))<0.01,"Slack loop joins tightening without a visual size jump")

@@ -4487,7 +4487,7 @@ func _customer_small_job_action(job_id: String, step: int, choice: String, gener
 func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) -> void:
 	var surface:=Control.new()
 	surface.name="SmallJobSurface"
-	surface.custom_minimum_size=Vector2(0,(140 if task.kind=="buttons" else 120) if compact else 210)
+	surface.custom_minimum_size=Vector2(0,(128 if task.kind=="buttons" else 120) if compact else 210)
 	modal_stack.add_child(surface)
 	var art:=CustomerSmallJobArt.new(task)
 	art.name="SmallJobArt"

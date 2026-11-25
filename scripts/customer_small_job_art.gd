@@ -58,7 +58,7 @@ func work_box() -> Rect2:
 # Coordinates are shared with the accessible 48px touch targets.
 func sewing_center() -> Vector2:
 	var box:=work_box()
-	return box.position+Vector2(box.size.x*0.5,maxf(sewing_radius()+8,box.size.y*0.42))
+	return box.position+Vector2(box.size.x*0.5,clampf(box.size.y*0.42,sewing_radius()+8,box.size.y-sewing_radius()-44))
 
 func sewing_radius() -> float:
 	return minf(60.0,(work_box().size.y-60)*0.55)
