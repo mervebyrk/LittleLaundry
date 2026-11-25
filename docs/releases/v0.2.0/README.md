@@ -26,6 +26,9 @@ test ücreti her türde5 altın. Başlangıç26/26 model grubu; son19334/0 model
 Gerçek giysi hizalama761/0 ve son kesinti126/0 geçti.
 Çorap eş uçuşu, doğrudan düğmede iğne/iplik ve giyside ütü animasyonları
 `5faae07` ile eklendi; portre504/0, yatay500/0, animasyon256/0, çorap112/0 geçti.
+Kullanıcı ilk animasyonları uygun bulmadı. Dikiş yakın plan kumaş/iğne/iplik
+geçişleriyle, ütü ise tabanın geçtiği kırışıklığı silerek yeniden düzenlendi
+(`c02fb52`, `e7d6623`); son kaynak testleri ve kabulü ayrı raporlanır.
 Birlikte son görsel inceleme sürüyor. Bu iş henüz release’e
 alınmadı; eski sürüm kapsamı kendiliğinden genişlemedi.
 [PR paketi](pr-14-four-customer-jobs.md), [atanmış işlerin kabul eksikleri](assigned-acceptance-audit.md).

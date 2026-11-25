@@ -3,7 +3,7 @@
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/14
 PR: https://github.com/mervebyrk/LittleLaundry/pull/66
 Branch: `issue/14-four-customer-jobs`; upstream yok.
-Taban/hedef: `release/v0.2.0@055aa91`. Son kod/test kaynağı `5faae07`.
+Taban/hedef: `release/v0.2.0@055aa91`. Son kod/test kaynağı `e7d6623`.
 
 Yıkamada tek isteğe bağlı müşteri işi: çorap bölüm1, paketleme bölüm2, düğme bölüm3,
 ütü bölüm4 ile uygun olur. Kayıtlı seed/sayaç/torba türleri tekrar önleyerek sunar;
@@ -48,3 +48,18 @@ genişlemez. [Diğer atamaların gerçek eksikleri](assigned-acceptance-audit.md
 Çorap eş yuvasına hareket eder; düğme hedefleri doğrudan düğmededir, iğne/iplik
 çizgiyi oluşturur. Ütü giysinin işaretli kırışıklığını giderir. Paylaşılan
 hareket kilidi ve modal yaşam döngüsü eski/çift olayları engeller. Kod `5faae07`.
+
+## Kullanıcının animasyon geri bildirimi — 25 Kasım
+
+Önceki `5faae07` görünümü kullanıcı tarafından uygun bulunmadı; teknik test
+başarısı görsel kabul değildir. `c02fb52` ile düğme yakın plan kumaşta yeniden
+çizildi. İğne delikten çıkar, gevşek iplikle geçer, diğer deliğe girer ve iplik
+iki paralel dikiş halinde gerilir; son kısa halka sabitlemeyi temsil eder.
+Ütüde kırışıklık tabanın geçtiği yönde silinir. Ödül/ana kayıt/model değişmez.
+[Araştırma ve tasarım kararları](../../research/customer-job-animation-revision.md).
+Önceki2140 kontrol önceki kaynakta kalır; son revizyon testleri ayrıca raporlanır.
+
+Son revizyon: ilk kaynakta storyboard140/0 ve normal/kesinti260/0/9 durum;
+son iplik süreklilik düzeltmesi `e7d6623` üzerinde storyboard156/0/2 durum.
+[Ham sonuçlar ve son kareler](../../testing/four-customer-jobs/sewing-revision/README.md).
+Bu tur genel37 tamamlanma sonucu alınamadı; başarılı sayılmadı.

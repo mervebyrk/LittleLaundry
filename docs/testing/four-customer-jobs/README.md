@@ -1,7 +1,8 @@
 # #14 — Gerçek sonuçlar ve kaynak sınırları
 
-Taban `release/v0.2.0@055aa91`; son üretim/test kaynağı `5faae07`.
-[Çorap/düğme/ütü yeni animasyonları ve güncel testler](other-jobs/README.md).
+Taban `release/v0.2.0@055aa91`; son üretim/test kaynağı `e7d6623`.
+[Çorap/düğme/ütü ilk animasyonları](other-jobs/README.md).
+Kullanıcı bu görünümü uygun bulmadı; [araştırma sonrası dikiş/ütü revizyonu](sewing-revision/README.md) son adaydır.
 
 Bu branch release/main'e alınmadı. Sonraki belge commitleri üretim kodu değiştirmez.
 
