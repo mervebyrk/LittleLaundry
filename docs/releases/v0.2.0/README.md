@@ -24,7 +24,9 @@ kaynaklarıyla tarihsel raporlarda kalır. Main merge/tag/yayın yapılmadı.
 mevcut çorapla aynı kayıtlı teklif/askı/ödül akışına bağlandı. Kullanıcı onaylı
 test ücreti her türde5 altın. Başlangıç26/26 model grubu; son19334/0 model ve PASS37 genel grup.
 Gerçek giysi hizalama761/0 ve son kesinti126/0 geçti.
-Birlikte düzeltilmiş hizalama incelemesi sürüyor. Bu iş henüz release’e
+Çorap eş uçuşu, doğrudan düğmede iğne/iplik ve giyside ütü animasyonları
+`5faae07` ile eklendi; portre504/0, yatay500/0, animasyon256/0, çorap112/0 geçti.
+Birlikte son görsel inceleme sürüyor. Bu iş henüz release’e
 alınmadı; eski sürüm kapsamı kendiliğinden genişlemedi.
 [PR paketi](pr-14-four-customer-jobs.md), [atanmış işlerin kabul eksikleri](assigned-acceptance-audit.md).
 

@@ -3,7 +3,7 @@
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/14
 PR: https://github.com/mervebyrk/LittleLaundry/pull/66
 Branch: `issue/14-four-customer-jobs`; upstream yok.
-Taban/hedef: `release/v0.2.0@055aa91`. Son kod/test kaynağı `ab0686b`.
+Taban/hedef: `release/v0.2.0@055aa91`. Son kod/test kaynağı `5faae07`.
 
 Yıkamada tek isteğe bağlı müşteri işi: çorap bölüm1, paketleme bölüm2, düğme bölüm3,
 ütü bölüm4 ile uygun olur. Kayıtlı seed/sayaç/torba türleri tekrar önleyerek sunar;
@@ -35,12 +35,16 @@ PASS37 genel grup; mevcut teklif392/0; kesinti güvenliği122/0/5 durum; son
 animasyonlu paketleme306/0/4 durum; kullanıcı uçuş geri bildirimi sonrası gerçek
 çizim alanlarıyla hizalama761/0/4 durum/12 aktarım ve son kesinti126/0/5 durum. Kaynak sınırları ve
 başarısız koşuların ayrımı [kanıt raporunda](../../testing/four-customer-jobs/README.md).
-Düğme/ütü native sonuçları kendi76aa065 kaynağında kalır; yeni kaynakta tekrar
-koşulmuş gibi sunulmaz. Bunlar otomatik masaüstü kontrolleridir; fiziksel telefon,
+Yeni kaynakta portre504/0 ve yatay500/0 (12 durum), üç tür animasyon256/0
+(9 durum) ve çorap yerleşimi112/0 geçti. Paketleme hizalama regresyonu768/0/12 aktarım. [Yeni görsel etkileşimler/kanıt](../../testing/four-customer-jobs/other-jobs/README.md). Bunlar otomatik masaüstü kontrolleridir; fiziksel telefon,
 manuel kabul veya gönüllü süre araştırması değildir.
 
 Birlikte QA penceresi `tools/preview_four_customer_jobs.gd`; F8 bitiş/F9 test
-yıkaması; gerçek kayıt yerine ayrı/tmp dosyası. Son hizalama kullanıcı incelemesi
+yıkaması; gerçek kayıt yerine ayrı/tmp dosyası. Son çorap/düğme/ütü görsel kullanıcı incelemesi
 bekleniyor. #14 ve PR bu kabul için açık/taslak kalır. Bu yeni kapsam henüz
 release'e alınmadı; main/tag/yayın yoktur. Önceki sürüm sınırı kendiliğinden
 genişlemez. [Diğer atamaların gerçek eksikleri](assigned-acceptance-audit.md).
+
+Çorap eş yuvasına hareket eder; düğme hedefleri doğrudan düğmededir, iğne/iplik
+çizgiyi oluşturur. Ütü giysinin işaretli kırışıklığını giderir. Paylaşılan
+hareket kilidi ve modal yaşam döngüsü eski/çift olayları engeller. Kod `5faae07`.

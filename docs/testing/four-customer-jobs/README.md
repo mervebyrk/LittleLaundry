@@ -1,6 +1,8 @@
 # #14 — Gerçek sonuçlar ve kaynak sınırları
 
-Taban `release/v0.2.0@055aa91`; son üretim/test kaynağı `ab0686b`.
+Taban `release/v0.2.0@055aa91`; son üretim/test kaynağı `5faae07`.
+[Çorap/düğme/ütü yeni animasyonları ve güncel testler](other-jobs/README.md).
+
 Bu branch release/main'e alınmadı. Sonraki belge commitleri üretim kodu değiştirmez.
 
 | Kontrol | Gerçek sonuç | Kaynak/kapsam |
