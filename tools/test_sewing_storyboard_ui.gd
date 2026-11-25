@@ -13,6 +13,8 @@ func _run() -> void:
 		for step in range(1,4):
 			var art=main.modal_stack.find_child("SmallJobArt",true,false)
 			var surface: Control=named("SmallJobSurface")
+			require(absf(art.sewing_thread_slack(0.5999)-art.sewing_thread_slack(0.6001))<0.01,"Slack loop joins tightening without a visual size jump")
+			require(art.sewing_thread_slack(0.0)==0 and art.sewing_thread_slack(1.0)==0,"Thread starts at hole and finishes fully taut")
 			for index in range(3):
 				var target: Control=named("SmallJobChoice_point_%d"%(index+1))
 				require(surface.get_global_rect().grow(1).encloses(target.get_global_rect()),"Sewing hit area stays inside fabric work surface")

@@ -144,7 +144,7 @@ func _needle_pass(from: Vector2, to: Vector2, progress: float) -> void:
 	var visible:=smoothstep(0.0,0.16,progress)*(1-smoothstep(0.58,0.76,progress))
 	var tightening:=smoothstep(0.60,1.0,progress)
 	var endpoint:=tip if progress<0.58 else to
-	var slack:=28*sin(PI*minf(progress/0.60,1.0)) if progress<0.60 else 28*(1-tightening)
+	var slack:=sewing_thread_slack(progress)
 	var thread:=PackedVector2Array()
 	for index in range(25):
 		var weight:=index/24.0
@@ -152,6 +152,10 @@ func _needle_pass(from: Vector2, to: Vector2, progress: float) -> void:
 	draw_polyline(thread,GREEN,2,true)
 	if tightening>0:_sewn_bar(from,to,tightening)
 	if visible>0.01:_needle(tip,Vector2(-0.30,0.95).normalized(),visible)
+
+func sewing_thread_slack(progress: float) -> float:
+	# Both sides meet at 28px: no loop-size jump when tightening starts.
+	return 28*sin(PI*0.5*smoothstep(0.18,0.58,progress)) if progress<0.60 else 28*(1-smoothstep(0.60,1.0,progress))
 
 func _needle(tip: Vector2, direction: Vector2, visibility: float) -> void:
 	var tail:=tip-direction*31*visibility
