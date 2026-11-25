@@ -1,0 +1,13 @@
+[
+  {
+    "test": "test_sewing_storyboard_ui.gd",
+    "passed": false,
+    "exit": 1,
+    "errors": [
+      "ERROR: Sewing hit area stays inside fabric work surface",
+      "ERROR: Sewing hit area stays inside fabric work surface",
+      "ERROR: Sewing hit area stays inside fabric work surface"
+    ],
+    "completion": []
+  }
+]

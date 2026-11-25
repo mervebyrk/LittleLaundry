@@ -55,3 +55,23 @@ Sonuçlar son test kanıtında kaydedilir. Son görsel kabul kullanıcıyla yap�
 önceki görünümün otomatik testlerden geçmiş olması kullanıcı kabulü yerine geçmez.
 #14 koşullu zorunlu yan hedef/garanti kapsamı ayrıca açık kalır. Release'e birleşim
 yapılmadı; PR incelemesi beklenir.
+
+## Oran ve anlaşılabilirlik geri bildirimi — 25 Kasım
+
+Kullanıcı araştırma sonrası hareketi daha iyi buldu; görünüm, oran ve sıradaki
+eylemin hâlâ iyileştirilmesini istedi. `47b7362`:
+
+- Delik aralığı ve iğne uzunluğu düğme yarıçapına göre ölçeklenir; yatayda delikler
+  kenara yapışmaz, iğne düğmeye oranla çok büyük kalmaz.
+- Düğme kumaş alanında dengelenir. Sabitleme halkası düğmenin içinden alınıp altına
+  taşınır; kumaşın altındaki boşluk azalır. İlk140px yatay yüzeyde dokunma alanı taşması ve dönüş düğmesi kırpılması görüldü; `084d9e6` ile128px yüzey ve sınırlı dikey yerleşim kullanılır.
+- Üç numaralı kutu ve tamamlanan hedeflerin çerçeveleri kaldırılır. Yalnız sıradaki
+  gerçek delik çifti ince yeşil halkalar/noktalı bağlantıyla işaretlenir; son adımda
+  alttaki halka gösterilir. Hareket sırasında kılavuz gizlenir, iğne/iplik açık kalır.
+- Kısa talimatlar “İşaretli deliklere dokun.” / “Halkaya dokun.” olur. Adım sayacı
+  mevcut aşamayı1/3–3/3 gösterir. Görünmez48×48 hedefler ve erişilebilir adları
+  korunur; renk dışında delik çifti/halkasının konumu ve şekli de ayrım sağlar.
+- Kumaş dokusunun kontrastı düşürülür; düğme ve iplik ana odak olarak kalır.
+
+Yeni kaynakta dar portre/yatay ve İngilizce portre testleri ayrıca kaydedilir.
+Bu revizyon kullanıcı son kabulü veya release birleşimi anlamına gelmez.

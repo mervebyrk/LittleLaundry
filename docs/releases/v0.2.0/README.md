@@ -29,6 +29,8 @@ Gerçek giysi hizalama761/0 ve son kesinti126/0 geçti.
 Kullanıcı ilk animasyonları uygun bulmadı. Dikiş yakın plan kumaş/iğne/iplik
 geçişleriyle, ütü ise tabanın geçtiği kırışıklığı silerek yeniden düzenlendi
 (`c02fb52`, `e7d6623`); son kaynak testleri ve kabulü ayrı raporlanır.
+Son geri bildirimle kutusuz delik işaretleri, ölçekli delik/iğne ve düğme
+altında sabitleme halkası eklendi (`47b7362`, yatay sınır düzeltmesi `084d9e6`).
 Birlikte son görsel inceleme sürüyor. Bu iş henüz release’e
 alınmadı; eski sürüm kapsamı kendiliğinden genişlemedi.
 [PR paketi](pr-14-four-customer-jobs.md), [atanmış işlerin kabul eksikleri](assigned-acceptance-audit.md).

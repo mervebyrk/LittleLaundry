@@ -3,7 +3,7 @@
 Issue: https://github.com/mervebyrk/LittleLaundry/issues/14
 PR: https://github.com/mervebyrk/LittleLaundry/pull/66
 Branch: `issue/14-four-customer-jobs`; upstream yok.
-Taban/hedef: `release/v0.2.0@055aa91`. Son kod/test kaynağı `e7d6623`.
+Taban/hedef: `release/v0.2.0@055aa91`. Son kod/test kaynağı `084d9e6`.
 
 Yıkamada tek isteğe bağlı müşteri işi: çorap bölüm1, paketleme bölüm2, düğme bölüm3,
 ütü bölüm4 ile uygun olur. Kayıtlı seed/sayaç/torba türleri tekrar önleyerek sunar;
@@ -63,3 +63,10 @@ Son revizyon: ilk kaynakta storyboard140/0 ve normal/kesinti260/0/9 durum;
 son iplik süreklilik düzeltmesi `e7d6623` üzerinde storyboard156/0/2 durum.
 [Ham sonuçlar ve son kareler](../../testing/four-customer-jobs/sewing-revision/README.md).
 Bu tur genel37 tamamlanma sonucu alınamadı; başarılı sayılmadı.
+
+Son oran revizyonu `47b7362`: numaralı kutular kaldırıldı; gerçek delik çifti
+işaretlenir. Delik/iğne düğmeyle ölçeklenir, sabitleme halkası düğmenin altına
+alınır, kumaş dokusu hafifler. Kısa dokunma talimatı ve1/3–3/3 aşama sayacı vardır.
+
+Oran revizyonu son testi: Sewing storyboard UI: 325 checks, 0 failures, 3 cases; kaynak `084d9e6`.
+[İlk başarısız koşu, düzeltme, son sonuç/kareler](../../testing/four-customer-jobs/sewing-proportions/README.md).
