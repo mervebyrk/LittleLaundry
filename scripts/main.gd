@@ -4416,7 +4416,7 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 			"shirt": instruction=tr("Tişörtü paketle.")
 			"trousers": instruction=tr("Pantolonu paketle.")
 			"towel": instruction=tr("Havluyu paketle.")
-	if task.kind == "buttons": instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else (tr("İpliği sabitle.") if int(task.step)==3 else tr("İşaretli delikleri dik."))
+	if task.kind == "buttons": instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else (tr("Halkaya dokun.") if int(task.step)==3 else tr("İşaretli deliklere dokun."))
 	var tip := _wrapping_label(instruction,16,INK)
 	tip.name = "SmallJobInstruction"
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -4487,7 +4487,7 @@ func _customer_small_job_action(job_id: String, step: int, choice: String, gener
 func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) -> void:
 	var surface:=Control.new()
 	surface.name="SmallJobSurface"
-	surface.custom_minimum_size=Vector2(0,120 if compact else 210)
+	surface.custom_minimum_size=Vector2(0,(140 if task.kind=="buttons" else 120) if compact else 210)
 	modal_stack.add_child(surface)
 	var art:=CustomerSmallJobArt.new(task)
 	art.name="SmallJobArt"
@@ -4503,11 +4503,16 @@ func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) 
 		target.size=Vector2(48,48)
 		target.accessibility_name=_customer_choice_name(option)
 		for state in ["normal","hover","pressed","disabled","focus"]:
-			target.add_theme_stylebox_override(state,_panel_style(Color(GREEN,0.08) if current else Color(Design.PAPER,0.04),14,GREEN if current or completed else Design.BORDER,3 if current else 1,0,0))
-		var number:=_small_label("✓" if completed else str(index+1),12,GREEN if current or completed else INK,true)
-		number.position=Vector2(4,2)
-		number.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		target.add_child(number)
+			if task.kind=="buttons":
+				# Physical holes carry the cue; keep touch/focus feedback unfilled.
+				target.add_theme_stylebox_override(state,_panel_style(Color(0,0,0,0),20,GREEN if state=="focus" else Color(0,0,0,0),2 if state=="focus" else 0,0,0))
+			else:
+				target.add_theme_stylebox_override(state,_panel_style(Color(GREEN,0.08) if current else Color(Design.PAPER,0.04),14,GREEN if current or completed else Design.BORDER,3 if current else 1,0,0))
+		if task.kind!="buttons":
+			var number:=_small_label("✓" if completed else str(index+1),12,GREEN if current or completed else INK,true)
+			number.position=Vector2(4,2)
+			number.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			target.add_child(number)
 		target.disabled=completed
 		surface.add_child(target)
 		var place: Callable=func() -> void:
@@ -4515,7 +4520,7 @@ func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) 
 		art.resized.connect(place)
 		place.call_deferred()
 		target.pressed.connect(_customer_small_job_action.bind(str(task.id),int(task.step),option,modal_generation))
-	var progress:=_wrapping_label("%d/3"%maxi(0,int(task.step)-1 if task.kind=="buttons" else int(task.step)),14,MUTED)
+	var progress:=_wrapping_label("%d/3"%maxi(0,int(task.step) if task.kind=="buttons" else int(task.step)),14,MUTED)
 	progress.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	modal_stack.add_child(progress)
 	if mismatch:modal_stack.add_child(_wrapping_label(tr("Sırayla ilerle."),13,RED))

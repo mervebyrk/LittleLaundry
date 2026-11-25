@@ -58,18 +58,18 @@ func work_box() -> Rect2:
 # Coordinates are shared with the accessible 48px touch targets.
 func sewing_center() -> Vector2:
 	var box:=work_box()
-	return box.position+Vector2(box.size.x*0.5,sewing_radius()+3)
+	return box.position+Vector2(box.size.x*0.5,maxf(sewing_radius()+8,box.size.y*0.42))
 
 func sewing_radius() -> float:
-	return minf(66.0,(work_box().size.y-10)*0.39)
+	return minf(60.0,(work_box().size.y-60)*0.55)
 
 func sewing_hole(column: int, row: int) -> Vector2:
-	return sewing_center()+Vector2(-27 if column==0 else 27,-17 if row==0 else 17)
+	return sewing_center()+Vector2(-1 if column==0 else 1,-0.66 if row==0 else 0.66)*sewing_radius()*0.42
 
 func work_point(index: int) -> Vector2:
 	var box := work_box()
 	if task.kind=="ironing":return box.position+Vector2(box.size.x*0.5+(index-1)*maxf(50.0,box.size.x*0.2),box.size.y*0.62)
-	return sewing_center()+[Vector2(-30,0),Vector2(30,0),Vector2(0,48)][index]
+	return sewing_center()+[Vector2(-30,0),Vector2(30,0),Vector2(0,sewing_radius()+18)][index]
 
 func _draw_work() -> void:
 	if task.kind=="buttons":
@@ -83,9 +83,9 @@ func _draw_sewing() -> void:
 	var fabric:=Rect2(box.position+Vector2(8,0),box.size-Vector2(16,0))
 	draw_style_box(_panel(Color("dce7db")),fabric)
 	for x in range(int(fabric.position.x)+7,int(fabric.end.x),9):
-		draw_line(Vector2(x,fabric.position.y+3),Vector2(x,fabric.end.y-3),Color(INK,0.035),1,true)
+		draw_line(Vector2(x,fabric.position.y+3),Vector2(x,fabric.end.y-3),Color(INK,0.018),1,true)
 	for y in range(int(fabric.position.y)+7,int(fabric.end.y),9):
-		draw_line(Vector2(fabric.position.x+3,y),Vector2(fabric.end.x-3,y),Color(INK,0.025),1,true)
+		draw_line(Vector2(fabric.position.x+3,y),Vector2(fabric.end.x-3,y),Color(INK,0.012),1,true)
 	var seam_x:=box.get_center().x-sewing_radius()-19
 	draw_line(Vector2(seam_x,box.position.y),Vector2(seam_x,box.end.y),Color("b9ccbb"),2,true)
 	for y in range(int(box.position.y)+5,int(box.end.y)-5,10):
@@ -107,10 +107,23 @@ func _draw_sewing() -> void:
 	for column in range(2):
 		for row in range(2):
 			var hole:=sewing_hole(column,row)+button_center-center
-			draw_circle(hole+Vector2(0,1),5.3,Color("b08b5d"))
-			draw_circle(hole,3.8,Color("574b4a"))
+			draw_circle(hole+Vector2(0,1),6.0,Color("b08b5d"))
+			draw_circle(hole,4.4,Color("574b4a"))
 	if not present:return
 	var completed:=clampi(int(task.step)-1,0,3)
+	if work_progress==0 and completed<2:
+		# Only the next pair is marked; no numbered cards obscure the sewing.
+		var from:=sewing_hole(completed,0)
+		var to:=sewing_hole(completed,1)
+		for point in [from,to]:draw_arc(point,9,0,TAU,32,GREEN,2,true)
+		for dash in range(3):
+			var weight: float=(dash+1)/4.0
+			var point:=from.lerp(to,weight)
+			draw_line(point+Vector2(0,-1),point+Vector2(0,1),Color(GREEN,0.6),1.5,true)
+	elif work_progress==0 and completed==2:
+		var knot:=work_point(2)
+		draw_arc(knot,12,0,TAU,32,GREEN,2,true)
+		draw_arc(knot,6,0,TAU,24,Color(GREEN,0.55),1.5,true)
 	for column in range(2):
 		if column<completed:_sewn_bar(sewing_hole(column,0),sewing_hole(column,1),1.0)
 	if completed<2 and work_progress>0:
@@ -158,7 +171,7 @@ func sewing_thread_slack(progress: float) -> float:
 	return 28*sin(PI*0.5*smoothstep(0.18,0.58,progress)) if progress<0.60 else 28*(1-smoothstep(0.60,1.0,progress))
 
 func _needle(tip: Vector2, direction: Vector2, visibility: float) -> void:
-	var tail:=tip-direction*31*visibility
+	var tail:=tip-direction*minf(28,sewing_radius()*0.6)*visibility
 	draw_line(tail+Vector2(1,1),tip+Vector2(1,1),Color(INK,0.18),3,true)
 	draw_line(tail,tip,Color("77828d"),2.6,true)
 	draw_line(tail+Vector2(-0.6,0),tip,Color("f4f2e9"),0.9,true)

@@ -5,19 +5,33 @@ func _run() -> void:
 	output="/tmp/ll-sewing-storyboard-ui"
 	DirAccess.make_dir_recursive_absolute(output)
 	root.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_IGNORE
-	for extent in [Vector2i(320,568),Vector2i(844,390)]:
+	for config in [[Vector2i(320,568),"tr"],[Vector2i(844,390),"tr"],[Vector2i(390,844),"en"]]:
+		var extent: Vector2i=config[0]
+		var language: String=config[1]
 		cases+=1
 		root.content_scale_size=extent
 		root.size=extent
 		await setup_job("buttons",false)
+		main.settings.language=language
+		main.Localization.set_language(language)
+		main._open_recovery_job()
+		await wait_ui()
 		for step in range(1,4):
 			var art=main.modal_stack.find_child("SmallJobArt",true,false)
 			var surface: Control=named("SmallJobSurface")
+			var screen:=Rect2(Vector2.ZERO,Vector2(extent))
+			require(screen.grow(1).encloses(named("RecoveryBack").get_global_rect()),"Return action stays visible with revised fabric proportions")
+			require(art.work_point(2).y>art.sewing_center().y+art.sewing_radius(),"Securing loop is visibly below the button")
+			await capture("%d-stitch-%d-ready"%[extent.x,step])
 			require(absf(art.sewing_thread_slack(0.5999)-art.sewing_thread_slack(0.6001))<0.01,"Slack loop joins tightening without a visual size jump")
 			require(art.sewing_thread_slack(0.0)==0 and art.sewing_thread_slack(1.0)==0,"Thread starts at hole and finishes fully taut")
 			for index in range(3):
 				var target: Control=named("SmallJobChoice_point_%d"%(index+1))
 				require(surface.get_global_rect().grow(1).encloses(target.get_global_rect()),"Sewing hit area stays inside fabric work surface")
+				require(not target.accessibility_name.is_empty(),"Transparent sewing target retains accessible name")
+				for previous in range(index):
+					var other: Control=named("SmallJobChoice_point_%d"%(previous+1))
+					require(not target.get_global_rect().grow(-0.5).intersects(other.get_global_rect().grow(-0.5)),"Invisible touch targets do not overlap")
 			for column in range(2):
 				for row in range(2):require(art.sewing_hole(column,row).distance_to(art.sewing_center())<art.sewing_radius()-3,"Needle passes through holes inside physical button")
 			var choice: String=main.game.SmallJob.target(main.game.customer_small_job())
