@@ -54,56 +54,139 @@ func work_box() -> Rect2:
 	var width := minf(size.x-8,320.0)
 	return Rect2(Vector2((size.x-width)*0.5,4),Vector2(width,size.y-8))
 
+# Sewing is a close-up of a shirt placket, not a button covering a shirt icon.
+# Coordinates are shared with the accessible 48px touch targets.
+func sewing_center() -> Vector2:
+	var box:=work_box()
+	return box.position+Vector2(box.size.x*0.5,sewing_radius()+3)
+
+func sewing_radius() -> float:
+	return minf(66.0,(work_box().size.y-10)*0.39)
+
+func sewing_hole(column: int, row: int) -> Vector2:
+	return sewing_center()+Vector2(-27 if column==0 else 27,-17 if row==0 else 17)
+
 func work_point(index: int) -> Vector2:
 	var box := work_box()
 	if task.kind=="ironing":return box.position+Vector2(box.size.x*0.5+(index-1)*maxf(50.0,box.size.x*0.2),box.size.y*0.62)
-	var spread:=Vector2(maxf(28.0,box.size.y*0.18),maxf(26.0,box.size.y*0.17))
-	return box.get_center()+[Vector2(-spread.x,-spread.y),spread,Vector2(spread.x,-spread.y)][index]
+	return sewing_center()+[Vector2(-30,0),Vector2(30,0),Vector2(0,48)][index]
 
 func _draw_work() -> void:
-	var box := work_box()
-	if task.kind=="ironing":_work_shirt(box)
-	else:_garment("shirt",box)
 	if task.kind=="buttons":
-		var center:=box.get_center()
-		var radius:=box.size.y*0.42
-		var present: bool=int(task.step)>0
-		var amount:=1.0 if present else work_progress
-		draw_circle(center,radius,Color(Color("e6c48c"),0.12+amount*0.88))
-		draw_arc(center,radius,0,TAU,48,INK,1.8,true)
-		if not present and work_progress==0:return
-		var start:=center+Vector2(-maxf(28.0,box.size.y*0.18),maxf(26.0,box.size.y*0.17))
-		for point in [start,work_point(0),work_point(1),work_point(2)]:draw_circle(point,4,INK)
-		var completed:=maxi(0,int(task.step)-1)
-		for index in range(3):
-			var end:=work_point(index)
-			if index<completed:draw_line(start,end,GREEN,3,true)
-			elif index==completed and work_progress>0:
-				var tip:=start.lerp(end,work_progress)
-				draw_line(start,tip,GREEN,3,true)
-				if work_progress<0.999:
-					draw_line(tip+Vector2(-8,-15),tip,Color("8a8b96"),3,true)
-					draw_circle(tip+Vector2(-7,-13),2,PAPER)
-			start=end
-	else:
-		for index in range(3):
-			var center:=work_point(index)
-			if index<int(task.step):
-				draw_line(center+Vector2(-7,0),center+Vector2(-2,5),GREEN,2,true)
-				draw_line(center+Vector2(-2,5),center+Vector2(8,-5),GREEN,2,true)
-				continue
-			var amount:=work_progress if index==int(task.step) else 0.0
-			var color:=Color(INK,1.0-amount)
-			draw_polyline(PackedVector2Array([center+Vector2(-12,0),center+Vector2(-5,-5),center+Vector2(4,4),center+Vector2(12,0)]),color,2,true)
-			if amount>=0.999:
-				draw_line(center+Vector2(-7,0),center+Vector2(-2,5),GREEN,2,true)
-				draw_line(center+Vector2(-2,5),center+Vector2(8,-5),GREEN,2,true)
-			if index==int(task.step) and amount>0 and amount<0.999:
-				var iron:=center+Vector2(lerpf(-18,18,amount),-5)
-				var sole:=PackedVector2Array([iron+Vector2(-17,5),iron+Vector2(-12,-8),iron+Vector2(9,-8),iron+Vector2(20,5),iron+Vector2(-17,5)])
-				draw_colored_polygon(sole,Design.SAGE_LIGHT)
-				draw_polyline(sole,INK,1.5,true)
-				draw_arc(iron+Vector2(-1,-7),7,PI,TAU,16,INK,3,true)
+		_draw_sewing()
+		return
+	_draw_ironing()
+
+func _draw_sewing() -> void:
+	var box:=work_box()
+	# Folded fabric, woven texture, stitched placket: a stable surface for the needle.
+	var fabric:=Rect2(box.position+Vector2(8,0),box.size-Vector2(16,0))
+	draw_style_box(_panel(Color("dce7db")),fabric)
+	for x in range(int(fabric.position.x)+7,int(fabric.end.x),9):
+		draw_line(Vector2(x,fabric.position.y+3),Vector2(x,fabric.end.y-3),Color(INK,0.035),1,true)
+	for y in range(int(fabric.position.y)+7,int(fabric.end.y),9):
+		draw_line(Vector2(fabric.position.x+3,y),Vector2(fabric.end.x-3,y),Color(INK,0.025),1,true)
+	var seam_x:=box.get_center().x-sewing_radius()-19
+	draw_line(Vector2(seam_x,box.position.y),Vector2(seam_x,box.end.y),Color("b9ccbb"),2,true)
+	for y in range(int(box.position.y)+5,int(box.end.y)-5,10):
+		draw_line(Vector2(seam_x-5,y),Vector2(seam_x-5,y+4),Color("8fa990"),1,true)
+	var center:=sewing_center()
+	var radius:=sewing_radius()
+	var present: bool=int(task.step)>0
+	if not present and work_progress==0:
+		draw_arc(center,radius,0,TAU,64,Color(GREEN,0.35),2,true)
+		return
+	# The selected button settles onto the fabric; it does not simply appear.
+	var settle:=1.0 if present else smoothstep(0.0,1.0,work_progress)
+	var button_center:=center+Vector2(0,-12*(1-settle))
+	draw_circle(button_center+Vector2(0,4),radius,Color(INK,0.10*settle))
+	draw_circle(button_center,radius,Color("ecd4aa"))
+	draw_arc(button_center,radius,0,TAU,64,Color("ae8b58"),1.6,true)
+	draw_circle(button_center,radius-6,Color("dfbe87"))
+	draw_arc(button_center,radius-9,PI*1.05,TAU*0.93,48,Color("fae8c7"),2,true)
+	for column in range(2):
+		for row in range(2):
+			var hole:=sewing_hole(column,row)+button_center-center
+			draw_circle(hole+Vector2(0,1),5.3,Color("b08b5d"))
+			draw_circle(hole,3.8,Color("574b4a"))
+	if not present:return
+	var completed:=clampi(int(task.step)-1,0,3)
+	for column in range(2):
+		if column<completed:_sewn_bar(sewing_hole(column,0),sewing_hole(column,1),1.0)
+	if completed<2 and work_progress>0:
+		_needle_pass(sewing_hole(completed,0),sewing_hole(completed,1),work_progress)
+	elif completed==2 and work_progress>0:
+		# A visible securing loop is simplified on the front for the game;
+		# real final locking stitches are made behind the cloth.
+		var knot:=work_point(2)
+		var loop:=PackedVector2Array()
+		var loop_radius:=lerpf(15.0,2.5,smoothstep(0.35,1.0,work_progress))
+		for index in range(33):
+			var angle:=TAU*index/32.0
+			loop.append(knot+Vector2(cos(angle)*loop_radius,sin(angle)*loop_radius*0.55))
+		draw_polyline(loop,GREEN,2.2,true)
+		draw_line(center+Vector2(0,radius-4),knot,GREEN,2,true)
+		if work_progress<0.85:_needle(knot+Vector2(lerpf(-22,20,work_progress),-8),Vector2(0.88,0.46),1.0)
+	if completed>=3 or (completed==2 and work_progress>=0.999):
+		draw_circle(work_point(2),3,GREEN)
+
+func _sewn_bar(from: Vector2, to: Vector2, amount: float) -> void:
+	for offset in [-1.8,0.0,1.8]:
+		var shift:=Vector2(offset,0)
+		draw_line(from+shift,to.lerp(from,1-amount)+shift,GREEN,1.4,true)
+	draw_line(from+Vector2(-2,0),from.lerp(to,amount)+Vector2(-2,0),Color("8fb49b"),0.7,true)
+
+func _needle_pass(from: Vector2, to: Vector2, progress: float) -> void:
+	# Emerge -> travel with slack -> penetrate -> pull tight.
+	# Thread joins two physical holes; the needle is occluded as it enters.
+	var travel:=smoothstep(0.18,0.58,progress)
+	var tip:=from.lerp(to,travel)+Vector2(30*sin(PI*travel),-8*sin(PI*travel))
+	var visible:=smoothstep(0.0,0.16,progress)*(1-smoothstep(0.58,0.76,progress))
+	var tightening:=smoothstep(0.60,1.0,progress)
+	var endpoint:=tip if progress<0.58 else to
+	var slack:=28*sin(PI*minf(progress/0.60,1.0)) if progress<0.60 else 28*(1-tightening)
+	var thread:=PackedVector2Array()
+	for index in range(25):
+		var weight:=index/24.0
+		thread.append(from.lerp(endpoint,weight)+Vector2(slack*sin(PI*weight),0))
+	draw_polyline(thread,GREEN,2,true)
+	if tightening>0:_sewn_bar(from,to,tightening)
+	if visible>0.01:_needle(tip,Vector2(-0.30,0.95).normalized(),visible)
+
+func _needle(tip: Vector2, direction: Vector2, visibility: float) -> void:
+	var tail:=tip-direction*31*visibility
+	draw_line(tail+Vector2(1,1),tip+Vector2(1,1),Color(INK,0.18),3,true)
+	draw_line(tail,tip,Color("77828d"),2.6,true)
+	draw_line(tail+Vector2(-0.6,0),tip,Color("f4f2e9"),0.9,true)
+	draw_arc(tail+direction*4,1.5,0,TAU,12,INK,0.8,true)
+
+func _draw_ironing() -> void:
+	var box:=work_box()
+	_work_shirt(box)
+	for index in range(3):
+		if index<int(task.step):continue
+		var center:=work_point(index)
+		var progress:=work_progress if index==int(task.step) else 0.0
+		# The crease disappears behind the sole, not all at once by alpha.
+		var sweep:=lerpf(-25,25,smoothstep(0.08,0.84,progress))
+		var wrinkle:=PackedVector2Array([center+Vector2(-22,2),center+Vector2(-12,-5),center+Vector2(-2,3),center+Vector2(8,-4),center+Vector2(21,1)])
+		for segment in range(wrinkle.size()-1):
+			var first:=wrinkle[segment]
+			var last:=wrinkle[segment+1]
+			if progress>0:
+				if last.x<=center.x+sweep:continue
+				if first.x<center.x+sweep:first=first.lerp(last,(center.x+sweep-first.x)/(last.x-first.x))
+			draw_line(first,last,Color(INK,0.65),1.8,true)
+		if progress>0 and progress<0.999:
+			var iron:=center+Vector2(sweep,-10-5*sin(PI*progress))
+			var alpha:=minf(1.0,(1-progress)*8)
+			draw_arc(iron+Vector2(-6,-25),4,PI*0.1,PI*1.2,12,Color(PAPER,alpha*0.75),1.8,true)
+			draw_arc(iron+Vector2(5,-29),4,PI*0.1,PI*1.2,12,Color(PAPER,alpha*0.65),1.8,true)
+			var sole:=PackedVector2Array([iron+Vector2(-24,12),iron+Vector2(-20,-3),iron+Vector2(12,-3),iron+Vector2(29,10),iron+Vector2(-24,12)])
+			draw_colored_polygon(sole,Color("c7d7cf"))
+			draw_polyline(sole,INK,1.6,true)
+			draw_line(iron+Vector2(-23,9),iron+Vector2(26,8),Color("8d969f"),3,true)
+			draw_arc(iron+Vector2(-1,-4),9,PI,TAU,16,INK,4,true)
 
 func _work_shirt(box: Rect2) -> void:
 	var points:=PackedVector2Array([Vector2(0.22,0.1),Vector2(0.38,0.08),Vector2(0.45,0.18),Vector2(0.55,0.18),Vector2(0.62,0.08),Vector2(0.78,0.1),Vector2(0.98,0.26),Vector2(0.84,0.45),Vector2(0.78,0.39),Vector2(0.78,0.94),Vector2(0.22,0.94),Vector2(0.22,0.39),Vector2(0.16,0.45),Vector2(0.02,0.26)])

@@ -4416,7 +4416,7 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 			"shirt": instruction=tr("Tişörtü paketle.")
 			"trousers": instruction=tr("Pantolonu paketle.")
 			"towel": instruction=tr("Havluyu paketle.")
-	if task.kind == "buttons": instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else tr("Sıradaki noktayı dik.")
+	if task.kind == "buttons": instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else (tr("İpliği sabitle.") if int(task.step)==3 else tr("İşaretli delikleri dik."))
 	var tip := _wrapping_label(instruction,16,INK)
 	tip.name = "SmallJobInstruction"
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -4487,7 +4487,7 @@ func _customer_small_job_action(job_id: String, step: int, choice: String, gener
 func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) -> void:
 	var surface:=Control.new()
 	surface.name="SmallJobSurface"
-	surface.custom_minimum_size=Vector2(0,112 if compact else 210)
+	surface.custom_minimum_size=Vector2(0,120 if compact else 210)
 	modal_stack.add_child(surface)
 	var art:=CustomerSmallJobArt.new(task)
 	art.name="SmallJobArt"
@@ -4541,7 +4541,7 @@ func _animate_small_work(task: Dictionary, generation: int) -> void:
 		art.work_progress=1.0
 		tween.tween_interval(0.12)
 	else:
-		tween.tween_property(art,"work_progress",1.0,0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_property(art,"work_progress",1.0,0.82 if task.kind=="buttons" else 0.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tween.tween_interval(0.12)
 	tween.tween_callback(func() -> void:
 		if _modal_action_live(generation) and small_job_motion_generation==generation:_open_recovery_job()
