@@ -31,6 +31,11 @@ func _init(value: String = "rose_stripe_crew") -> void:
 	custom_minimum_size = Vector2(54, 64)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+func rendered_frame_global_rect() -> Rect2:
+	var factor:=minf(size.x/64.0,size.y/76.0)
+	var extent:=Vector2(64,76)*factor
+	return get_global_transform()*Rect2((size-extent)*0.5,extent)
+
 func _draw() -> void:
 	var item := definition(identity)
 	var scale_factor := minf(size.x / 64.0, size.y / 76.0)

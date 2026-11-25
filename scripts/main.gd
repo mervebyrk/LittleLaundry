@@ -197,7 +197,7 @@ var demo_recipe: Array[Dictionary] = []
 var demo_first_time := false
 var recovery_sheet_open := false
 var recovery_was_available := false
-var packing_motion_generation := -1
+var small_job_motion_generation := -1
 var demo_origin := ""
 var demo_auto_key := ""
 @export var auto_demo := true
@@ -4286,14 +4286,19 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 	var completed: bool = offer.get("status") == "completed"
 	var declined: bool = offer.get("status") == "declined"
 	var amount: int = int(offer.get("reward", _small_reward_amount("socks")))
+	var compact: bool=get_viewport_rect().size.y<450
+	var summary: BoxContainer=HBoxContainer.new() if compact else VBoxContainer.new()
+	summary.add_theme_constant_override("separation",6)
+	modal_stack.add_child(summary)
 	if not offer.is_empty():
 		var customer := _wrapping_label(str(offer.customer),14,INK)
 		customer.name = "CustomerOfferName"
-		modal_stack.add_child(customer)
-	var reward := _wrapping_label(tr("+%d altın") % amount, 28, GREEN)
+		customer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		summary.add_child(customer)
+	var reward := _wrapping_label(tr("+%d altın") % amount,22 if compact else 28,GREEN)
 	reward.name = "CustomerOfferReward"
 	reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	modal_stack.add_child(reward)
+	summary.add_child(reward)
 	if not recovery_was_available:
 		var stopped := tr("Makine bitti. İşin sonraki yıkama için saklandı.") if active else tr("Teklif sonraki yıkama için saklandı.")
 		if completed: stopped = tr("İş tamamlandı. Altının eklendi.")
@@ -4302,17 +4307,29 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 	elif active and kind != "socks":
 		_render_customer_small_job(task,mismatch)
 	elif active:
-		var target := CenterContainer.new()
-		var sock := RecoverySock.new(game.recovery_sock_id())
-		sock.custom_minimum_size = Vector2(68, 80)
-		target.add_child(sock)
-		modal_stack.add_child(target)
-		var progress := _wrapping_label(tr("Eşini bul · %d/3") % int(task.step), 16, INK)
+		var work_parent: BoxContainer=HBoxContainer.new() if compact else VBoxContainer.new()
+		work_parent.add_theme_constant_override("separation",12)
+		modal_stack.add_child(work_parent)
+		var target_column:=VBoxContainer.new()
+		work_parent.add_child(target_column)
+		if not compact:target_column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		var target := HBoxContainer.new()
+		target.alignment=BoxContainer.ALIGNMENT_CENTER
+		target.add_theme_constant_override("separation",12)
+		target_column.add_child(target)
+		for slot in range(2):
+			var sock := RecoverySock.new(game.recovery_sock_id())
+			sock.name="SockTargetArt" if slot==0 else "SockPairSlot"
+			sock.custom_minimum_size=Vector2(56,66) if compact else Vector2(68,80)
+			if slot==1:sock.modulate.a=0.12
+			target.add_child(sock)
+		var progress := _wrapping_label(("%d/3" if compact else tr("Eşini bul · %d/3")) % int(task.step),16,INK)
 		progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		modal_stack.add_child(progress)
+		target_column.add_child(progress)
 		var options := HBoxContainer.new()
-		options.add_theme_constant_override("separation", 8)
-		modal_stack.add_child(options)
+		options.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		options.add_theme_constant_override("separation",8)
+		work_parent.add_child(options)
 		for sock_id in game.recovery_sock_options():
 			var sock_name := tr(str(RecoverySock.definition(sock_id).name))
 			var choice := _button("", CARD)
@@ -4328,6 +4345,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 			body.offset_top = 4
 			body.offset_bottom = -4
 			var image := RecoverySock.new(sock_id)
+			image.name="RecoverySockArt"
 			image.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			body.add_child(image)
 			var name_label := _small_label(sock_name, 11, INK, true)
@@ -4392,17 +4410,20 @@ func _customer_choice_name(choice: String) -> String:
 
 func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 	var compact: bool = get_viewport_rect().size.y < 450
-	var instruction := _customer_job_instruction(str(task.kind))
+	var instruction := tr("İşaretli kırışıklığı düzelt.") if task.kind=="ironing" else _customer_job_instruction(str(task.kind))
 	if task.kind == "packing":
 		match game.SmallJob.target(task):
 			"shirt": instruction=tr("Tişörtü paketle.")
 			"trousers": instruction=tr("Pantolonu paketle.")
 			"towel": instruction=tr("Havluyu paketle.")
-	if task.kind == "buttons": instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else tr("İşaretli noktaya dokun.")
+	if task.kind == "buttons": instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else tr("Sıradaki noktayı dik.")
 	var tip := _wrapping_label(instruction,16,INK)
 	tip.name = "SmallJobInstruction"
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_stack.add_child(tip)
+	if task.kind=="ironing" or (task.kind=="buttons" and int(task.step)>0):
+		_render_direct_small_work(task,mismatch,compact)
+		return
 	var image := CustomerSmallJobArt.new(task)
 	image.name = "SmallJobArt"
 	image.custom_minimum_size = Vector2(120 if compact else 100,96 if compact else 108)
@@ -4416,9 +4437,10 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 		choices_parent.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		deck.add_child(choices_parent)
 	else: modal_stack.add_child(image)
-	var progress := _wrapping_label("%d/%d" % [int(task.step),game.SmallJob.total(str(task.kind))],14,MUTED)
-	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	choices_parent.add_child(progress)
+	if task.kind!="buttons":
+		var progress := _wrapping_label("%d/%d" % [int(task.step),game.SmallJob.total(str(task.kind))],14,MUTED)
+		progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		choices_parent.add_child(progress)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",6)
 	choices_parent.add_child(row)
@@ -4453,15 +4475,77 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 	if mismatch: modal_stack.add_child(_wrapping_label(tr("Giysiyi karşılaştır, yeniden dene.") if task.kind == "packing" else tr("İşareti karşılaştır, yeniden dene."),13,RED))
 
 func _customer_small_job_action(job_id: String, step: int, choice: String, generation: int) -> void:
-	if not _modal_action_live(generation) or packing_motion_generation==generation: return
+	if not _modal_action_live(generation) or small_job_motion_generation==generation: return
 	var before: Dictionary=game.customer_small_job()
 	var matched: bool = game.perform_customer_small_job(job_id,step,choice)
-	if matched and before.get("kind")=="packing":
-		# Commit the step/gold before the cosmetic tween. Interrupting, closing or
-		# loading can never rerun an animation callback to claim a reward.
-		packing_motion_generation=generation
-		_animate_packing_selection(before,choice,generation)
-	else: _open_recovery_job(not matched)
+	if matched:
+		small_job_motion_generation=generation
+		if before.get("kind")=="packing":_animate_packing_selection(before,choice,generation)
+		else:_animate_small_work(before,generation)
+	else:_open_recovery_job(true)
+
+func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) -> void:
+	var surface:=Control.new()
+	surface.name="SmallJobSurface"
+	surface.custom_minimum_size=Vector2(0,112 if compact else 210)
+	modal_stack.add_child(surface)
+	var art:=CustomerSmallJobArt.new(task)
+	art.name="SmallJobArt"
+	surface.add_child(art)
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for index in range(3):
+		var option: String=("point_%d"%(index+1)) if task.kind=="buttons" else ("zone_%d"%index)
+		var completed: bool=index<(int(task.step)-1 if task.kind=="buttons" else int(task.step))
+		var current: bool=option==game.SmallJob.target(task)
+		var target:=_button("",Color(GREEN,0.10) if current else Color(CARD,0.08),GREEN if current or completed else INK)
+		target.name="SmallJobChoice_"+option
+		target.custom_minimum_size=Vector2(48,48)
+		target.size=Vector2(48,48)
+		target.accessibility_name=_customer_choice_name(option)
+		for state in ["normal","hover","pressed","disabled","focus"]:
+			target.add_theme_stylebox_override(state,_panel_style(Color(GREEN,0.08) if current else Color(Design.PAPER,0.04),14,GREEN if current or completed else Design.BORDER,3 if current else 1,0,0))
+		var number:=_small_label("✓" if completed else str(index+1),12,GREEN if current or completed else INK,true)
+		number.position=Vector2(4,2)
+		number.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		target.add_child(number)
+		target.disabled=completed
+		surface.add_child(target)
+		var place: Callable=func() -> void:
+			if is_instance_valid(target):target.position=art.work_point(index)-Vector2(24,24)
+		art.resized.connect(place)
+		place.call_deferred()
+		target.pressed.connect(_customer_small_job_action.bind(str(task.id),int(task.step),option,modal_generation))
+	var progress:=_wrapping_label("%d/3"%maxi(0,int(task.step)-1 if task.kind=="buttons" else int(task.step)),14,MUTED)
+	progress.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(progress)
+	if mismatch:modal_stack.add_child(_wrapping_label(tr("Sırayla ilerle."),13,RED))
+
+func _lock_small_job_choices(task: Dictionary) -> void:
+	for option in game.SmallJob.options(task):
+		var control: Button=modal_stack.find_child("SmallJobChoice_"+str(option),true,false)
+		if control!=null:control.disabled=true
+
+func _animate_small_work(task: Dictionary, generation: int) -> void:
+	var art=modal_stack.find_child("SmallJobArt",true,false)
+	if art==null:
+		_open_recovery_job()
+		return
+	_lock_small_job_choices(task)
+	var layer:=Node2D.new()
+	layer.name="SmallJobMotion"
+	layer.set_meta("kind",str(task.kind))
+	layer.set_meta("reduced_motion",settings.reduced_motion)
+	modal_stack.add_child(layer)
+	var tween: Tween=layer.create_tween()
+	if settings.reduced_motion:
+		art.work_progress=1.0
+		tween.tween_interval(0.12)
+	else:
+		tween.tween_property(art,"work_progress",1.0,0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_interval(0.12)
+	tween.tween_callback(func() -> void:
+		if _modal_action_live(generation) and small_job_motion_generation==generation:_open_recovery_job()
+		if is_instance_valid(layer):layer.queue_free())
 
 func _animate_packing_selection(task: Dictionary, choice: String, generation: int) -> void:
 	var source = modal_stack.find_child("SmallJobArt",true,false)
@@ -4532,7 +4616,7 @@ func _animate_packing_selection(task: Dictionary, choice: String, generation: in
 		tween.chain().tween_property(parcel,"scale",Vector2.ONE*1.04,0.06)
 		tween.chain().tween_property(parcel,"scale",Vector2.ONE,0.08)
 	tween.chain().tween_callback(func() -> void:
-		if _modal_action_live(generation) and packing_motion_generation==generation:_open_recovery_job()
+		if _modal_action_live(generation) and small_job_motion_generation==generation:_open_recovery_job()
 		if is_instance_valid(layer):layer.queue_free())
 
 func _customer_offer_action(offer_id: String, action: String, generation: int) -> void:
@@ -4547,9 +4631,55 @@ func _modal_action_live(generation: int) -> bool:
 	return not app_input_suspended and modal_overlay.visible and generation == modal_generation
 
 func _match_recovery_sock(job_id: String, step: int, sock_id: String, generation: int) -> void:
-	if not _modal_action_live(generation): return
-	var matched: bool = game.match_recovery_sock(job_id, step, sock_id)
-	_open_recovery_job(not matched)
+	if not _modal_action_live(generation) or small_job_motion_generation==generation:return
+	var matched: bool=game.match_recovery_sock(job_id,step,sock_id)
+	if not matched:
+		_open_recovery_job(true)
+		return
+	small_job_motion_generation=generation
+	var button=modal_stack.find_child("RecoveryChoice_"+sock_id,true,false)
+	var source=button.find_child("RecoverySockArt",true,false) if button!=null else null
+	var slot=modal_stack.find_child("SockPairSlot",true,false)
+	if source==null or slot==null:
+		_open_recovery_job()
+		return
+	# The model has already advanced, so lock the displayed old choices too.
+	for node in modal_stack.find_children("RecoveryChoice_*","Button",true,false):node.disabled=true
+	var layer:=Node2D.new()
+	layer.name="SmallJobMotion"
+	layer.set_meta("kind","socks")
+	layer.set_meta("reduced_motion",settings.reduced_motion)
+	modal_stack.add_child(layer)
+	var tween: Tween=layer.create_tween()
+	if settings.reduced_motion:
+		slot.modulate.a=1.0
+		tween.tween_interval(0.12)
+	else:
+		var start: Rect2=source.rendered_frame_global_rect()
+		source.modulate.a=0.0
+		var carrier:=Node2D.new()
+		layer.add_child(carrier)
+		var moving:=RecoverySock.new(sock_id)
+		moving.name="SmallJobFlight"
+		moving.size=Vector2(64,76)
+		moving.position=Vector2(-32,-38)
+		carrier.add_child(moving)
+		var transfer: Callable=func(weight: float) -> void:
+			var end: Rect2=slot.rendered_frame_global_rect()
+			carrier.position=layer.to_local(start.get_center().lerp(end.get_center(),weight))
+			carrier.scale=start.size.lerp(end.size,weight)/layer.get_global_transform().get_scale().abs()/Vector2(64,76)
+		transfer.call(0.0)
+		layer.set_meta("flight_start_rect",moving.get_global_rect())
+		tween.tween_method(transfer,0.0,1.0,0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_callback(func() -> void:
+			layer.set_meta("flight_landing_rect",moving.get_global_rect())
+			layer.set_meta("target_landing_rect",slot.rendered_frame_global_rect())
+			moving.hide()
+			slot.modulate.a=1.0)
+		tween.tween_interval(0.12)
+	tween.tween_callback(func() -> void:
+		if _modal_action_live(generation) and small_job_motion_generation==generation:_open_recovery_job()
+		if is_instance_valid(layer):layer.queue_free())
 
 func _supply_sort_entry() -> Button:
 	var entry := _button(tr("Raf düzenle · +%d altın") % _small_reward_amount("supply_sort"), HONEY_LIGHT)

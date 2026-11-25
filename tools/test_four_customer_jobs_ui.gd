@@ -4,7 +4,7 @@ func _run() -> void:
 	output="/tmp/ll-four-customer-jobs-ui"
 	DirAccess.make_dir_recursive_absolute(output)
 	root.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_IGNORE
-	var extents := [Vector2i(320,568)] if "--smoke" in OS.get_cmdline_user_args() else [Vector2i(320,568),Vector2i(844,390)]
+	var extents := [Vector2i(320,568)] if "--smoke" in OS.get_cmdline_user_args() else ([Vector2i(844,390)] if "--landscape-only" in OS.get_cmdline_user_args() else [Vector2i(320,568),Vector2i(844,390)])
 	for extent in extents:
 		root.content_scale_size=extent
 		root.size=extent
@@ -71,7 +71,7 @@ func _run() -> void:
 					stale=named("SmallJobChoice_"+correct).pressed.get_connections()[0].callable
 					await tap("SmallJobChoice_"+correct)
 					for frame in range(15):
-						if main.modal_stack.find_child("PackingMotion",true,false)==null:break
+						if main.modal_stack.find_child("PackingMotion",true,false)==null and main.modal_stack.find_child("SmallJobMotion",true,false)==null:break
 						await wait_ui(0.1)
 					require(main.game.customer_small_job().step==step+1,"Real pointer advances one task step")
 					stale.call()

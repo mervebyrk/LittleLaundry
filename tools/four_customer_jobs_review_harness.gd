@@ -45,7 +45,7 @@ func _observe_trial() -> void:
 		result.erase("started_ms")
 		result["reward"]=int(task.reward)
 		result["balance_version"]=int(task.balance_version)
-		var path := "/tmp/little-laundry-four-jobs-review/observations.json"
+		var path: String=test_save_path.get_base_dir()+"/observations.json"
 		var records: Array=[]
 		if FileAccess.file_exists(path):
 			var saved: Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
