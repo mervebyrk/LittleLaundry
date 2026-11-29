@@ -4,7 +4,11 @@ extends RefCounted
 const CURRENT_BALANCE_VERSION := 1
 # Historical versions are immutable. Add a new entry for future balance changes;
 # never rewrite v1. These are the existing fees, not a new economy proposal.
-const CATALOGS := {1: {"stained":30,"clean":10,"minimum_percent":20,"socks":5,"supply_sort":5}}
+const SMALL_JOBS_BALANCE_VERSION := 2
+const CATALOGS := {
+	1: {"stained":30,"clean":10,"minimum_percent":20,"socks":5,"supply_sort":5},
+	2: {"stained":30,"clean":10,"minimum_percent":20,"socks":5,"supply_sort":5,"packing":5,"buttons":5,"ironing":5},
+}
 
 static func quote(job_id: String, kind: String, stained: Array = [], balance_version: int = CURRENT_BALANCE_VERSION, source: String = "accepted", catalogs: Dictionary = CATALOGS) -> Dictionary:
 	if job_id.is_empty() or not catalogs.has(balance_version) or source not in ["accepted","legacy_estimate"]: return {}
@@ -18,7 +22,7 @@ static func quote(job_id: String, kind: String, stained: Array = [], balance_ver
 			var price := int(rule.stained if flag else rule.clean)
 			prices.append(price)
 			maximum += price
-	elif kind in ["socks","supply_sort"]: maximum = int(rule[kind])
+	elif kind in ["socks","supply_sort","packing","buttons","ironing"] and rule.has(kind): maximum = int(rule[kind])
 	else: return {}
 	return {"version":1,"job_id":job_id,"kind":kind,"balance_version":balance_version,"prices":prices,
 		"maximum_gross":maximum,"bonus":0,"minimum_percent":int(rule.minimum_percent) if kind == "main" else 0,

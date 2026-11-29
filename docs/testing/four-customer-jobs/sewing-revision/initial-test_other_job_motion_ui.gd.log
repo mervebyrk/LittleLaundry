@@ -1,0 +1,272 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: No home sock shortcut
+WARNING: The "move_to_foreground()" method is deprecated, use "grab_focus()" instead.
+   at: move_to_foreground (scene/main/window.cpp:593)
+   GDScript backtrace (most recent call first):
+       [0] _focus_native_window (res://tools/test_chapter_ui_playthrough.gd:94)
+       [1] tap (res://tools/test_recovery_ui.gd:16)
+       [2] start_wash_fixture (res://tools/test_recovery_ui.gd:36)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Eligible real offer reaches socks
+PASS: Visible pointer target: RecoveryStart
+PASS: Actual fast pointer target: RecoveryChoice_sage_spot_knee
+PASS: Model step commits before cosmetic work
+PASS: Actual work animation exists: socks
+PASS: Motion uses correct work and accessibility mode
+PASS: Double action during motion cannot advance again
+PASS: Sock departs from actual rendered frame
+PASS: Actual work frame captured
+PASS: Matched sock lands exactly in its pair slot
+PASS: Exact work and step survive the interruption
+PASS: Visible pointer target: RecoveryChoice_ochre_star_knee
+PASS: Visible pointer target: RecoveryChoice_rose_dot_ankle
+PASS: Finished work pays the shown five gold once
+PASS: Late events preserve gold, supplies, lives, quality and chapter goals
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Eligible real offer reaches socks
+PASS: Visible pointer target: RecoveryStart
+PASS: Actual fast pointer target: RecoveryChoice_rose_dot_ankle
+PASS: Model step commits before cosmetic work
+PASS: Actual work animation exists: socks
+PASS: Motion uses correct work and accessibility mode
+PASS: Double action during motion cannot advance again
+PASS: Reduced motion has no travelling sock
+PASS: Exact work and step survive the interruption
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Visible pointer target: RecoveryChoice_sky_dash_ankle
+PASS: Finished work pays the shown five gold once
+PASS: Late events preserve gold, supplies, lives, quality and chapter goals
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Eligible real offer reaches buttons
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_four_holes
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Actual fast pointer target: SmallJobChoice_point_1
+PASS: Model step commits before cosmetic work
+PASS: Actual work animation exists: buttons
+PASS: Motion uses correct work and accessibility mode
+PASS: Double action during motion cannot advance again
+PASS: Needle or iron progresses in the actual garment renderer
+PASS: Actual work frame captured
+PASS: Exact work and step survive the interruption
+PASS: Visible pointer target: SmallJobChoice_point_2
+PASS: Visible pointer target: SmallJobChoice_point_3
+PASS: Finished work pays the shown five gold once
+PASS: Late events preserve gold, supplies, lives, quality and chapter goals
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Eligible real offer reaches buttons
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_four_holes
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Actual fast pointer target: SmallJobChoice_point_1
+PASS: Model step commits before cosmetic work
+PASS: Actual work animation exists: buttons
+PASS: Motion uses correct work and accessibility mode
+PASS: Double action during motion cannot advance again
+PASS: Reduced motion has no travelling sock
+PASS: Reduced work resolves without a travelling tool
+PASS: Exact work and step survive the interruption
+PASS: Visible pointer target: SmallJobChoice_point_2
+PASS: Visible pointer target: SmallJobChoice_point_3
+PASS: Finished work pays the shown five gold once
+PASS: Late events preserve gold, supplies, lives, quality and chapter goals
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Eligible real offer reaches ironing
+PASS: Visible pointer target: RecoveryStart
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Actual fast pointer target: SmallJobChoice_zone_0
+PASS: Model step commits before cosmetic work
+PASS: Actual work animation exists: ironing
+PASS: Motion uses correct work and accessibility mode
+PASS: Double action during motion cannot advance again
+PASS: Needle or iron progresses in the actual garment renderer
+PASS: Actual work frame captured
+PASS: Exact work and step survive the interruption
+PASS: Visible pointer target: SmallJobChoice_zone_1
+PASS: Visible pointer target: SmallJobChoice_zone_2
+PASS: Finished work pays the shown five gold once
+PASS: Late events preserve gold, supplies, lives, quality and chapter goals
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Eligible real offer reaches ironing
+PASS: Visible pointer target: RecoveryStart
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Actual fast pointer target: SmallJobChoice_zone_0
+PASS: Model step commits before cosmetic work
+PASS: Actual work animation exists: ironing
+PASS: Motion uses correct work and accessibility mode
+PASS: Double action during motion cannot advance again
+PASS: Reduced motion has no travelling sock
+PASS: Reduced work resolves without a travelling tool
+PASS: Exact work and step survive the interruption
+PASS: Visible pointer target: SmallJobChoice_zone_1
+PASS: Visible pointer target: SmallJobChoice_zone_2
+PASS: Finished work pays the shown five gold once
+PASS: Late events preserve gold, supplies, lives, quality and chapter goals
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Eligible real offer reaches buttons
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_four_holes
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Actual fast pointer target: SmallJobChoice_point_1
+PASS: Model step commits before cosmetic work
+PASS: Actual work animation exists: buttons
+PASS: Motion uses correct work and accessibility mode
+PASS: Double action during motion cannot advance again
+PASS: Actual fast pointer target: RecoveryBack
+PASS: Closing work during animation cannot reopen it
+PASS: Visible pointer target: RecoveryEntry
+PASS: Exact work and step survive the interruption
+PASS: Visible pointer target: SmallJobChoice_point_2
+PASS: Visible pointer target: SmallJobChoice_point_3
+PASS: Finished work pays the shown five gold once
+PASS: Late events preserve gold, supplies, lives, quality and chapter goals
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Eligible real offer reaches ironing
+PASS: Visible pointer target: RecoveryStart
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Real garment target is at least 48 pixels
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Garment touch targets do not overlap
+PASS: Actual fast pointer target: SmallJobChoice_zone_0
+PASS: Model step commits before cosmetic work
+PASS: Actual work animation exists: ironing
+PASS: Motion uses correct work and accessibility mode
+PASS: Double action during motion cannot advance again
+PASS: Actual timer interrupts iron and preserves work
+PASS: Visible pointer target: RecoveryEntry
+PASS: Exact work and step survive the interruption
+PASS: Visible pointer target: SmallJobChoice_zone_1
+PASS: Visible pointer target: SmallJobChoice_zone_2
+PASS: Finished work pays the shown five gold once
+PASS: Late events preserve gold, supplies, lives, quality and chapter goals
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Eligible real offer reaches socks
+PASS: Visible pointer target: RecoveryStart
+PASS: Actual fast pointer target: RecoveryChoice_rose_dot_ankle
+PASS: Model step commits before cosmetic work
+PASS: Actual work animation exists: socks
+PASS: Motion uses correct work and accessibility mode
+PASS: Double action during motion cannot advance again
+[Mock notification] in 892s: Çamaşırlar hazır - Yıkama bitti. Parçaları kurutmaya geçebilirsin.
+PASS: Interrupted matched pair snapshot saves
+PASS: Visible pointer target: RecoveryEntry
+PASS: Reload cannot replay pair or reward
+PASS: Exact work and step survive the interruption
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Visible pointer target: RecoveryChoice_sky_dash_ankle
+PASS: Finished work pays the shown five gold once
+PASS: Late events preserve gold, supplies, lives, quality and chapter goals
+Other job motion UI: 260 checks, 0 failures, 9 cases

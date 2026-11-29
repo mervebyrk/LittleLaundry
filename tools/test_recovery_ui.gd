@@ -11,6 +11,9 @@ func named(name: String) -> Control:
 		if node is Control and node.name == name and node.is_visible_in_tree(): return node
 	return null
 func tap(name: String) -> void:
+	# Resolve the control after native focus has settled; foregrounding can
+	# rebuild the view and correctly invalidate an earlier button generation.
+	await _focus_native_window()
 	var node := named(name)
 	require(node != null, "Visible pointer target: " + name)
 	if node != null: await press(node)
@@ -26,7 +29,7 @@ func create_scene(language: String) -> void:
 func start_wash_fixture(language: String) -> void:
 	# Explicit pre-sorted basket fixture. Starting the washer uses real UI inputs.
 	main.game.phase = "wash"
-	main.game.dev_wash_seconds = 120
+	main.game.dev_wash_seconds = 900
 	main._queue_render()
 	await wait_ui()
 	require(named("RecoveryEntry") == null, "No home sock shortcut")

@@ -1,0 +1,511 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: No home sock shortcut
+WARNING: The "move_to_foreground()" method is deprecated, use "grab_focus()" instead.
+   at: move_to_foreground (scene/main/window.cpp:593)
+   GDScript backtrace (most recent call first):
+       [0] _focus_native_window (res://tools/test_chapter_ui_playthrough.gd:94)
+       [1] tap (res://tools/test_recovery_ui.gd:16)
+       [2] start_wash_fixture (res://tools/test_recovery_ui.gd:36)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Real declined/next proposals reach eligible kind: packing
+PASS: Opening/declining offers cannot pay
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_trousers
+PASS: Wrong choice is neutral for packing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_shirt
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-tr-packing-0
+PASS: Screenshot saved: 844-tr-packing-0
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_shirt
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_shirt
+PASS: Wrong choice is neutral for packing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_trousers
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-tr-packing-1
+PASS: Screenshot saved: 844-tr-packing-1
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_trousers
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_shirt
+PASS: Wrong choice is neutral for packing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_towel
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-tr-packing-2
+PASS: Screenshot saved: 844-tr-packing-2
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_towel
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Each kind pays exactly the offered five gold
+PASS: Rendered viewport: 844-tr-packing-completed
+PASS: Screenshot saved: 844-tr-packing-completed
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Real declined/next proposals reach eligible kind: buttons
+PASS: Opening/declining offers cannot pay
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_two_holes
+PASS: Wrong choice is neutral for buttons
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_four_holes
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-tr-buttons-0
+PASS: Screenshot saved: 844-tr-buttons-0
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_four_holes
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_point_2
+PASS: Wrong choice is neutral for buttons
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_point_1
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-tr-buttons-1
+PASS: Screenshot saved: 844-tr-buttons-1
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_point_1
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_point_1
+PASS: Wrong choice is neutral for buttons
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_point_2
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-tr-buttons-2
+PASS: Screenshot saved: 844-tr-buttons-2
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_point_2
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_point_1
+PASS: Wrong choice is neutral for buttons
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_point_3
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-tr-buttons-3
+PASS: Screenshot saved: 844-tr-buttons-3
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_point_3
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Each kind pays exactly the offered five gold
+PASS: Rendered viewport: 844-tr-buttons-completed
+PASS: Screenshot saved: 844-tr-buttons-completed
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Real declined/next proposals reach eligible kind: ironing
+PASS: Opening/declining offers cannot pay
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_zone_1
+PASS: Wrong choice is neutral for ironing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_zone_0
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-tr-ironing-0
+PASS: Screenshot saved: 844-tr-ironing-0
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_zone_0
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_zone_0
+PASS: Wrong choice is neutral for ironing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_zone_1
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-tr-ironing-1
+PASS: Screenshot saved: 844-tr-ironing-1
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_zone_1
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_zone_0
+PASS: Wrong choice is neutral for ironing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_zone_2
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-tr-ironing-2
+PASS: Screenshot saved: 844-tr-ironing-2
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_zone_2
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Each kind pays exactly the offered five gold
+PASS: Rendered viewport: 844-tr-ironing-completed
+PASS: Screenshot saved: 844-tr-ironing-completed
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Real declined/next proposals reach eligible kind: packing
+PASS: Opening/declining offers cannot pay
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_shirt
+PASS: Wrong choice is neutral for packing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_trousers
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-en-packing-0
+PASS: Screenshot saved: 844-en-packing-0
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_trousers
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_shirt
+PASS: Wrong choice is neutral for packing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_towel
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-en-packing-1
+PASS: Screenshot saved: 844-en-packing-1
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_towel
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_trousers
+PASS: Wrong choice is neutral for packing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_shirt
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-en-packing-2
+PASS: Screenshot saved: 844-en-packing-2
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_shirt
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Each kind pays exactly the offered five gold
+PASS: Rendered viewport: 844-en-packing-completed
+PASS: Screenshot saved: 844-en-packing-completed
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Real declined/next proposals reach eligible kind: buttons
+PASS: Opening/declining offers cannot pay
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_two_holes
+PASS: Wrong choice is neutral for buttons
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_four_holes
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-en-buttons-0
+PASS: Screenshot saved: 844-en-buttons-0
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_four_holes
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_point_2
+PASS: Wrong choice is neutral for buttons
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_point_1
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-en-buttons-1
+PASS: Screenshot saved: 844-en-buttons-1
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_point_1
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_point_1
+PASS: Wrong choice is neutral for buttons
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_point_2
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-en-buttons-2
+PASS: Screenshot saved: 844-en-buttons-2
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_point_2
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_point_1
+PASS: Wrong choice is neutral for buttons
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_point_3
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-en-buttons-3
+PASS: Screenshot saved: 844-en-buttons-3
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_point_3
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Each kind pays exactly the offered five gold
+PASS: Rendered viewport: 844-en-buttons-completed
+PASS: Screenshot saved: 844-en-buttons-completed
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Real declined/next proposals reach eligible kind: ironing
+PASS: Opening/declining offers cannot pay
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_zone_1
+PASS: Wrong choice is neutral for ironing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_zone_0
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-en-ironing-0
+PASS: Screenshot saved: 844-en-ironing-0
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_zone_0
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_zone_0
+PASS: Wrong choice is neutral for ironing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_zone_1
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-en-ironing-1
+PASS: Screenshot saved: 844-en-ironing-1
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_zone_1
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Visible pointer target: SmallJobChoice_zone_0
+PASS: Wrong choice is neutral for ironing
+PASS: Visible task action: RecoveryBack
+PASS: Visible task action: SmallJobChoice_zone_2
+PASS: Visible task action: SmallJobInstruction
+PASS: Rendered viewport: 844-en-ironing-2
+PASS: Screenshot saved: 844-en-ironing-2
+PASS: Every task step pauses when washer finishes
+PASS: Removed action cannot advance paused work
+PASS: Visible pointer target: RecoveryBack
+PASS: One action returns to main drying
+PASS: Every kind/step saves to disk
+PASS: Fresh scene loads same small job
+PASS: No home task shortcut after reload
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Same identity and placements resume
+PASS: Visible pointer target: SmallJobChoice_zone_2
+PASS: Real pointer advances one task step
+PASS: Old action cannot advance twice
+PASS: Each kind pays exactly the offered five gold
+PASS: Rendered viewport: 844-en-ironing-completed
+PASS: Screenshot saved: 844-en-ironing-completed
+Four customer jobs UI: 500 checks, 0 failures, 6 cases

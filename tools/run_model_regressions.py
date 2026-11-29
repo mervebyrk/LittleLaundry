@@ -8,6 +8,7 @@ import re
 import subprocess
 
 TESTS = {
+    "test_four_customer_jobs.gd": r"Four customer jobs: \d+ checks, 0 failures",
     "simulate_paid_economy.gd": r"Paid economy audit: \d+ rows repeated twice, \d+ paid jobs, \d+ checks, 0 failures",
     "test_legacy_variant_resume.gd": r"Legacy variant resume: \d+ checks, 0 failures",
     "test_life_regeneration.gd": r"Life regeneration: \d+ checks, 0 failures",
@@ -20,7 +21,6 @@ TESTS = {
     "test_shared_order_access.gd": r"Shared order access: \d+ checks, 0 failures",
     "test_chapter_catalog_contract.gd": r"Chapter catalog contract: \d+ checks, 0 failures",
     "build_result_ui_fixtures.gd": r"Result fixtures: failures=0",
-    "run_tests.gd": r"PASS: 37 Little Laundry",
     "test_chapter_progression.gd": r"PASS:",
     "test_chapter_orders.gd": r"PASS:",
     "test_chapter_delivery.gd": r"PASS: real delivery",

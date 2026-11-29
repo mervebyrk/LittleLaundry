@@ -18,9 +18,25 @@ kaynaklarıyla tarihsel raporlarda kalır. Main merge/tag/yayın yapılmadı.
 - #57 zaten model kapsamıyla tamamlanıp atanarak kapatılmıştı; artık entegredir.
 - Geniş #8/#15/#7 ve doküman #63/cihaz #46 kapsamları ayrıca açık kalır.
 
-## İncelemedeki doküman düzeltmesi — #63
+## İncelemedeki dört küçük iş — #14
 
-`issue/63-life-rule-guide`, taban `055aa91`: ürün/can rehberi düzeltmesi test edildi; henüz release’e alınmadı. Ürün modeli31/0, genel37 grup PASS, native ürün öğretimi84/0. [PR paketi](pr-63-life-rule-guide.md).
+`issue/14-four-customer-jobs`, taban `055aa91`: paketleme, düğme ve ütü,
+mevcut çorapla aynı kayıtlı teklif/askı/ödül akışına bağlandı. Kullanıcı onaylı
+test ücreti her türde5 altın. Başlangıç26/26 model grubu; son19334/0 model ve PASS37 genel grup.
+Gerçek giysi hizalama761/0 ve son kesinti126/0 geçti.
+Çorap eş uçuşu, doğrudan düğmede iğne/iplik ve giyside ütü animasyonları
+`5faae07` ile eklendi; portre504/0, yatay500/0, animasyon256/0, çorap112/0 geçti.
+Kullanıcı ilk animasyonları uygun bulmadı. Dikiş yakın plan kumaş/iğne/iplik
+geçişleriyle, ütü ise tabanın geçtiği kırışıklığı silerek yeniden düzenlendi
+(`c02fb52`, `e7d6623`); son kaynak testleri ve kabulü ayrı raporlanır.
+Son geri bildirimle kutusuz delik işaretleri, ölçekli delik/iğne ve düğme
+altında sabitleme halkası eklendi (`47b7362`, yatay sınır düzeltmesi `084d9e6`).
+Birlikte son görsel inceleme sürüyor. Bu iş henüz release’e
+alınmadı; eski sürüm kapsamı kendiliğinden genişlemedi.
+[PR paketi](pr-14-four-customer-jobs.md), [atanmış işlerin kabul eksikleri](assigned-acceptance-audit.md).
+## Release’e alınan doküman düzeltmesi — #63
+
+`issue/63-life-rule-guide`, taban `055aa91`: ürün/can rehberi düzeltmesi PR #65 ile113e6a7 içinde release’e alındı. Ürün modeli31/0, genel37 grup PASS, native ürün öğretimi84/0. [PR paketi](pr-63-life-rule-guide.md).
 
 ## Can sistemi birleşimi — 23 Kasım
 
