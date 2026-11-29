@@ -25,3 +25,11 @@ Kullanıcı malzeme seçimini askıya alıp önce mevcut genel stilin ve alterna
 Mevcut oda boyalı2.5D, nesneler daha düz illüstratif; öneri önce boyalı hikâye kitabı ve el çizimi2D yönlerini karşılaştırmak. Bu projeye uyum çıkarımıdır, pazar tercihi/gelir ölçümü değil. Temsili anket yok; erişilemeyen kaynak ve doğrulanamayan Reddit adayları açıkça ayrıldı.
 
 Araştırma raporu tarayıcıda1200×900 ve390×844 kontrol edildi: dokuz görünür görsel yükleniyor, sayfa yatay taşmıyor; geniş kanıt tablosu kendi alanında kayıyor. Referans görseller ayrıca tek tek incelendi. Oyun/ekonomi/kayıt/Blender sahnesi değişmedi; yeni oyun veya insan testi yok. Sözlük, özgün stil konseptleri, bileşen ve motion teslimleri hâlâ eksik; PR taslak ve #67 açık kalır.
+
+## Esas görsel eşleştirmesinin düzeltmesi
+
+Kullanıcı seçtiği resmi tekrar ekledi: asistan S1/S2 etiketiyle yanlış kaynak resmi eşleştirmişti. [Esas referans](../../art-direction/v0.3.0/approved-style/user-selected-reference.png) şimdi kullanıcının gönderdiği görseldir; konturlu/düz renkli/hafif dokulu çizim korunur. Yanlış referanslı ağır boyalı kamera/hareket çizimleri geçersiz taslak olarak ayrı tutuldu.
+
+[Kamera akışı düzeltmesi ve katalog eşlemesi](../../art-direction/v0.3.0/review-next/index.html): önce atölye, gerektiğinde bakım açısı, mevcut iş/istasyon akışına dönüş. Hareket leke+kumaş/varyant+tarif adımından gelir. Katalogda12 varyant/10 eylem belgelendi; kahvede tamponlama ve yalnız uygun adımda kılları kumaşa dönük fırça. Önceki kahve-fırça örneği geçersizdir.
+
+Yeni görsel konsept üretimi yerleşik imagegen ile esas referans kullanılarak yapıldı; prompt kaydedildi ve çıktı görsel olarak incelendi. Konsept üretim UI değildir. Oyun/ekonomi/kayıt değişmedi; yeni oyun/insan/cihaz testi yapılmadı. #67 tamamlanmadı; PR taslak ve release'e birleşmemiş durumda kalır.

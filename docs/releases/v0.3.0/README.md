@@ -6,7 +6,7 @@ Yeni branch'lerde upstream yok. Henüz v0.3.0 geliştirme PR'ı release'e alınm
 
 | Sıra | Issue | Bağımsız teslim | Durum |
 |---|---|---|---|
-| 1 | #67 | Ortak stil/bileşen/hareket sözlüğü | Geliştiriliyor; önce genel stil araştırması ve kullanıcı seçimi |
+| 1 | #67 | Ortak stil/bileşen/hareket sözlüğü | Geliştiriliyor; kullanıcı görseli esas referans, kamera akışı ve tarif bazlı hareket sözlüğü hazırlanıyor |
 | 2 | #68 | Giysi ve ana eylemi büyüten çalışma düzeni | Başlanmadı; #67 |
 | 3 | #89 | Ortak bileşenlerle ilk sipariş pilotu | Başlanmadı; #67/#68 |
 | 4 | #91/#92/#93/#87 | Süre metni, kısa ipucu, hazır makineye dönüş, sonraki sipariş köprüsü | Her biri ayrı teslim/PR |

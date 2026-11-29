@@ -1,11 +1,11 @@
 # #67 — Görsel dil çalışma taslağı
 
-**Durum: önce genel çizim stili seçilecek; A/B malzeme seçimi askıda.** Bütün stil sözlüğü henüz
-bitmedi; #67 açık kalır. Oyun veya runtime theme değişmedi.
+**Durum: kullanıcının son mesajında eklediği görsel esas referanstır.**
+Önceki S1/S2 etiket eşleştirmesi hatalıydı. Doğru görsel [burada](approved-style/user-selected-reference.png); seçilmiş referans yerine yoğun boyalı görseller kullanılmayacak. [Düzeltilen akış ve tarif tablosu](review-next/index.html). Stil sözlüğü ve üretim uygulaması henüz tamamlanmadı; #67/PR #113 açık ve taslak kalır.
 
 Mevcut temel: [tasarım sistemi](../../design-system.md),
 `assets/art/home/README.md` ve `scripts/design_tokens.gd`. Sıcak, dokunsal,
-resimli atölye mevcut başlangıç yönüdür; yeni genel stil araştırması kullanıcı onayından önce bunu nihai seçim saymaz. Kâğıt/ahşap/kumaş/mat emaye birlikte çalışır;
+resimli atölye başlangıç yönüdür; esas çizim dili kullanıcının seçtiği belirgin konturlu, düz renkli ve hafif kâğıt dokulu görseldir. Kâğıt/ahşap/kumaş/mat emaye birlikte çalışır;
 nesne ve eylem dekorun önünde okunmalıdır.
 
 | Seçenek | Görünüm | İnceleme |
@@ -66,3 +66,9 @@ Kullanıcı malzemeden önce bütün oyunun çizim dilini ve alternatiflerini ar
 - Normal/azaltılmış hareket, easing, geri/iptal ve input sahipliği tablosu.
 - 320×568 ve390×844 stil örnekleri, mevcut varlıkları yeniden kullanım listesi.
 - Tam sözlüğün kullanıcı incelemesi; uygulama #68/#89 kapsamında ayrı kalır.
+
+## Etiket eşleştirme hatasının düzeltmesi
+
+Kullanıcı seçtiği görseli yeniden ekleyerek referansı düzeltti. Kaynak görüntüyle eşleştirme asistan hatasıydı; kullanıcı yeniden seçim yapmaya zorlanmaz. Yanlış referans ve onun kamera/hareket örnekleri [geçersiz taslaklarda](review-next/superseded/README.md) korunur.
+
+Kullanıcının kamera kuralı: önce atölye, bakım gerektiren giyside bakım açısı, sonra mevcut iş/istasyon akışına dönüş. Hareketler leke+kumaş/varyant+tarif adımına göre değişir. Mevcut katalog12 varyant ve10 eylemle [eşlendi](review-next/recipe-motion-map.md). Kahve-fırça örneği geçersizdir; kahvede tamponlama, fırçada ise kılların kumaşa teması gerekir.

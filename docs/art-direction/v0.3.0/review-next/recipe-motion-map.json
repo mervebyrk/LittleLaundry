@@ -1,0 +1,314 @@
+{
+  "source": "scripts/stain_catalog.gd",
+  "source_sha256": "f5faff9d3d71218ad1fcabe9e2e0c93212cf92ea4fc14e993fcd6abb31c876f9",
+  "scope": "Documentation extraction of existing game catalog; not real-world cleaning guidance; no recipe/gameplay changed",
+  "dispatch": [
+    "stain_id",
+    "variant_id",
+    "garment_id",
+    "current_step.action_id",
+    "current_step.product_id",
+    "accessibility.reduced_motion"
+  ],
+  "variants": [
+    {
+      "stain_id": "coffee",
+      "stain_name": "Kahve",
+      "variant_id": "dried",
+      "variant_label": "Kurumuş",
+      "garment_id": "white_shirt",
+      "steps": [
+        {
+          "action_id": "soften",
+          "product_id": "glycerin",
+          "repeats": 1
+        },
+        {
+          "action_id": "dab",
+          "product_id": "liquid_soap",
+          "repeats": 3
+        }
+      ],
+      "catalog_warning": "Ovma, sıcak su da dökme: leke kalıcı olur."
+    },
+    {
+      "stain_id": "coffee",
+      "stain_name": "Kahve",
+      "variant_id": "fresh",
+      "variant_label": "Taze",
+      "garment_id": "white_shirt",
+      "steps": [
+        {
+          "action_id": "dab",
+          "product_id": "liquid_soap",
+          "repeats": 2
+        }
+      ],
+      "catalog_warning": "Sıcak su taze kahveyi de kalıcı yapar."
+    },
+    {
+      "stain_id": "wine",
+      "stain_name": "Kırmızı şarap",
+      "variant_id": "fresh",
+      "variant_label": "Taze",
+      "garment_id": "white_shirt",
+      "steps": [
+        {
+          "action_id": "sprinkle",
+          "product_id": "salt",
+          "repeats": 1
+        },
+        {
+          "action_id": "soak",
+          "product_id": "oxygen_bleach",
+          "repeats": 1
+        }
+      ],
+      "catalog_warning": "Ovarsan şarap halkası büyür."
+    },
+    {
+      "stain_id": "wine",
+      "stain_name": "Kırmızı şarap",
+      "variant_id": "set",
+      "variant_label": "Sabitlenmiş",
+      "garment_id": "white_shirt",
+      "steps": [
+        {
+          "action_id": "soften",
+          "product_id": "glycerin",
+          "repeats": 1
+        },
+        {
+          "action_id": "soak",
+          "product_id": "oxygen_bleach",
+          "repeats": 1
+        }
+      ],
+      "catalog_warning": "Tuz işe yaramaz; bu leke yalnız gliserinle yumuşar."
+    },
+    {
+      "stain_id": "grass",
+      "stain_name": "Çim",
+      "variant_id": "denim",
+      "variant_label": "Kot",
+      "garment_id": "jeans",
+      "steps": [
+        {
+          "action_id": "dab",
+          "product_id": "alcohol",
+          "repeats": 1
+        },
+        {
+          "action_id": "rub",
+          "product_id": "gall_soap",
+          "repeats": 2
+        }
+      ],
+      "catalog_warning": "İpekte ve yünde alkol rengi soldurur."
+    },
+    {
+      "stain_id": "oil",
+      "stain_name": "Yağ",
+      "variant_id": "cotton",
+      "variant_label": "Pamuk",
+      "garment_id": "tshirt",
+      "steps": [
+        {
+          "action_id": "sprinkle",
+          "product_id": "talc",
+          "repeats": 1
+        },
+        {
+          "action_id": "rub",
+          "product_id": "liquid_soap",
+          "repeats": 2
+        }
+      ],
+      "catalog_warning": "Önce su dökersen yağ yayılır."
+    },
+    {
+      "stain_id": "oil",
+      "stain_name": "Yağ",
+      "variant_id": "wool",
+      "variant_label": "Yün",
+      "garment_id": "wool_sweater",
+      "steps": [
+        {
+          "action_id": "sprinkle",
+          "product_id": "talc",
+          "repeats": 1
+        },
+        {
+          "action_id": "dab",
+          "product_id": "liquid_soap",
+          "repeats": 2
+        }
+      ],
+      "catalog_warning": "Yünü ovma; alkol ve limon da rengini soldurur."
+    },
+    {
+      "stain_id": "ink",
+      "stain_name": "Mürekkep",
+      "variant_id": "cotton",
+      "variant_label": "Pamuk",
+      "garment_id": "white_shirt",
+      "steps": [
+        {
+          "action_id": "dab",
+          "product_id": "alcohol",
+          "repeats": 1
+        },
+        {
+          "action_id": "rinse",
+          "product_id": "liquid_soap",
+          "repeats": 1
+        }
+      ],
+      "catalog_warning": "Ortadan başlama; kenardan ortaya çalış."
+    },
+    {
+      "stain_id": "ink",
+      "stain_name": "Mürekkep",
+      "variant_id": "silk",
+      "variant_label": "İpek",
+      "garment_id": "silk_blouse",
+      "steps": [
+        {
+          "action_id": "dab",
+          "product_id": "glycerin",
+          "repeats": 1
+        },
+        {
+          "action_id": "rinse",
+          "product_id": "liquid_soap",
+          "repeats": 1
+        }
+      ],
+      "catalog_warning": "İpekte alkol ve limon rengi soldurur."
+    },
+    {
+      "stain_id": "mud",
+      "stain_name": "Çamur",
+      "variant_id": "denim",
+      "variant_label": "Kot",
+      "garment_id": "jeans",
+      "steps": [
+        {
+          "action_id": "brush",
+          "product_id": "gall_soap",
+          "repeats": 1
+        },
+        {
+          "action_id": "paste",
+          "product_id": "baking_soda",
+          "repeats": 2
+        }
+      ],
+      "catalog_warning": "Çamuru ıslakken ovma."
+    },
+    {
+      "stain_id": "sweat",
+      "stain_name": "Ter sarısı",
+      "variant_id": "cotton",
+      "variant_label": "Pamuk",
+      "garment_id": "white_shirt",
+      "steps": [
+        {
+          "action_id": "paste",
+          "product_id": "baking_soda",
+          "repeats": 1
+        },
+        {
+          "action_id": "rinse",
+          "product_id": "vinegar",
+          "repeats": 1
+        }
+      ],
+      "catalog_warning": "Sıcak ütü sarılığı kalıcı yapar."
+    },
+    {
+      "stain_id": "rust",
+      "stain_name": "Pas",
+      "variant_id": "cotton",
+      "variant_label": "Pamuk",
+      "garment_id": "white_shirt",
+      "steps": [
+        {
+          "action_id": "squeeze",
+          "product_id": "lemon",
+          "repeats": 1
+        },
+        {
+          "action_id": "sun",
+          "product_id": "salt",
+          "repeats": 1
+        }
+      ],
+      "catalog_warning": "Limonu yalnız beyaz pamukta kullan."
+    }
+  ],
+  "action_visual_proposals": {
+    "soften": {
+      "tr": "Yumuşat",
+      "tool": "Tarif ürünü damlası / sakin lokal ıslanma",
+      "normal": "Damla temasında leke kenarı yumuşar; sıcak su/bekleme sayacı eklenmez.",
+      "reduced": "Sabit lokal ton/geçiş; hareketli damla yolu yok."
+    },
+    "dab": {
+      "tr": "Tamponla",
+      "tool": "Yumuşak katlı bez / tampon",
+      "normal": "Kısa dikey bas-kaldır; yana ovalama yok. Mürekkepte katalog yönü kenardan ortaya.",
+      "reduced": "Araç sabit; lokal renk aktarımı/durum geçişi."
+    },
+    "sprinkle": {
+      "tr": "Serp",
+      "tool": "Dozluk / toz serpici",
+      "normal": "Az miktarda parçacık lekenin üzerinde yerleşir; leke hâlâ görünür.",
+      "reduced": "Parçacık uçuşu yerine sabit toz örtüsü kısa geçişle görünür."
+    },
+    "soak": {
+      "tr": "Beklet / ıslat",
+      "tool": "Mevcut eylemin su/ıslanma temsili",
+      "normal": "Yavaş lokal yayılma; yeni kase hazırlama veya gerçek bekleme mekaniği yok.",
+      "reduced": "Sabit ıslanma alanı ve metin; dalga/pan yok."
+    },
+    "rub": {
+      "tr": "Ov",
+      "tool": "Tarifin kumaşına uygun yumuşak bez / uygulayıcı",
+      "normal": "Kısa düşük genlikli ileri-geri yol; yün için doğru yol olarak gösterilmez.",
+      "reduced": "Araç konumu sabit; aynı model hedefinde lokal değişim."
+    },
+    "rinse": {
+      "tr": "Durula",
+      "tool": "Ölçülü su akışı temsili",
+      "normal": "Az, yönü anlaşılır akış ve ürün/leke katmanında modele bağlı değişim.",
+      "reduced": "Sabit durulama işareti ve kısa lokal geçiş; akış yolu yok."
+    },
+    "brush": {
+      "tr": "Fırçala",
+      "tool": "Ahşap sırtı üstte, kılları kumaşa dönük fırça",
+      "normal": "Çamurlu kotta kıllar temas ederek kuru parçaları kenara taşır; sap kumaşa sürtmez.",
+      "reduced": "Fırça sabit; birkaç tortu görünürlüğü/durum geçişi."
+    },
+    "paste": {
+      "tr": "Macun uygula",
+      "tool": "Hazır tarife ait macun / yumuşak uygulayıcı",
+      "normal": "İnce bir kat hedef alan üzerinde yayılır; yeni karışım/ölçü sorusu yok.",
+      "reduced": "İnce kat sabit yerinde kısa geçişle görünür."
+    },
+    "squeeze": {
+      "tr": "Sık",
+      "tool": "Tarife ait ürünün sıkma/damla temsili",
+      "normal": "Kısa sıkma ve ölçülü damla; ürün veya doz değişmez.",
+      "reduced": "Sabit ürün/temas işareti, lokal etki."
+    },
+    "sun": {
+      "tr": "Güneşe bırak",
+      "tool": "Tarif adımına ait yumuşak ışık işareti",
+      "normal": "Hafif sıcak ışık geçişi; hava olayı veya makine/kurutma süresini atlama yok.",
+      "reduced": "Sabit güneş işareti ve kısa yerel aydınlık geçişi."
+    }
+  },
+  "status": "Current catalog mapped; visual concepts pending user review; timings must be tried per action, no universal brush/660ms",
+  "camera": "Atelier context first; care framing only for current care task; return to the current order/station context without skipping washing/delivery"
+}
