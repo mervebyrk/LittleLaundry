@@ -18,6 +18,10 @@ kaynaklarıyla tarihsel raporlarda kalır. Main merge/tag/yayın yapılmadı.
 - #57 zaten model kapsamıyla tamamlanıp atanarak kapatılmıştı; artık entegredir.
 - Geniş #8/#15/#7 ve doküman #63/cihaz #46 kapsamları ayrıca açık kalır.
 
+## İncelemedeki doküman düzeltmesi — #63
+
+`issue/63-life-rule-guide`, taban `055aa91`: ürün/can rehberi düzeltmesi test edildi; henüz release’e alınmadı. Ürün modeli31/0, genel37 grup PASS, native ürün öğretimi84/0. [PR paketi](pr-63-life-rule-guide.md).
+
 ## Can sistemi birleşimi — 23 Kasım
 
 PR #61 `b00b913bea887ee8452c02fc230472ac0d08a351` merge commit'inde entegredir.
