@@ -1,0 +1,88 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: First product choice displays corrected teaching
+PASS: Teaching no longer threatens a life for harmless products
+PASS: Rendered viewport: 320-tr-teaching
+PASS: Screenshot saved: 320-tr-teaching
+PASS: UI button: Anladım
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Wrong actual pointer choice after teaching costs no life
+PASS: Wrong pointer choice spends one dose and quality
+PASS: Rendered viewport: 320-tr-wrong
+PASS: Screenshot saved: 320-tr-wrong
+PASS: Save old acknowledged product state after wrong dose
+PASS: Reload old acknowledgement and real dose history
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Reload does not restore the old life penalty
+PASS: UI button: Tuzaklar
+PASS: Trap book explains the same quality/dose-only policy
+PASS: Reading policy help changes no resources or quality
+PASS: Rendered viewport: 320-tr-traps
+PASS: Screenshot saved: 320-tr-traps
+PASS: First product choice displays corrected teaching
+PASS: Teaching no longer threatens a life for harmless products
+PASS: Rendered viewport: 320-en-teaching
+PASS: Screenshot saved: 320-en-teaching
+PASS: UI button: Got it
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Apply · 1 dose
+PASS: Wrong actual pointer choice after teaching costs no life
+PASS: Wrong pointer choice spends one dose and quality
+PASS: Rendered viewport: 320-en-wrong
+PASS: Screenshot saved: 320-en-wrong
+PASS: Save old acknowledged product state after wrong dose
+PASS: Reload old acknowledgement and real dose history
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Apply · 1 dose
+PASS: Reload does not restore the old life penalty
+PASS: UI button: Traps
+PASS: Trap book explains the same quality/dose-only policy
+PASS: Reading policy help changes no resources or quality
+PASS: Rendered viewport: 320-en-traps
+PASS: Screenshot saved: 320-en-traps
+PASS: First product choice displays corrected teaching
+PASS: Teaching no longer threatens a life for harmless products
+PASS: Rendered viewport: 844-tr-teaching
+PASS: Screenshot saved: 844-tr-teaching
+PASS: UI button: Anladım
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Wrong actual pointer choice after teaching costs no life
+PASS: Wrong pointer choice spends one dose and quality
+PASS: Rendered viewport: 844-tr-wrong
+PASS: Screenshot saved: 844-tr-wrong
+PASS: Save old acknowledged product state after wrong dose
+PASS: Reload old acknowledgement and real dose history
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: Reload does not restore the old life penalty
+PASS: UI button: Tuzaklar
+PASS: Trap book explains the same quality/dose-only policy
+PASS: Reading policy help changes no resources or quality
+PASS: Rendered viewport: 844-tr-traps
+PASS: Screenshot saved: 844-tr-traps
+PASS: First product choice displays corrected teaching
+PASS: Teaching no longer threatens a life for harmless products
+PASS: Rendered viewport: 844-en-teaching
+PASS: Screenshot saved: 844-en-teaching
+PASS: UI button: Got it
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Apply · 1 dose
+PASS: Wrong actual pointer choice after teaching costs no life
+PASS: Wrong pointer choice spends one dose and quality
+PASS: Rendered viewport: 844-en-wrong
+PASS: Screenshot saved: 844-en-wrong
+PASS: Save old acknowledged product state after wrong dose
+PASS: Reload old acknowledgement and real dose history
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Apply · 1 dose
+PASS: Reload does not restore the old life penalty
+PASS: UI button: Traps
+PASS: Trap book explains the same quality/dose-only policy
+PASS: Reading policy help changes no resources or quality
+PASS: Rendered viewport: 844-en-traps
+PASS: Screenshot saved: 844-en-traps
+Product policy pointer UI: 84 checks, 0 failures

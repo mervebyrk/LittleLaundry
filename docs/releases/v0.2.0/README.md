@@ -34,6 +34,9 @@ altında sabitleme halkası eklendi (`47b7362`, yatay sınır düzeltmesi `084d9
 Birlikte son görsel inceleme sürüyor. Bu iş henüz release’e
 alınmadı; eski sürüm kapsamı kendiliğinden genişlemedi.
 [PR paketi](pr-14-four-customer-jobs.md), [atanmış işlerin kabul eksikleri](assigned-acceptance-audit.md).
+## Release’e alınan doküman düzeltmesi — #63
+
+`issue/63-life-rule-guide`, taban `055aa91`: ürün/can rehberi düzeltmesi PR #65 ile113e6a7 içinde release’e alındı. Ürün modeli31/0, genel37 grup PASS, native ürün öğretimi84/0. [PR paketi](pr-63-life-rule-guide.md).
 
 ## Can sistemi birleşimi — 23 Kasım
 
