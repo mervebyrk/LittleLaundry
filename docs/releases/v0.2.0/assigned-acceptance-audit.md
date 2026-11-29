@@ -1,3 +1,5 @@
+> 29 Kasım güncellemesi: bu eski denetimin #14 insan kabul engeli #86 içine ayrıldı. #14 kod/regresyonu entegre; #7/#15 teknik hazırlık entegre, insan raporları açık. [Güncel durum](final-integration-20261129.md).
+
 # Atanmış açık işler — 24 Kasım 2026 denetimi
 
 Denetim tabanı: `release/v0.2.0@055aa91`. #14 ilk geliştirme `e322104`; gerçek giysi paketleme `5c7db32`, animasyon `ea315a6`, son hizalama `ab0686b`, diğer iş animasyonları `5faae07`; kullanıcı reddi sonrası dikiş/ütü revizyonu `c02fb52` + `e7d6623`; oran/kutusuz işaret düzenlemesi `084d9e6`.
