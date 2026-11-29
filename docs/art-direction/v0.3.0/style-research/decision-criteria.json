@@ -1,0 +1,16 @@
+{
+  "decision": "Choose the overall illustration/art direction before materials, camera or animation details",
+  "status": "research in progress; no art direction approved",
+  "target": "Players seeking a calm, tactile mobile garment-care and workshop experience; no demographic preference inferred",
+  "directions_to_compare": [
+    {"id":"S1","name":"Boyalı hikâye kitabı / 2.5D atölye","proposal":"Keep the painterly room atmosphere; redraw garments, props and customers with compatible brush texture, warm contact shadows and consistent contours","reuse":"Highest reuse of current room art; interactive objects need art matching","pipeline":"Godot 2D + original layered illustration/SVG; Blender optional geometry/render guide; free paintover tool if needed","risk":"Excess texture can hide stain changes at phone size"},
+    {"id":"S2","name":"El çizimi 2D butik çizgi film","proposal":"Simplify room and props into a coherent illustrated set; expressive customers, clear fabric silhouettes and restrained texture","reuse":"Current palette, typography and UI semantics can remain; painterly room needs adaptation","pipeline":"Godot 2D + SVG/Krita drawing; Blender optional guide, not required","risk":"Generic cute/cozy appearance unless textile detail and customer identities are distinctive"},
+    {"id":"S3","name":"El yapımı minyatür / yumuşak 3D diorama","proposal":"Build original solid props with matte materials, readable silhouettes and warm fixed lighting; use prerendered layers initially","reuse":"Current colors/UI logic remain; major objects require new consistent 3D sources","pipeline":"Free Blender modelling/rendering to transparent PNG layers, then Godot 2D; runtime 3D is a separate decision","risk":"Highest initial art rebuild effort; miniature look can make a care task feel like moving plastic objects"}
+  ],
+  "additional_directions": [
+    {"name":"Pixel art","position":"Viable aesthetic, but a major whole-project redraw; not automatically cheap and not necessary for cozy appeal"},
+    {"name":"Photoreal satisfying cleaning","position":"Useful dirt-removal feedback reference; a different emotional promise and high production burden as the whole visual style"}
+  ],
+  "selection_criteria": ["Garment/stain/action readability at 320x568", "Same visual family across home, care, customer and result", "Visible and satisfying cause/effect", "Original textile/workshop identity", "Affordable repeatable free-tool production", "Cosmetics visibly change the actual workshop"],
+  "next_validation": "User chooses shortlisted direction(s), then compare the same original care scene across two or three style packages at identical object size, text, task and framing. Concept preference does not prove retention or purchase uplift. A later playable comparison remains issue #100."
+}

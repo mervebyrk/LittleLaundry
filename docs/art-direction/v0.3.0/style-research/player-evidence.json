@@ -1,0 +1,94 @@
+{
+  "retrieved": "2026-11-30",
+  "method": "Eight purposefully selected qualitative review observations from visible public primary pages; two games have two different reviews. No representative sample, no cross-style preference percentages, no full bulk-review dataset.",
+  "observations": [
+    {
+      "id": "P1",
+      "game": "Cats & Soup",
+      "platform": "US App Store, featured review",
+      "date": "2024-08-30",
+      "source": "https://apps.apple.com/us/app/cats-soup-relaxing-cozy-games/id1581431235",
+      "locator": "Really good but some glitches/problems;08/30/2024",
+      "praise": "Sevimli tasarım, akıcı animasyon ve kıyafet/mobilya/tema koleksiyonu birlikte beğeniliyor.",
+      "caution": "Aynı kişi öğretim ve bazı etkileşimlerin açıklığına ilişkin sorun da anlatıyor.",
+      "transfer": "Görünür kişiselleştirme ve sakin hareketi, anlaşılır kontrolle birlikte tasarla."
+    },
+    {
+      "id": "P2",
+      "game": "Assemble with Care",
+      "platform": "Steam Community, most helpful, English",
+      "date": "2023-08-19",
+      "source": "https://steamcommunity.com/app/1202900/reviews/?browsefilter=toprated",
+      "locator": "Posted19 August2023; colourful art/nostalgic aesthetic and fiddly controls",
+      "praise": "Renkli çizim ve nostaljik atmosfer övülüyor.",
+      "caution": "Steam Deck kontrol hassasiyeti aynı yorumda eleştiriliyor.",
+      "transfer": "Güzel nesne, iyi dokunma hedefinin yerine geçmez."
+    },
+    {
+      "id": "P3",
+      "game": "Assemble with Care",
+      "platform": "Steam Community, most helpful, English",
+      "date": "2024-10-28",
+      "source": "https://steamcommunity.com/app/1202900/reviews/?browsefilter=toprated",
+      "locator": "Posted28 October2024; neutral opinion in recommended review",
+      "praise": "Çizim, hikâye ve müzik olumlu bulunuyor.",
+      "caution": "Kontrol, kısa süre ve yeterli gerçek tamir oynanışı olmaması eleştiriliyor.",
+      "transfer": "Stil oynanışı göstermeli; sanat kalitesi tek başına tekrar oynama kanıtı değil."
+    },
+    {
+      "id": "P4",
+      "game": "Unpacking",
+      "platform": "Steam Community, most helpful, English",
+      "date": "2022-01-21",
+      "source": "https://steamcommunity.com/app/1135690/reviews/?browsefilter=toprated",
+      "locator": "Posted21 January2022;beautiful/cute,satisfying,price concern",
+      "praise": "Pixel art oyunu güzel/sevimli ve tatmin edici bulunuyor.",
+      "caution": "İçerik süresine göre fiyat sorgulanıyor.",
+      "transfer": "Sevilen bir görünüm harcama isteğini tek başına açıklamaz."
+    },
+    {
+      "id": "P5",
+      "game": "A Little to the Left",
+      "platform": "Steam Community, most helpful, English",
+      "date": "2023-02-13",
+      "source": "https://steamcommunity.com/app/1629520/reviews/?browsefilter=toprated",
+      "locator": "Posted13 February2023;admire completed solution",
+      "praise": "Düzenin tamamlanması tatmin edici bulunuyor.",
+      "caution": "Tamamlanan sonucun çok çabuk kaldırılması eleştiriliyor.",
+      "transfer": "Temiz giysi ve katlanan teslimi görmeye vakit bırak; zorunlu uzun bekleme ekleme."
+    },
+    {
+      "id": "P6",
+      "game": "A Little to the Left",
+      "platform": "Steam Community, most helpful, English",
+      "date": "2024-06-23",
+      "source": "https://steamcommunity.com/app/1629520/reviews/?browsefilter=toprated",
+      "locator": "Posted23 June2024;great artwork,soothing soundtrack,logical pattern puzzle",
+      "praise": "Çizim, sakin müzik ve kişilik övülüyor.",
+      "caution": "Özgür dekorasyon yerine kural/pattern bulmacası beklentisi gerektiği belirtiliyor; yorum sonradan güncellenmiş.",
+      "transfer": "Atölye dekorasyonu ile bakım görevinin vaatlerini karıştırma."
+    },
+    {
+      "id": "P7",
+      "game": "Tiny Glade",
+      "platform": "Steam Community, most helpful, English",
+      "date": "2024-09-23",
+      "source": "https://steamcommunity.com/app/2198150/reviews/?browsefilter=toprated",
+      "locator": "Posted23 September2024;organic/free-flowing diorama details",
+      "praise": "Organik görünen küçük dünyalar, ayrıntı üretme ve baskısız yaratıcılık birlikte seviliyor.",
+      "caution": "Bu bir PC diorama oyunu; mobil çamaşır bakımının tercih oranını ölçmüyor.",
+      "transfer": "Atölyeyi kişinin kendi yeri gibi hissettirecek anlamlı dekor görünümü."
+    },
+    {
+      "id": "P8",
+      "game": "PowerWash Simulator",
+      "platform": "Steam Community, early access most-helpful review",
+      "date": "2021-06-25",
+      "source": "https://steamcommunity.com/app/1290000/reviews/?browsefilter=toprated",
+      "locator": "Posted25 June2021; satisfaction of clean",
+      "praise": "Temizleme eyleminin tatmini ve bırakıp devam edebilme övülüyor.",
+      "caution": "Foto-gerçekçi çizimin diğer stillerden daha sevildiği söylenmiyor; eski erken erişim gözlemi.",
+      "transfer": "Kir/temiz farkını ve kaldığın yerden devamı görsel stilden bağımsız koru."
+    }
+  ]
+}

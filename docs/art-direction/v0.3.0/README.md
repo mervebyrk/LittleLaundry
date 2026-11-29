@@ -1,11 +1,11 @@
 # #67 — Görsel dil çalışma taslağı
 
-**Durum: malzeme seçimi kullanıcı onayını bekliyor.** Bütün stil sözlüğü henüz
+**Durum: önce genel çizim stili seçilecek; A/B malzeme seçimi askıda.** Bütün stil sözlüğü henüz
 bitmedi; #67 açık kalır. Oyun veya runtime theme değişmedi.
 
 Mevcut temel: [tasarım sistemi](../../design-system.md),
 `assets/art/home/README.md` ve `scripts/design_tokens.gd`. Sıcak, dokunsal,
-resimli atölye yönü korunur. Kâğıt/ahşap/kumaş/mat emaye birlikte çalışır;
+resimli atölye mevcut başlangıç yönüdür; yeni genel stil araştırması kullanıcı onayından önce bunu nihai seçim saymaz. Kâğıt/ahşap/kumaş/mat emaye birlikte çalışır;
 nesne ve eylem dekorun önünde okunmalıdır.
 
 | Seçenek | Görünüm | İnceleme |
@@ -54,6 +54,10 @@ skill/AI üretimi bu pakette kullanılmaz. Yeni skill kurulumu yapılmadı.
 
 Kaynaklar: [Blender](https://www.blender.org/about/),
 [Krita](https://krita.org/en/), [Godot skill](https://github.com/shihabshahrier/Godot-Skill).
+
+## Önce genel stil araştırması — 30 Kasım
+
+Kullanıcı malzemeden önce bütün oyunun çizim dilini ve alternatiflerini araştırmayı istedi. [Görsel atlas ve sonuçlar](style-research/index.html): mevcut görünüm denetimi,6 kaynaklı referans görseli,7 oyun karşılaştırması ve8 seçilmiş tarihli yorum gözlemi. Bu nitel kaynaklar en sevilen stil yüzdesi veya Little Laundry oyuncu araştırması değildir. Genel stil henüz onaylanmadı; önceki A/B seçenekleri uygulanmayacak.
 
 ## Kalan #67 teslimleri
 

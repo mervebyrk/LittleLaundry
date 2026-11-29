@@ -1,0 +1,97 @@
+[
+  {
+    "id": "V1",
+    "game": "Good Pizza Great Pizza",
+    "page": "https://goodpizzagreatpizza.com/press/",
+    "type": "official press screenshot, Chapter5; not a fresh live build",
+    "image": "https://goodpizzagreatpizza.com/images/press-optimized/8_screenshots/8-3_Chapter_5_Screenshots/8-3_3rd_Screenshot.png",
+    "file": "gpgp.png",
+    "content_type": "image/png",
+    "bytes": 530920,
+    "status": "visually inspected on 2026-11-30",
+    "retrieved": "2026-11-30",
+    "observation_tr": "Düzden hafif hacme geçen el çizimi; konturlu malzeme şekilleri ve dokulu yüzeyler aynı dilde. Kalabalık mutfak HUD yoğunluğu aynen alınmamalı."
+  },
+  {
+    "id": "V2",
+    "game": "Cats & Soup",
+    "page": "https://apps.apple.com/us/app/cats-soup-relaxing-cozy-games/id1581431235",
+    "type": "official US iPhone storefront screenshot1; first3 images inspected; not a fresh live session",
+    "image": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/8a/f6/a4/8af6a429-d468-97bd-0cf5-b624e2217a49/1_1242x2208.png/392x696bb.png",
+    "file": "cats-store-1.png",
+    "content_type": "image/png",
+    "bytes": 457216,
+    "status": "visually inspected on 2026-11-30",
+    "retrieved": "2026-11-30",
+    "additional_frames": [
+      {
+        "order": 1,
+        "image": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/8a/f6/a4/8af6a429-d468-97bd-0cf5-b624e2217a49/1_1242x2208.png/392x696bb.png",
+        "file": "cats-store-1.png"
+      },
+      {
+        "order": 2,
+        "image": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e7/33/86/e7338633-356f-db59-f9ac-d1678855fe15/2_1242x2208.png/392x696bb.png",
+        "file": "cats-store-2.png"
+      },
+      {
+        "order": 3,
+        "image": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/9c/58/ac/9c58acf7-3f36-f380-b474-111f673de14f/3_1242x2208.png/392x696bb.png",
+        "file": "cats-store-3.png"
+      }
+    ],
+    "observation_tr": "El çizimi küçük kediler ve dekor modülleri. Yumuşak palet; gün/gece örnekleri aynı çizgiyi koruyor. Çok sayıdaki para/ikon bizim tek-altın sözleşmemize aktarılmaz."
+  },
+  {
+    "id": "V3",
+    "game": "Assemble with Care",
+    "page": "https://ustwogames.co.uk/our-games/assemble-with-care/",
+    "type": "official screenshot carousel image1; build unknown",
+    "image": "https://a.storyblok.com/f/269070/2560x1600/0b448bf358/awc_screenshot_landscape1.png",
+    "file": "assemble.png",
+    "content_type": "image/png",
+    "bytes": 1407563,
+    "status": "visually inspected on 2026-11-30",
+    "retrieved": "2026-11-30",
+    "observation_tr": "Nesneye yakın kamera, boyalı yüzey ve gölgeyle hacim. Doku,3D nesneyi resimli bir dünyaya bağlıyor; gerçekçi malzeme şart değil."
+  },
+  {
+    "id": "V4",
+    "game": "A Little to the Left",
+    "page": "https://www.maxinferno.com/press/",
+    "type": "official press screenshot FruitStickers; build unknown",
+    "image": "https://images.squarespace-cdn.com/content/v1/635ffc7b70ac56311f9561a6/b92ad844-2cb2-4c7c-9d72-c90efa1db295/ALTTL-FruitStickers.png",
+    "file": "little-left.png",
+    "content_type": "image/png",
+    "bytes": 746530,
+    "status": "visually inspected on 2026-11-30",
+    "retrieved": "2026-11-30",
+    "observation_tr": "Basit arka planda üç büyük, dokulu şekil. Meyve ve etiketlerin silüeti oyuncunun asıl inceleyeceği nesneyi öne çıkarıyor."
+  },
+  {
+    "id": "V5",
+    "game": "Unpacking",
+    "page": "https://steamcommunity.com/app/1135690/screenshots/",
+    "type": "community gameplay capture; build unknown; not official press",
+    "image": "https://images.steamusercontent.com/ugc/11307515234475904208/87FD661C46D7DC76016D1E1663BB7B0A66F3513B/?ima=fit&imcolor=%23000000&impolicy=Letterbox&imw=1024&letterbox=false",
+    "file": "unpacking.jpg",
+    "content_type": "image/jpeg",
+    "bytes": 106733,
+    "status": "visually inspected on 2026-11-30",
+    "retrieved": "2026-11-30",
+    "observation_tr": "Sınırlı piksel ızgarasına rağmen çok sayıda kişisel eşya ve tutarlı izometrik oda. Bu kare sonuç/fotoğraf görünümü; tam etkileşim HUD'ı değil."
+  },
+  {
+    "id": "V6",
+    "game": "Tiny Glade",
+    "page": "https://game8.co/articles/reviews/tiny-glade-review",
+    "type": "third-party review gameplay image; build unknown",
+    "image": "https://img.game8.co/3994981/7718ba75b398555764407c270bb5bcbc.jpeg/show",
+    "file": "tiny-glade.jpg",
+    "content_type": "image/jpeg",
+    "bytes": 84454,
+    "status": "visually inspected on 2026-11-30",
+    "retrieved": "2026-11-30",
+    "observation_tr": "Stilize3D, yumuşak ışık, organik silüet ve küçük bir araç şeridi. Görsel bir diorama; clay/plastik görünümle aynı aile sayılmamalı."
+  }
+]
