@@ -20,7 +20,7 @@ func _run() -> void:
 	root.size = Vector2i(390, 844)
 	var initial_stock := {}
 	for arm in ["M", "A", "B"]:
-		var path := output + "/" + arm + "-" + str(Time.get_ticks_msec()) + ".json"
+		var path: String = output + "/" + arm + "-" + str(Time.get_ticks_msec()) + ".json"
 		main = Study.create(root, path, "tr", false, arm)
 		await ready_ui()
 		require(main.preview_mode and main.test_save_path == path, "Study uses preview preferences and a separate save")
