@@ -26,8 +26,7 @@ ara sanat/test ve belge commitleri branch geçmişindedir. #8/#6/#2 mevcut taban
 açık başka PR kod bağımlılığı yok. `customer_small_job_v1` extension kullanılır,
 ana kayıt şeması değişmez. Yeni zorunlu yan iş bölüm hedefi eklenmez; katalogda
 şu anda yalnız ana teslim hedefleri vardır. Desteklenmeyen zorunlu job_type
-hata olarak kalır; gelecekte tanımlanacak yan hedef/garanti desteği #2/#3/#14
-kapsamında ayrıca doğrulanmalıdır. Temiz havlu nesnesi ana bakım kataloğuna yeni
+hata olarak kalır; gelecekte tanımlanacak yan hedef/garanti desteği #70 kapsamında ayrıca doğrulanmalıdır. Temiz havlu nesnesi ana bakım kataloğuna yeni
 tarif/bölüm eklemez.
 
 Gerçek testler: 26/26 başlangıç modeli; son dört iş19334/0; animasyon sonrası
@@ -40,8 +39,7 @@ Yeni kaynakta portre504/0 ve yatay500/0 (12 durum), üç tür animasyon256/0
 manuel kabul veya gönüllü süre araştırması değildir.
 
 Birlikte QA penceresi `tools/preview_four_customer_jobs.gd`; F8 bitiş/F9 test
-yıkaması; gerçek kayıt yerine ayrı/tmp dosyası. Son çorap/düğme/ütü görsel kullanıcı incelemesi
-bekleniyor. #14 ve PR bu kabul için açık/taslak kalır. Bu yeni kapsam henüz
+yıkaması; gerçek kayıt yerine ayrı/tmp dosyası. Bağımsız görsel kullanıcı kabulü #86 içinde açıktır. #14 güncel kapsamı kod ve regresyondur; bu kabul PR hazırlığını engellemez. Bu yeni kapsam henüz
 release'e alınmadı; main/tag/yayın yoktur. Önceki sürüm sınırı kendiliğinden
 genişlemez. [Diğer atamaların gerçek eksikleri](assigned-acceptance-audit.md).
 
@@ -70,3 +68,22 @@ alınır, kumaş dokusu hafifler. Kısa dokunma talimatı ve1/3–3/3 aşama say
 
 Oran revizyonu son testi: Sewing storyboard UI: 325 checks, 0 failures, 3 cases; kaynak `084d9e6`.
 [İlk başarısız koşu, düzeltme, son sonuç/kareler](../../testing/four-customer-jobs/sewing-proportions/README.md).
+
+## 29 Kasım güncel teknik kabul
+
+Güncel kapsam #14 kod/regresyon; insan görsel kabulü #86, zorunlu yan hedef #70.
+Model25/25 ve native genel37 geçti. Son kaynak `c0852404eb5b3ef590950ac71c33b64f78d2a663`;
+üretim/test GDScript bu koşularda değişmedi.
+
+- `test_sewing_storyboard_ui.gd`: Sewing storyboard UI: 321 checks, 0 failures, 3 cases
+- `test_other_job_motion_ui.gd`: Other job motion UI: 268 checks, 0 failures, 9 cases
+- `test_packing_geometry_ui.gd`: Packing geometry UI: 753 checks, 0 failures, 4 cases, 12 transfers
+- `test_four_customer_jobs_ui.gd`: Four customer jobs UI: 1006 checks, 0 failures, 12 cases
+- `test_customer_offers_ui.gd`: Customer offers UI: 392 checks, 0 failures, 8 cases
+- `test_paid_care_ui.gd`: Paid care UI: 305 checks, 0 failures, 7 cases
+- `test_final_chapter_chain_ui.gd`: Final chapter chain UI: 1453 checks, 0 failures, 10 orders, 16 restarts
+
+[Ham sonuçlar ve kareler](../../testing/four-customer-jobs/final-release-candidate-20261129/README.md).
+Kullanıcı mevcut release ve #7/#14/#15 teknik işlerinden sonra hazır release PR'larının
+birleşimini açıkça onayladı. Bu paket teknik olarak hazırdır; release'e alınma
+gerçek merge sonrasında manifestte yazılır. Main/tag/yayın yapılmadı.

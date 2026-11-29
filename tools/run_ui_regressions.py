@@ -6,6 +6,8 @@ from pathlib import Path
 from run_model_regressions import run_test
 
 TESTS = {
+    # The general suite instantiates real UI scenes; run it with a renderer.
+    "run_tests.gd": r"PASS: 37 Little Laundry",
     "test_sewing_storyboard_ui.gd": r"Sewing storyboard UI: \d+ checks, 0 failures, \d+ cases",
     "test_other_job_motion_ui.gd": r"Other job motion UI: \d+ checks, 0 failures, \d+ cases",
     "test_packing_geometry_ui.gd": r"Packing geometry UI: \d+ checks, 0 failures, \d+ cases, \d+ transfers",
