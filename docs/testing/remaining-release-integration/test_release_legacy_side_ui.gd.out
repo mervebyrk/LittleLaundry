@@ -1,0 +1,84 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Running washer offers no new legacy stain job
+PASS: Removed offer event cannot open a new job
+PASS: Create accepted historical-job fixture
+PASS: Save historical unfinished stain job
+PASS: Reload preserved historical job
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Visible pointer target: LegacySideProduct_glycerin
+PASS: Visible pointer target: LegacySideAction_soften
+PASS: Visible pointer target: LegacySideProduct_liquid_soap
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Historical job completes with its unchanged twelve-gold reward
+PASS: Historical side reward never completes main chapter goals
+PASS: Completion returns to washer without a new legacy offer
+PASS: Finished historical job cannot reopen an empty job page
+PASS: Create second historical cancellation fixture
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Visible pointer target: LegacySideCancel
+PASS: Historical cancellation grants neither reward nor materials
+PASS: Create accepted washer-finished historical fixture
+PASS: Pending historical job remains resumable after machine deadline
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Visible pointer target: LegacySideProduct_glycerin
+PASS: Visible pointer target: LegacySideAction_soften
+PASS: Visible pointer target: LegacySideProduct_liquid_soap
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Saved historical job can finish after washer, then resume main drying
+PASS: Late historical completion still does not count main goals
+PASS: Rendered viewport: tr-washer-no-new-legacy-offer
+PASS: Screenshot saved: tr-washer-no-new-legacy-offer
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Running washer offers no new legacy stain job
+PASS: Removed offer event cannot open a new job
+PASS: Create accepted historical-job fixture
+PASS: Save historical unfinished stain job
+PASS: Reload preserved historical job
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Visible pointer target: LegacySideProduct_glycerin
+PASS: Visible pointer target: LegacySideAction_soften
+PASS: Visible pointer target: LegacySideProduct_liquid_soap
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Historical job completes with its unchanged twelve-gold reward
+PASS: Historical side reward never completes main chapter goals
+PASS: Completion returns to washer without a new legacy offer
+PASS: Finished historical job cannot reopen an empty job page
+PASS: Create second historical cancellation fixture
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Visible pointer target: LegacySideCancel
+PASS: Historical cancellation grants neither reward nor materials
+PASS: Create accepted washer-finished historical fixture
+PASS: Pending historical job remains resumable after machine deadline
+PASS: Visible pointer target: LegacySideCareResume
+PASS: Visible pointer target: LegacySideProduct_glycerin
+PASS: Visible pointer target: LegacySideAction_soften
+PASS: Visible pointer target: LegacySideProduct_liquid_soap
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Visible pointer target: LegacySideAction_dab
+PASS: Saved historical job can finish after washer, then resume main drying
+PASS: Late historical completion still does not count main goals
+PASS: Rendered viewport: en-washer-no-new-legacy-offer
+PASS: Screenshot saved: en-washer-no-new-legacy-offer
+Release legacy side UI: 80 checks, 0 failures

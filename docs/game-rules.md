@@ -2,6 +2,8 @@
 
 Bu belge oyunun **şu an kodda çalışan** kurallarını tek yerde toplar. Sayılar koddaki sabitlerle aynıdır; bir kural değişince bu belge de güncellenmelidir. Parantez içindeki adlar ilgili sabit ya da fonksiyondur.
 
+Can/ürün kuralı denetimi (#63): `release/v0.2.0@055aa9105330c27ec394a99b1d99a6b91b1f541e`. Bölüm 2’deki hata tablosu ile bölüm 3’teki ürün, kumaş hasarı ve bildirilen kurutma ayrımı bu kaynakla karşılaştırıldı. Bu dar denetim diğer bölümlerin bütün güncel kapsamını doğrulamaz.
+
 Tasarımın ilk hâli `little_laundry_oyun_akisi.docx` belgesindedir. O belgede olup henüz koda girmemiş kurallar en sonda listelenir.
 
 ## 1. Oyunun özü
@@ -13,11 +15,11 @@ Oyuncu küçük bir çamaşırhane işletir. Her siparişte bir müşteri bir se
 | # | Adım | Oyuncu ne yapar | Hata sonucu |
 |---|---|---|---|
 | 0 | Hisset | **Yalnız oyuncunun henüz tanımadığı bir kumaş gelince çıkar**; tanınan kumaşta parça doğrudan leke formülüne gelir. Lekeli parça kumaşını söylemeyen adıyla gelir (Gömlek, Bluz, Tişört, Kazak, Pantolon). Oyuncu dört testten (Sık, Su damlat, Avuçla, Işığa tut) **en fazla ikisini** seçip kıyafetin üstünde hareketle yapar (bkz. "Kumaş testleri"), sonra kumaşı seçer: Pamuk, İpek, Yün, Kot kumaşı. Test yapmadan seçemez. Büyüteçli lamba varsa siparişte bir kez etiketi okuyup testsiz geçebilir | Yanlış kumaş: o parça −5 ve **1 can**. Gerçek kumaş söylenir, leke ona göre bakılır; kumaş bir sonraki sefer yine sorulur |
-| 1 | Leke formülü | Her lekeli parça için 1. ürünü uygular, 1. hareketi yapar, 2. ürünü uygular, 2. hareketi (gerekirse birkaç kez) yapar. Taze kahve gibi tek adımlı lekelerde yalnız 2. ürün ve hareket vardır | Yanlış ürün: o parça −5, 1 doz boşa gider ve **1 can** (bkz. "Bildirilen can kuralları"). Yanlış hareket: −8. Sıcak su: −12 ve **1 can**. İpek/yünde alkol ya da limon: −15 ve **1 can** |
+| 1 | Leke formülü | Her lekeli parça için 1. ürünü uygular, 1. hareketi yapar, 2. ürünü uygular, 2. hareketi (gerekirse birkaç kez) yapar. Taze kahve gibi tek adımlı lekelerde yalnız 2. ürün ve hareket vardır | Kumaşa zarar vermeyen yanlış ürün: o parça −5 ve 1 doz harcanır; **can eksilmez**, önceki ürün uyarısı onaylanmış olsa da kural değişmez. Yanlış hareket: −8. Sıcak su: −12 ve **1 can**. İpek/yünde alkol ya da limon: −15 ve **1 can** |
 | 2 | Hazırla | Lekesi çıkan parçanın ceplerini boşaltır, düğme/fermuarını kapatır ya da etiketini okur, sonra ters çevirir. Başka lekeli parça varsa sıra ona geçer (Hisset'ten başlar) | Hata yok |
 | 3 | Renklerine ayır | Her parçayı Beyazlar / Renkliler / Koyular sepetine koyar (sürükle veya dokun) | Yanlış sepet: o parça −12 |
 | 4 | Sırayla yıka | Sepetleri açıktan koyuya seçer ve yükün içeriğine uygun programı seçer | Yanlış sıra: sırası gelen yükteki parçalar −15. Yanlış program: o yükteki parçalar −18; hassas yükü Normal programda yıkamak ayrıca **1 can**. Yanlış seçim yükü başlatmadığı için bu cezalar **her yük için bir kez** kesilir; aynı yanlışa tekrar dokunmak yalnız hatırlatır |
-| 5 | Kurut | Parçayı **Güneşte as**, **Gölgede as** ya da **Düz ser**: beyaz pamuk güneşte; ipek, renkli tişört ve kot gölgede (renk solmasın); yün kazak düz | O parça −10 ve **1 can** (bkz. "Bildirilen can kuralları") |
+| 5 | Kurut | Parçayı **Güneşte as**, **Gölgede as** ya da **Düz ser**: beyaz pamuk güneşte; ipek, renkli tişört ve kot gölgede (renk solmasın); yün kazak düz | O parça −10; kurutma kuralının bildirildiği siparişte can eksilmez, sonraki siparişlerde **1 can** (bkz. "Bildirilen can kuralları") |
 | 6 | Katla | Kıyafet üzerinde ok yönünde kaydırır ya da düğmeye dokunur | O parça −5 |
 | 7 | Teslim | Müşterinin adı ve parça parça fişi görür (her parçanın durumu, yüzdesi, ücreti; tam ücret ve eksik), yeni siparişe geçer | — |
 
@@ -52,29 +54,42 @@ Her test kıyafetin üstünde yapılan bir harekettir; hareket sürerken kumaş 
 - **Sipariş temizliği %20'nin altındaysa** (`MIN_PAID_ORDER_PERCENT`) siparişin tamamı 0 altın getirir.
 - Örnek: 6 parçalık, 2 lekeli kusursuz sipariş 2 × 30 + 4 × 10 = 100 altın getirir.
 - **Can:** en fazla 5. Eksikse her 30 dakikada 1 can ücretsiz yenilenir. Can 0 iken yeni sipariş başlamaz; açık sipariş bitirilebilir.
+- **Yenilenme ve devam (#60):** yeni boş döngüde5 can150 dakikada dolar; ilk can gelince yeni siparişe dönülebilir. Geçerli sayaç her açılışta yeniden başlamaz; uygulama kapalıyken geçen süre hesaplanır.
+- **Can göstergesi:** kalbin içinde sayı, yanında saat ve geri sayım, altında ince yenilenme çizgisi; tam dolumda Dolu. Kalbe dokununca beş kalpli kısa bilgi ekranı açılır.0 canla bekledikten sonra ana ekrandaki devam düğmesi ilk canla açılır; daha önce görülen sonuç fişi tekrar açılmaz.
 - **Can yalnız kıyafet gerçekten bozulunca ya da sipariş kaybedilince gider**, her olayda 1 can:
   - ipek ya da yünde alkol veya limon (renk açılır),
   - hassas parça içeren yükü Normal programda yıkamak (ipek ve yün yıpranır; tersi, sağlam yükü Hassas programda yıkamak yalnız yüzde düşürür),
   - sıcak suyla lekeyi sabitlemek,
   - siparişi %20'nin altında teslim etmek (ödeme de alınmaz),
   - Hisset'te yanlış kumaş seçmek,
-  - lekeye yanlış ürün uygulamak ve kıyafeti yanlış yerde kurutmak (bildirildikten sonra, aşağıya bakın).
+  - kıyafeti yanlış yerde kurutmak (kurutma kuralının bildirildiği siparişten sonraki siparişlerde, aşağıya bakın).
+- **Kumaşa zarar vermeyen yanlış ürün can götürmez:** parça kalitesi 5 puan düşer ve kullanılan 1 doz harcanır (`apply_formula`, `PENALTY_WRONG_PRODUCT`). Ürün öğretimini onaylamak, yeni siparişe geçmek veya eski kaydı yüklemek bu hataya can cezası eklemez. İpek/yünde alkol veya limonla gerçek kumaş hasarı ayrı kuraldır; aynı hatada −5 ile −15 birlikte kesilmez, hasar cezası −15 uygulanır.
 - Can gidince üstteki kalp sayacı kızarıp sallanır ve altından "−1" düşer. %20 altı teslim kutlanmaz: konfeti ve başarı sesi yerine hata geri bildirimi ve "1 can gitti" notu görünür.
-- **Bildirilen can kuralları** (`TOLD_LIFE_RULES`, `announced_rules`): yanlış ürün ve yanlış kurutma sürprizle can götürmez. Oyuncu leke formülünde ilk kez ürün seçmeye ya da ilk kez kurutmaya geldiğinde "Canını koru" kartı kuralı anlatır; kart "Anladım"a dokununca o siparişte kaydedilir. **O sipariş yalnız uyarır** ("Bu seferlik uyarı: bundan sonra yanlış ürün 1 can götürür."); sonraki bütün siparişlerde her yanlış ürün ve her yanlış kurutma 1 can götürür. Kart kaçırılırsa ilk hata kuralı kendisi bildirir. İpek/yünde alkol ya da limon ayrı ve daha ağır bir kuraldır; baştan can götürür. Hızlı leke işleri (yan işler) pratiktir, can götürmez.
+- **Ürün öğretimi ve bildirilen kurutma kuralı** (`TOLD_LIFE_RULES`, `announced_rules`):
+  - İlk ürün seçiminde **“Yanlış ürün doz ve kalite kaybettirir”** kartı gösterilir. **Anladım** ile ürün öğretiminin görüldüğü kaydedilir; bu bilgi can cezasını şimdi veya sonraki siparişlerde etkinleştirmez. İpek/yünde alkol veya limonla kumaş hasarı ise baştan can kaybettirebilir.
+  - İlk kurutmada **“Yanlış kurutma can götürür”** kartı gösterilir. **Anladım** ile kurutma kuralının bildirildiği sipariş kaydedilir. O siparişte yanlış kurutma yalnız kaliteyi düşürür ve uyarır; sonraki siparişlerde her yanlış kurutma 1 can götürür. Kart kaçırılırsa ilk yanlış kurutma kuralı bildirir. `rule_armed` ve `_told_rule_life` yalnız `drying` için can cezasını etkinleştirir.
+  - Hızlı leke işlerinin ürün/hareket hataları ana siparişin canını azaltmaz; kullanılan dozlar geri verilmez.
 - Bir siparişte en fazla **2 can** gider (`MAX_LIVES_LOST_PER_ORDER`). Diğer hatalar (hareket, sepet, katlama) yalnız parçanın yüzdesini düşürür. Teslim fişinde o siparişte kaybedilen can yazar.
 
 ## 4. Aşamalar ve zorluk
 
-Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`). İlk üç aşama oyunu öğretir, sonraki üçü zorluğu artırır.
+Bölümler belirli sipariş içerikleri teslim edilince açılır (`chapter_progression.gd`).
+Altın veya tamamlanan toplam iş sayısı bölüm hedefinin yerine geçmez. Yeni ana
+siparişler mevcut bölümün eksik hedefini garanti eder (`order_generator.gd`).
 
-| Aşama | Tamamlanan sipariş | Parça | Lekeli parça | Ürün seçeneği | Hareket seçeneği | Yük başına yıkama | Yeni olan |
-|---|---|---|---|---|---|---|---|
-| İlk Gün · Rehberli | 0 | 1 | 1 | 3 | 3 | 15 sn | Cevaplar baştan gösterilir |
-| Temel Bakım | 1 | 3 | 1 | 6 | 3 | 45 sn | Temizlik Dolabı |
-| Çamaşırhane Yönetimi | 2 | 5 | 1 | 10 | 3 | 90 sn | Çamaşır Odası, hızlı bakım işleri |
-| Keşif | 3–7 | 5 | 1 | 10 | 3 | 3 dk | Her siparişte yeni bir leke; Mağaza |
-| Usta | 8–14 | 5 | 1–2 | 10 | 4 | 3 dk | Kumaş varyantları (ipekte mürekkep, yünde yağ), taze kahve; ipek/yünde alkol ve limon tuzak olarak çıkar |
-| Uzman | 15+ | 6 | 2–3 | 10 | 4 | 3 dk | Sabitlenmiş şarap; "sıcak su uygula" tuzak hareketi |
+| Bölüm | Sepet hedefi | En fazla lekeli parça | İçerik |
+|---|---|---|---|
+| İlk müşteri | 1 | 1 | Kurumuş kahve, beyaz gömlek |
+| Renkli sepet | 2 | 1 | Pamukta yağ, taze şarap ve renkli ayırma |
+| Koyu kumaşlar | 3 | 1 | Kotta çim/çamur |
+| Hassas bakım | 3 | 1 | İpekte mürekkep, hassas yıkama ve gölge |
+| Kumaşa göre bakım | 4 | 2 | Yünde yağ, düz kurutma ve üç kumaş |
+| İleri lekeler | 5 | 3 | Ter, pas ve sabitlenmiş şarap |
+
+Ek lekeler yalnız açık ve daha önce temizlenmiş tariflerdir. Bir işte en fazla bir
+yeni tarif vardır. Ürün seçenekleri açık ürünlerle sınırlıdır; ileri risk seçenekleri
+bölümle açılır. Menü özelliklerinin eski sipariş sayısı eşikleri ayrı kalır; bunlar
+bölüm veya yeni içerik hakkı sayılmaz. İlk üç teslimin yıkama süreleri 15/45/90 saniyedir.
 
 - **Rehber yalnız ilk siparişte:** doğru ürün ve hareket yalnız ilk siparişte baştan vurgulanır. Sonrasında raf ve hareketler vurgusuz gelir.
 - **Yeni leke gösterimi:** oyuncunun henüz hiç temizlemediği bir leke varyantı (`cleaned_variants`) bakım tezgâhına ilk geldiğinde tarifi kısa bir canlandırmayla oynar: ürün lekeye iner, hareket (bastır-kaldır, ovma, suda bekletme, durulama, fırçalama, macun, güneş, bekleme) kıyafetin üstünde gösterilir ve leke adım adım solar (`stain_demo.gd`). Gösterim her lekeli parçada bir kez kendiliğinden açılır; kıyafetin sol üstündeki oynat düğmesiyle tekrar izlenir. O leke temizlenene kadar ekranda ikonlu bir **tarif şeridi** durur (yapılan adımlar işaretli, sıradaki altın çerçeveli) ve görev başlığı adımın adını söyler ("Tuz kullan"); raftaki ürün yine de oyuncu tarafından bulunur, vurgulanmaz. Bir kez temizlenen tarif artık hafızaya ve Leke Kitabı'na kalır. Aynı lekenin yeni bir varyantı (ör. sabitlenmiş şarap) kendi tarifiyle yeniden gösterilir.
@@ -85,11 +100,11 @@ Aşama, tamamlanan sipariş sayısına göre belirlenir (`progression_rules.gd`)
 
 ### Sipariş üretici
 
-- İlk üç sipariş sabittir: kahve (beyaz gömlek), kırmızı şarap (3 parça), çim (kot, 5 parça).
-- Keşif aşamasında her sipariş, henüz görülmemiş bir sonraki lekeyi getirir: yağ, mürekkep, çamur, ter sarısı, pas.
-- Sonrasında lekeler, **en az temizlenenler daha sık gelecek** şekilde seçilir. Bir lekenin aşamasına uygun ama henüz görülmemiş bir varyantı varsa önce o gelir.
-- Lekeli parça, lekenin gerektirdiği kıyafet olarak sepette yer alır. Kalan parçalar 5 kıyafet türünden rastgele seçilir; aynı türden birden fazla parça olabilir. Sepet sırası karışır.
-- Her siparişin bir tohumu (seed) vardır ve kayda yazılır. Aynı tohum her zaman aynı sepeti ve aynı şık sıralarını üretir; oyuna dönünce sipariş değişmez (`order_generator.gd`).
+- Eksik hedefi karşılayan uygun tarif garanti edilir; kapalı kıyafetler dolgu olarak da gelmez.
+- Aktif sepet bölüm açılınca değişmez. Yeni sipariş ancak açıkça başlatıldığında üretilir.
+- Aynı bölüm/hedef/geçmiş ve seed aynı sepeti verir. Kayıttan dönüşte sepet yeniden üretilmez.
+- Bütün hedefler tamamlandıktan sonra açık tariflerle serbest tekrar yapılır; az temizlenen lekeler daha yüksek ağırlık alır.
+- Sıfır kaynak kurtarma/ürün alımı #5/#8, eski hakların göçü #6 kapsamında ayrıca tamamlanır.
 
 ## 5. Leke Kitabı
 
@@ -246,7 +261,7 @@ Yalnız geliştirme sürümlerinde (editörden çalıştırma, debug export) ekr
 
 | Dosya | İçerik |
 |---|---|
-| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum, bu siparişte kesilmiş yıkama hataları), müşteri, Leke Kitabı sayfaları, temizlenmiş leke varyantları (yeni leke gösterimi için), bildirilen can kuralları ve bildirildikleri sipariş, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Eski kayıtlar yeni yapıya dönüştürülür |
+| `user://little_laundry_save.json` | Oyun ilerlemesi: altın, stok, canlar ve o siparişte kaybedilen can, tanınan kumaşlar, açık sipariş (sepet, lekeli parçalar, kumaş testleri ve tahminleri, parça yüzdeleri, tohum, bu siparişte kesilmiş yıkama hataları), müşteri, Leke Kitabı sayfaları, temizlenmiş leke varyantları (yeni leke gösterimi için), bildirilen can kuralları ve bildirildikleri sipariş, Bakım Defteri kartları, temizlik sayıları, son iki siparişin yüzdesi, istasyonlar, ekipman ve lamba kullanımı, reklam hakkı, işlenmiş satın almalar. Kayıt v9 sağlama toplamı, atomik yazım ve son iyi yedek kullanır. Eski haklar ayrı korunur; bilinmeyen gelecek sürüm üzerine yazılmaz. Ayrıntı: `docs/development/save-migration.md` |
 | `user://settings.cfg` | Dil, ses, titreşim, bildirim, dev güçlendirmeleri ve DEV düğmesinin gizli olup olmadığı |
 | `user://mock_notifications.json` | Test modunda planlanmış bildirimler |
 

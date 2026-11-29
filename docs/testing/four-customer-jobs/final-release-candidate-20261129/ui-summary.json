@@ -1,0 +1,65 @@
+[
+  {
+    "test": "test_sewing_storyboard_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Sewing storyboard UI: 321 checks, 0 failures, 3 cases"
+    ]
+  },
+  {
+    "test": "test_other_job_motion_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Other job motion UI: 268 checks, 0 failures, 9 cases"
+    ]
+  },
+  {
+    "test": "test_packing_geometry_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Packing geometry UI: 753 checks, 0 failures, 4 cases, 12 transfers"
+    ]
+  },
+  {
+    "test": "test_four_customer_jobs_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Four customer jobs UI: 1006 checks, 0 failures, 12 cases"
+    ]
+  },
+  {
+    "test": "test_customer_offers_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Customer offers UI: 392 checks, 0 failures, 8 cases"
+    ]
+  },
+  {
+    "test": "test_paid_care_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Paid care UI: 305 checks, 0 failures, 7 cases"
+    ]
+  },
+  {
+    "test": "test_final_chapter_chain_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Final chapter chain UI: 1453 checks, 0 failures, 10 orders, 16 restarts"
+    ]
+  }
+]

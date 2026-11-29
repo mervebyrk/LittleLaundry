@@ -1,0 +1,124 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Run final chapter-chain producer for earned receipt checkpoints
+PASS: Earned receipts cover normal, multiple-goal and final deliveries
+PASS: Load actually earned main receipt
+PASS: Actual matching delivery exposes its completed objectives
+PASS: Unlock receipt names completed coffee, not next chapter oil target
+PASS: Compact result names this delivery's first objective
+PASS: Gold remains visible without scrolling
+PASS: Continue stays visible in fixed dock
+PASS: Visible pointer target: ReceiptEconomy
+PASS: Detailed receipt includes actual objective: coffee_delivery
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Objective presentation does not count goals or change reward/resources
+PASS: Rendered viewport: 320-delivery-01
+PASS: Screenshot saved: 320-delivery-01
+PASS: Load actually earned main receipt
+PASS: Actual matching delivery exposes its completed objectives
+PASS: One actual receipt may advance multiple objectives
+PASS: Compact result names this delivery's first objective
+PASS: Gold remains visible without scrolling
+PASS: Continue stays visible in fixed dock
+PASS: Visible pointer target: ReceiptEconomy
+PASS: Detailed receipt includes actual objective: silk_ink_delivery
+PASS: Detailed receipt includes actual objective: delicate_delivery
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Objective presentation does not count goals or change reward/resources
+PASS: Rendered viewport: 320-delivery-06
+PASS: Screenshot saved: 320-delivery-06
+PASS: Load actually earned main receipt
+PASS: Actual matching delivery exposes its completed objectives
+PASS: Compact result names this delivery's first objective
+PASS: Gold remains visible without scrolling
+PASS: Continue stays visible in fixed dock
+PASS: Visible pointer target: ReceiptEconomy
+PASS: Detailed receipt includes actual objective: set_wine_delivery
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Objective presentation does not count goals or change reward/resources
+PASS: Rendered viewport: 320-delivery-10
+PASS: Screenshot saved: 320-delivery-10
+PASS: Missing legacy goal evidence does not invent completed objectives
+PASS: Load actually earned main receipt
+PASS: Actual matching delivery exposes its completed objectives
+PASS: Unlock receipt names completed coffee, not next chapter oil target
+PASS: Compact result names this delivery's first objective
+PASS: Gold remains visible without scrolling
+PASS: Continue stays visible in fixed dock
+PASS: Visible pointer target: ReceiptEconomy
+PASS: Detailed receipt includes actual objective: coffee_delivery
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Objective presentation does not count goals or change reward/resources
+PASS: Load actually earned main receipt
+PASS: Actual matching delivery exposes its completed objectives
+PASS: One actual receipt may advance multiple objectives
+PASS: Compact result names this delivery's first objective
+PASS: Gold remains visible without scrolling
+PASS: Continue stays visible in fixed dock
+PASS: Visible pointer target: ReceiptEconomy
+PASS: Detailed receipt includes actual objective: silk_ink_delivery
+PASS: Detailed receipt includes actual objective: delicate_delivery
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Objective presentation does not count goals or change reward/resources
+PASS: Load actually earned main receipt
+PASS: Actual matching delivery exposes its completed objectives
+PASS: Compact result names this delivery's first objective
+PASS: Gold remains visible without scrolling
+PASS: Continue stays visible in fixed dock
+PASS: Visible pointer target: ReceiptEconomy
+PASS: Detailed receipt includes actual objective: set_wine_delivery
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Objective presentation does not count goals or change reward/resources
+PASS: Missing legacy goal evidence does not invent completed objectives
+PASS: Load actually earned main receipt
+PASS: Actual matching delivery exposes its completed objectives
+PASS: Unlock receipt names completed coffee, not next chapter oil target
+PASS: Compact result names this delivery's first objective
+PASS: Gold remains visible without scrolling
+PASS: Continue stays visible in fixed dock
+PASS: Visible pointer target: ReceiptEconomy
+PASS: Detailed receipt includes actual objective: coffee_delivery
+PASS: Visible pointer target: ReceiptEconomyClose
+PASS: Objective presentation does not count goals or change reward/resources
+PASS: Load actually earned main receipt
+PASS: Actual matching delivery exposes its completed objectives
+PASS: One actual receipt may advance multiple objectives
+PASS: Compact result names this delivery's first objective
+PASS: Gold remains visible without scrolling
+PASS: Continue stays visible in fixed dock
+PASS: Visible pointer target: ReceiptEconomy
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.6.3.stable.official (7d41c59c457bd5a245092b4e7eb2d833e3b3f8c3)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+[1] 1   libsystem_platform.dylib            0x00007ff812b70dfd _sigtramp + 29
+[2] 2   libsystem_c.dylib                   0x00007ff812a5c94f __swrite + 0
+[3] CallQueue::statistics() (in Godot) + 331
+[4] CallQueue::push_callablep(Callable const&, Variant const**, int, bool) (in Godot) + 730
+[5] CanvasItem::queue_redraw() (in Godot) + 282
+[6] CanvasItem::item_rect_changed(bool) (in Godot) + 49
+[7] Control::_size_changed() (in Godot) + 607
+[8] Container::fit_child_in_rect(RequiredParam<Control>, Rect2 const&) (in Godot) + 311
+[9] BoxContainer::_resort() (in Godot) + 1439
+[10] Object::_notification_forward(int) (in Godot) + 18
+[11] Container::_sort_children() (in Godot) + 77
+[12] CallQueue::_call_function(Callable const&, Variant const*, int, bool) (in Godot) + 324
+[13] CallQueue::flush() (in Godot) + 343
+[14] Main::iteration() (in Godot) + 1182
+[15] OS_MacOS_NSApp::start_main()
+[16] 16  CoreFoundation                      0x00007ff812c21450 __CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__ + 23
+[17] 17  CoreFoundation                      0x00007ff812c212e2 __CFRunLoopDoObservers + 543
+[18] 18  CoreFoundation                      0x00007ff812c20897 __CFRunLoopRun + 1131
+[19] 19  CoreFoundation                      0x00007ff812c1fd6c CFRunLoopRunSpecific + 562
+[20] 20  HIToolbox                           0x00007ff81b8d25e6 RunCurrentEventLoopInMode + 292
+[21] 21  HIToolbox                           0x00007ff81b8d234a ReceiveNextEventCommon + 594
+[22] 22  HIToolbox                           0x00007ff81b8d20e5 _BlockUntilNextEventMatchingListInModeWithFilter + 70
+[23] 23  AppKit                              0x00007ff81565eaa9 _DPSNextEvent + 927
+[24] 24  AppKit                              0x00007ff81565d166 -[NSApplication(NSEvent) _nextEventMatchingEventMask:untilDate:inMode:dequeue:] + 1394
+[25] 25  AppKit                              0x00007ff81564f818 -[NSApplication run] + 586
+[26] main (in Godot) + 1077
+[27] 27  dyld                                0x000000011a49c52e start + 462
+-- END OF C++ BACKTRACE --
+================================================================

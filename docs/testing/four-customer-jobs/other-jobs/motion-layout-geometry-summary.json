@@ -1,0 +1,29 @@
+[
+  {
+    "test": "test_other_job_motion_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Other job motion UI: 256 checks, 0 failures, 9 cases"
+    ]
+  },
+  {
+    "test": "test_recovery_layout_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Wash-only sock layout: 112 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_packing_geometry_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Packing geometry UI: 768 checks, 0 failures, 4 cases, 12 transfers"
+    ]
+  }
+]

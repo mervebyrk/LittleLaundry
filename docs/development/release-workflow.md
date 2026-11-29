@@ -2,7 +2,7 @@
 
 Bu süreç kullanıcı tarafından onaylanan geliştirme düzenidir. Birkaç ilişkili issue
 bir sürümde toplanır; her issue ayrı geliştirilir ve test edilmiş değişiklikler önce
-release branch'inde birleştirilir.
+açık PR olarak release incelemesine sunulur; birleştirme kullanıcı incelemesinden sonra yapılır.
 
 ```text
 main
@@ -12,8 +12,9 @@ main
       └── issue/6-save-migration
 ```
 
-Şema hedef ilişkisini gösterir: #3, #2 release'e alındıktan sonra; #6 da #3 alındıktan
-sonra güncel release commitinden açılır. Üç issue eski main tabanından paralel açılmaz.
+Şema hedef ilişkisini gösterir. Bağımsız işler güncel release tabanından açılır.
+Bağımlı iş, önceki PR henüz açıkken onun issue branch'inden devam edebilir; PR gövdesi
+bağımlılığı ve alınma sırasını belirtir. Bunun için release'e erken merge yapılmaz.
 
 ## Branch adları ve upstream
 
@@ -36,6 +37,14 @@ git checkout --no-track -b issue/2-chapter-progression release/v0.2.0
 # Sıradaki branch güncel release'ten açılır.
 git checkout --no-track -b issue/3-order-generation release/v0.2.0
 ```
+
+## Yardımcı worktree ve VS Code geçişi
+
+Git aynı branch'i iki worktree'de aynı anda açmaz. Kullanıcının ana klasörden geçişini
+engellememek için commit/push/test bittikten sonra yardımcı worktree temizliği kontrol
+edilir; `git checkout --detach HEAD` ile aynı committe bırakılır. Branch ve commitler
+silinmez. Release yardımcı worktree'si için de aynı kural geçerlidir. Kirli çalışma
+force/reset ile temizlenmez. Ana klasörün branch'i kullanıcı istemeden değiştirilmez.
 
 ## Her issue için PR paketi
 

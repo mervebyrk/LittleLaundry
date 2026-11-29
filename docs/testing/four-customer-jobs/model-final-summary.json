@@ -1,0 +1,20 @@
+[
+  {
+    "test": "test_four_customer_jobs.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Four customer jobs: 19334 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "run_tests.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: 37 Little Laundry gameplay, economy, timer, teaching, recipe film, life rules, layout, home, motion, reference-design and station checks"
+    ]
+  }
+]

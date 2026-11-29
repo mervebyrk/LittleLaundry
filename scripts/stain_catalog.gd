@@ -46,7 +46,7 @@ const CARE_CARDS := {
 const TRAPS: Array[Dictionary] = [
 	{"title": "Alkol ya da limon + ipek/yün", "result": "Renk açılır: parça -%d ve 1 can gider.", "penalty": "fabric"},
 	{"title": "Sıcak su + leke", "result": "Leke liflere kilitlenir: parça -%d ve 1 can gider.", "penalty": "hot_water"},
-	{"title": "Lekeye yanlış ürün", "result": "Kumaş yıpranır: parça -%d ve 1 can gider. İlk seferinde yalnız uyarılırsın.", "penalty": "product"},
+	{"title": "Lekeye yanlış ürün", "result": "Uygun olmayan ürün 1 doz harcar ve kaliteyi %d azaltır; can eksiltmez.", "penalty": "product"},
 	{"title": "Yünü ya da ıslak çamuru ovmak", "result": "Yün keçeleşir, çamur kumaşa işler: parça -%d.", "penalty": "move"},
 	{"title": "Koyuyu açık renkten önce yıkamak", "result": "Boya akar: sırası gelen yükteki parçalar -%d.", "penalty": "wash_order"},
 	{"title": "Hassas parçayı normal programda yıkamak", "result": "İpek ve yün yıpranır: o yükteki parçalar -%d ve 1 can gider.", "penalty": "program"},

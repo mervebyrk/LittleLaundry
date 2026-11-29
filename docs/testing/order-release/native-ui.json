@@ -1,0 +1,29 @@
+[
+  {
+    "test": "test_release_chain_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Release chain UI: 903 checks, 0 failures, 10 orders"
+    ]
+  },
+  {
+    "test": "test_notebook_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: 87 notebook UI/catalogue/persistence checks"
+    ]
+  },
+  {
+    "test": "test_gold_materials_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Material plan pointer UI: 66 checks, 0 failures"
+    ]
+  }
+]

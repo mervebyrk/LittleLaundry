@@ -15,6 +15,7 @@ const ONBOARDING := [
 	{"garments": ["white_shirt", "silk_blouse", "tshirt", "wool_sweater", "jeans"], "stains": [{"id": "grass", "variant": "denim", "piece": 4}]},
 ]
 
+# Compatibility entry point for old tools/fixtures; production uses generate_for_chapter.
 # seen: "stain:variant" keys the player has met; clean_counts: stain id -> times cleaned.
 static func generate(completed_orders: int, seed: int, seen: Array, clean_counts: Dictionary) -> Dictionary:
 	var stage := ProgressionRules.stage_for(completed_orders)
@@ -101,3 +102,96 @@ static func shuffled(items: Array, rng: RandomNumberGenerator) -> Array:
 		result[index] = result[other]
 		result[other] = swap
 	return result
+
+# One shared eligibility boundary for main orders and future store/book consumers.
+# Access is independent of current balance/stock: temporary shortages must not
+# erase a required objective. The earning/refill route is owned by #5/#8.
+static func eligible_content(chapters) -> Dictionary:
+	return chapters.eligible_content()
+
+# Required content is guaranteed, not probabilistic. Only the filler/known
+# practice recipe uses the seed. One stained piece introduces at most one recipe.
+static func generate_for_chapter(chapters, seed: int, clean_counts: Dictionary, known_fabrics: Array = [], cleaned_variants: Array = [], free_play: bool = false) -> Dictionary:
+	var access := eligible_content(chapters)
+	var progress: Dictionary = chapters.summary()
+	var target: Dictionary = {}
+	for objective in progress.objectives:
+		if free_play:
+			break
+		if objective.completed < objective.required:
+			for definition in chapters.CHAPTERS[progress.index].objectives:
+				if definition.id == objective.id:
+					target = definition
+			break
+	var candidates: Array[String] = []
+	for key in access.recipes:
+		var recipe: Dictionary = Catalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
+		var garment: Dictionary = Catalog.garment(recipe.garment_type)
+		var piece := {"recipe": key, "garment": garment.id, "group": garment.group,
+			"fabric": garment.fabric, "program": "delicate" if garment.delicate else "normal", "dry_method": garment.dry_method}
+		var filters := target.duplicate()
+		filters.erase("min_fabrics")
+		if chapters.matches_objective(filters, [piece]):
+			candidates.append(key)
+	if candidates.is_empty():
+		push_error("No eligible recipe for chapter objective: " + str(target.get("id", "free_play")))
+		return {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var weights := 0.0
+	for key in candidates:
+		weights += _weight(key.get_slice(":", 0), clean_counts)
+	var roll := rng.randf() * weights
+	var chosen: String = candidates.back()
+	for key in candidates:
+		roll -= _weight(key.get_slice(":", 0), clean_counts)
+		if roll <= 0.0:
+			chosen = key
+			break
+	var recipe: Dictionary = Catalog.variant(chosen.get_slice(":", 0), chosen.get_slice(":", 1))
+	var garments: Array[String] = [recipe.garment_type]
+	var stains: Array[Dictionary] = [{"id": chosen.get_slice(":", 0), "variant": chosen.get_slice(":", 1), "piece": 0}]
+	var practice := shuffled(access.recipes, rng)
+	var max_stains: int = [1, 1, 1, 1, 2, 3][progress.index]
+	for key in practice:
+		if stains.size() >= max_stains:
+			break
+		if key != chosen and cleaned_variants.has(key):
+			var extra: Dictionary = Catalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
+			stains.append({"id": key.get_slice(":", 0), "variant": key.get_slice(":", 1), "piece": garments.size()})
+			garments.append(extra.garment_type)
+	# Clean fillers use already-open garments. Until a fabric is part of the
+	# required recipe, it is not introduced as an accidental extra care rule.
+	var filler_fabrics: Array = known_fabrics.duplicate()
+	if not filler_fabrics.has(Catalog.garment(recipe.garment_type).fabric):
+		filler_fabrics.append(Catalog.garment(recipe.garment_type).fabric)
+	var min_fabrics := int(target.get("min_fabrics", 1))
+	if min_fabrics > 1:
+		var fabrics: Array[String] = []
+		for garment_id in garments:
+			var fabric: String = Catalog.garment(garment_id).fabric
+			if not fabrics.has(fabric):
+				fabrics.append(fabric)
+		for garment_id in access.garments:
+			var fabric: String = Catalog.garment(garment_id).fabric
+			if not fabrics.has(fabric) and fabrics.size() < min_fabrics:
+				garments.append(garment_id)
+				fabrics.append(fabric)
+		if fabrics.size() < min_fabrics:
+			push_error("Not enough eligible fabrics for objective: " + str(target.id))
+			return {}
+	var pool: Array[String] = []
+	for garment_id in access.garments:
+		if filler_fabrics.has(Catalog.garment(garment_id).fabric):
+			pool.append(garment_id)
+	var count: int = maxi([1, 2, 3, 3, 4, 5][progress.index], min_fabrics)
+	while garments.size() < count:
+		garments.append(pool[rng.randi_range(0, pool.size() - 1)])
+	var positions := shuffled(range(garments.size()), rng)
+	var basket: Array[String] = []
+	for position in positions:
+		basket.append(garments[position])
+	for entry in stains:
+		entry.piece = positions.find(entry.piece)
+	return {"garments": basket, "stains": stains,
+		"chapter_id": progress.chapter_id, "objective_id": target.get("id", "")}

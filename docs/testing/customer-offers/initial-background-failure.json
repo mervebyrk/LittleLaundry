@@ -1,0 +1,12 @@
+[
+  {
+    "test": "test_background_resume_ui.gd",
+    "passed": false,
+    "exit": 1,
+    "errors": [
+      "ERROR: Fresh microstep has a usable actual action",
+      "SCRIPT ERROR: Assertion failed: Fresh microstep has a usable actual action"
+    ],
+    "completion": []
+  }
+]

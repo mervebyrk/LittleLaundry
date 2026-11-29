@@ -1,0 +1,35 @@
+extends "res://tools/test_gold_materials_ui.gd"
+func _run() -> void:
+	output = "/tmp/ll-life-alignment"
+	DirAccess.make_dir_recursive_absolute(output)
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	var count := 0
+	for extent in [Vector2i(320,568),Vector2i(844,390)]:
+		root.content_scale_size = extent
+		root.size = extent
+		var sheet := Image.create(320,240,false,Image.FORMAT_RGBA8)
+		sheet.fill(Color("#e8e2dd"))
+		for column in range(2):
+			for row in range(3):
+				await create_scene("tr")
+				main.runtime_timer.stop()
+				main.game.hearts = [0,1,5][row]
+				main.game.next_life_at = int(Time.get_unix_time_from_system())+900
+				main._queue_render()
+				await wait_ui()
+				if column == 1:
+					for node in nodes(main.hearts_pill):
+						if node is Label: node.add_theme_font_size_override("font_size",ceili(node.get_theme_font_size("font_size")*1.35))
+					await wait_ui()
+				await RenderingServer.frame_post_draw
+				var frame := root.get_texture().get_image()
+				var rect := Rect2i(Vector2i(main.hearts_pill.global_position.round()),Vector2i(main.hearts_pill.size.ceil()))
+				var badge := frame.get_region(rect)
+				badge.save_png(output+"/%d-%d-%d.png" % [extent.x,column,row])
+				sheet.blit_rect(badge,Rect2i(Vector2i.ZERO,badge.get_size()),Vector2i(4+column*160,4+row*80))
+				count += 1
+				main.queue_free()
+				await process_frame
+		sheet.save_png(output+"/%d-grid.png" % extent.x)
+	print("Life alignment captures: ",count)
+	quit()

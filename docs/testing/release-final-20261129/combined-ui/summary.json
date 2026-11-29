@@ -1,0 +1,29 @@
+[
+  {
+    "test": "run_tests.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: 37 Little Laundry gameplay, economy, timer, teaching, recipe film, life rules, layout, home, motion, reference-design and station checks"
+    ]
+  },
+  {
+    "test": "test_baseline_study_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Baseline study UI: 74 checks, 0 failures, 3 arms; automated fixture validation, no human measurements"
+    ]
+  },
+  {
+    "test": "test_four_customer_jobs_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Four customer jobs UI: 996 checks, 0 failures, 12 cases"
+    ]
+  }
+]

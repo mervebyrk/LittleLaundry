@@ -1,0 +1,348 @@
+{
+  "date": "2026-11-18",
+  "release": "release/v0.2.0",
+  "observed_release": "4bdb9e00e7b3da13419c70156c0fec60ae255666",
+  "pull_requests": [
+    {
+      "pr": 21,
+      "branch": "issue/2-chapter-progression",
+      "head": "125fc106a0d09f46a1cd213ab966205c8c921f49",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 22,
+      "branch": "issue/3-order-generation",
+      "head": "8370f23a15f3424e1ef8a9f91cfcf5d7fed6acdf",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 23,
+      "branch": "issue/6-save-migration",
+      "head": "5f4061a517614f4d2803924f6eb3335d751f39f5",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 24,
+      "branch": "issue/4-chapter-notebook",
+      "head": "1c1ba357e89876357de63e8b1a9b788fc6396f1d",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 25,
+      "branch": "issue/16-chapter-map",
+      "head": "54dc784ab6274412f28ba56b4ca45823c47e02f3",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 27,
+      "branch": "issue/5-gold-stock-economy",
+      "head": "42874ac1b04e60195c84099b126d6362d0ac4c44",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 28,
+      "branch": "issue/15-reward-net-calculation",
+      "head": "575960637e1a37f78634dddf73d35398b93a007f",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 31,
+      "branch": "fix/29-comprehensive-regression",
+      "head": "3efa39808eee547693c88ed28cd17570daf53980",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 32,
+      "branch": "issue/26-mobile-results-layout",
+      "head": "766d0802c18fb8974edaf6f0db3eb27704b2c3ab",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 33,
+      "branch": "issue/17-mobile-home-layout",
+      "head": "a6ea8143cfc1ed9ccddea47b1ea3b04e3a47745b",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 34,
+      "branch": "issue/2-chapter-release-acceptance",
+      "head": "874fc8b0eecd2628c260aa93066613f42c803269",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 35,
+      "branch": "issue/3-release-order-access",
+      "head": "e7bdc38d2f1cb47fecf3903c1a11cac8639e2375",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 36,
+      "branch": "issue/5-safe-material-purchases",
+      "head": "eb69e068e84956601a2fab5ef7b6d7e7a9624ded",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 37,
+      "branch": "issue/15-versioned-reward-quotes",
+      "head": "5e2ce1ba437981888f088337e6dfb9b137c76fdc",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 38,
+      "branch": "issue/19-visible-reward-contract",
+      "head": "e1ae49640517124399dab176f2a8bbfcbc9cb403",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 39,
+      "branch": "issue/17-three-tab-navigation",
+      "head": "338f92b76e44430df58237c422fba68cfc0fc707",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 40,
+      "branch": "issue/18-three-stage-workflow",
+      "head": "fb6021025859ccab9ab5e035e9cf83c13f55ab41",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 41,
+      "branch": "issue/2-final-release-chain",
+      "head": "46a516120b14239aa241582276c0e20e26a2ffd9",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 42,
+      "branch": "issue/19-release-receipt-goals",
+      "head": "0bb369fc2e84667221a447138d5519ad07a16faa",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 43,
+      "branch": "issue/18-tap-and-resume",
+      "head": "8df9aff7360f62267d7ff85d6d40f3113137b3cc",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    },
+    {
+      "pr": 45,
+      "branch": "issue/44-mobile-information-density",
+      "head": "5584f1af5d0561eaef4bbc1f3c5bd046c4769812",
+      "base": "release/v0.2.0",
+      "release": "4bdb9e00e7b3da13419c70156c0fec60ae255666"
+    }
+  ],
+  "ordered_ancestry": [
+    {
+      "before": 21,
+      "after": 22,
+      "ancestor": true
+    },
+    {
+      "before": 22,
+      "after": 23,
+      "ancestor": true
+    },
+    {
+      "before": 23,
+      "after": 24,
+      "ancestor": true
+    },
+    {
+      "before": 24,
+      "after": 25,
+      "ancestor": true
+    },
+    {
+      "before": 25,
+      "after": 27,
+      "ancestor": true
+    },
+    {
+      "before": 27,
+      "after": 28,
+      "ancestor": true
+    },
+    {
+      "before": 28,
+      "after": 31,
+      "ancestor": true
+    },
+    {
+      "before": 31,
+      "after": 32,
+      "ancestor": true
+    },
+    {
+      "before": 32,
+      "after": 33,
+      "ancestor": true
+    },
+    {
+      "before": 33,
+      "after": 34,
+      "ancestor": true
+    },
+    {
+      "before": 34,
+      "after": 35,
+      "ancestor": true
+    },
+    {
+      "before": 35,
+      "after": 36,
+      "ancestor": true
+    },
+    {
+      "before": 36,
+      "after": 37,
+      "ancestor": true
+    },
+    {
+      "before": 37,
+      "after": 38,
+      "ancestor": true
+    },
+    {
+      "before": 38,
+      "after": 39,
+      "ancestor": true
+    },
+    {
+      "before": 39,
+      "after": 40,
+      "ancestor": true
+    },
+    {
+      "before": 40,
+      "after": 41,
+      "ancestor": true
+    },
+    {
+      "before": 41,
+      "after": 42,
+      "ancestor": true
+    },
+    {
+      "before": 42,
+      "after": 43,
+      "ancestor": true
+    },
+    {
+      "before": 43,
+      "after": 45,
+      "ancestor": true
+    }
+  ],
+  "local_tracking": [
+    {
+      "branch": "fix/29-comprehensive-regression",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/15-reward-net-calculation",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/15-versioned-reward-quotes",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/16-chapter-map",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/17-mobile-home-layout",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/17-three-tab-navigation",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/18-tap-and-resume",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/18-three-stage-workflow",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/19-release-receipt-goals",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/19-visible-reward-contract",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/2-chapter-progression",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/2-chapter-release-acceptance",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/2-final-release-chain",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/26-mobile-results-layout",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/3-order-generation",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/3-release-order-access",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/4-chapter-notebook",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/44-mobile-information-density",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/5-gold-stock-economy",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/5-safe-material-purchases",
+      "upstream": ""
+    },
+    {
+      "branch": "issue/6-save-migration",
+      "upstream": ""
+    },
+    {
+      "branch": "release/v0.2.0",
+      "upstream": ""
+    }
+  ],
+  "merged": false,
+  "phone_test_performed": false
+}

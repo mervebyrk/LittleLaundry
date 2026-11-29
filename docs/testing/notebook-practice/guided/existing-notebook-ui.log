@@ -1,0 +1,91 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Notebook accessible before first cleaning
+PASS: Required recipe open before discovery/success
+PASS: Advanced variant remains chapter locked
+PASS: Page selection uses exact variant key
+PASS: Full demo available before success
+PASS: Rendered viewport: 01-free-recipe
+PASS: Screenshot saved: 01-free-recipe
+PASS: Recipe links to product detail
+PASS: Product detail opens by actual pointer
+PASS: UI button: Kitabı kapat
+PASS: Reading preserves gold, selected product and care step
+PASS: Demo replay opens with pointer
+PASS: UI button: Tamam
+PASS: Demo closes with pointer
+PASS: UI button: Tüm lekeler
+PASS: UI button: Bakım Defteri
+PASS: UI button: Bakım kartını aç
+PASS: Mandatory garment care visible before perfect delivery
+PASS: Rendered viewport: 02-free-care
+PASS: Screenshot saved: 02-free-care
+PASS: English recipe status on small screen
+PASS: Rendered viewport: 03-small-en
+PASS: Screenshot saved: 03-small-en
+PASS: Repeated free teaching does not reduce quality or gold
+PASS: No blank first step: coffee:dried
+PASS: Catalogue fabric/garment: coffee:dried
+PASS: Catalogue dose matches gameplay: glycerin
+PASS: Catalogue dose matches gameplay: liquid_soap
+PASS: No blank first step: coffee:fresh
+PASS: Catalogue fabric/garment: coffee:fresh
+PASS: Catalogue dose matches gameplay: liquid_soap
+PASS: No blank first step: wine:fresh
+PASS: Catalogue fabric/garment: wine:fresh
+PASS: Catalogue dose matches gameplay: salt
+PASS: Catalogue dose matches gameplay: oxygen_bleach
+PASS: No blank first step: wine:set
+PASS: Catalogue fabric/garment: wine:set
+PASS: Catalogue dose matches gameplay: glycerin
+PASS: Catalogue dose matches gameplay: oxygen_bleach
+PASS: No blank first step: grass:denim
+PASS: Catalogue fabric/garment: grass:denim
+PASS: Catalogue dose matches gameplay: alcohol
+PASS: Catalogue dose matches gameplay: gall_soap
+PASS: No blank first step: oil:cotton
+PASS: Catalogue fabric/garment: oil:cotton
+PASS: Catalogue dose matches gameplay: talc
+PASS: Catalogue dose matches gameplay: liquid_soap
+PASS: No blank first step: oil:wool
+PASS: Catalogue fabric/garment: oil:wool
+PASS: Catalogue dose matches gameplay: talc
+PASS: Catalogue dose matches gameplay: liquid_soap
+PASS: No blank first step: ink:cotton
+PASS: Catalogue fabric/garment: ink:cotton
+PASS: Catalogue dose matches gameplay: alcohol
+PASS: Catalogue dose matches gameplay: liquid_soap
+PASS: No blank first step: ink:silk
+PASS: Catalogue fabric/garment: ink:silk
+PASS: Catalogue dose matches gameplay: glycerin
+PASS: Catalogue dose matches gameplay: liquid_soap
+PASS: No blank first step: mud:denim
+PASS: Catalogue fabric/garment: mud:denim
+PASS: Catalogue dose matches gameplay: gall_soap
+PASS: Catalogue dose matches gameplay: baking_soda
+PASS: No blank first step: sweat:cotton
+PASS: Catalogue fabric/garment: sweat:cotton
+PASS: Catalogue dose matches gameplay: baking_soda
+PASS: Catalogue dose matches gameplay: vinegar
+PASS: No blank first step: rust:cotton
+PASS: Catalogue fabric/garment: rust:cotton
+PASS: Catalogue dose matches gameplay: lemon
+PASS: Catalogue dose matches gameplay: salt
+PASS: First success is one, no invented mastery
+PASS: Three variant successes give informational mastery
+PASS: Notebook state saved
+PASS: Mastery persists on disk
+PASS: Variant successes remain separate
+PASS: Mastery adds no gold or chapter completion
+PASS: Malformed mastery data never grants mastery
+PASS: UI button: Open goal recipe
+PASS: Incomplete objective opens exact recipe
+PASS: UI button: Back to the order
+PASS: Recipe returns to current order without replacing it
+PASS: UI button: Open free recipe
+PASS: UI button: Close the book
+PASS: Side-job help preserves step, product and consumed stock
+PASS: Rendered viewport: 04-side-help
+PASS: Screenshot saved: 04-side-help
+PASS: 87 notebook UI/catalogue/persistence checks

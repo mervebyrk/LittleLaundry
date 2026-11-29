@@ -1,0 +1,1932 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Whole large-text shell fits: home
+PASS: Wallet keeps the full exact amount: home
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@28
+PASS: Visible button keeps a 48px touch target: HomeStart
+PASS: White button text remains readable in normal: HomeStart
+PASS: White button text remains readable in hover: HomeStart
+PASS: White button text remains readable in pressed: HomeStart
+PASS: Visible button keeps a 48px touch target: HomeChapterCTA
+PASS: Visible button keeps a 48px touch target: HomeMaterials
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Rendered viewport: tr-large-home
+PASS: Screenshot saved: tr-large-home
+PASS: Whole large-text shell fits: workshop
+PASS: Wallet keeps the full exact amount: workshop
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Screen heading is fully readable: workshop
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@28
+PASS: Visible button keeps a 48px touch target: WorkshopProducts
+PASS: Visible button keeps a 48px touch target: WorkshopEquipment
+PASS: Visible button keeps a 48px touch target: WorkshopGold
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Rendered viewport: tr-large-workshop
+PASS: Screenshot saved: tr-large-workshop
+PASS: Whole large-text shell fits: atlas
+PASS: Wallet keeps the full exact amount: atlas
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Screen heading is fully readable: atlas
+PASS: Whole-word book tab fits: BookTab_stains
+PASS: Whole-word book tab fits: BookTab_cards
+PASS: Whole-word book tab fits: BookTab_traps
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@28
+PASS: Visible button keeps a 48px touch target: BookTab_stains
+PASS: White button text remains readable in normal: BookTab_stains
+PASS: White button text remains readable in hover: BookTab_stains
+PASS: White button text remains readable in pressed: BookTab_stains
+PASS: Visible button keeps a 48px touch target: BookTab_cards
+PASS: Visible button keeps a 48px touch target: BookTab_traps
+PASS: Visible button keeps a 48px touch target: @Button@174
+PASS: Visible button keeps a 48px touch target: @Button@177
+PASS: Visible button keeps a 48px touch target: @Button@178
+PASS: Visible button keeps a 48px touch target: @Button@179
+PASS: Visible button keeps a 48px touch target: @OptionButton@188
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_dried
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_set
+PASS: Visible button keeps a 48px touch target: Recipe_grass_denim
+PASS: Visible button keeps a 48px touch target: Recipe_oil_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_oil_wool
+PASS: Visible button keeps a 48px touch target: Recipe_ink_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_ink_silk
+PASS: Visible button keeps a 48px touch target: Recipe_mud_denim
+PASS: Visible button keeps a 48px touch target: Recipe_sweat_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_rust_cotton
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Rendered viewport: tr-large-atlas
+PASS: Screenshot saved: tr-large-atlas
+PASS: Whole large-text shell fits: chapters
+PASS: Wallet keeps the full exact amount: chapters
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Screen heading is fully readable: chapters
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterInspect_0
+PASS: Visible button keeps a 48px touch target: ChapterInspect_1
+PASS: Visible button keeps a 48px touch target: ChapterInspect_2
+PASS: Visible button keeps a 48px touch target: ChapterInspect_3
+PASS: Visible button keeps a 48px touch target: ChapterInspect_4
+PASS: Visible button keeps a 48px touch target: ChapterInspect_5
+PASS: Visible button keeps a 48px touch target: @Button@309
+PASS: Rendered viewport: tr-large-chapters
+PASS: Screenshot saved: tr-large-chapters
+PASS: Whole large-text shell fits: closet
+PASS: Wallet keeps the full exact amount: closet
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Screen heading is fully readable: closet
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@28
+PASS: Visible button keeps a 48px touch target: ClosetInspect_glycerin
+PASS: Visible button keeps a 48px touch target: ClosetInspect_liquid_soap
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Rendered viewport: tr-large-closet
+PASS: Screenshot saved: tr-large-closet
+PASS: Whole large-text shell fits: room
+PASS: Wallet keeps the full exact amount: room
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Screen heading is fully readable: room
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@28
+PASS: Visible button keeps a 48px touch target: @Button@344
+PASS: White button text remains readable in normal: @Button@344
+PASS: White button text remains readable in hover: @Button@344
+PASS: White button text remains readable in pressed: @Button@344
+PASS: Visible button keeps a 48px touch target: @Button@345
+PASS: Visible button keeps a 48px touch target: RentMachine2
+PASS: Visible button keeps a 48px touch target: RentMachine3
+PASS: Visible button keeps a 48px touch target: @Button@370
+PASS: Visible button keeps a 48px touch target: @Button@378
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Rendered viewport: tr-large-room
+PASS: Screenshot saved: tr-large-room
+PASS: Whole large-text shell fits: settings
+PASS: Wallet keeps the full exact amount: settings
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Screen heading is fully readable: settings
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@391
+PASS: White button text remains readable in normal: @Button@391
+PASS: White button text remains readable in hover: @Button@391
+PASS: White button text remains readable in pressed: @Button@391
+PASS: Visible button keeps a 48px touch target: @Button@392
+PASS: Visible button keeps a 48px touch target: @Button@398
+PASS: White button text remains readable in normal: @Button@398
+PASS: White button text remains readable in hover: @Button@398
+PASS: White button text remains readable in pressed: @Button@398
+PASS: Visible button keeps a 48px touch target: @Button@404
+PASS: White button text remains readable in normal: @Button@404
+PASS: White button text remains readable in hover: @Button@404
+PASS: White button text remains readable in pressed: @Button@404
+PASS: Visible button keeps a 48px touch target: @Button@411
+PASS: Visible button keeps a 48px touch target: @Button@418
+PASS: White button text remains readable in normal: @Button@418
+PASS: White button text remains readable in hover: @Button@418
+PASS: White button text remains readable in pressed: @Button@418
+PASS: Rendered viewport: tr-large-settings
+PASS: Screenshot saved: tr-large-settings
+PASS: Visible pointer target: Nav_workshop
+PASS: Native tab opens its actual view: workshop
+PASS: Visible pointer target: Nav_atlas
+PASS: Native tab opens its actual view: atlas
+PASS: Visible pointer target: Nav_home
+PASS: Native tab opens its actual view: home
+PASS: Navigation preserves actual order, gold and chapter goals
+PASS: Whole large-text shell fits: home
+PASS: Wallet keeps the full exact amount: home
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@604
+PASS: Visible button keeps a 48px touch target: HomeStart
+PASS: White button text remains readable in normal: HomeStart
+PASS: White button text remains readable in hover: HomeStart
+PASS: White button text remains readable in pressed: HomeStart
+PASS: Visible button keeps a 48px touch target: HomeChapterCTA
+PASS: Visible button keeps a 48px touch target: HomeMaterials
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Rendered viewport: en-large-home
+PASS: Screenshot saved: en-large-home
+PASS: Whole large-text shell fits: workshop
+PASS: Wallet keeps the full exact amount: workshop
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Screen heading is fully readable: workshop
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@604
+PASS: Visible button keeps a 48px touch target: WorkshopProducts
+PASS: Visible button keeps a 48px touch target: WorkshopEquipment
+PASS: Visible button keeps a 48px touch target: WorkshopGold
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Rendered viewport: en-large-workshop
+PASS: Screenshot saved: en-large-workshop
+PASS: Whole large-text shell fits: atlas
+PASS: Wallet keeps the full exact amount: atlas
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Screen heading is fully readable: atlas
+PASS: Whole-word book tab fits: BookTab_stains
+PASS: Whole-word book tab fits: BookTab_cards
+PASS: Whole-word book tab fits: BookTab_traps
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@604
+PASS: Visible button keeps a 48px touch target: BookTab_stains
+PASS: White button text remains readable in normal: BookTab_stains
+PASS: White button text remains readable in hover: BookTab_stains
+PASS: White button text remains readable in pressed: BookTab_stains
+PASS: Visible button keeps a 48px touch target: BookTab_cards
+PASS: Visible button keeps a 48px touch target: BookTab_traps
+PASS: Visible button keeps a 48px touch target: @Button@750
+PASS: Visible button keeps a 48px touch target: @Button@753
+PASS: Visible button keeps a 48px touch target: @Button@754
+PASS: Visible button keeps a 48px touch target: @Button@755
+PASS: Visible button keeps a 48px touch target: @OptionButton@764
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_dried
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_set
+PASS: Visible button keeps a 48px touch target: Recipe_grass_denim
+PASS: Visible button keeps a 48px touch target: Recipe_oil_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_oil_wool
+PASS: Visible button keeps a 48px touch target: Recipe_ink_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_ink_silk
+PASS: Visible button keeps a 48px touch target: Recipe_mud_denim
+PASS: Visible button keeps a 48px touch target: Recipe_sweat_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_rust_cotton
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Rendered viewport: en-large-atlas
+PASS: Screenshot saved: en-large-atlas
+PASS: Whole large-text shell fits: chapters
+PASS: Wallet keeps the full exact amount: chapters
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Screen heading is fully readable: chapters
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterInspect_0
+PASS: Visible button keeps a 48px touch target: ChapterInspect_1
+PASS: Visible button keeps a 48px touch target: ChapterInspect_2
+PASS: Visible button keeps a 48px touch target: ChapterInspect_3
+PASS: Visible button keeps a 48px touch target: ChapterInspect_4
+PASS: Visible button keeps a 48px touch target: ChapterInspect_5
+PASS: Visible button keeps a 48px touch target: @Button@885
+PASS: Rendered viewport: en-large-chapters
+PASS: Screenshot saved: en-large-chapters
+PASS: Whole large-text shell fits: closet
+PASS: Wallet keeps the full exact amount: closet
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Screen heading is fully readable: closet
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@604
+PASS: Visible button keeps a 48px touch target: ClosetInspect_glycerin
+PASS: Visible button keeps a 48px touch target: ClosetInspect_liquid_soap
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Rendered viewport: en-large-closet
+PASS: Screenshot saved: en-large-closet
+PASS: Whole large-text shell fits: room
+PASS: Wallet keeps the full exact amount: room
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Screen heading is fully readable: room
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@604
+PASS: Visible button keeps a 48px touch target: @Button@920
+PASS: White button text remains readable in normal: @Button@920
+PASS: White button text remains readable in hover: @Button@920
+PASS: White button text remains readable in pressed: @Button@920
+PASS: Visible button keeps a 48px touch target: @Button@921
+PASS: Visible button keeps a 48px touch target: RentMachine2
+PASS: Visible button keeps a 48px touch target: RentMachine3
+PASS: Visible button keeps a 48px touch target: @Button@946
+PASS: Visible button keeps a 48px touch target: @Button@954
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Rendered viewport: en-large-room
+PASS: Screenshot saved: en-large-room
+PASS: Whole large-text shell fits: settings
+PASS: Wallet keeps the full exact amount: settings
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Screen heading is fully readable: settings
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@967
+PASS: Visible button keeps a 48px touch target: @Button@968
+PASS: White button text remains readable in normal: @Button@968
+PASS: White button text remains readable in hover: @Button@968
+PASS: White button text remains readable in pressed: @Button@968
+PASS: Visible button keeps a 48px touch target: @Button@974
+PASS: White button text remains readable in normal: @Button@974
+PASS: White button text remains readable in hover: @Button@974
+PASS: White button text remains readable in pressed: @Button@974
+PASS: Visible button keeps a 48px touch target: @Button@980
+PASS: White button text remains readable in normal: @Button@980
+PASS: White button text remains readable in hover: @Button@980
+PASS: White button text remains readable in pressed: @Button@980
+PASS: Visible button keeps a 48px touch target: @Button@987
+PASS: White button text remains readable in normal: @Button@987
+PASS: White button text remains readable in hover: @Button@987
+PASS: White button text remains readable in pressed: @Button@987
+PASS: Visible button keeps a 48px touch target: @Button@994
+PASS: White button text remains readable in normal: @Button@994
+PASS: White button text remains readable in hover: @Button@994
+PASS: White button text remains readable in pressed: @Button@994
+PASS: Rendered viewport: en-large-settings
+PASS: Screenshot saved: en-large-settings
+PASS: Visible pointer target: Nav_workshop
+PASS: Native tab opens its actual view: workshop
+PASS: Visible pointer target: Nav_atlas
+PASS: Native tab opens its actual view: atlas
+PASS: Visible pointer target: Nav_home
+PASS: Native tab opens its actual view: home
+PASS: Navigation preserves actual order, gold and chapter goals
+PASS: Whole large-text shell fits: home
+PASS: Wallet keeps the full exact amount: home
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1180
+PASS: Visible button keeps a 48px touch target: HomeStart
+PASS: White button text remains readable in normal: HomeStart
+PASS: White button text remains readable in hover: HomeStart
+PASS: White button text remains readable in pressed: HomeStart
+PASS: Visible button keeps a 48px touch target: HomeChapterCTA
+PASS: Visible button keeps a 48px touch target: HomeMaterials
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: workshop
+PASS: Wallet keeps the full exact amount: workshop
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Screen heading is fully readable: workshop
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1180
+PASS: Visible button keeps a 48px touch target: WorkshopProducts
+PASS: Visible button keeps a 48px touch target: WorkshopEquipment
+PASS: Visible button keeps a 48px touch target: WorkshopGold
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: atlas
+PASS: Wallet keeps the full exact amount: atlas
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Screen heading is fully readable: atlas
+PASS: Whole-word book tab fits: BookTab_stains
+PASS: Whole-word book tab fits: BookTab_cards
+PASS: Whole-word book tab fits: BookTab_traps
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1180
+PASS: Visible button keeps a 48px touch target: BookTab_stains
+PASS: White button text remains readable in normal: BookTab_stains
+PASS: White button text remains readable in hover: BookTab_stains
+PASS: White button text remains readable in pressed: BookTab_stains
+PASS: Visible button keeps a 48px touch target: BookTab_cards
+PASS: Visible button keeps a 48px touch target: BookTab_traps
+PASS: Visible button keeps a 48px touch target: @Button@1326
+PASS: Visible button keeps a 48px touch target: @Button@1329
+PASS: Visible button keeps a 48px touch target: @Button@1330
+PASS: Visible button keeps a 48px touch target: @Button@1331
+PASS: Visible button keeps a 48px touch target: @OptionButton@1340
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_dried
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_set
+PASS: Visible button keeps a 48px touch target: Recipe_grass_denim
+PASS: Visible button keeps a 48px touch target: Recipe_oil_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_oil_wool
+PASS: Visible button keeps a 48px touch target: Recipe_ink_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_ink_silk
+PASS: Visible button keeps a 48px touch target: Recipe_mud_denim
+PASS: Visible button keeps a 48px touch target: Recipe_sweat_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_rust_cotton
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: chapters
+PASS: Wallet keeps the full exact amount: chapters
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Screen heading is fully readable: chapters
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterInspect_0
+PASS: Visible button keeps a 48px touch target: ChapterInspect_1
+PASS: Visible button keeps a 48px touch target: ChapterInspect_2
+PASS: Visible button keeps a 48px touch target: ChapterInspect_3
+PASS: Visible button keeps a 48px touch target: ChapterInspect_4
+PASS: Visible button keeps a 48px touch target: ChapterInspect_5
+PASS: Visible button keeps a 48px touch target: @Button@1461
+PASS: Whole large-text shell fits: closet
+PASS: Wallet keeps the full exact amount: closet
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Screen heading is fully readable: closet
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1180
+PASS: Visible button keeps a 48px touch target: ClosetInspect_glycerin
+PASS: Visible button keeps a 48px touch target: ClosetInspect_liquid_soap
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: room
+PASS: Wallet keeps the full exact amount: room
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Screen heading is fully readable: room
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1180
+PASS: Visible button keeps a 48px touch target: @Button@1496
+PASS: White button text remains readable in normal: @Button@1496
+PASS: White button text remains readable in hover: @Button@1496
+PASS: White button text remains readable in pressed: @Button@1496
+PASS: Visible button keeps a 48px touch target: @Button@1497
+PASS: Visible button keeps a 48px touch target: RentMachine2
+PASS: Visible button keeps a 48px touch target: RentMachine3
+PASS: Visible button keeps a 48px touch target: @Button@1522
+PASS: Visible button keeps a 48px touch target: @Button@1530
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: settings
+PASS: Wallet keeps the full exact amount: settings
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Screen heading is fully readable: settings
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1543
+PASS: White button text remains readable in normal: @Button@1543
+PASS: White button text remains readable in hover: @Button@1543
+PASS: White button text remains readable in pressed: @Button@1543
+PASS: Visible button keeps a 48px touch target: @Button@1544
+PASS: Visible button keeps a 48px touch target: @Button@1550
+PASS: White button text remains readable in normal: @Button@1550
+PASS: White button text remains readable in hover: @Button@1550
+PASS: White button text remains readable in pressed: @Button@1550
+PASS: Visible button keeps a 48px touch target: @Button@1556
+PASS: White button text remains readable in normal: @Button@1556
+PASS: White button text remains readable in hover: @Button@1556
+PASS: White button text remains readable in pressed: @Button@1556
+PASS: Visible button keeps a 48px touch target: @Button@1563
+PASS: Visible button keeps a 48px touch target: @Button@1570
+PASS: White button text remains readable in normal: @Button@1570
+PASS: White button text remains readable in hover: @Button@1570
+PASS: White button text remains readable in pressed: @Button@1570
+PASS: Visible pointer target: Nav_workshop
+PASS: Native tab opens its actual view: workshop
+PASS: Visible pointer target: Nav_atlas
+PASS: Native tab opens its actual view: atlas
+PASS: Visible pointer target: Nav_home
+PASS: Native tab opens its actual view: home
+PASS: Navigation preserves actual order, gold and chapter goals
+PASS: Whole large-text shell fits: home
+PASS: Wallet keeps the full exact amount: home
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1756
+PASS: Visible button keeps a 48px touch target: HomeStart
+PASS: White button text remains readable in normal: HomeStart
+PASS: White button text remains readable in hover: HomeStart
+PASS: White button text remains readable in pressed: HomeStart
+PASS: Visible button keeps a 48px touch target: HomeChapterCTA
+PASS: Visible button keeps a 48px touch target: HomeMaterials
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: workshop
+PASS: Wallet keeps the full exact amount: workshop
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Screen heading is fully readable: workshop
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1756
+PASS: Visible button keeps a 48px touch target: WorkshopProducts
+PASS: Visible button keeps a 48px touch target: WorkshopEquipment
+PASS: Visible button keeps a 48px touch target: WorkshopGold
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: atlas
+PASS: Wallet keeps the full exact amount: atlas
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Screen heading is fully readable: atlas
+PASS: Whole-word book tab fits: BookTab_stains
+PASS: Whole-word book tab fits: BookTab_cards
+PASS: Whole-word book tab fits: BookTab_traps
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1756
+PASS: Visible button keeps a 48px touch target: BookTab_stains
+PASS: White button text remains readable in normal: BookTab_stains
+PASS: White button text remains readable in hover: BookTab_stains
+PASS: White button text remains readable in pressed: BookTab_stains
+PASS: Visible button keeps a 48px touch target: BookTab_cards
+PASS: Visible button keeps a 48px touch target: BookTab_traps
+PASS: Visible button keeps a 48px touch target: @Button@1902
+PASS: Visible button keeps a 48px touch target: @Button@1905
+PASS: Visible button keeps a 48px touch target: @Button@1906
+PASS: Visible button keeps a 48px touch target: @Button@1907
+PASS: Visible button keeps a 48px touch target: @OptionButton@1916
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_dried
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_set
+PASS: Visible button keeps a 48px touch target: Recipe_grass_denim
+PASS: Visible button keeps a 48px touch target: Recipe_oil_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_oil_wool
+PASS: Visible button keeps a 48px touch target: Recipe_ink_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_ink_silk
+PASS: Visible button keeps a 48px touch target: Recipe_mud_denim
+PASS: Visible button keeps a 48px touch target: Recipe_sweat_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_rust_cotton
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: chapters
+PASS: Wallet keeps the full exact amount: chapters
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Screen heading is fully readable: chapters
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterInspect_0
+PASS: Visible button keeps a 48px touch target: ChapterInspect_1
+PASS: Visible button keeps a 48px touch target: ChapterInspect_2
+PASS: Visible button keeps a 48px touch target: ChapterInspect_3
+PASS: Visible button keeps a 48px touch target: ChapterInspect_4
+PASS: Visible button keeps a 48px touch target: ChapterInspect_5
+PASS: Visible button keeps a 48px touch target: @Button@2037
+PASS: Whole large-text shell fits: closet
+PASS: Wallet keeps the full exact amount: closet
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Screen heading is fully readable: closet
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1756
+PASS: Visible button keeps a 48px touch target: ClosetInspect_glycerin
+PASS: Visible button keeps a 48px touch target: ClosetInspect_liquid_soap
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: room
+PASS: Wallet keeps the full exact amount: room
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Screen heading is fully readable: room
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@1756
+PASS: Visible button keeps a 48px touch target: @Button@2072
+PASS: White button text remains readable in normal: @Button@2072
+PASS: White button text remains readable in hover: @Button@2072
+PASS: White button text remains readable in pressed: @Button@2072
+PASS: Visible button keeps a 48px touch target: @Button@2073
+PASS: Visible button keeps a 48px touch target: RentMachine2
+PASS: Visible button keeps a 48px touch target: RentMachine3
+PASS: Visible button keeps a 48px touch target: @Button@2098
+PASS: Visible button keeps a 48px touch target: @Button@2106
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: settings
+PASS: Wallet keeps the full exact amount: settings
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Screen heading is fully readable: settings
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2119
+PASS: Visible button keeps a 48px touch target: @Button@2120
+PASS: White button text remains readable in normal: @Button@2120
+PASS: White button text remains readable in hover: @Button@2120
+PASS: White button text remains readable in pressed: @Button@2120
+PASS: Visible button keeps a 48px touch target: @Button@2126
+PASS: White button text remains readable in normal: @Button@2126
+PASS: White button text remains readable in hover: @Button@2126
+PASS: White button text remains readable in pressed: @Button@2126
+PASS: Visible button keeps a 48px touch target: @Button@2132
+PASS: White button text remains readable in normal: @Button@2132
+PASS: White button text remains readable in hover: @Button@2132
+PASS: White button text remains readable in pressed: @Button@2132
+PASS: Visible button keeps a 48px touch target: @Button@2139
+PASS: White button text remains readable in normal: @Button@2139
+PASS: White button text remains readable in hover: @Button@2139
+PASS: White button text remains readable in pressed: @Button@2139
+PASS: Visible button keeps a 48px touch target: @Button@2146
+PASS: White button text remains readable in normal: @Button@2146
+PASS: White button text remains readable in hover: @Button@2146
+PASS: White button text remains readable in pressed: @Button@2146
+PASS: Visible pointer target: Nav_workshop
+PASS: Native tab opens its actual view: workshop
+PASS: Visible pointer target: Nav_atlas
+PASS: Native tab opens its actual view: atlas
+PASS: Visible pointer target: Nav_home
+PASS: Native tab opens its actual view: home
+PASS: Navigation preserves actual order, gold and chapter goals
+PASS: Whole large-text shell fits: home
+PASS: Wallet keeps the full exact amount: home
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2332
+PASS: Visible button keeps a 48px touch target: HomeStart
+PASS: White button text remains readable in normal: HomeStart
+PASS: White button text remains readable in hover: HomeStart
+PASS: White button text remains readable in pressed: HomeStart
+PASS: Visible button keeps a 48px touch target: HomeChapterCTA
+PASS: Visible button keeps a 48px touch target: HomeMaterials
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: workshop
+PASS: Wallet keeps the full exact amount: workshop
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Screen heading is fully readable: workshop
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2332
+PASS: Visible button keeps a 48px touch target: WorkshopProducts
+PASS: Visible button keeps a 48px touch target: WorkshopEquipment
+PASS: Visible button keeps a 48px touch target: WorkshopGold
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: atlas
+PASS: Wallet keeps the full exact amount: atlas
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Screen heading is fully readable: atlas
+PASS: Whole-word book tab fits: BookTab_stains
+PASS: Whole-word book tab fits: BookTab_cards
+PASS: Whole-word book tab fits: BookTab_traps
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2332
+PASS: Visible button keeps a 48px touch target: BookTab_stains
+PASS: White button text remains readable in normal: BookTab_stains
+PASS: White button text remains readable in hover: BookTab_stains
+PASS: White button text remains readable in pressed: BookTab_stains
+PASS: Visible button keeps a 48px touch target: BookTab_cards
+PASS: Visible button keeps a 48px touch target: BookTab_traps
+PASS: Visible button keeps a 48px touch target: @Button@2478
+PASS: Visible button keeps a 48px touch target: @Button@2481
+PASS: Visible button keeps a 48px touch target: @Button@2482
+PASS: Visible button keeps a 48px touch target: @Button@2483
+PASS: Visible button keeps a 48px touch target: @OptionButton@2492
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_dried
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_set
+PASS: Visible button keeps a 48px touch target: Recipe_grass_denim
+PASS: Visible button keeps a 48px touch target: Recipe_oil_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_oil_wool
+PASS: Visible button keeps a 48px touch target: Recipe_ink_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_ink_silk
+PASS: Visible button keeps a 48px touch target: Recipe_mud_denim
+PASS: Visible button keeps a 48px touch target: Recipe_sweat_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_rust_cotton
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: chapters
+PASS: Wallet keeps the full exact amount: chapters
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Screen heading is fully readable: chapters
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterInspect_0
+PASS: Visible button keeps a 48px touch target: ChapterInspect_1
+PASS: Visible button keeps a 48px touch target: ChapterInspect_2
+PASS: Visible button keeps a 48px touch target: ChapterInspect_3
+PASS: Visible button keeps a 48px touch target: ChapterInspect_4
+PASS: Visible button keeps a 48px touch target: ChapterInspect_5
+PASS: Visible button keeps a 48px touch target: @Button@2613
+PASS: Whole large-text shell fits: closet
+PASS: Wallet keeps the full exact amount: closet
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Screen heading is fully readable: closet
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2332
+PASS: Visible button keeps a 48px touch target: ClosetInspect_glycerin
+PASS: Visible button keeps a 48px touch target: ClosetInspect_liquid_soap
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: room
+PASS: Wallet keeps the full exact amount: room
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Screen heading is fully readable: room
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2332
+PASS: Visible button keeps a 48px touch target: @Button@2648
+PASS: White button text remains readable in normal: @Button@2648
+PASS: White button text remains readable in hover: @Button@2648
+PASS: White button text remains readable in pressed: @Button@2648
+PASS: Visible button keeps a 48px touch target: @Button@2649
+PASS: Visible button keeps a 48px touch target: RentMachine2
+PASS: Visible button keeps a 48px touch target: RentMachine3
+PASS: Visible button keeps a 48px touch target: @Button@2674
+PASS: Visible button keeps a 48px touch target: @Button@2682
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: settings
+PASS: Wallet keeps the full exact amount: settings
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Screen heading is fully readable: settings
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2695
+PASS: White button text remains readable in normal: @Button@2695
+PASS: White button text remains readable in hover: @Button@2695
+PASS: White button text remains readable in pressed: @Button@2695
+PASS: Visible button keeps a 48px touch target: @Button@2696
+PASS: Visible button keeps a 48px touch target: @Button@2702
+PASS: White button text remains readable in normal: @Button@2702
+PASS: White button text remains readable in hover: @Button@2702
+PASS: White button text remains readable in pressed: @Button@2702
+PASS: Visible button keeps a 48px touch target: @Button@2708
+PASS: White button text remains readable in normal: @Button@2708
+PASS: White button text remains readable in hover: @Button@2708
+PASS: White button text remains readable in pressed: @Button@2708
+PASS: Visible button keeps a 48px touch target: @Button@2715
+PASS: Visible button keeps a 48px touch target: @Button@2722
+PASS: White button text remains readable in normal: @Button@2722
+PASS: White button text remains readable in hover: @Button@2722
+PASS: White button text remains readable in pressed: @Button@2722
+PASS: Visible pointer target: Nav_workshop
+PASS: Native tab opens its actual view: workshop
+PASS: Visible pointer target: Nav_atlas
+PASS: Native tab opens its actual view: atlas
+PASS: Visible pointer target: Nav_home
+PASS: Native tab opens its actual view: home
+PASS: Navigation preserves actual order, gold and chapter goals
+PASS: Whole large-text shell fits: home
+PASS: Wallet keeps the full exact amount: home
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2908
+PASS: Visible button keeps a 48px touch target: HomeStart
+PASS: White button text remains readable in normal: HomeStart
+PASS: White button text remains readable in hover: HomeStart
+PASS: White button text remains readable in pressed: HomeStart
+PASS: Visible button keeps a 48px touch target: HomeChapterCTA
+PASS: Visible button keeps a 48px touch target: HomeMaterials
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: workshop
+PASS: Wallet keeps the full exact amount: workshop
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Screen heading is fully readable: workshop
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2908
+PASS: Visible button keeps a 48px touch target: WorkshopProducts
+PASS: Visible button keeps a 48px touch target: WorkshopEquipment
+PASS: Visible button keeps a 48px touch target: WorkshopGold
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: atlas
+PASS: Wallet keeps the full exact amount: atlas
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Screen heading is fully readable: atlas
+PASS: Whole-word book tab fits: BookTab_stains
+PASS: Whole-word book tab fits: BookTab_cards
+PASS: Whole-word book tab fits: BookTab_traps
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2908
+PASS: Visible button keeps a 48px touch target: BookTab_stains
+PASS: White button text remains readable in normal: BookTab_stains
+PASS: White button text remains readable in hover: BookTab_stains
+PASS: White button text remains readable in pressed: BookTab_stains
+PASS: Visible button keeps a 48px touch target: BookTab_cards
+PASS: Visible button keeps a 48px touch target: BookTab_traps
+PASS: Visible button keeps a 48px touch target: @Button@3054
+PASS: Visible button keeps a 48px touch target: @Button@3057
+PASS: Visible button keeps a 48px touch target: @Button@3058
+PASS: Visible button keeps a 48px touch target: @Button@3059
+PASS: Visible button keeps a 48px touch target: @OptionButton@3068
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_dried
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_set
+PASS: Visible button keeps a 48px touch target: Recipe_grass_denim
+PASS: Visible button keeps a 48px touch target: Recipe_oil_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_oil_wool
+PASS: Visible button keeps a 48px touch target: Recipe_ink_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_ink_silk
+PASS: Visible button keeps a 48px touch target: Recipe_mud_denim
+PASS: Visible button keeps a 48px touch target: Recipe_sweat_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_rust_cotton
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: chapters
+PASS: Wallet keeps the full exact amount: chapters
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Screen heading is fully readable: chapters
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterInspect_0
+PASS: Visible button keeps a 48px touch target: ChapterInspect_1
+PASS: Visible button keeps a 48px touch target: ChapterInspect_2
+PASS: Visible button keeps a 48px touch target: ChapterInspect_3
+PASS: Visible button keeps a 48px touch target: ChapterInspect_4
+PASS: Visible button keeps a 48px touch target: ChapterInspect_5
+PASS: Visible button keeps a 48px touch target: @Button@3189
+PASS: Whole large-text shell fits: closet
+PASS: Wallet keeps the full exact amount: closet
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Screen heading is fully readable: closet
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2908
+PASS: Visible button keeps a 48px touch target: ClosetInspect_glycerin
+PASS: Visible button keeps a 48px touch target: ClosetInspect_liquid_soap
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: room
+PASS: Wallet keeps the full exact amount: room
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Screen heading is fully readable: room
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@2908
+PASS: Visible button keeps a 48px touch target: @Button@3224
+PASS: White button text remains readable in normal: @Button@3224
+PASS: White button text remains readable in hover: @Button@3224
+PASS: White button text remains readable in pressed: @Button@3224
+PASS: Visible button keeps a 48px touch target: @Button@3225
+PASS: Visible button keeps a 48px touch target: RentMachine2
+PASS: Visible button keeps a 48px touch target: RentMachine3
+PASS: Visible button keeps a 48px touch target: @Button@3250
+PASS: Visible button keeps a 48px touch target: @Button@3258
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: settings
+PASS: Wallet keeps the full exact amount: settings
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Screen heading is fully readable: settings
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@3271
+PASS: Visible button keeps a 48px touch target: @Button@3272
+PASS: White button text remains readable in normal: @Button@3272
+PASS: White button text remains readable in hover: @Button@3272
+PASS: White button text remains readable in pressed: @Button@3272
+PASS: Visible button keeps a 48px touch target: @Button@3278
+PASS: White button text remains readable in normal: @Button@3278
+PASS: White button text remains readable in hover: @Button@3278
+PASS: White button text remains readable in pressed: @Button@3278
+PASS: Visible button keeps a 48px touch target: @Button@3284
+PASS: White button text remains readable in normal: @Button@3284
+PASS: White button text remains readable in hover: @Button@3284
+PASS: White button text remains readable in pressed: @Button@3284
+PASS: Visible button keeps a 48px touch target: @Button@3291
+PASS: White button text remains readable in normal: @Button@3291
+PASS: White button text remains readable in hover: @Button@3291
+PASS: White button text remains readable in pressed: @Button@3291
+PASS: Visible button keeps a 48px touch target: @Button@3298
+PASS: White button text remains readable in normal: @Button@3298
+PASS: White button text remains readable in hover: @Button@3298
+PASS: White button text remains readable in pressed: @Button@3298
+PASS: Visible pointer target: Nav_workshop
+PASS: Native tab opens its actual view: workshop
+PASS: Visible pointer target: Nav_atlas
+PASS: Native tab opens its actual view: atlas
+PASS: Visible pointer target: Nav_home
+PASS: Native tab opens its actual view: home
+PASS: Navigation preserves actual order, gold and chapter goals
+PASS: Whole large-text shell fits: home
+PASS: Wallet keeps the full exact amount: home
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@3484
+PASS: Visible button keeps a 48px touch target: HomeStart
+PASS: White button text remains readable in normal: HomeStart
+PASS: White button text remains readable in hover: HomeStart
+PASS: White button text remains readable in pressed: HomeStart
+PASS: Visible button keeps a 48px touch target: HomeChapterCTA
+PASS: Visible button keeps a 48px touch target: HomeMaterials
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: workshop
+PASS: Wallet keeps the full exact amount: workshop
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Screen heading is fully readable: workshop
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@3484
+PASS: Visible button keeps a 48px touch target: WorkshopProducts
+PASS: Visible button keeps a 48px touch target: WorkshopEquipment
+PASS: Visible button keeps a 48px touch target: WorkshopGold
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: atlas
+PASS: Wallet keeps the full exact amount: atlas
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Screen heading is fully readable: atlas
+PASS: Whole-word book tab fits: BookTab_stains
+PASS: Whole-word book tab fits: BookTab_cards
+PASS: Whole-word book tab fits: BookTab_traps
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@3484
+PASS: Visible button keeps a 48px touch target: BookTab_stains
+PASS: White button text remains readable in normal: BookTab_stains
+PASS: White button text remains readable in hover: BookTab_stains
+PASS: White button text remains readable in pressed: BookTab_stains
+PASS: Visible button keeps a 48px touch target: BookTab_cards
+PASS: Visible button keeps a 48px touch target: BookTab_traps
+PASS: Visible button keeps a 48px touch target: @Button@3630
+PASS: Visible button keeps a 48px touch target: @Button@3633
+PASS: Visible button keeps a 48px touch target: @Button@3634
+PASS: Visible button keeps a 48px touch target: @Button@3635
+PASS: Visible button keeps a 48px touch target: @OptionButton@3644
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_dried
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_set
+PASS: Visible button keeps a 48px touch target: Recipe_grass_denim
+PASS: Visible button keeps a 48px touch target: Recipe_oil_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_oil_wool
+PASS: Visible button keeps a 48px touch target: Recipe_ink_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_ink_silk
+PASS: Visible button keeps a 48px touch target: Recipe_mud_denim
+PASS: Visible button keeps a 48px touch target: Recipe_sweat_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_rust_cotton
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: chapters
+PASS: Wallet keeps the full exact amount: chapters
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Screen heading is fully readable: chapters
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterInspect_0
+PASS: Visible button keeps a 48px touch target: ChapterInspect_1
+PASS: Visible button keeps a 48px touch target: ChapterInspect_2
+PASS: Visible button keeps a 48px touch target: ChapterInspect_3
+PASS: Visible button keeps a 48px touch target: ChapterInspect_4
+PASS: Visible button keeps a 48px touch target: ChapterInspect_5
+PASS: Visible button keeps a 48px touch target: @Button@3765
+PASS: Whole large-text shell fits: closet
+PASS: Wallet keeps the full exact amount: closet
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Screen heading is fully readable: closet
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@3484
+PASS: Visible button keeps a 48px touch target: ClosetInspect_glycerin
+PASS: Visible button keeps a 48px touch target: ClosetInspect_liquid_soap
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: room
+PASS: Wallet keeps the full exact amount: room
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Screen heading is fully readable: room
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@3484
+PASS: Visible button keeps a 48px touch target: @Button@3800
+PASS: White button text remains readable in normal: @Button@3800
+PASS: White button text remains readable in hover: @Button@3800
+PASS: White button text remains readable in pressed: @Button@3800
+PASS: Visible button keeps a 48px touch target: @Button@3801
+PASS: Visible button keeps a 48px touch target: RentMachine2
+PASS: Visible button keeps a 48px touch target: RentMachine3
+PASS: Visible button keeps a 48px touch target: @Button@3826
+PASS: Visible button keeps a 48px touch target: @Button@3834
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: settings
+PASS: Wallet keeps the full exact amount: settings
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Screen heading is fully readable: settings
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@3847
+PASS: White button text remains readable in normal: @Button@3847
+PASS: White button text remains readable in hover: @Button@3847
+PASS: White button text remains readable in pressed: @Button@3847
+PASS: Visible button keeps a 48px touch target: @Button@3848
+PASS: Visible button keeps a 48px touch target: @Button@3854
+PASS: White button text remains readable in normal: @Button@3854
+PASS: White button text remains readable in hover: @Button@3854
+PASS: White button text remains readable in pressed: @Button@3854
+PASS: Visible button keeps a 48px touch target: @Button@3860
+PASS: White button text remains readable in normal: @Button@3860
+PASS: White button text remains readable in hover: @Button@3860
+PASS: White button text remains readable in pressed: @Button@3860
+PASS: Visible button keeps a 48px touch target: @Button@3867
+PASS: Visible button keeps a 48px touch target: @Button@3874
+PASS: White button text remains readable in normal: @Button@3874
+PASS: White button text remains readable in hover: @Button@3874
+PASS: White button text remains readable in pressed: @Button@3874
+PASS: Visible pointer target: Nav_workshop
+PASS: Native tab opens its actual view: workshop
+PASS: Visible pointer target: Nav_atlas
+PASS: Native tab opens its actual view: atlas
+PASS: Visible pointer target: Nav_home
+PASS: Native tab opens its actual view: home
+PASS: Navigation preserves actual order, gold and chapter goals
+PASS: Whole large-text shell fits: home
+PASS: Wallet keeps the full exact amount: home
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header target/status visible: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Header controls never overlap: home
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Whole-word chapter text stays inside its target
+PASS: Chapter shortcut has room for the full word
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@4060
+PASS: Visible button keeps a 48px touch target: HomeStart
+PASS: White button text remains readable in normal: HomeStart
+PASS: White button text remains readable in hover: HomeStart
+PASS: White button text remains readable in pressed: HomeStart
+PASS: Visible button keeps a 48px touch target: HomeChapterCTA
+PASS: Visible button keeps a 48px touch target: HomeMaterials
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: workshop
+PASS: Wallet keeps the full exact amount: workshop
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Screen heading is fully readable: workshop
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@4060
+PASS: Visible button keeps a 48px touch target: WorkshopProducts
+PASS: Visible button keeps a 48px touch target: WorkshopEquipment
+PASS: Visible button keeps a 48px touch target: WorkshopGold
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: atlas
+PASS: Wallet keeps the full exact amount: atlas
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Screen heading is fully readable: atlas
+PASS: Whole-word book tab fits: BookTab_stains
+PASS: Whole-word book tab fits: BookTab_cards
+PASS: Whole-word book tab fits: BookTab_traps
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@4060
+PASS: Visible button keeps a 48px touch target: BookTab_stains
+PASS: White button text remains readable in normal: BookTab_stains
+PASS: White button text remains readable in hover: BookTab_stains
+PASS: White button text remains readable in pressed: BookTab_stains
+PASS: Visible button keeps a 48px touch target: BookTab_cards
+PASS: Visible button keeps a 48px touch target: BookTab_traps
+PASS: Visible button keeps a 48px touch target: @Button@4206
+PASS: Visible button keeps a 48px touch target: @Button@4209
+PASS: Visible button keeps a 48px touch target: @Button@4210
+PASS: Visible button keeps a 48px touch target: @Button@4211
+PASS: Visible button keeps a 48px touch target: @OptionButton@4220
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_dried
+PASS: Visible button keeps a 48px touch target: Recipe_coffee_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_fresh
+PASS: Visible button keeps a 48px touch target: Recipe_wine_set
+PASS: Visible button keeps a 48px touch target: Recipe_grass_denim
+PASS: Visible button keeps a 48px touch target: Recipe_oil_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_oil_wool
+PASS: Visible button keeps a 48px touch target: Recipe_ink_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_ink_silk
+PASS: Visible button keeps a 48px touch target: Recipe_mud_denim
+PASS: Visible button keeps a 48px touch target: Recipe_sweat_cotton
+PASS: Visible button keeps a 48px touch target: Recipe_rust_cotton
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: chapters
+PASS: Wallet keeps the full exact amount: chapters
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Screen heading is fully readable: chapters
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterInspect_0
+PASS: Visible button keeps a 48px touch target: ChapterInspect_1
+PASS: Visible button keeps a 48px touch target: ChapterInspect_2
+PASS: Visible button keeps a 48px touch target: ChapterInspect_3
+PASS: Visible button keeps a 48px touch target: ChapterInspect_4
+PASS: Visible button keeps a 48px touch target: ChapterInspect_5
+PASS: Visible button keeps a 48px touch target: @Button@4341
+PASS: Whole large-text shell fits: closet
+PASS: Wallet keeps the full exact amount: closet
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Screen heading is fully readable: closet
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@4060
+PASS: Visible button keeps a 48px touch target: ClosetInspect_glycerin
+PASS: Visible button keeps a 48px touch target: ClosetInspect_liquid_soap
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: room
+PASS: Wallet keeps the full exact amount: room
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header target/status visible: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Header controls never overlap: room
+PASS: Screen heading is fully readable: room
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@4060
+PASS: Visible button keeps a 48px touch target: @Button@4376
+PASS: White button text remains readable in normal: @Button@4376
+PASS: White button text remains readable in hover: @Button@4376
+PASS: White button text remains readable in pressed: @Button@4376
+PASS: Visible button keeps a 48px touch target: @Button@4377
+PASS: Visible button keeps a 48px touch target: RentMachine2
+PASS: Visible button keeps a 48px touch target: RentMachine3
+PASS: Visible button keeps a 48px touch target: @Button@4402
+PASS: Visible button keeps a 48px touch target: @Button@4410
+PASS: Visible button keeps a 48px touch target: Nav_home
+PASS: Visible button keeps a 48px touch target: Nav_workshop
+PASS: Visible button keeps a 48px touch target: Nav_atlas
+PASS: Large navigation target fits: home
+PASS: Icon tab has its readable accessibility name: home
+PASS: Large navigation target fits: workshop
+PASS: Icon tab has its readable accessibility name: workshop
+PASS: Large navigation target fits: atlas
+PASS: Icon tab has its readable accessibility name: atlas
+PASS: Whole large-text shell fits: settings
+PASS: Wallet keeps the full exact amount: settings
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header target/status visible: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Header controls never overlap: settings
+PASS: Screen heading is fully readable: settings
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: @Button@4423
+PASS: Visible button keeps a 48px touch target: @Button@4424
+PASS: White button text remains readable in normal: @Button@4424
+PASS: White button text remains readable in hover: @Button@4424
+PASS: White button text remains readable in pressed: @Button@4424
+PASS: Visible button keeps a 48px touch target: @Button@4430
+PASS: White button text remains readable in normal: @Button@4430
+PASS: White button text remains readable in hover: @Button@4430
+PASS: White button text remains readable in pressed: @Button@4430
+PASS: Visible button keeps a 48px touch target: @Button@4436
+PASS: White button text remains readable in normal: @Button@4436
+PASS: White button text remains readable in hover: @Button@4436
+PASS: White button text remains readable in pressed: @Button@4436
+PASS: Visible button keeps a 48px touch target: @Button@4443
+PASS: White button text remains readable in normal: @Button@4443
+PASS: White button text remains readable in hover: @Button@4443
+PASS: White button text remains readable in pressed: @Button@4443
+PASS: Visible button keeps a 48px touch target: @Button@4450
+PASS: White button text remains readable in normal: @Button@4450
+PASS: White button text remains readable in hover: @Button@4450
+PASS: White button text remains readable in pressed: @Button@4450
+PASS: Visible pointer target: Nav_workshop
+PASS: Native tab opens its actual view: workshop
+PASS: Visible pointer target: Nav_atlas
+PASS: Native tab opens its actual view: atlas
+PASS: Visible pointer target: Nav_home
+PASS: Native tab opens its actual view: home
+PASS: Navigation preserves actual order, gold and chapter goals
+Mobile header UI: 1928 checks, 0 failures, 56 views

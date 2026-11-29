@@ -1,0 +1,20 @@
+[
+  {
+    "test": "test_sewing_storyboard_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Sewing storyboard UI: 140 checks, 0 failures, 2 cases"
+    ]
+  },
+  {
+    "test": "test_other_job_motion_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Other job motion UI: 260 checks, 0 failures, 9 cases"
+    ]
+  }
+]

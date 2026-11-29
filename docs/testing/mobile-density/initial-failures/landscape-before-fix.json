@@ -1,0 +1,12 @@
+[
+  {
+    "test": "test_mobile_density_ui.gd",
+    "passed": false,
+    "exit": 1,
+    "errors": [
+      "ERROR: Package price and purchase fit without scrolling",
+      "ERROR: Package price and purchase fit without scrolling"
+    ],
+    "completion": []
+  }
+]

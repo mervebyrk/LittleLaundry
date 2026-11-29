@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_background_resume_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Background resume UI: 591 checks, 0 failures, 83 checkpoints"
+    ]
+  }
+]

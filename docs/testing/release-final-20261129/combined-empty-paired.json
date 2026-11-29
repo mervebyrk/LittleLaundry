@@ -1,0 +1,65 @@
+{
+  "protocol": "baseline-v1",
+  "mode": "paired",
+  "source": "human",
+  "status": "no_human_data",
+  "eligible_for_manual_review": false,
+  "included_rows": 0,
+  "excluded_rows": 0,
+  "complete_pairs": 0,
+  "order_balance": {
+    "A_first": 0,
+    "B_first": 0
+  },
+  "build_sha": null,
+  "arms": {
+    "A": {
+      "attempts": 0,
+      "completed": 0,
+      "active_s_median": null,
+      "waiting_s_median": null,
+      "wall_s_median": null,
+      "net_gold_median": null,
+      "net_session_gold_median": null,
+      "net_session_active_gpm_median": null,
+      "net_session_wall_gpm_median": null,
+      "net_active_gpm_median": null,
+      "net_wall_gpm_median": null,
+      "replay_intent_median": null,
+      "replay_intent_responses": 0,
+      "stock_anxiety_median": null,
+      "stock_anxiety_responses": 0,
+      "errors": 0,
+      "help_uses": 0
+    },
+    "B": {
+      "attempts": 0,
+      "completed": 0,
+      "active_s_median": null,
+      "waiting_s_median": null,
+      "wall_s_median": null,
+      "net_gold_median": null,
+      "net_session_gold_median": null,
+      "net_session_active_gpm_median": null,
+      "net_session_wall_gpm_median": null,
+      "net_active_gpm_median": null,
+      "net_wall_gpm_median": null,
+      "replay_intent_median": null,
+      "replay_intent_responses": 0,
+      "stock_anxiety_median": null,
+      "stock_anxiety_responses": 0,
+      "errors": 0,
+      "help_uses": 0
+    }
+  },
+  "paired_A_minus_B": {
+    "active_s_median": null,
+    "net_active_gpm_median": null
+  },
+  "limits": [
+    "This is a small paired baseline, not causal retention/revenue evidence.",
+    "Warm-up and excluded attempts must not silently become measured sessions.",
+    "Review observed errors, feedback and fixture limitations before a balance decision."
+  ],
+  "issue_completion": "No issue is closed automatically; #7/#15 require actual human observations and reviewed conclusions."
+}

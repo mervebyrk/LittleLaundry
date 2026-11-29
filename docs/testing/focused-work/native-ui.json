@@ -1,0 +1,20 @@
+[
+  {
+    "test": "test_focused_work_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Focused work UI: 388 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_chapter_ui_playthrough.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: actual UI chapter playthrough; checks=86; display=macOS"
+    ]
+  }
+]

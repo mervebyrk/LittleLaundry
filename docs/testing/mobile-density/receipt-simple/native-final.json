@@ -1,0 +1,47 @@
+[
+  {
+    "test": "test_release_receipt_goals_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Release receipt goals UI: 328 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_order_economy_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Order economy pointer UI: 56 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_legacy_reward_receipt_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Legacy reward receipt UI: 43 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_delivery_results_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Delivery results UI: 525 checks, 0 failures"
+    ]
+  },
+  {
+    "test": "test_chapter_ui_playthrough.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "PASS: actual UI chapter playthrough; checks=85; display=macOS"
+    ]
+  }
+]

@@ -1,0 +1,74 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: PaidCareEntry
+PASS: Queued sock acceptance cannot start beside paid customer
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeClose
+PASS: Washer hides second acceptance while paid work is active
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PaidCareCancel
+PASS: Visible pointer target: PaidCareConfirmCancel
+PASS: Visible pointer target: PaidCareClose
+PASS: Visible pointer target: RecoveryEntry
+PASS: Cancelled paid work did not replace existing sock proposal
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_lilac_wave_crew
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PaidCareNext
+PASS: Direct paid entry cannot replace partial accepted sock task
+PASS: Visible pointer target: PaidCareClose
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: RecoveryChoice_rose_stripe_crew
+PASS: Visible pointer target: RecoveryChoice_sage_spot_knee
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: PaidCareEntry
+PASS: After sock payment, pending paid job starts without extra payment/dose
+PASS: Rendered viewport: tr-exclusive-optional-work
+PASS: Screenshot saved: tr-exclusive-optional-work
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: PaidCareEntry
+PASS: Queued sock acceptance cannot start beside paid customer
+PASS: Visible pointer target: PracticeApply
+PASS: Real paid UI action advances exactly once
+PASS: Visible pointer target: PracticeClose
+PASS: Washer hides second acceptance while paid work is active
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PaidCareCancel
+PASS: Visible pointer target: PaidCareConfirmCancel
+PASS: Visible pointer target: PaidCareClose
+PASS: Visible pointer target: RecoveryEntry
+PASS: Cancelled paid work did not replace existing sock proposal
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_ochre_star_knee
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: PaidCareEntry
+PASS: Visible pointer target: PaidCareNext
+PASS: Direct paid entry cannot replace partial accepted sock task
+PASS: Visible pointer target: PaidCareClose
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: RecoveryChoice_rose_dot_ankle
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: PaidCareEntry
+PASS: After sock payment, pending paid job starts without extra payment/dose
+PASS: Rendered viewport: en-exclusive-optional-work
+PASS: Screenshot saved: en-exclusive-optional-work
+Optional work switch UI: 70 checks, 0 failures

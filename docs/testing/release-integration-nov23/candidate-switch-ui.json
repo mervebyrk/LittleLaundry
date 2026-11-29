@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_optional_work_switch_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Optional work switch UI: 70 checks, 0 failures"
+    ]
+  }
+]

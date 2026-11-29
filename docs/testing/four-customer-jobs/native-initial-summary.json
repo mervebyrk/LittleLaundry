@@ -1,0 +1,25 @@
+[
+  {
+    "test": "test_four_customer_jobs_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Four customer jobs UI: 978 checks, 0 failures, 12 cases"
+    ]
+  },
+  {
+    "test": "test_customer_offers_ui.gd",
+    "passed": false,
+    "exit": 1,
+    "errors": [
+      "ERROR: Visible pointer target: CustomerOfferDecline",
+      "ERROR: Declining is free and terminal for this offer",
+      "ERROR: Visible pointer target: RecoveryBack",
+      "ERROR: Declined proposal is not regenerated on reopen",
+      "ERROR: Visible pointer target: RecoveryNext",
+      "ERROR: Explicit next request produces one new proposal"
+    ],
+    "completion": []
+  }
+]

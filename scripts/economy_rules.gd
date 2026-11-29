@@ -3,10 +3,12 @@ extends RefCounted
 
 const MAX_LIVES := 5
 const LIFE_REGEN_SECONDS := 30 * 60
-# A life goes only when a garment is truly ruined or an order is lost: alcohol
-# or lemon on silk/wool, a delicate load on the normal program, hot water that
-# sets a stain, or a delivery below MIN_PAID_ORDER_PERCENT. Every other mistake
-# only lowers the piece's percent. At most this many lives go per order.
+# Lives can be lost for harsh products damaging silk/wool, a delicate load
+# on the normal program, wrong fabric identification, hot water setting a stain,
+# an unpaid delivery, and
+# the existing announced wrong-drying rule. Harmless wrong products spend
+# only their dose and quality, regardless of earlier teaching.
+# At most this many lives go per order.
 const MAX_LIVES_LOST_PER_ORDER := 2
 const WASH_DURATION_SECONDS := 3 * 60
 # Every delivery is accepted. Each piece pays its price times its care percent;
@@ -31,6 +33,11 @@ const REWARDED_AD_COOLDOWN_SECONDS := 10 * 60
 # many times per local calendar day; after that the player is sent to the store.
 const PRODUCT_AD_DAILY_LIMIT := 3
 const SIDE_CARE_REWARD := 12
+# A deliberately small, always-available provisional reward. It is earned only
+# by three sock matches; it is not an ad or a substitute for an order.
+const RECOVERY_SOCK_REWARD := 5
+# Provisional payment for three correctly shelved clean items; balance follows #15.
+const RECOVERY_SORT_REWARD := 5
 const PENALTY_WRONG_FABRIC := 5
 
 # One-time laundry room equipment.
@@ -112,6 +119,9 @@ static func order_payment(prices: Array, percents: Array) -> int:
 	for index in range(mini(prices.size(), percents.size())):
 		total += piece_payment(int(prices[index]), int(percents[index]))
 	return total
+
+static func net_reward(gross: int, material_cost: float) -> float:
+	return float(gross) - maxf(0.0, material_cost)
 
 static func upgrade_cost(station_id: String, current_slots: int) -> int:
 	if not STATION_UPGRADE_COSTS.has(station_id):

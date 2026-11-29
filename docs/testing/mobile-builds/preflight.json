@@ -1,0 +1,29 @@
+{
+  "engine": "4.6.3.stable.official.7d41c59c4",
+  "android": {
+    "godot_4_6_3": true,
+    "java_17_or_newer": true,
+    "adb_available": true,
+    "apksigner_available": true,
+    "zipalign_available": true,
+    "platform_36_available": true,
+    "debug_template_available": true,
+    "build_ready": true
+  },
+  "android_devices": {
+    "checked": true,
+    "authorized": 0,
+    "unauthorized": 0,
+    "offline": 0
+  },
+  "ios": {
+    "godot_4_6_3": true,
+    "template_available": true,
+    "xcodebuild_available": false,
+    "team_id_configured": false,
+    "device_test_performed": false,
+    "device_build_ready": false
+  },
+  "physical_device_tests_completed": false,
+  "note": "Readiness is not an APK/IPA, signing result, install or device gameplay test."
+}

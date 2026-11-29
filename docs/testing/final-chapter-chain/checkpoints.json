@@ -1,0 +1,349 @@
+{
+  "tested_game_base": "fb60210",
+  "orders": 10,
+  "restarts": 16,
+  "total_main_payment": 670,
+  "final_gold": 528,
+  "initial_gold": 12,
+  "package_purchase_gold": 154,
+  "checkpoints": [
+    {
+      "file": "chapter-1-active-care.json",
+      "file_sha256": "03a49f98f2864117bdb9877e57c0455d3c226cfcb87d9e82df259bcf4263769a",
+      "payload_sha256": "b6ad3ba52b22dd67678bfef56a49bf24608104e19afcafdc1df3e31d15e47490",
+      "job_id": "fe34a20514f3cb45054a91f7d38a5859",
+      "phase": "formula",
+      "order_chapter_id": "first_customer",
+      "gold": 12,
+      "payment": 0,
+      "balance_version": 1,
+      "completed_orders": 0,
+      "matched_objective_counts": {}
+    },
+    {
+      "file": "chapter-2-active-care.json",
+      "file_sha256": "9dfe2f3e097a19929e88e1bd4136abead7970384e8d252bcc4a7c24eeba32de3",
+      "payload_sha256": "1244bbb82be27f2e0e19ec725768fb0c1e23c644e9ec51186da8e51ed459ee29",
+      "job_id": "79133811e83e903ba34d27399d5d994e",
+      "phase": "formula",
+      "order_chapter_id": "colored_basket",
+      "gold": 24,
+      "payment": 0,
+      "balance_version": 1,
+      "completed_orders": 1,
+      "matched_objective_counts": {
+        "coffee_delivery": 1
+      }
+    },
+    {
+      "file": "chapter-3-active-care.json",
+      "file_sha256": "f45a8c8f28f4b146f4e36f884b1c4f1d9817c36b053f797eb7d6d33176191b5a",
+      "payload_sha256": "0e5b48fc3c30ad76c534d1078c28fa353844f7471cae14198fb2a5cbc6d3eb76",
+      "job_id": "d00cef55e55439aea7a2316b6caf940e",
+      "phase": "formula",
+      "order_chapter_id": "dark_fabrics",
+      "gold": 6,
+      "payment": 0,
+      "balance_version": 1,
+      "completed_orders": 3,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "oil_delivery": 1,
+        "wine_delivery": 1
+      }
+    },
+    {
+      "file": "chapter-4-active-care.json",
+      "file_sha256": "5c9c2171a7ae4c1c2b21b9a5e0ee81e47ba7546ec90a2cfc53f7a69af3f6bfee",
+      "payload_sha256": "3cf00be54f0f871be85db9415e0e8fa5383530386d2acc41f6986a96fcba21e6",
+      "job_id": "aab5b31933459d4abac842387e282247",
+      "phase": "formula",
+      "order_chapter_id": "delicate_care",
+      "gold": 91,
+      "payment": 0,
+      "balance_version": 1,
+      "completed_orders": 5,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "grass_delivery": 1,
+        "mud_delivery": 1,
+        "oil_delivery": 1,
+        "wine_delivery": 1
+      }
+    },
+    {
+      "file": "chapter-5-active-care.json",
+      "file_sha256": "ed26bbe144196fe8df2e0f250dc387f260638ac6bb2e5a9769344c4638b14412",
+      "payload_sha256": "051f90cfb7297f724b3373dc2c6f3288e4ba9bc4750353ab0912268eb2cf7afc",
+      "job_id": "e12041bd7cca8b9b6b0cea615662a326",
+      "phase": "formula",
+      "order_chapter_id": "fabric_care",
+      "gold": 141,
+      "payment": 0,
+      "balance_version": 1,
+      "completed_orders": 6,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "delicate_delivery": 1,
+        "grass_delivery": 1,
+        "mud_delivery": 1,
+        "oil_delivery": 1,
+        "silk_ink_delivery": 1,
+        "wine_delivery": 1
+      }
+    },
+    {
+      "file": "chapter-6-active-care.json",
+      "file_sha256": "0f39e4c78c0c2b97e025131ab4ec4adc303de4aec44d9035fdbdf4528b6ab3b2",
+      "payload_sha256": "957a3702bf2c419d0f7a5808790c34e67faa10a6d6203ca9697dfc3fb7ea9a32",
+      "job_id": "6f1e13021dfa9648867b1c285331ccb6",
+      "phase": "formula",
+      "order_chapter_id": "advanced_stains",
+      "gold": 206,
+      "payment": 0,
+      "balance_version": 1,
+      "completed_orders": 7,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "delicate_delivery": 1,
+        "flat_delivery": 1,
+        "grass_delivery": 1,
+        "mixed_delivery": 1,
+        "mud_delivery": 1,
+        "oil_delivery": 1,
+        "silk_ink_delivery": 1,
+        "wine_delivery": 1,
+        "wool_oil_delivery": 1
+      }
+    },
+    {
+      "file": "delivery-01.json",
+      "file_sha256": "da554016111164c9fb4830976e1e89201d790e4e5a853b01b744db3609db5290",
+      "payload_sha256": "d9052be59b09640d23ead24bad3d741a965a2a77f1d5ec61cb6e2141cd7f4b09",
+      "job_id": "fe34a20514f3cb45054a91f7d38a5859",
+      "phase": "delivery",
+      "order_chapter_id": "first_customer",
+      "gold": 42,
+      "payment": 30,
+      "balance_version": 1,
+      "completed_orders": 1,
+      "matched_objective_counts": {
+        "coffee_delivery": 1
+      }
+    },
+    {
+      "file": "delivery-02.json",
+      "file_sha256": "f88f647bc53ebe90fa7df8885b86a8f6205bf2a77ad7758fa7d2d48ee8224512",
+      "payload_sha256": "b85393d74403146c3b3903bad3c4d4a3b5e23eafda7c50edd269064fbe993698",
+      "job_id": "79133811e83e903ba34d27399d5d994e",
+      "phase": "delivery",
+      "order_chapter_id": "colored_basket",
+      "gold": 64,
+      "payment": 40,
+      "balance_version": 1,
+      "completed_orders": 2,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "oil_delivery": 1
+      }
+    },
+    {
+      "file": "delivery-03.json",
+      "file_sha256": "79fc3dfdc3ebbb21eac4cd94a2ec2f7b4e564edf4bfefcd18368ac41f6b29278",
+      "payload_sha256": "aa4f838e93cbb596ffbdcca8b10c932315551d07962118915ad63faed0cbaaa6",
+      "job_id": "6973a305675678c51b61ba1fbb1bc390",
+      "phase": "delivery",
+      "order_chapter_id": "colored_basket",
+      "gold": 59,
+      "payment": 40,
+      "balance_version": 1,
+      "completed_orders": 3,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "oil_delivery": 1,
+        "wine_delivery": 1
+      }
+    },
+    {
+      "file": "delivery-04.json",
+      "file_sha256": "fbcfd9855e7960e18e7f861e25bdf59484179d777231c1442cacb17313809379",
+      "payload_sha256": "3ebfbed16a5b1eaf4d214d046deb01ebae4bac5f5d052a3f32bf1dc6fa0a57fc",
+      "job_id": "d00cef55e55439aea7a2316b6caf940e",
+      "phase": "delivery",
+      "order_chapter_id": "dark_fabrics",
+      "gold": 56,
+      "payment": 50,
+      "balance_version": 1,
+      "completed_orders": 4,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "grass_delivery": 1,
+        "oil_delivery": 1,
+        "wine_delivery": 1
+      }
+    },
+    {
+      "file": "delivery-05.json",
+      "file_sha256": "6f39f42cb7c22f9326287575fc4f83711af76f98d0d23b90489347734461e279",
+      "payload_sha256": "54f8ffe8c74a3afa5dce403870343b16558614d929724b87a23e2ce8e45ac293",
+      "job_id": "ee46b43f6e2822ee44700749c0cda041",
+      "phase": "delivery",
+      "order_chapter_id": "dark_fabrics",
+      "gold": 91,
+      "payment": 50,
+      "balance_version": 1,
+      "completed_orders": 5,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "grass_delivery": 1,
+        "mud_delivery": 1,
+        "oil_delivery": 1,
+        "wine_delivery": 1
+      }
+    },
+    {
+      "file": "delivery-06.json",
+      "file_sha256": "2a6883246d1ab9e8d24b3d9fe89dde907563b492022350bc958e57fa72a7e862",
+      "payload_sha256": "873c343619826aa5403ae111bea2e2f2432296201048682d2553f33190d6b4d5",
+      "job_id": "aab5b31933459d4abac842387e282247",
+      "phase": "delivery",
+      "order_chapter_id": "delicate_care",
+      "gold": 141,
+      "payment": 50,
+      "balance_version": 1,
+      "completed_orders": 6,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "delicate_delivery": 1,
+        "grass_delivery": 1,
+        "mud_delivery": 1,
+        "oil_delivery": 1,
+        "silk_ink_delivery": 1,
+        "wine_delivery": 1
+      }
+    },
+    {
+      "file": "delivery-07.json",
+      "file_sha256": "e6e21380b93097a2948262955b3c15c8163da1712874c0a65e3f3c03f133eb21",
+      "payload_sha256": "3b9b73ebad540cebdbcd3bdaa65a1a24c2104fa6aa4d1e50393e53d5fdc5c16b",
+      "job_id": "e12041bd7cca8b9b6b0cea615662a326",
+      "phase": "delivery",
+      "order_chapter_id": "fabric_care",
+      "gold": 221,
+      "payment": 80,
+      "balance_version": 1,
+      "completed_orders": 7,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "delicate_delivery": 1,
+        "flat_delivery": 1,
+        "grass_delivery": 1,
+        "mixed_delivery": 1,
+        "mud_delivery": 1,
+        "oil_delivery": 1,
+        "silk_ink_delivery": 1,
+        "wine_delivery": 1,
+        "wool_oil_delivery": 1
+      }
+    },
+    {
+      "file": "delivery-08.json",
+      "file_sha256": "754046f4ddc7e4a7616b99808beb5f25d8c9a0b48a3c5c4f377cb77d86249457",
+      "payload_sha256": "e8667d9657a5080fe0adb63605460e8bdf740fc7f114e857a01a7aef0b3c9cb4",
+      "job_id": "6f1e13021dfa9648867b1c285331ccb6",
+      "phase": "delivery",
+      "order_chapter_id": "advanced_stains",
+      "gold": 316,
+      "payment": 110,
+      "balance_version": 1,
+      "completed_orders": 8,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "delicate_delivery": 1,
+        "flat_delivery": 1,
+        "grass_delivery": 1,
+        "mixed_delivery": 1,
+        "mud_delivery": 1,
+        "oil_delivery": 1,
+        "silk_ink_delivery": 1,
+        "sweat_delivery": 1,
+        "wine_delivery": 1,
+        "wool_oil_delivery": 1
+      }
+    },
+    {
+      "file": "delivery-09.json",
+      "file_sha256": "f2543afa08bd06826ceb4d92e79379517556c440d6f94bf16de3ead9a4c752aa",
+      "payload_sha256": "581a0f7f908f37ad034226b6b0ee06e02a43a28364c6d4dadaef493e512a1bd0",
+      "job_id": "f89e016a60d20b2d9dabcd10e6c6e013",
+      "phase": "delivery",
+      "order_chapter_id": "advanced_stains",
+      "gold": 418,
+      "payment": 110,
+      "balance_version": 1,
+      "completed_orders": 9,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "delicate_delivery": 1,
+        "flat_delivery": 1,
+        "grass_delivery": 1,
+        "mixed_delivery": 1,
+        "mud_delivery": 1,
+        "oil_delivery": 1,
+        "rust_delivery": 1,
+        "silk_ink_delivery": 1,
+        "sweat_delivery": 1,
+        "wine_delivery": 1,
+        "wool_oil_delivery": 1
+      }
+    },
+    {
+      "file": "delivery-10.json",
+      "file_sha256": "a59943eec5b1e80573fefc381c9f4c358e8af5ec5a55a60cdb8e1b0c4052ae89",
+      "payload_sha256": "93aec12571a70e01e33af63933b07810755f9fcc15aa2525bd58637d3c59925b",
+      "job_id": "4881e5670bd5277137a224187aecf9b1",
+      "phase": "delivery",
+      "order_chapter_id": "advanced_stains",
+      "gold": 528,
+      "payment": 110,
+      "balance_version": 1,
+      "completed_orders": 10,
+      "matched_objective_counts": {
+        "coffee_delivery": 1,
+        "colored_delivery": 1,
+        "delicate_delivery": 1,
+        "flat_delivery": 1,
+        "grass_delivery": 1,
+        "mixed_delivery": 1,
+        "mud_delivery": 1,
+        "oil_delivery": 1,
+        "rust_delivery": 1,
+        "set_wine_delivery": 1,
+        "silk_ink_delivery": 1,
+        "sweat_delivery": 1,
+        "wine_delivery": 1,
+        "wool_oil_delivery": 1
+      }
+    }
+  ],
+  "free_repeat_checkpoint": {
+    "file": "free-repeat.json",
+    "file_sha256": "143e8b474784e7e796e4b3102fd09b45130c4d19cb0d9505c52f4871a4248da8",
+    "payload_sha256": "9d1b2d2dcd28b280508b2f32498fa3ea9db58964355c53c8a66a34bbcdc1bff3",
+    "job_id": "14d3449f4c5cfb2377e41523a181f1a5",
+    "phase": "formula",
+    "gold": 528
+  }
+}

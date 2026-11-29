@@ -15,6 +15,8 @@
 - Oynanışı etkileyen işlerde saf model testlerine ek olarak render edilmiş Godot arayüzünü gerçek `InputEvent` girdileriyle baştan sona çalıştır. Otomatik akışı "manuel test" diye adlandırma; ekran görüntülerini ve gerçek sonucu raporla. UI testi engellenirse engeli yaz, başarı varsayma.
 - Yalnız bütün kapsamı ve kabul maddeleri tamamlanan issue'yu `mervebyrk` kullanıcısına ata; issue gövdesine yapılanları ve gerçek test sonuçlarını ekledikten sonra kapat. Backend dilimi veya açık entegrasyon bağımlılığı bulunan issue açık kalır.
 
+- Yardımcı worktree ile çalıştıysan iş sonunda temizliğini doğrula ve aynı committe `git checkout --detach HEAD` ile issue/release branch'ini serbest bırak. Worktree'yi silme; böylece kullanıcı ana VS Code klasöründen branch'e geçebilir. Kirli worktree'de önce çalışmayı koru; force/reset kullanma.
+
 ## İlk sürüm ve ürün sınırları
 
 - İlk onaylanmış release: `release/v0.2.0`; sırası #2 bölüm/hedef altyapısı → #3 sipariş üretimi → #6 kayıt/göç. Release değişirse manifesti güncelle; tamamlanmayan işi tamamlandı gösterme.

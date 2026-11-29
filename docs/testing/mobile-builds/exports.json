@@ -1,0 +1,14 @@
+[
+  {
+    "kind": "debug",
+    "exit": 0,
+    "source_commit": "80cdbdf",
+    "log": "/tmp/ll-mobile-final-debug.log"
+  },
+  {
+    "kind": "pack",
+    "exit": 0,
+    "source_commit": "80cdbdf",
+    "log": "/tmp/ll-mobile-final-pack.log"
+  }
+]

@@ -1,0 +1,594 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Visible pointer target: FeelTest_pinch
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: feel-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: FeelTest_pinch
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: feel-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Rendered viewport: feel-normal
+PASS: Screenshot saved: feel-normal
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: feel-tested-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: feel-tested-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-0-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-0-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-1-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-1-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-2-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-2-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-0-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-0-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-1-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-1-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-2-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-2-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-0-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-0-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-1-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-1-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-2-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-2-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: sort-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: sort-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: wash-group-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: wash-group-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: wash-program-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: wash-program-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: wash-running-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: dry-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: dry-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-0-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-0-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-1-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-1-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-2-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-2-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Rendered viewport: fold-2-normal
+PASS: Screenshot saved: fold-2-normal
+PASS: Use an actually earned delivery checkpoint
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: delivery-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: delivery-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: FeelTest_pinch
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: feel-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: FeelTest_pinch
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: feel-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Rendered viewport: feel-reduced
+PASS: Screenshot saved: feel-reduced
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: feel-tested-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: feel-tested-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-0-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-0-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-1-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-1-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-2-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-2-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-0-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-0-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-1-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-1-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-2-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: formula-3-2-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-0-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-0-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-1-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-1-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-2-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: prepare-2-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: sort-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: sort-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: wash-group-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: wash-group-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: wash-program-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: wash-program-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: wash-running-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: dry-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: dry-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-0-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-0-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-1-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-1-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-2-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: fold-2-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Rendered viewport: fold-2-reduced
+PASS: Screenshot saved: fold-2-reduced
+PASS: Use an actually earned delivery checkpoint
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: delivery-before
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Fresh microstep has a usable actual action
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: delivery-after
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: FeelTest_pinch
+PASS: Partial gesture has a real probe
+PASS: Actual held gesture is interrupted before completion
+PASS: Background cancels the hold before its threshold without consuming a test
+PASS: Late release/completion cannot finish the cancelled hold
+PASS: Visible pointer target: FeelTest_pinch
+PASS: Visible pointer target: FeelTestApply
+PASS: Tap remains usable after cancelling an interrupted gesture
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: RecoveryStart
+PASS: Background blocks pending small-job choice
+PASS: Visible pointer target: RecoveryEntry
+PASS: Reopened sheet rejects the previous sheet's queued choice
+PASS: Visible pointer target: RecoveryChoice_sage_zigzag_crew
+PASS: Fresh reopened sheet processes exactly one choice
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: socks-active
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: RecoveryChoice_lilac_wave_crew
+PASS: Visible pointer target: RecoveryChoice_rose_stripe_crew
+PASS: Completed small job cannot pay twice
+PASS: Exactly one small-job reward is kept
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: socks-paid
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Washer finishing in background pauses the sock job without extra reward
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: socks-washer-ended
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: SupplySortEntry
+PASS: Visible pointer target: SupplySortStart
+PASS: Background blocks pending small-job choice
+PASS: Visible pointer target: SupplySortEntry
+PASS: Reopened sheet rejects the previous sheet's queued choice
+PASS: Visible pointer target: SupplySortChoice_towel
+PASS: Fresh reopened sheet processes exactly one choice
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: supply-active
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+PASS: Visible pointer target: SupplySortEntry
+PASS: Visible pointer target: SupplySortChoice_trousers
+PASS: Visible pointer target: SupplySortChoice_shirt
+PASS: Completed small job cannot pay twice
+PASS: Exactly one small-job reward is kept
+PASS: Background suspends input and settles the current animation
+PASS: Production SaveData autosaves into the isolated test path
+PASS: Late background event cannot mutate the committed microstep
+PASS: Old foreground event cannot replay after resume
+PASS: Load autosaved microstep into a new scene: supply-paid
+PASS: Disk resume preserves job, phase, gold, stock, quality, ledger and targets
+Background resume UI: 590 checks, 0 failures, 83 checkpoints

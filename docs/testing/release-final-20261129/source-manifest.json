@@ -1,0 +1,315 @@
+{
+  "source_commit": "9b1944d44189b9ae7eed4359df0d58b69d44a2c3",
+  "merged_release_before_reporting": "cd12797941a6babaff4918740ef10f003351e665",
+  "prs": [
+    {
+      "headRefOid": "0eab1cf4bcf111abbf04bd074238ce437bfe76e2",
+      "mergeCommit": {
+        "oid": "715489c8d0bf10012f2864190f32715c596f3c03"
+      },
+      "number": 111,
+      "state": "MERGED"
+    },
+    {
+      "headRefOid": "cf91766c8ce75d3e9802d00e4e741b5dd0a055cb",
+      "mergeCommit": {
+        "oid": "c8c485cc91c78567e3890248fd771cbda3731f35"
+      },
+      "number": 110,
+      "state": "MERGED"
+    },
+    {
+      "headRefOid": "7e81f54b8196903264866f23a247e9bd1c1e14aa",
+      "mergeCommit": {
+        "oid": "cd12797941a6babaff4918740ef10f003351e665"
+      },
+      "number": 66,
+      "state": "MERGED"
+    },
+    {
+      "headRefOid": "64ee707a7018c86a20df8ac622b4fa3f151ab8d6",
+      "mergeCommit": {
+        "oid": "113e6a713ccfc7a4684d0300f15bb8fc9470a2bb"
+      },
+      "number": 65,
+      "state": "MERGED"
+    }
+  ],
+  "trees": {
+    "scripts": "8d184e5d453bde4e780ad3db285ba822cf537614",
+    "scenes": "146ed712f6c442de164d528e46647d3fec05dda1",
+    "assets": "64bdb218e8b822b51a79fc7100bab3946ecf1ebb",
+    "project.godot": "ec9b55966d08e9a14675152a8f16a6ddcb8eb3e4",
+    "tools/test_final_chapter_chain_ui.gd": "0ff03bd72ed05aab4e9be69ea667ca950ee15473"
+  },
+  "models": [
+    {
+      "test": "test_four_customer_jobs.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Four customer jobs: 19334 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "simulate_paid_economy.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Paid economy audit: 4 rows repeated twice, 180 paid jobs, 11646 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_legacy_variant_resume.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Legacy variant resume: 1053 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_life_regeneration.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Life regeneration: 24 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_paid_stock_recovery.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Paid stock recovery: 483 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_paid_care.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Paid care: 457 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_notebook_practice.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Notebook practice: 264 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_customer_offers.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Customer offers: 258 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_reward_contract.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Reward contract: 147 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_material_purchase_contract.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Material purchase contract: 74 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_shared_order_access.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Shared order access: 199 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_chapter_catalog_contract.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Chapter catalog contract: 63 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "build_result_ui_fixtures.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Result fixtures: failures=0"
+      ]
+    },
+    {
+      "test": "test_chapter_progression.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "PASS: chapter catalog, delivery rules, unlocks, deduplication and snapshots"
+      ]
+    },
+    {
+      "test": "test_chapter_orders.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "PASS: 2048 guaranteed orders across 200 seeds, all chapters, access boundaries, determinism and resume"
+      ]
+    },
+    {
+      "test": "test_chapter_delivery.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "PASS: real delivery, care evidence, resume, low quality, deduplication and cancellation"
+      ]
+    },
+    {
+      "test": "test_save_migration.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "PASS: 308 save migration, atomic recovery, replay and micro-step checks; files=/tmp/littlelaundry-save-tests-1364557"
+      ]
+    },
+    {
+      "test": "test_gold_materials.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Gold materials: 178 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_recovery_job.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Wash-only socks: 60 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_supply_sort.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Supply sort: 165 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_order_economy.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Order economy: 27 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_product_life_policy.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Product life policy: 31 checks, 0 failures"
+      ]
+    },
+    {
+      "test": "test_starter_economy.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Starter economy: orders=10, package_gold=154, balance=528, failures=0"
+      ]
+    },
+    {
+      "test": "test_wash_completion.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Wash completion / optional side-job regression failures: 0"
+      ]
+    },
+    {
+      "test": "simulate_reward_scenarios.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Scenario simulation: 10 rows repeated twice, 2970 checks, 0 failures"
+      ]
+    }
+  ],
+  "native_ui": [
+    {
+      "test": "run_tests.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "PASS: 37 Little Laundry gameplay, economy, timer, teaching, recipe film, life rules, layout, home, motion, reference-design and station checks"
+      ]
+    },
+    {
+      "test": "test_baseline_study_ui.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Baseline study UI: 74 checks, 0 failures, 3 arms; automated fixture validation, no human measurements"
+      ]
+    },
+    {
+      "test": "test_four_customer_jobs_ui.gd",
+      "passed": true,
+      "exit": 0,
+      "errors": [],
+      "completion": [
+        "Four customer jobs UI: 996 checks, 0 failures, 12 cases"
+      ]
+    }
+  ],
+  "analysis_synthetic_tests": 23,
+  "human_observations": 0,
+  "production_matches_full_chapter_chain_source": "c0852404eb5b3ef590950ac71c33b64f78d2a663",
+  "full_chain_premerge": {
+    "checks": 1453,
+    "failures": 0,
+    "orders": 10,
+    "restarts": 16
+  },
+  "limitations": [
+    "No human observations",
+    "No new mobile build/device acceptance",
+    "No main merge, version tag or store publishing"
+  ]
+}

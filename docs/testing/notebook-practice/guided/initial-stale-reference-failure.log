@@ -1,0 +1,21 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: UI button: Kitap
+PASS: Visible pointer target: Recipe_coffee_dried
+PASS: Visible pointer target: PracticeRecipe_coffee_dried
+PASS: Zero lives/gold/stock does not block exercise
+PASS: Rendered viewport: 320-tr-practice
+PASS: Screenshot saved: 320-tr-practice
+PASS: Garment and explicit instruction visible
+PASS: Guided practice has one action and no quiz choices
+PASS: Visible pointer target: PracticeApply
+PASS: Single tap/animation advances exactly one real recipe step
+SCRIPT ERROR: Invalid type in function 'Control(main.gd)::_practice_apply (Callable)'. The Object-derived class of argument 5 (previously freed) is not a subclass of the expected argument class.
+   at: _run (res://tools/test_notebook_practice_ui.gd:31)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tools/test_notebook_practice_ui.gd:31)
+       [1] apply_step (res://tools/test_notebook_practice_ui.gd:108)
+       [2] tap (res://tools/test_recovery_ui.gd:16)
+       [3] press (res://tools/test_gold_materials_ui.gd:74)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)

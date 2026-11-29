@@ -1,0 +1,116 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Load real delivered zero-life fixture
+PASS: Result uses short waiting state, no long footer countdown
+PASS: Countdown belongs to life badge
+PASS: Rendered viewport: 320-tr-result-wait
+PASS: Screenshot saved: 320-tr-result-wait
+PASS: Visible pointer target: ChapterUnlockContinue
+PASS: Zero lives show waiting home instead of receipt CTA
+PASS: Home action never says open receipt
+PASS: Rendered viewport: 320-tr-home-wait
+PASS: Screenshot saved: 320-tr-home-wait
+PASS: Save waiting home with exact deadline and completed receipt
+PASS: Waiting state loads into new scene
+PASS: First actual runtime tick enables play with only one life
+PASS: Recharging cannot repay or replace basket
+PASS: Next life has its own thirty-minute interval
+PASS: Life label is not clipped, including enlarged text
+PASS: Life label is not clipped, including enlarged text
+PASS: Life count and timer fit inside viewport
+PASS: Rendered viewport: 320-tr-one-ready
+PASS: Screenshot saved: 320-tr-one-ready
+PASS: Covered home action cannot replace a basket
+PASS: Visible pointer target: HomeStart
+PASS: One click resumes next basket without opening paid receipt
+PASS: Late duplicate cannot skip/pay/consume another life
+PASS: Resume preserves chapter goals and unlocks
+PASS: Visible pointer target: HomeStart
+PASS: Active basket resumes in place
+PASS: Full lives hide timer
+PASS: Load real delivered zero-life fixture
+PASS: Result uses short waiting state, no long footer countdown
+PASS: Countdown belongs to life badge
+PASS: Rendered viewport: 320-en-result-wait
+PASS: Screenshot saved: 320-en-result-wait
+PASS: Visible pointer target: ChapterUnlockContinue
+PASS: Zero lives show waiting home instead of receipt CTA
+PASS: Home action never says open receipt
+PASS: Rendered viewport: 320-en-home-wait
+PASS: Screenshot saved: 320-en-home-wait
+PASS: Save waiting home with exact deadline and completed receipt
+PASS: Waiting state loads into new scene
+PASS: First actual runtime tick enables play with only one life
+PASS: Recharging cannot repay or replace basket
+PASS: Next life has its own thirty-minute interval
+PASS: Life label is not clipped, including enlarged text
+PASS: Life label is not clipped, including enlarged text
+PASS: Life count and timer fit inside viewport
+PASS: Rendered viewport: 320-en-one-ready
+PASS: Screenshot saved: 320-en-one-ready
+PASS: Covered home action cannot replace a basket
+PASS: Visible pointer target: HomeStart
+PASS: One click resumes next basket without opening paid receipt
+PASS: Late duplicate cannot skip/pay/consume another life
+PASS: Resume preserves chapter goals and unlocks
+PASS: Visible pointer target: HomeStart
+PASS: Active basket resumes in place
+PASS: Full lives hide timer
+PASS: Load real delivered zero-life fixture
+PASS: Result uses short waiting state, no long footer countdown
+PASS: Countdown belongs to life badge
+PASS: Rendered viewport: 844-tr-result-wait
+PASS: Screenshot saved: 844-tr-result-wait
+PASS: Visible pointer target: ChapterUnlockContinue
+PASS: Zero lives show waiting home instead of receipt CTA
+PASS: Home action never says open receipt
+PASS: Rendered viewport: 844-tr-home-wait
+PASS: Screenshot saved: 844-tr-home-wait
+PASS: Save waiting home with exact deadline and completed receipt
+PASS: Waiting state loads into new scene
+PASS: First actual runtime tick enables play with only one life
+PASS: Recharging cannot repay or replace basket
+PASS: Next life has its own thirty-minute interval
+PASS: Life label is not clipped, including enlarged text
+PASS: Life label is not clipped, including enlarged text
+PASS: Life count and timer fit inside viewport
+PASS: Rendered viewport: 844-tr-one-ready
+PASS: Screenshot saved: 844-tr-one-ready
+PASS: Covered home action cannot replace a basket
+PASS: Visible pointer target: HomeStart
+PASS: One click resumes next basket without opening paid receipt
+PASS: Late duplicate cannot skip/pay/consume another life
+PASS: Resume preserves chapter goals and unlocks
+PASS: Visible pointer target: HomeStart
+PASS: Active basket resumes in place
+PASS: Full lives hide timer
+PASS: Load real delivered zero-life fixture
+PASS: Result uses short waiting state, no long footer countdown
+PASS: Countdown belongs to life badge
+PASS: Rendered viewport: 844-en-result-wait
+PASS: Screenshot saved: 844-en-result-wait
+PASS: Visible pointer target: ChapterUnlockContinue
+PASS: Zero lives show waiting home instead of receipt CTA
+PASS: Home action never says open receipt
+PASS: Rendered viewport: 844-en-home-wait
+PASS: Screenshot saved: 844-en-home-wait
+PASS: Save waiting home with exact deadline and completed receipt
+PASS: Waiting state loads into new scene
+PASS: First actual runtime tick enables play with only one life
+PASS: Recharging cannot repay or replace basket
+PASS: Next life has its own thirty-minute interval
+PASS: Life label is not clipped, including enlarged text
+PASS: Life label is not clipped, including enlarged text
+PASS: Life count and timer fit inside viewport
+PASS: Rendered viewport: 844-en-one-ready
+PASS: Screenshot saved: 844-en-one-ready
+PASS: Covered home action cannot replace a basket
+PASS: Visible pointer target: HomeStart
+PASS: One click resumes next basket without opening paid receipt
+PASS: Late duplicate cannot skip/pay/consume another life
+PASS: Resume preserves chapter goals and unlocks
+PASS: Visible pointer target: HomeStart
+PASS: Active basket resumes in place
+PASS: Full lives hide timer
+Life regeneration UI: 112 checks, 0 failures, 4 cases

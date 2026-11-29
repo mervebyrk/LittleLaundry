@@ -1,10 +1,17 @@
 class_name LaundryGameState
 extends RefCounted
 
+const RewardRules = preload("res://scripts/reward_rules.gd")
+const PaidCare = preload("res://scripts/paid_care_rules.gd")
+const PracticeLesson = preload("res://scripts/notebook_practice.gd")
 const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
+const SmallJob = preload("res://scripts/customer_small_job.gd")
+const CustomerOffers = preload("res://scripts/customer_job_offers.gd")
+const SockCatalog = preload("res://scripts/recovery_sock.gd")
+const ChapterProgression = preload("res://scripts/chapter_progression.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
 
 signal changed
@@ -83,6 +90,7 @@ var dev_infinite_lives := false
 var dev_infinite_stock := false
 var wash_queue = WashQueue.new()
 var side_task_stain_index := -1
+var side_task_variant_id := ""
 var side_task_step := STAIN_PRODUCT_ONE
 var side_task_action_count := 0
 var side_tasks_completed := 0
@@ -95,9 +103,9 @@ var fabric_tests: Array[String] = []
 var known_fabrics: Array[String] = []
 # Lives lost in this order; capped by MAX_LIVES_LOST_PER_ORDER.
 var order_lives_lost := 0
-# A wrong product and a wrong drying spot cost a life, but only once the
-# player has been told: rule id -> completed_orders of the order it was
-# announced in. That order only warns; every later order charges the life.
+# Historical rule keys are kept for saved acknowledgements. Product notices
+# are informational: harmless wrong products only spend a dose and quality.
+# The existing announced drying-life rule is unchanged by the product fix.
 const TOLD_LIFE_RULES: Array[String] = ["product", "drying"]
 var announced_rules := {}
 # Wash mistakes already charged in this order ("order:white", "program:colored").
@@ -106,19 +114,36 @@ var charged_wash_mistakes: Array[String] = []
 var stain_action_count := 0
 var selected_product := ""
 var stock := {
-	"lemon": 2,
-	"salt": 6,
-	"vinegar": 5,
-	"baking_soda": 5,
-	"talc": 5,
+	# Fresh games only receive the two products used by the fixed first basket.
+	# Keep every v9 key: SaveData overlays a valid saved value onto this schema.
+	"lemon": 0,
+	"salt": 0,
+	"vinegar": 0,
+	"baking_soda": 0,
+	"talc": 0,
 	"liquid_soap": 6,
-	"alcohol": 4,
-	"gall_soap": 6,
+	"alcohol": 0,
+	"gall_soap": 0,
 	"glycerin": 4,
-	"oxygen_bleach": 5,
+	"oxygen_bleach": 0,
 }
 var discovered_stains: Array[String] = []
 var completed_orders := 0
+var chapters = ChapterProgression.new()
+var save_warning := ""
+var save_blocked := false
+var save_replace_requested := false
+var migration_info: Dictionary = {}
+var legacy_free_play := false
+var save_extensions: Dictionary = {}
+var permanent_unlocks := {"products": [], "garments": [], "recipes": [], "features": []}
+# Independent of the random seed; persisted so resume/replay keeps the same identity.
+var order_job_id := ""
+var delivered_order_ids: Array[String] = []
+var order_objective_id := ""
+var order_chapter_id := ""
+var order_care := {"programs": {}, "drying": {}, "cleaned": []}
+var last_chapter_change: Dictionary = {}
 # The current customer order: garment type ids in basket order, and the stained
 # pieces as {id, variant, piece}. Each piece keeps its own care percent.
 var order_seed := 0
@@ -175,6 +200,7 @@ func apply_formula() -> bool:
 		feedback_event.emit(false, "error")
 		return false
 
+	_record_order_dose(selected_product)
 	_use_dose(selected_product)
 	var stain := current_stain()
 	var expected: String = stain.product_one if stain_step == STAIN_PRODUCT_ONE else stain.product_two
@@ -189,7 +215,8 @@ func apply_formula() -> bool:
 		return false
 	if selected_product != expected:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_PRODUCT)
-		feedback = tr("%s işe yaramadı, bir doz gitti. Başka bir ürün dene.") % tr(PRODUCTS[selected_product].name) + _told_rule_life("product")
+		announce_rule("product")
+		feedback = tr("%s işe yaramadı, bir doz gitti. Başka bir ürün dene.") % tr(PRODUCTS[selected_product].name)
 		selected_product = ""
 		changed.emit()
 		feedback_event.emit(false, "error")
@@ -237,6 +264,8 @@ func perform_stain_action(action_id: String) -> bool:
 		stain_progress = mini(100, 70 + roundi(30.0 * stain_action_count / repeats))
 		if stain_action_count >= repeats:
 			stain_step = STAIN_COMPLETE
+			if not order_care.cleaned.has(stain_index):
+				order_care.cleaned.append(stain_index)
 			feedback = tr("%s lekesi tamamen çıktı!") % tr(stain.name)
 			_record_clean(stain.id, stain.variant)
 			save_requested.emit()
@@ -391,6 +420,12 @@ func active_garments() -> Array[Dictionary]:
 
 # Replaces the order with the given basket (tests, dev tools, old saves).
 func set_order(garment_ids: Array, stains: Array) -> void:
+	order_job_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	save_extensions["order_economy_v1"] = {"version":1,"job_id":order_job_id,"known":true,"cost":0.0,"consumed":{},"receipt":{}}
+	order_care = {"programs": {}, "drying": {}, "cleaned": []}
+	last_chapter_change = {}
+	order_objective_id = ""
+	order_chapter_id = ""
 	order_garments.assign(garment_ids)
 	order_stains.clear()
 	for entry in stains:
@@ -399,6 +434,7 @@ func set_order(garment_ids: Array, stains: Array) -> void:
 	for _piece in order_garments:
 		piece_quality.append(100)
 	order_quality = 100
+	save_extensions["reward_quote_v1"] = RewardRules.quote(order_job_id,"main",_order_stained_flags())
 	stain_index = 0
 	charged_wash_mistakes.clear()
 	_begin_stain()
@@ -426,10 +462,14 @@ func delicate_names_in(group: String) -> Array[String]:
 	return names
 
 func receipt() -> Array[Dictionary]:
+	var accepted := order_reward_quote()
+	var final := order_reward_result() if phase == PHASE_DELIVERY else {}
 	var rows: Array[Dictionary] = []
 	for garment in active_garments():
-		var price := EconomyRules.piece_price(garment.stained)
+		var price: int = accepted.prices[garment.piece]
 		var percent: int = piece_quality[garment.piece] if garment.piece < piece_quality.size() else 100
+		if not final.is_empty(): percent = int(final.percents[garment.piece])
+		var amount: int = int(final.payments[garment.piece]) if not final.is_empty() else EconomyRules.piece_payment(price,percent)
 		var stain_name := ""
 		var wrong_guess := ""
 		for entry in order_stains:
@@ -438,7 +478,7 @@ func receipt() -> Array[Dictionary]:
 				var guess := str(entry.get("guess", ""))
 				if StainCatalog.FABRICS.has(guess) and guess != garment.fabric:
 					wrong_guess = StainCatalog.FABRICS[guess].name
-		rows.append({"name": garment.name, "stained": garment.stained, "stain": stain_name, "fabric": StainCatalog.FABRICS[garment.fabric].name, "wrong_guess": wrong_guess, "percent": percent, "price": price, "payment": EconomyRules.piece_payment(price, percent)})
+		rows.append({"name": garment.name, "stained": garment.stained, "stain": stain_name, "fabric": StainCatalog.FABRICS[garment.fabric].name, "wrong_guess": wrong_guess, "percent": percent, "price": price, "payment": amount})
 	return rows
 
 func full_price() -> int:
@@ -459,13 +499,28 @@ func seen_stain_ids() -> Array[String]:
 # formulas, so choices cannot be memorized by position or by elimination.
 func formula_product_options() -> Array[String]:
 	var count := ProgressionRules.product_choice_count(completed_orders)
+	if not order_chapter_id.is_empty():
+		count = [3, 5, 8, 8, 10, 10][chapters.current_index()]
 	if order_assist:
 		count = maxi(3, count - 3)
-	return product_options_for(current_stain(), stain_step, count, ProgressionRules.fabric_traps(completed_orders), 100 + stain_index * 10 + stain_step)
+	var traps := ProgressionRules.fabric_traps(completed_orders) if order_chapter_id.is_empty() else chapters.current_index() >= 4
+	var options := product_options_for(current_stain(), stain_step, count, traps, 100 + stain_index * 10 + stain_step)
+	if not order_chapter_id.is_empty():
+		var allowed: Array[String] = chapters.eligible_content().products
+		var filtered: Array[String] = []
+		for product in options:
+			if allowed.has(product):
+				filtered.append(product)
+		return filtered
+	return options
 
 func formula_action_options() -> Array[String]:
 	var count := 3 if order_assist else ProgressionRules.action_choice_count(completed_orders)
-	return action_options_for(current_stain(), stain_step, count, ProgressionRules.hot_water_trap(completed_orders), 200 + stain_index * 10 + stain_step)
+	var hot_trap := ProgressionRules.hot_water_trap(completed_orders)
+	if not order_chapter_id.is_empty():
+		count = 4 if chapters.current_index() >= 4 and not order_assist else 3
+		hot_trap = chapters.current_index() >= 5
+	return action_options_for(current_stain(), stain_step, count, hot_trap, 200 + stain_index * 10 + stain_step)
 
 func product_options_for(stain: Dictionary, step: int, count: int, fabric_traps: bool, salt: int) -> Array[String]:
 	var needed: String = stain.product_one if step == STAIN_PRODUCT_ONE else stain.product_two
@@ -585,6 +640,7 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 		feedback = tr("Boş makine yok. Çalışan yükün süresini odadan takip edebilirsin.")
 		changed.emit()
 		return false
+	order_care.programs[selected_wash_group] = program
 	wash_index += 1
 	selected_wash_group = ""
 	if wash_index == active_wash_order().size():
@@ -603,11 +659,133 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 func wash_group(group: String) -> bool:
 	return select_wash_group(group)
 
+# Versioned paid variant work; independent of the legacy default-stain fields.
+func _paid_state() -> Dictionary:
+	return PaidCare.decode(save_extensions.get("paid_care_v1",{}))
+func paid_care_count(order_id: String) -> int:
+	var state := _paid_state()
+	return int(state.completed.get(order_id,0)) if not state.is_empty() else 0
+func paid_care_job() -> Dictionary:
+	var state := _paid_state()
+	return state.job.duplicate(true) if not state.is_empty() else {}
+func paid_care_running(now: int = -1) -> bool:
+	if save_blocked or phase != PHASE_WASH: return false
+	for job in wash_queue.jobs_for_order(completed_orders):
+		if job.status == "running" and int(job.finishes_at) > _resolve_time(now): return true
+	return false
+func _save_paid(state: Dictionary) -> void:
+	save_extensions["paid_care_v1"] = state
+	changed.emit()
+	save_requested.emit()
+func ensure_paid_care_offer(now: int = -1) -> bool:
+	if not paid_care_running(now) or not ProgressionRules.feature_unlocked("side_care",completed_orders): return false
+	var state := _paid_state()
+	if state.is_empty() and save_extensions.has("paid_care_v1"): return false
+	if state.is_empty(): state = PaidCare.initial()
+	if not state.job.is_empty(): return true
+	if state.sequence >= 2147483647: return false
+	if paid_care_count(order_job_id)+side_tasks_completed >= side_care_limit(): return false
+	var candidates: Array[String] = []
+	for key in chapters.eligible_content().recipes:
+		if key in cleaned_variants: candidates.append(key)
+	if candidates.is_empty(): return false
+	candidates.sort()
+	state.sequence += 1
+	var key: String = candidates[_rng(910+state.sequence).randi_range(0,candidates.size()-1)]
+	var quote := PaidCare.quote(key)
+	state.job = {"id":Crypto.new().generate_random_bytes(16).hex_encode(),"order_id":order_job_id,"customer":order_customer,
+		"recipe":key,"status":"offered","cursor":0,"gross":quote.gross,"balance_version":1,"consumed":{}}
+	_save_paid(state)
+	return true
+# Entering the care activity is the user's start action; no second acceptance UI.
+func begin_paid_care(now: int = -1) -> bool:
+	var state := _paid_state()
+	if not state.is_empty() and state.job.get("status") == "offered" and state.job.get("order_id") != order_job_id and paid_care_running(now):
+		# Only an unstarted proposal may be replaced. Accepted work keeps its origin.
+		var old := state.duplicate(true)
+		state.job = {}
+		save_extensions["paid_care_v1"] = state
+		if not ensure_paid_care_offer(now):
+			save_extensions["paid_care_v1"] = old
+			return false
+	if not ensure_paid_care_offer(now): return false
+	var job := paid_care_job()
+	if job.get("status") == "offered": return accept_paid_care(job.id,now)
+	return job.get("status") in ["accepted","completed"]
+
+func paid_care_materials() -> Dictionary:
+	var job := paid_care_job()
+	if job.is_empty(): return {}
+	var demand := PaidCare.remaining(job)
+	var reserve := order_material_demand()
+	var available := stock.duplicate()
+	for id in reserve: available[id] = maxi(0,int(stock.get(id,0))-int(reserve[id]))
+	var result := material_quote_for_demand(demand,available)
+	result["reserve"] = reserve
+	return result
+func can_accept_paid_care(id: String, now: int = -1) -> bool:
+	var job := paid_care_job()
+	return not job.is_empty() and job.id == id and job.status == "offered" and job.order_id == order_job_id \
+		and paid_care_running(now) and side_task_stain_index < 0 and recovery_job().get("status") != "active" and customer_small_job().get("status") != "active" \
+		and paid_care_count(order_job_id)+side_tasks_completed < side_care_limit() and paid_care_materials().gold == 0
+func accept_paid_care(id: String, now: int = -1) -> bool:
+	if not can_accept_paid_care(id,now): return false
+	var state := _paid_state()
+	state.job.status = "accepted"
+	_save_paid(state)
+	return true
+func decline_paid_care(id: String) -> bool:
+	var state := _paid_state()
+	if save_blocked or state.is_empty() or state.job.get("id") != id or state.job.get("status") != "offered": return false
+	state.job.status = "declined"
+	_save_paid(state)
+	return true
+func next_paid_care(id: String, now: int = -1) -> bool:
+	var state := _paid_state()
+	if not paid_care_running(now) or state.is_empty() or state.job.get("id") != id or state.job.get("status") not in ["completed","declined","cancelled"]: return false
+	# If no capacity remains, keep the paid result visible instead of erasing it.
+	if paid_care_count(order_job_id)+side_tasks_completed >= side_care_limit(): return false
+	var old := state.duplicate(true)
+	state.job = {}
+	save_extensions["paid_care_v1"] = state
+	if ensure_paid_care_offer(now): return true
+	save_extensions["paid_care_v1"] = old
+	return false
+func cancel_paid_care(id: String) -> bool:
+	var state := _paid_state()
+	if save_blocked or state.is_empty() or state.job.get("id") != id or state.job.get("status") != "accepted": return false
+	state.job.status = "cancelled"
+	_save_paid(state)
+	return true
+func advance_paid_care(id: String, cursor: int, now: int = -1) -> bool:
+	var state := _paid_state()
+	if state.is_empty() or not paid_care_running(now): return false
+	var job: Dictionary = state.job
+	if job.get("id") != id or job.get("status") != "accepted" or job.cursor != cursor: return false
+	var lesson = PracticeLesson.begin(job.recipe,[job.recipe])
+	lesson.cursor = cursor
+	var move: Dictionary = lesson.current()
+	if move.kind == "product":
+		# Recheck at consumption, not just acceptance: main work always comes first.
+		if paid_care_materials().gold > 0: return false
+		_use_dose(move.id)
+		if not dev_infinite_stock: job.consumed[move.id] = int(job.consumed.get(move.id,0))+1
+	job.cursor += 1
+	if job.cursor == lesson.moves.size():
+		job.status = "completed"
+		coins += int(job.gross)
+		state.completed[job.order_id] = int(state.completed.get(job.order_id,0))+1
+		_record_clean(lesson.recipe.id,lesson.recipe.variant)
+	# Cursor, real dose, payment and per-origin-order quota share one snapshot.
+	_save_paid(state)
+	return true
+
 func can_start_side_care(now: int = -1) -> bool:
 	return phase == PHASE_WASH \
 		and ProgressionRules.feature_unlocked("side_care", completed_orders) \
 		and side_task_stain_index < 0 \
-		and side_tasks_completed < side_care_limit() \
+		and side_tasks_completed + paid_care_count(order_job_id) < side_care_limit() \
+		and paid_care_job().get("status") != "accepted" \
 		and wash_queue.running_count(_resolve_time(now)) > 0
 
 func side_care_limit() -> int:
@@ -618,6 +796,7 @@ func start_side_care(now: int = -1) -> bool:
 		feedback = tr("Hızlı iş için bir makine çalışıyor olmalı ve elin boş olmalı.")
 		changed.emit()
 		return false
+	side_task_variant_id = ""
 	side_task_stain_index = _pick_side_stain()
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
@@ -644,7 +823,8 @@ func current_side_stain() -> Dictionary:
 	if side_task_stain_index < 0 or side_task_stain_index >= STAIN_ATLAS.size():
 		return {}
 	var stain_id: String = STAIN_ATLAS[side_task_stain_index].id
-	return StainCatalog.variant(stain_id, StainCatalog.default_variant(stain_id))
+	var variant_id := side_task_variant_id if StainCatalog.has_variant(stain_id,side_task_variant_id) else StainCatalog.default_variant(stain_id)
+	return StainCatalog.variant(stain_id,variant_id)
 
 func side_product_options() -> Array[String]:
 	var stain := current_side_stain()
@@ -713,6 +893,7 @@ func perform_side_action(action_id: String, now: int = -1) -> bool:
 	side_tasks_completed += 1
 	_record_clean(stain.id, stain.variant)
 	side_task_stain_index = -1
+	side_task_variant_id = ""
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
 	feedback = tr("Hızlı iş bitti: +%d altın!") % EconomyRules.SIDE_CARE_REWARD
@@ -725,6 +906,7 @@ func cancel_side_care() -> bool:
 	if side_task_stain_index < 0:
 		return false
 	side_task_stain_index = -1
+	side_task_variant_id = ""
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
 	feedback = tr("Hızlı işi bıraktın. Harcanan dozlar geri gelmez.")
@@ -742,6 +924,7 @@ func dry_current(method: String) -> bool:
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
+	order_care.drying[str(dry_index)] = method
 	dry_index += 1
 	if dry_index == garments.size():
 		phase = PHASE_FOLD
@@ -754,6 +937,15 @@ func dry_current(method: String) -> bool:
 
 func fold_current(direction: String) -> bool:
 	var garments := active_garments()
+	if delivered_order_ids.has(order_job_id):
+		var repaired := phase != PHASE_DELIVERY
+		phase = PHASE_DELIVERY
+		fold_index = garments.size()
+		fold_step = 0
+		if repaired:
+			changed.emit()
+			save_requested.emit()
+		return false
 	if phase != PHASE_FOLD or fold_index >= garments.size():
 		return false
 	var garment: Dictionary = garments[fold_index]
@@ -777,8 +969,11 @@ func fold_current(direction: String) -> bool:
 		# Every delivery is accepted; the pay follows each piece's percent.
 		phase = PHASE_DELIVERY
 		last_payment = calculate_payment()
+		_freeze_order_economy()
 		last_delivery_accepted = true
 		coins += last_payment
+		delivered_order_ids.append(order_job_id)
+		_record_chapter_delivery()
 		completed_orders += 1
 		recent_order_percents.append(order_percent())
 		if recent_order_percents.size() > 2:
@@ -787,8 +982,8 @@ func fold_current(direction: String) -> bool:
 		if last_payment > 0:
 			feedback = tr("Sipariş teslim edildi: %%%d temizlik, %d altın.") % [order_percent(), last_payment]
 		else:
-			feedback = tr("Sipariş %%%d temizlikle teslim edildi; %%%d altındaki siparişe ödeme yapılmaz.") % [order_percent(), EconomyRules.MIN_PAID_ORDER_PERCENT]
-		var failed := order_percent() < EconomyRules.MIN_PAID_ORDER_PERCENT
+			feedback = tr("Sipariş %%%d temizlikle teslim edildi; %%%d altındaki siparişe ödeme yapılmaz.") % [order_percent(), int(order_reward_quote().minimum_percent)]
+		var failed := order_percent() < int(order_reward_quote().minimum_percent)
 		if failed:
 			feedback += _life_note(_lose_life(_resolve_time(-1)))
 		save_requested.emit()
@@ -814,10 +1009,48 @@ func current_folding_garment() -> Dictionary:
 	return garments[fold_index]
 
 func calculate_payment() -> int:
-	var prices: Array = []
-	for garment in active_garments():
-		prices.append(EconomyRules.piece_price(garment.stained))
-	return EconomyRules.order_payment(prices, piece_quality)
+	return int(RewardRules.settle(order_reward_quote(),piece_quality).get("gross",0))
+
+func _order_stained_flags() -> Array:
+	var flags: Array = []
+	for index in range(order_garments.size()): flags.append(_piece_is_stained(index))
+	return flags
+
+func order_reward_quote() -> Dictionary:
+	var accepted := RewardRules.validate_quote(save_extensions.get("reward_quote_v1"),order_job_id,"main",_order_stained_flags())
+	# Older/corrupt optional snapshots cannot manufacture an agreed price.
+	return accepted if not accepted.is_empty() else RewardRules.quote(order_job_id,"main",_order_stained_flags(),RewardRules.CURRENT_BALANCE_VERSION,"legacy_estimate")
+
+func ensure_order_reward_quote() -> void:
+	save_extensions["reward_quote_v1"] = order_reward_quote()
+
+func order_reward_result() -> Dictionary:
+	if phase != PHASE_DELIVERY: return {}
+	var ledger := order_economy_ledger()
+	var raw: Variant = ledger.get("receipt",{}).get("reward",{})
+	var result := RewardRules.validate_result(raw,order_reward_quote(),last_payment)
+	if result.is_empty(): return {}
+	result["known"] = bool(ledger.known)
+	if result.known:
+		result["cost"] = float(ledger.cost)
+		result["net"] = float(ledger.receipt.net)
+	return result
+
+func small_reward_quote(kind: String) -> Dictionary:
+	var job := recovery_job() if kind == "socks" else (supply_sort_job() if kind == "supply_sort" else customer_small_job())
+	if kind in SmallJob.KINDS and job.get("kind") != kind: return {}
+	if job.is_empty(): return {}
+	return RewardRules.quote(str(job.id),kind,[],int(job.balance_version))
+
+func small_reward_result(kind: String) -> Dictionary:
+	var job := recovery_job() if kind == "socks" else (supply_sort_job() if kind == "supply_sort" else customer_small_job())
+	if kind in SmallJob.KINDS and job.get("kind") != kind: return {}
+	if job.get("status") != "completed": return {}
+	var result := RewardRules.settle(small_reward_quote(kind))
+	result["known"] = true
+	result["cost"] = 0.0
+	result["net"] = float(result.gross)
+	return result
 
 func current_stain() -> Dictionary:
 	if order_stains.is_empty():
@@ -825,8 +1058,22 @@ func current_stain() -> Dictionary:
 	var entry: Dictionary = order_stains[clampi(stain_index, 0, order_stains.size() - 1)]
 	return StainCatalog.variant(entry.id, entry.variant)
 
-func buy_product(product_id: String) -> bool:
+func product_unlocked(product_id: String) -> bool:
+	# ChapterProgression is the sole source of product rights. Gold refills stock;
+	# it never grants content access (including calls that bypass the UI).
+	return PRODUCTS.has(product_id) and (legacy_free_play or chapters.eligible_content().products.has(product_id))
+
+func buy_product(product_id: String, expected_job_id: String = "") -> bool:
+	# UI quotes bind the basket that opened them. Reject delayed events before
+	# emitting anything; a protected/future save must also remain read-only.
+	if save_blocked or (not expected_job_id.is_empty() and expected_job_id != order_job_id):
+		return false
 	if not PRODUCTS.has(product_id):
+		return false
+	if not product_unlocked(product_id):
+		feedback = tr("Ürün ilgili bölümle açılır. Altın bölüm hedefinin yerine geçmez.")
+		changed.emit()
+		feedback_event.emit(false, "error")
 		return false
 	var product: Dictionary = PRODUCTS[product_id]
 	var package_doses: int = product.doses
@@ -1100,6 +1347,7 @@ func reset(now: int = -1) -> bool:
 	wash_index = 0
 	selected_wash_group = ""
 	side_task_stain_index = -1
+	side_task_variant_id = ""
 	side_task_step = STAIN_PRODUCT_ONE
 	side_task_action_count = 0
 	side_tasks_completed = 0
@@ -1120,8 +1368,12 @@ func _start_order(seed: int) -> void:
 	for percent in recent_order_percents:
 		if percent >= EconomyRules.ASSIST_BELOW_PERCENT:
 			order_assist = false
-	var order := OrderGenerator.generate(completed_orders, seed, seen_stains, stain_clean_counts)
+	var order := OrderGenerator.generate_for_chapter(chapters, seed, stain_clean_counts, known_fabrics, cleaned_variants, legacy_free_play)
+	if order.is_empty():
+		return
 	set_order(order.garments, order.stains)
+	order_objective_id = order.objective_id
+	order_chapter_id = order.chapter_id
 	order_customer = StainCatalog.CUSTOMERS[absi(seed) % StainCatalog.CUSTOMERS.size()]
 
 # A garment type whose piece was delivered spotless opens its care card.
@@ -1154,8 +1406,20 @@ func _record_clean(stain_id: String, variant_id: String) -> void:
 		discovered_stains.append(stain_id)
 	stain_clean_counts[stain_id] = int(stain_clean_counts.get(stain_id, 0)) + 1
 	var key := StainCatalog.variant_key(stain_id, variant_id)
+	var prior_successes := recipe_success_count(key)
 	if not cleaned_variants.has(key):
 		cleaned_variants.append(key)
+	var counts: Dictionary = save_extensions.get("recipe_successes_v1", {}) if save_extensions.get("recipe_successes_v1", {}) is Dictionary else {}
+	counts[key] = mini(1000000, prior_successes + 1)
+	save_extensions["recipe_successes_v1"] = counts
+
+# Historical stain-wide totals cannot prove per-variant mastery. Old completed
+# variants provide one verified success, never invented repeat completions.
+func recipe_success_count(key: String) -> int:
+	var counts: Variant = save_extensions.get("recipe_successes_v1", {})
+	var value: Variant = counts.get(key, 0) if counts is Dictionary else 0
+	var count := int(value) if (value is int or value is float) and is_finite(float(value)) and value >= 0 and value <= 1000000 else 0
+	return maxi(1 if cleaned_variants.has(key) else 0, count)
 
 # A stain variant the player has never cleaned: the care screen shows its
 # recipe and plays it once instead of sending the player to the book.
@@ -1183,6 +1447,125 @@ func _penalize_wrong_move(action_id: String, stain: Dictionary) -> void:
 		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_MOVE)
 		feedback = tr("Bu hareket olmadı. %s") % tr(stain.warning)
 
+# Material forecasting is deliberately pure: current work can reserve doses before
+# a future chapter is costed, without changing stock, gold, or chapter access.
+static func material_quote_for_demand(demand: Dictionary, owned_stock: Dictionary = {}) -> Dictionary:
+	var items: Array[Dictionary] = []
+	var cash := 0
+	var dose_value := 0.0
+	# Keep output stable rather than exposing Dictionary iteration order.
+	for product_id in PRODUCTS:
+		var needed := maxi(0, int(demand.get(product_id, 0)))
+		if needed == 0:
+			continue
+		var product: Dictionary = PRODUCTS[product_id]
+		var owned := maxi(0, int(owned_stock.get(product_id, 0)))
+		var missing := maxi(0, needed - owned)
+		var packs := ceili(float(missing) / int(product.doses))
+		var price := packs * int(product.price)
+		dose_value += float(needed) * int(product.price) / int(product.doses)
+		cash += price
+		items.append({"product_id": product_id, "needed": needed, "stock": owned,
+			"missing": missing, "packs": packs, "gold": price})
+	return {"items": items, "gold": cash, "dose_value": dose_value, "demand": demand.duplicate()}
+
+static func material_demand_for_recipes(recipe_keys: Array) -> Dictionary:
+	var demand := {}
+	for raw_key in recipe_keys:
+		var key := str(raw_key)
+		if not StainCatalog.has_variant(key.get_slice(":", 0), key.get_slice(":", 1)):
+			continue
+		var recipe := StainCatalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))
+		for product_id in [str(recipe.get("product_one", "")), str(recipe.get("product_two", ""))]:
+			if PRODUCTS.has(product_id):
+				demand[product_id] = int(demand.get(product_id, 0)) + 1
+	return demand
+
+static func material_quote_for_recipes(recipe_keys: Array, owned_stock: Dictionary = {}) -> Dictionary:
+	return material_quote_for_demand(material_demand_for_recipes(recipe_keys), owned_stock)
+
+# Remaining material demand comes from the real recipes and persisted step.
+func order_material_demand() -> Dictionary:
+	var demand := {}
+	if phase not in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]:
+		return demand
+	for index in range(stain_index, order_stains.size()):
+		var entry: Dictionary = order_stains[index]
+		var recipe := StainCatalog.variant(str(entry.id), str(entry.variant))
+		var steps: Array[String] = [str(recipe.product_one), str(recipe.product_two)]
+		var first_step := 0
+		if index == stain_index and phase != PHASE_FEEL:
+			if stain_step > STAIN_PRODUCT_TWO:
+				first_step = 2
+			elif stain_step > STAIN_PRODUCT_ONE:
+				first_step = 1
+		for step in range(first_step, steps.size()):
+			var product_id := steps[step]
+			if PRODUCTS.has(product_id):
+				demand[product_id] = int(demand.get(product_id, 0)) + 1
+	return demand
+
+# Cash cost rounds each missing product up to a whole shop package; consumed
+# dose value stays fractional and must never be presented as the checkout cost.
+func order_material_quote() -> Dictionary:
+	var quote := material_quote_for_demand(order_material_demand(), stock)
+	for item in quote.items:
+		item["unlocked"] = product_unlocked(str(item.product_id))
+	return quote
+
+# Recipe-less sorting/program goals can share these deliveries. Multiple filters
+# on the same recipe are not extra garments; count the largest required count.
+static func material_demand_for_objectives(objectives: Array) -> Dictionary:
+	var counts := {}
+	for objective in objectives:
+		if not objective is Dictionary or not objective.has("recipe"): continue
+		var key := str(objective.recipe)
+		counts[key] = maxi(int(counts.get(key, 0)), maxi(1, int(objective.get("count", 1))))
+	var recipes: Array = []
+	for key in counts:
+		for repetition in range(int(counts[key])): recipes.append(key)
+	return material_demand_for_recipes(recipes)
+
+# A read-only base-recipe forecast. Current work is serviced first, including
+# leftover doses from any whole packs it needs; do not charge those packs again.
+# null means actual remaining main demand; an explicit {} means no reserve.
+func chapter_material_quote(index: int, reserve: Variant = null) -> Dictionary:
+	if index < 0 or index >= ChapterProgression.CHAPTERS.size(): return {}
+	if reserve != null and not reserve is Dictionary: return {}
+	var current_reserve: Dictionary = order_material_demand() if reserve == null else reserve.duplicate()
+	var current_quote := material_quote_for_demand(current_reserve, stock)
+	var replenishment := {}
+	for item in current_quote.items:
+		replenishment[item.product_id] = int(item.packs) * int(PRODUCTS[item.product_id].doses)
+	var future_available := {}
+	for product_id in PRODUCTS:
+		future_available[product_id] = maxi(0, int(stock.get(product_id, 0)) + int(replenishment.get(product_id, 0)) - maxi(0, int(current_reserve.get(product_id, 0))))
+	var chapter: Dictionary = ChapterProgression.CHAPTERS[index]
+	var demand := material_demand_for_objectives(chapter.objectives)
+	var quote := material_quote_for_demand(demand, future_available)
+	quote["index"] = index
+	quote["chapter_id"] = chapter.id
+	quote["reserve"] = current_reserve.duplicate()
+	quote["main_gold"] = int(current_quote.gold)
+	quote["future_available"] = future_available
+	for item in quote.items:
+		item["current_stock"] = int(stock.get(item.product_id, 0))
+		item["reserved"] = int(current_reserve.get(item.product_id, 0))
+		item["planned_restock"] = int(replenishment.get(item.product_id, 0))
+		item["unlocked"] = product_unlocked(item.product_id)
+	return quote
+
+func upcoming_chapter_material_quote(language: String = "tr") -> Dictionary:
+	if chapters.summary().finished: return {}
+	var index: int = chapters.current_index() + 1
+	# After a chapter-unlocking receipt, the next playable work is in the newly
+	# opened chapter. Do not accidentally preview the chapter after that one.
+	if phase == PHASE_DELIVERY and order_chapter_id != str(ChapterProgression.CHAPTERS[chapters.current_index()].id):
+		index = chapters.current_index()
+	var quote := chapter_material_quote(index)
+	if not quote.is_empty(): quote["title"] = ChapterProgression.CHAPTERS[index].get(language, ChapterProgression.CHAPTERS[index].tr)
+	return quote
+
 func _use_dose(product_id: String) -> void:
 	if not dev_infinite_stock:
 		stock[product_id] -= 1
@@ -1205,18 +1588,17 @@ func announce_rule(rule: String) -> void:
 	if rule in TOLD_LIFE_RULES and not announced_rules.has(rule):
 		announced_rules[rule] = completed_orders
 
-# True once the order in which the rule was announced is over.
+# Only drying can arm a life rule; product acknowledgement stays informational.
 func rule_armed(rule: String) -> bool:
-	return announced_rules.has(rule) and completed_orders > int(announced_rules[rule])
+	return rule == "drying" and announced_rules.has(rule) and completed_orders > int(announced_rules[rule])
 
 # The life a told rule costs, as the note for the feedback line. Before the
 # rule is armed the mistake only warns (and announces it, if the card was missed).
 func _told_rule_life(rule: String) -> String:
+	if rule != "drying": return ""
 	if rule_armed(rule):
 		return _life_note(_lose_life(_resolve_time(-1)))
 	announce_rule(rule)
-	if rule == "product":
-		return " " + tr("Bu seferlik uyarı: bundan sonra yanlış ürün 1 can götürür.")
 	return " " + tr("Bu seferlik uyarı: bundan sonra yanlış kurutma 1 can götürür.")
 
 # Returns true the first time a wash mistake happens in this order.
@@ -1230,13 +1612,18 @@ func _life_note(lost: bool) -> String:
 	return " " + tr("1 can gitti.") if lost else ""
 
 func _refresh_lives(now: int) -> bool:
+	var did_change := false
+	if hearts <= 0 and phase == PHASE_DELIVERY and save_extensions.get("life_wait_delivery_v1","") != order_job_id:
+		save_extensions["life_wait_delivery_v1"] = order_job_id
+		did_change = true
 	if hearts >= EconomyRules.MAX_LIVES:
 		next_life_at = 0
 		return false
-	if next_life_at <= 0:
+	if next_life_at <= 0 or next_life_at > now + EconomyRules.LIFE_REGEN_SECONDS:
+		# Old/test/clock-shifted future deadlines must not make one life take
+		# longer than one interval. Valid deadlines and overdue catch-up survive.
 		next_life_at = now + EconomyRules.LIFE_REGEN_SECONDS
 		return true
-	var did_change := false
 	while hearts < EconomyRules.MAX_LIVES and now >= next_life_at:
 		hearts += 1
 		did_change = true
@@ -1260,3 +1647,391 @@ func _group_name(group: String) -> String:
 
 func _direction_name(direction: String) -> String:
 	return tr({"left": "sola", "right": "sağa", "up": "yukarı", "down": "aşağı"}.get(direction, direction))
+
+# Read-only presentation contract shared by the current screen and future chapter map.
+func chapter_summary(language: String = "tr") -> Dictionary:
+	return chapters.summary(language)
+
+func delivery_objectives(language: String = "tr") -> Array[Dictionary]:
+	if phase != PHASE_DELIVERY or not last_delivery_accepted or not delivered_order_ids.has(order_job_id):
+		return []
+	return chapters.delivery_objectives(order_job_id,language)
+
+func _record_chapter_delivery() -> void:
+	# This is called only by the final successful fold, before save/changed signals.
+	if phase != PHASE_DELIVERY or fold_index != order_garments.size():
+		return
+	var pieces: Array[Dictionary] = []
+	for garment in active_garments():
+		var piece := {"garment": garment.id, "fabric": garment.fabric,
+			"group": garment.group, "program": order_care.programs.get(garment.group, ""),
+			"dry_method": order_care.drying.get(str(garment.piece), "")}
+		# A dev-skipped/unwashed basket is not a completed content delivery.
+		if piece.program.is_empty() or piece.dry_method.is_empty():
+			return
+		pieces.append(piece)
+	for index in range(order_stains.size()):
+		if not order_care.cleaned.has(index):
+			return
+		var stain: Dictionary = order_stains[index]
+		var piece: Dictionary = pieces[int(stain.piece)].duplicate()
+		piece["recipe"] = StainCatalog.variant_key(stain.id, stain.variant)
+		pieces.append(piece)
+	var before := chapters.summary()
+	var changed_progress: bool = chapters.record_delivery({"job_id": order_job_id,
+		"kind": "main", "status": "delivered", "pieces": pieces})
+	if changed_progress:
+		last_chapter_change = {"before": before, "after": chapters.summary()}
+
+func set_legacy_free_play(enabled: bool) -> bool:
+	if not bool(migration_info.get("legacy_access", false)):
+		return false
+	legacy_free_play = enabled
+	changed.emit()
+	save_requested.emit()
+	return true
+
+# Presentation acknowledgement is independent of rewards and objective receipts.
+func pending_chapter_notice() -> Dictionary:
+	if phase != PHASE_DELIVERY or last_chapter_change.is_empty(): return {}
+	var before: Dictionary = last_chapter_change.get("before", {})
+	var after: Dictionary = chapters.summary()
+	var final_completion: bool = after.finished
+	if before.get("chapter_id", "") == after.chapter_id and not final_completion: return {}
+	var notice_id: String = after.chapter_id + (":finished" if final_completion else ":unlocked")
+	var seen: Variant = save_extensions.get("chapter_notice_ack_v1", [])
+	if seen is Array and seen.has(notice_id): return {}
+	return {"id": notice_id, "index": after.index, "finished": final_completion}
+
+func acknowledge_chapter_notice() -> bool:
+	var notice := pending_chapter_notice()
+	if notice.is_empty(): return false
+	var seen: Array = save_extensions.get("chapter_notice_ack_v1", []).duplicate() if save_extensions.get("chapter_notice_ack_v1", []) is Array else []
+	seen.append(notice.id)
+	save_extensions["chapter_notice_ack_v1"] = seen
+	changed.emit()
+	save_requested.emit()
+	return true
+
+# Common customer offer lifecycle. Work/payment remain in their existing job model.
+# Paused/completed views derive from the saved washer/job, avoiding duplicate flags.
+func customer_offer(now: int = -1) -> Dictionary:
+	var state := CustomerOffers.decode(save_extensions.get("customer_offers_v1", {}))
+	if state.is_empty() or state.current.is_empty(): return {}
+	var offer: Dictionary = state.current.duplicate(true)
+	if offer.kind not in CustomerOffers.KINDS: return {}
+	var balance := RewardRules.saved_balance_version(offer.balance_version)
+	if balance < 0 or offer.reward != RewardRules.flat_reward(str(offer.kind),balance): return {}
+	if offer.status == "accepted":
+		var task := recovery_job() if offer.kind == "socks" else customer_small_job()
+		if offer.kind != "socks" and task.get("kind") != offer.kind: return {}
+		if task.is_empty() or offer.job_id != task.id: return {}
+		if offer.reward != task.reward or offer.balance_version != task.balance_version: return {}
+		offer.status = "completed" if task.status == "completed" else ("accepted" if recovery_available(now) else "paused")
+	return offer
+
+func _store_customer_offers(state: Dictionary) -> void:
+	save_extensions["customer_offers_v1"] = state
+	changed.emit()
+	save_requested.emit()
+
+func ensure_customer_offer(now: int = -1) -> bool:
+	if not recovery_available(now): return false
+	var state := CustomerOffers.decode(save_extensions.get("customer_offers_v1", {}))
+	# Preserve unknown/corrupt extension data rather than silently resetting its order.
+	if state.is_empty() and save_extensions.has("customer_offers_v1"): return false
+	if state.is_empty(): state = CustomerOffers.initial(order_seed)
+	if not state.current.is_empty() and state.current.get("kind") != "socks": return not customer_offer(now).is_empty()
+	var task := recovery_job()
+	if task.get("status") == "active" and state.current.get("job_id", "") != task.id:
+		# Adopt an already-paid-for legacy acceptance without resetting pairs or price.
+		state.last_kind = "socks"
+		state.current = {"id":("legacy:"+str(task.id)).sha256_text().substr(0,32),"kind":"socks",
+			"customer":order_customer,"status":"accepted","job_id":task.id,
+			"reward":task.reward,"balance_version":task.balance_version}
+		_store_customer_offers(state)
+		return true
+	if not state.current.is_empty(): return not customer_offer(now).is_empty()
+	state = _next_customer_offer_state(state)
+	if state.is_empty(): return false
+	_store_customer_offers(state)
+	return true
+
+func accept_customer_offer(offer_id: String, now: int = -1) -> bool:
+	var offer := customer_offer(now)
+	if not recovery_available(now) or offer.get("id") != offer_id or offer.get("status") != "offered": return false
+	if offer.kind not in eligible_customer_job_kinds(): return false
+	var state := CustomerOffers.decode(save_extensions.customer_offers_v1)
+	var task: Dictionary
+	if offer.kind == "socks":
+		if not _create_recovery_job(now,false): return false
+		task = save_extensions.recovery_sock_job_v1
+	else:
+		if customer_small_job().get("status") == "active" or recovery_job().get("status") == "active": return false
+		# Never overwrite a future/corrupt saved job to make a new proposal work.
+		if save_extensions.has("customer_small_job_v1") and customer_small_job().is_empty(): return false
+		task = {"version":1,"id":("small:"+str(offer.id)).sha256_text().substr(0,32),
+			"kind":str(offer.kind),"step":0,"status":"active","reward":int(offer.reward),"balance_version":int(offer.balance_version)}
+		save_extensions["customer_small_job_v1"] = task
+	task.reward = offer.reward
+	task.balance_version = offer.balance_version
+	state.current.status = "accepted"
+	state.current.job_id = task.id
+	# Job, accepted quote and wallet share one autosave signal/snapshot.
+	_store_customer_offers(state)
+	return true
+
+func decline_customer_offer(offer_id: String, now: int = -1) -> bool:
+	var offer := customer_offer(now)
+	if not recovery_available(now) or offer.get("id") != offer_id or offer.get("status") != "offered": return false
+	var state := CustomerOffers.decode(save_extensions.customer_offers_v1)
+	state.current.status = "declined"
+	_store_customer_offers(state)
+	return true
+
+func next_customer_offer(offer_id: String, now: int = -1) -> bool:
+	var offer := customer_offer(now)
+	if not recovery_available(now) or offer.get("id") != offer_id or offer.get("status") not in ["declined","completed"]: return false
+	var state := CustomerOffers.decode(save_extensions.customer_offers_v1)
+	state = _next_customer_offer_state(state)
+	if state.is_empty(): return false
+	_store_customer_offers(state)
+	return true
+
+# Each new chapter introduces one material-free task. No equipment purchase is
+# required; these jobs use the workshop tools already present on their card.
+func eligible_customer_job_kinds() -> Array:
+	var result: Array = ["socks"]
+	for index in range(mini(chapters.current_index(),3)):
+		result.append(SmallJob.KINDS[index])
+	return result
+
+func _next_customer_offer_state(state: Dictionary) -> Dictionary:
+	var result := CustomerOffers.next(state,eligible_customer_job_kinds(),order_customer,RewardRules.flat_reward("socks"),RewardRules.CURRENT_BALANCE_VERSION)
+	if not result.is_empty() and result.current.kind in SmallJob.KINDS:
+		result.current.balance_version = RewardRules.SMALL_JOBS_BALANCE_VERSION
+		result.current.reward = RewardRules.flat_reward(str(result.current.kind),RewardRules.SMALL_JOBS_BALANCE_VERSION)
+	return result
+
+func customer_small_job() -> Dictionary:
+	var raw: Variant = save_extensions.get("customer_small_job_v1",{})
+	if not raw is Dictionary or raw.get("version") != 1: return {}
+	if not PaidCare.uuid(raw.get("id")) or raw.get("kind") not in SmallJob.KINDS: return {}
+	if not CustomerOffers.whole(raw.get("step"),SmallJob.total(str(raw.kind))): return {}
+	var balance := RewardRules.saved_balance_version(raw.get("balance_version"))
+	if balance < 0 or RewardRules.flat_reward(str(raw.kind),balance) < 0 or raw.get("reward") != RewardRules.flat_reward(str(raw.kind),balance): return {}
+	if raw.get("status") != ("completed" if int(raw.step) == SmallJob.total(str(raw.kind)) else "active"): return {}
+	return {"version":1,"id":str(raw.id),"kind":str(raw.kind),"step":int(raw.step),"status":str(raw.status),"reward":int(raw.reward),"balance_version":balance}
+
+func perform_customer_small_job(job_id: String, step: int, choice: String, now: int = -1) -> bool:
+	var task := customer_small_job()
+	var offer := customer_offer(now)
+	if not recovery_available(now) or task.get("status") != "active" or task.id != job_id or int(task.step) != step: return false
+	if offer.get("status") != "accepted" or offer.get("job_id") != job_id or offer.kind != task.kind: return false
+	if choice != SmallJob.target(task): return false
+	task.step += 1
+	if task.step == SmallJob.total(str(task.kind)):
+		task.status = "completed"
+		coins += int(RewardRules.settle(RewardRules.quote(task.id,task.kind,[],task.balance_version)).gross)
+	save_extensions["customer_small_job_v1"] = task
+	# Completion status and gold are committed together by the existing atomic save.
+	changed.emit()
+	save_requested.emit()
+	feedback_event.emit(true,"complete" if task.status == "completed" else "light")
+	return true
+
+# Optional material-free job, available only during this order's active wash.
+# Coins and the completed status share the same atomic save snapshot (#6).
+func recovery_job() -> Dictionary:
+	var raw: Variant = save_extensions.get("recovery_sock_job_v1", {})
+	if not raw is Dictionary or raw.is_empty(): return {}
+	if raw.get("version") != 1 or not raw.get("id") is String or str(raw.id).length() != 32: return {}
+	if not raw.get("step") is int and not raw.get("step") is float: return {}
+	var step := int(raw.step)
+	if float(raw.step) != step or step < 0 or step > 3: return {}
+	var balance := RewardRules.saved_balance_version(raw.get("balance_version",1))
+	if balance < 0 or raw.get("reward") != RewardRules.flat_reward("socks",balance): return {}
+	if raw.get("status") != ("completed" if step == 3 else "active"): return {}
+	return {"version": 1, "id": str(raw.id), "step": step, "status": str(raw.status), "reward": int(raw.reward),"balance_version":balance}
+
+func recovery_available(now: int = -1) -> bool:
+	if save_blocked or phase != PHASE_WASH or paid_care_job().get("status") == "accepted": return false
+	var current_time := _resolve_time(now)
+	for job in wash_queue.jobs_for_order(completed_orders):
+		if str(job.status) == "running" and int(job.finishes_at) > current_time: return true
+	return false
+
+func start_recovery_job(now: int = -1) -> bool:
+	return _create_recovery_job(now, true)
+
+func _create_recovery_job(now: int, notify: bool) -> bool:
+	if not recovery_available(now) or recovery_job().get("status") == "active" or customer_small_job().get("status") == "active": return false
+	save_extensions["recovery_sock_job_v1"] = {"version": 1,
+		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
+		"status": "active", "reward": RewardRules.flat_reward("socks"), "balance_version":RewardRules.CURRENT_BALANCE_VERSION}
+	if notify:
+		changed.emit()
+		save_requested.emit()
+	return true
+
+# The UUID and saved step determine visuals and choice order. Existing v1 jobs
+# retain their identity, progress and reward; expanding art never resets them.
+func recovery_sock_id() -> String:
+	var task := recovery_job()
+	if task.get("status") != "active": return ""
+	var ids := SockCatalog.ids()
+	return ids[(str(task.id).hash() + int(task.step) * 3) % ids.size()]
+
+func recovery_sock_options() -> Array[String]:
+	var task := recovery_job()
+	if task.get("status") != "active": return []
+	var ids := SockCatalog.ids()
+	var target := recovery_sock_id()
+	var index := ids.find(target)
+	var result: Array[String] = [target, ids[(index + 1) % ids.size()], ids[(index + 4) % ids.size()]]
+	var rotation := (str(task.id).hash() + int(task.step)) % 3
+	for turn in range(rotation): result.push_back(result.pop_front())
+	return result
+
+# Bind both identity and expected step to buttons: an old double-tap must not
+# advance a new pair or grant a second reward, even across reload/new jobs.
+func match_recovery_sock(job_id: String, expected_step: int, sock_id: String, now: int = -1) -> bool:
+	var task := recovery_job()
+	var offer := customer_offer(now)
+	if not offer.is_empty() and offer.get("status") in ["accepted","paused"] and offer.kind != "socks": return false
+	if not recovery_available(now) or task.get("status") != "active" or task.id != job_id or int(task.step) != expected_step: return false
+	if sock_id != recovery_sock_id(): return false
+	task.step = int(task.step) + 1
+	if int(task.step) == 3:
+		task.status = "completed"
+		coins += int(RewardRules.settle(RewardRules.quote(str(task.id),"socks",[],int(task.balance_version))).gross)
+	save_extensions["recovery_sock_job_v1"] = task
+	changed.emit()
+	save_requested.emit()
+	feedback_event.emit(true, "complete" if int(task.step) == 3 else "light")
+	return true
+
+# Material-free recovery work; payment and completion share an atomic snapshot.
+func supply_sort_job() -> Dictionary:
+	var raw: Variant = save_extensions.get("supply_sort_job_v1", {})
+	if not raw is Dictionary or raw.get("version") != 1: return {}
+	if not raw.get("id") is String or str(raw.id).length() != 32 or not str(raw.id).is_valid_hex_number(false): return {}
+	if not raw.get("step") is int and not raw.get("step") is float: return {}
+	var step := int(raw.step)
+	if float(raw.step) != step or step < 0 or step > 3: return {}
+	var balance := RewardRules.saved_balance_version(raw.get("balance_version",1))
+	if balance < 0 or raw.get("reward") != RewardRules.flat_reward("supply_sort",balance): return {}
+	if raw.get("status") != ("completed" if step == 3 else "active"): return {}
+	var result := {"version": 1, "id": str(raw.id), "step": step, "reward": int(raw.reward), "status": str(raw.status),"balance_version":balance}
+	if raw.has("recovery_for_paid"):
+		if not PaidCare.uuid(raw.recovery_for_paid): return {}
+		result["recovery_for_paid"] = str(raw.recovery_for_paid)
+	return result
+
+# One whole-pack budget for the current main reservation plus unfinished paid care.
+# This is an actual shortage budget, never the analytical dose/net value.
+func paid_care_recovery_quote() -> Dictionary:
+	var job := paid_care_job()
+	if job.is_empty() or job.status not in ["offered","accepted"]: return {}
+	if job.status == "offered" and job.order_id != order_job_id: return {}
+	if int(paid_care_materials().get("gold",0)) <= 0: return {}
+	var demand := order_material_demand()
+	var remaining := PaidCare.remaining(job)
+	for id in remaining: demand[id] = int(demand.get(id,0))+int(remaining[id])
+	var quote := material_quote_for_demand(demand,stock)
+	quote["paid_job_id"] = job.id
+	return quote
+
+func supply_sort_available(now: int = -1) -> bool:
+	if save_blocked: return false
+	var active := supply_sort_job()
+	# A recovery already earned in this context may finish after the customer
+	# is cancelled, stock arrives or the washer ends; it cannot start a repeat.
+	if active.get("status") == "active" and active.has("recovery_for_paid"): return true
+	var paid_quote := paid_care_recovery_quote()
+	if not paid_quote.is_empty():
+		for item in paid_quote.items:
+			if int(item.missing) > 0 and not product_unlocked(item.product_id): return false
+		if active.get("status") == "active" or int(paid_quote.gold) > coins: return true
+	# Preserve the original main-only recovery policy outside paid shortages.
+	if phase not in [PHASE_FEEL, PHASE_FORMULA, PHASE_PREPARE]: return false
+	for job in wash_queue.jobs:
+		if str(job.status) == "running" and int(job.finishes_at) > _resolve_time(now): return false
+	if active.get("status") == "active": return true
+	var quote := order_material_quote()
+	if int(quote.gold) <= coins: return false
+	for item in quote.items:
+		if int(item.missing) > 0 and not product_unlocked(item.product_id): return false
+	return not quote.items.is_empty()
+
+func start_supply_sort(now: int = -1) -> bool:
+	if not supply_sort_available(now) or supply_sort_job().get("status") == "active": return false
+	save_extensions["supply_sort_job_v1"] = {"version": 1,
+		"id": Crypto.new().generate_random_bytes(16).hex_encode(), "step": 0,
+		"status": "active", "reward": RewardRules.flat_reward("supply_sort"), "balance_version":RewardRules.CURRENT_BALANCE_VERSION}
+	var paid_quote := paid_care_recovery_quote()
+	if not paid_quote.is_empty(): save_extensions.supply_sort_job_v1["recovery_for_paid"] = str(paid_quote.paid_job_id)
+	changed.emit()
+	save_requested.emit()
+	return true
+
+func supply_sort_item() -> String:
+	var job := supply_sort_job()
+	if job.get("status") != "active": return ""
+	return ["shirt", "towel", "trousers"][(str(job.id).hash() + int(job.step)) % 3]
+
+func shelve_supply_item(job_id: String, expected_step: int, shelf: String, now: int = -1) -> bool:
+	var job := supply_sort_job()
+	if not supply_sort_available(now) or job.get("status") != "active" or job.id != job_id or int(job.step) != expected_step: return false
+	if shelf != supply_sort_item(): return false
+	job.step = int(job.step) + 1
+	if int(job.step) == 3:
+		job.status = "completed"
+		coins += int(RewardRules.settle(RewardRules.quote(str(job.id),"supply_sort",[],int(job.balance_version))).gross)
+	save_extensions["supply_sort_job_v1"] = job
+	changed.emit()
+	save_requested.emit()
+	feedback_event.emit(true, "complete" if int(job.step) == 3 else "light")
+	return true
+
+# Cost is an analytical dose value, not another wallet deduction. New orders
+# start known; older saves without a ledger remain explicitly incomplete.
+func order_economy_ledger() -> Dictionary:
+	var raw: Variant = save_extensions.get("order_economy_v1", {})
+	if not raw is Dictionary or raw.get("version") != 1 or raw.get("job_id") != order_job_id: return {}
+	if not raw.get("known") is bool or not raw.get("consumed") is Dictionary or not raw.get("receipt") is Dictionary: return {}
+	var cost: Variant = raw.get("cost")
+	if (not cost is int and not cost is float) or not is_finite(float(cost)) or float(cost) < 0: return {}
+	for product_id in raw.consumed:
+		var count: Variant = raw.consumed[product_id]
+		if not PRODUCTS.has(product_id) or (not count is int and not count is float): return {}
+		if not is_finite(float(count)) or float(count) < 0 or float(count) != floorf(float(count)): return {}
+	var receipt: Dictionary = raw.receipt
+	if not receipt.is_empty():
+		if receipt.get("known") != raw.known or receipt.get("gross") != last_payment: return {}
+		for key in ["cost","net"]:
+			if not receipt.get(key) is float and not receipt.get(key) is int: return {}
+			if not is_finite(float(receipt[key])): return {}
+		if not is_equal_approx(float(receipt.cost),float(cost)) or not is_equal_approx(float(receipt.net),EconomyRules.net_reward(last_payment,float(cost))): return {}
+	return raw.duplicate(true)
+
+func _record_order_dose(product_id: String) -> void:
+	if dev_infinite_stock: return
+	var ledger := order_economy_ledger()
+	if ledger.is_empty():
+		ledger = {"version":1,"job_id":order_job_id,"known":false,"cost":0.0,"consumed":{},"receipt":{}}
+	ledger.cost = float(ledger.cost) + float(PRODUCTS[product_id].price) / int(PRODUCTS[product_id].doses)
+	ledger.consumed[product_id] = int(ledger.consumed.get(product_id,0)) + 1
+	save_extensions["order_economy_v1"] = ledger
+
+func _freeze_order_economy() -> void:
+	var ledger := order_economy_ledger()
+	if ledger.is_empty():
+		ledger = {"version":1,"job_id":order_job_id,"known":false,"cost":0.0,"consumed":{},"receipt":{}}
+	ledger.receipt = {"known":ledger.known,"gross":last_payment,"cost":float(ledger.cost),"net":EconomyRules.net_reward(last_payment,float(ledger.cost)),"reward":RewardRules.settle(order_reward_quote(),piece_quality)}
+	save_extensions["order_economy_v1"] = ledger
+
+func order_economy_receipt() -> Dictionary:
+	var ledger := order_economy_ledger()
+	if phase != PHASE_DELIVERY or ledger.is_empty(): return {}
+	return ledger.receipt.duplicate(true)

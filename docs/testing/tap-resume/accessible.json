@@ -1,0 +1,11 @@
+[
+  {
+    "test": "test_accessible_fabric_ui.gd",
+    "passed": true,
+    "exit": 0,
+    "errors": [],
+    "completion": [
+      "Accessible fabric UI: 516 checks, 0 failures"
+    ]
+  }
+]

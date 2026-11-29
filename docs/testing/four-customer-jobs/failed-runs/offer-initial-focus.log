@@ -1,0 +1,449 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Proposal decision is visible: RecoveryStart
+PASS: Proposal decision is visible: CustomerOfferDecline
+PASS: Proposal decision is visible: RecoveryBack
+PASS: Viewing proposal does not accept or start work
+PASS: Customer and actual frozen fee visible before acceptance
+WARNING: The "move_to_foreground()" method is deprecated, use "grab_focus()" instead.
+   at: move_to_foreground (scene/main/window.cpp:593)
+   GDScript backtrace (most recent call first):
+       [0] capture (res://tools/test_chapter_ui_playthrough.gd:95)
+       [1] _run (res://tools/test_customer_offers_ui.gd:29)
+       [2] tap (res://tools/test_recovery_ui.gd:16)
+       [3] press (res://tools/test_gold_materials_ui.gd:74)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Rendered viewport: 320-tr-offered
+PASS: Screenshot saved: 320-tr-offered
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Close and reopen keep exact same proposal
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Declining is free and terminal for this offer
+PASS: Queued acceptance from prior sheet cannot start declined work
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Declined proposal is not regenerated on reopen
+PASS: Visible pointer target: RecoveryNext
+PASS: Explicit next request produces one new proposal
+PASS: Visible pointer target: RecoveryStart
+PASS: Fresh Accept binds work; duplicate acceptance cannot replace it
+PASS: Visible pointer target: RecoveryChoice_ochre_star_knee
+PASS: Accepted offer and actual first pair saved to disk
+PASS: Accepted customer work loaded into fresh scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Offer identity and actual pair resume together
+PASS: Visible pointer target: RecoveryChoice_rose_dot_ankle
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Real third pair pays exactly the shown five gold
+PASS: Prior acceptance cannot pay completed work again
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_lilac_wave_crew
+PASS: Actual runtime timer pauses the customer job and returns main drying
+PASS: No replacement/acceptance after machine ends
+PASS: Rendered viewport: 320-tr-paused
+PASS: Screenshot saved: 320-tr-paused
+PASS: Visible pointer target: RecoveryBack
+PASS: Customer work preserves the original main order identity
+PASS: Customer work never consumes main supplies
+PASS: No chapter target or processed-job evidence changes
+PASS: Unpaid partial work remains available for a later wash
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Proposal decision is visible: RecoveryStart
+PASS: Proposal decision is visible: CustomerOfferDecline
+PASS: Proposal decision is visible: RecoveryBack
+PASS: Viewing proposal does not accept or start work
+PASS: Customer and actual frozen fee visible before acceptance
+PASS: Rendered viewport: 320-en-offered
+PASS: Screenshot saved: 320-en-offered
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Close and reopen keep exact same proposal
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Declining is free and terminal for this offer
+PASS: Queued acceptance from prior sheet cannot start declined work
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Declined proposal is not regenerated on reopen
+PASS: Visible pointer target: RecoveryNext
+PASS: Explicit next request produces one new proposal
+PASS: Visible pointer target: RecoveryStart
+PASS: Fresh Accept binds work; duplicate acceptance cannot replace it
+PASS: Visible pointer target: RecoveryChoice_sage_zigzag_crew
+PASS: Accepted offer and actual first pair saved to disk
+PASS: Accepted customer work loaded into fresh scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Offer identity and actual pair resume together
+PASS: Visible pointer target: RecoveryChoice_lilac_wave_crew
+PASS: Visible pointer target: RecoveryChoice_rose_stripe_crew
+PASS: Real third pair pays exactly the shown five gold
+PASS: Prior acceptance cannot pay completed work again
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Actual runtime timer pauses the customer job and returns main drying
+PASS: No replacement/acceptance after machine ends
+PASS: Rendered viewport: 320-en-paused
+PASS: Screenshot saved: 320-en-paused
+PASS: Visible pointer target: RecoveryBack
+PASS: Customer work preserves the original main order identity
+PASS: Customer work never consumes main supplies
+PASS: No chapter target or processed-job evidence changes
+PASS: Unpaid partial work remains available for a later wash
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Proposal decision is visible: RecoveryStart
+PASS: Proposal decision is visible: CustomerOfferDecline
+PASS: Proposal decision is visible: RecoveryBack
+PASS: Viewing proposal does not accept or start work
+PASS: Customer and actual frozen fee visible before acceptance
+PASS: Rendered viewport: 390-tr-offered
+PASS: Screenshot saved: 390-tr-offered
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Close and reopen keep exact same proposal
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Declining is free and terminal for this offer
+PASS: Queued acceptance from prior sheet cannot start declined work
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Declined proposal is not regenerated on reopen
+PASS: Visible pointer target: RecoveryNext
+PASS: Explicit next request produces one new proposal
+PASS: Visible pointer target: RecoveryStart
+PASS: Fresh Accept binds work; duplicate acceptance cannot replace it
+PASS: Visible pointer target: RecoveryChoice_rose_dot_ankle
+PASS: Accepted offer and actual first pair saved to disk
+PASS: Accepted customer work loaded into fresh scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Offer identity and actual pair resume together
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Visible pointer target: RecoveryChoice_sky_dash_ankle
+PASS: Real third pair pays exactly the shown five gold
+PASS: Prior acceptance cannot pay completed work again
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Actual runtime timer pauses the customer job and returns main drying
+PASS: No replacement/acceptance after machine ends
+PASS: Rendered viewport: 390-tr-paused
+PASS: Screenshot saved: 390-tr-paused
+PASS: Visible pointer target: RecoveryBack
+PASS: Customer work preserves the original main order identity
+PASS: Customer work never consumes main supplies
+PASS: No chapter target or processed-job evidence changes
+PASS: Unpaid partial work remains available for a later wash
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Proposal decision is visible: RecoveryStart
+PASS: Proposal decision is visible: CustomerOfferDecline
+PASS: Proposal decision is visible: RecoveryBack
+PASS: Viewing proposal does not accept or start work
+PASS: Customer and actual frozen fee visible before acceptance
+PASS: Rendered viewport: 390-en-offered
+PASS: Screenshot saved: 390-en-offered
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Close and reopen keep exact same proposal
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Declining is free and terminal for this offer
+PASS: Queued acceptance from prior sheet cannot start declined work
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Declined proposal is not regenerated on reopen
+PASS: Visible pointer target: RecoveryNext
+PASS: Explicit next request produces one new proposal
+PASS: Visible pointer target: RecoveryStart
+PASS: Fresh Accept binds work; duplicate acceptance cannot replace it
+PASS: Visible pointer target: RecoveryChoice_sage_spot_knee
+PASS: Accepted offer and actual first pair saved to disk
+PASS: Accepted customer work loaded into fresh scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Offer identity and actual pair resume together
+PASS: Visible pointer target: RecoveryChoice_ochre_star_knee
+PASS: Visible pointer target: RecoveryChoice_rose_dot_ankle
+PASS: Real third pair pays exactly the shown five gold
+PASS: Prior acceptance cannot pay completed work again
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Actual runtime timer pauses the customer job and returns main drying
+PASS: No replacement/acceptance after machine ends
+PASS: Rendered viewport: 390-en-paused
+PASS: Screenshot saved: 390-en-paused
+PASS: Visible pointer target: RecoveryBack
+PASS: Customer work preserves the original main order identity
+PASS: Customer work never consumes main supplies
+PASS: No chapter target or processed-job evidence changes
+PASS: Unpaid partial work remains available for a later wash
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Proposal decision is visible: RecoveryStart
+PASS: Proposal decision is visible: CustomerOfferDecline
+PASS: Proposal decision is visible: RecoveryBack
+PASS: Viewing proposal does not accept or start work
+PASS: Customer and actual frozen fee visible before acceptance
+PASS: Rendered viewport: 844-tr-offered
+PASS: Screenshot saved: 844-tr-offered
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Close and reopen keep exact same proposal
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Declining is free and terminal for this offer
+PASS: Queued acceptance from prior sheet cannot start declined work
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Declined proposal is not regenerated on reopen
+PASS: Visible pointer target: RecoveryNext
+PASS: Explicit next request produces one new proposal
+PASS: Visible pointer target: RecoveryStart
+PASS: Fresh Accept binds work; duplicate acceptance cannot replace it
+PASS: Visible pointer target: RecoveryChoice_ochre_star_knee
+PASS: Accepted offer and actual first pair saved to disk
+PASS: Accepted customer work loaded into fresh scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Offer identity and actual pair resume together
+PASS: Visible pointer target: RecoveryChoice_rose_dot_ankle
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Real third pair pays exactly the shown five gold
+PASS: Prior acceptance cannot pay completed work again
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_sky_dash_ankle
+PASS: Actual runtime timer pauses the customer job and returns main drying
+PASS: No replacement/acceptance after machine ends
+PASS: Rendered viewport: 844-tr-paused
+PASS: Screenshot saved: 844-tr-paused
+PASS: Visible pointer target: RecoveryBack
+PASS: Customer work preserves the original main order identity
+PASS: Customer work never consumes main supplies
+PASS: No chapter target or processed-job evidence changes
+PASS: Unpaid partial work remains available for a later wash
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Proposal decision is visible: RecoveryStart
+PASS: Proposal decision is visible: CustomerOfferDecline
+PASS: Proposal decision is visible: RecoveryBack
+PASS: Viewing proposal does not accept or start work
+PASS: Customer and actual frozen fee visible before acceptance
+PASS: Rendered viewport: 844-en-offered
+PASS: Screenshot saved: 844-en-offered
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Close and reopen keep exact same proposal
+ERROR: Visible pointer target: CustomerOfferDecline
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] tap (res://tools/test_recovery_ui.gd:15)
+       [2] _run (res://tools/test_customer_offers_ui.gd:33)
+       [3] tap (res://tools/test_recovery_ui.gd:16)
+       [4] press (res://tools/test_gold_materials_ui.gd:74)
+       [5] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Declining is free and terminal for this offer
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_customer_offers_ui.gd:34)
+       [2] tap (res://tools/test_recovery_ui.gd:16)
+       [3] press (res://tools/test_gold_materials_ui.gd:74)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Queued acceptance from prior sheet cannot start declined work
+ERROR: Visible pointer target: RecoveryBack
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] tap (res://tools/test_recovery_ui.gd:15)
+       [2] _run (res://tools/test_customer_offers_ui.gd:37)
+       [3] tap (res://tools/test_recovery_ui.gd:16)
+       [4] press (res://tools/test_gold_materials_ui.gd:74)
+       [5] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: RecoveryEntry
+ERROR: Declined proposal is not regenerated on reopen
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_customer_offers_ui.gd:39)
+       [2] tap (res://tools/test_recovery_ui.gd:16)
+       [3] press (res://tools/test_gold_materials_ui.gd:74)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Visible pointer target: RecoveryNext
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] tap (res://tools/test_recovery_ui.gd:15)
+       [2] _run (res://tools/test_customer_offers_ui.gd:40)
+       [3] tap (res://tools/test_recovery_ui.gd:16)
+       [4] press (res://tools/test_gold_materials_ui.gd:74)
+       [5] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+ERROR: Explicit next request produces one new proposal
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_customer_offers_ui.gd:42)
+       [2] tap (res://tools/test_recovery_ui.gd:16)
+       [3] press (res://tools/test_gold_materials_ui.gd:74)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: RecoveryStart
+PASS: Fresh Accept binds work; duplicate acceptance cannot replace it
+PASS: Visible pointer target: RecoveryChoice_sky_dash_ankle
+PASS: Accepted offer and actual first pair saved to disk
+PASS: Accepted customer work loaded into fresh scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Offer identity and actual pair resume together
+PASS: Visible pointer target: RecoveryChoice_sage_zigzag_crew
+PASS: Visible pointer target: RecoveryChoice_lilac_wave_crew
+PASS: Real third pair pays exactly the shown five gold
+PASS: Prior acceptance cannot pay completed work again
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_rose_stripe_crew
+PASS: Actual runtime timer pauses the customer job and returns main drying
+PASS: No replacement/acceptance after machine ends
+PASS: Rendered viewport: 844-en-paused
+PASS: Screenshot saved: 844-en-paused
+PASS: Visible pointer target: RecoveryBack
+PASS: Customer work preserves the original main order identity
+PASS: Customer work never consumes main supplies
+PASS: No chapter target or processed-job evidence changes
+PASS: Unpaid partial work remains available for a later wash
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Proposal decision is visible: RecoveryStart
+PASS: Proposal decision is visible: CustomerOfferDecline
+PASS: Proposal decision is visible: RecoveryBack
+PASS: Viewing proposal does not accept or start work
+PASS: Customer and actual frozen fee visible before acceptance
+PASS: Rendered viewport: 768-tr-offered
+PASS: Screenshot saved: 768-tr-offered
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Close and reopen keep exact same proposal
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Declining is free and terminal for this offer
+PASS: Queued acceptance from prior sheet cannot start declined work
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Declined proposal is not regenerated on reopen
+PASS: Visible pointer target: RecoveryNext
+PASS: Explicit next request produces one new proposal
+PASS: Visible pointer target: RecoveryStart
+PASS: Fresh Accept binds work; duplicate acceptance cannot replace it
+PASS: Visible pointer target: RecoveryChoice_lilac_wave_crew
+PASS: Accepted offer and actual first pair saved to disk
+PASS: Accepted customer work loaded into fresh scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Offer identity and actual pair resume together
+PASS: Visible pointer target: RecoveryChoice_rose_stripe_crew
+PASS: Visible pointer target: RecoveryChoice_sage_spot_knee
+PASS: Real third pair pays exactly the shown five gold
+PASS: Prior acceptance cannot pay completed work again
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Actual runtime timer pauses the customer job and returns main drying
+PASS: No replacement/acceptance after machine ends
+PASS: Rendered viewport: 768-tr-paused
+PASS: Screenshot saved: 768-tr-paused
+PASS: Visible pointer target: RecoveryBack
+PASS: Customer work preserves the original main order identity
+PASS: Customer work never consumes main supplies
+PASS: No chapter target or processed-job evidence changes
+PASS: Unpaid partial work remains available for a later wash
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Whites
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Proposal decision is visible: RecoveryStart
+PASS: Proposal decision is visible: CustomerOfferDecline
+PASS: Proposal decision is visible: RecoveryBack
+PASS: Viewing proposal does not accept or start work
+PASS: Customer and actual frozen fee visible before acceptance
+PASS: Rendered viewport: 768-en-offered
+PASS: Screenshot saved: 768-en-offered
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Close and reopen keep exact same proposal
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Declining is free and terminal for this offer
+PASS: Queued acceptance from prior sheet cannot start declined work
+PASS: Visible pointer target: RecoveryBack
+PASS: Visible pointer target: RecoveryEntry
+PASS: Declined proposal is not regenerated on reopen
+PASS: Visible pointer target: RecoveryNext
+PASS: Explicit next request produces one new proposal
+PASS: Visible pointer target: RecoveryStart
+PASS: Fresh Accept binds work; duplicate acceptance cannot replace it
+PASS: Visible pointer target: RecoveryChoice_rose_dot_ankle
+PASS: Accepted offer and actual first pair saved to disk
+PASS: Accepted customer work loaded into fresh scene
+PASS: Visible pointer target: HomeStart
+PASS: Visible pointer target: RecoveryEntry
+PASS: Offer identity and actual pair resume together
+PASS: Visible pointer target: RecoveryChoice_lilac_grid_ankle
+PASS: Visible pointer target: RecoveryChoice_sky_dash_ankle
+PASS: Real third pair pays exactly the shown five gold
+PASS: Prior acceptance cannot pay completed work again
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: RecoveryChoice_sky_dash_ankle
+PASS: Actual runtime timer pauses the customer job and returns main drying
+PASS: No replacement/acceptance after machine ends
+PASS: Rendered viewport: 768-en-paused
+PASS: Screenshot saved: 768-en-paused
+PASS: Visible pointer target: RecoveryBack
+PASS: Customer work preserves the original main order identity
+PASS: Customer work never consumes main supplies
+PASS: No chapter target or processed-job evidence changes
+PASS: Unpaid partial work remains available for a later wash
+Customer offers UI: 392 checks, 6 failures, 8 cases

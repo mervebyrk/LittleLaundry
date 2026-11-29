@@ -1,0 +1,84 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+[Mock notification] in 180s: Makine boşaldı - Sıradaki sepeti yıkamaya başlatabilirsin.
+[Mock notification] in 2800s: Canların doldu - Beş canın hazır; yeni bir siparişe başlayabilirsin.
+SCRIPT ERROR: Parse Error: Identifier "BORDER" not declared in the current scope.
+          at: GDScript::reload (res://scripts/main.gd:4505)
+          GDScript backtrace (most recent call first):
+              [0] _test_main_scene_layout (res://tools/run_tests.gd:312)
+              [1] _initialize (res://tools/run_tests.gd:55)
+ERROR: Failed to load script "res://scripts/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2907)
+   GDScript backtrace (most recent call first):
+       [0] _test_main_scene_layout (res://tools/run_tests.gd:312)
+       [1] _initialize (res://tools/run_tests.gd:55)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_main_scene_layout (res://tools/run_tests.gd:313)
+          GDScript backtrace (most recent call first):
+              [0] _test_main_scene_layout (res://tools/run_tests.gd:313)
+              [1] _initialize (res://tools/run_tests.gd:55)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_focused_care_flow (res://tools/run_tests.gd:421)
+          GDScript backtrace (most recent call first):
+              [0] _test_focused_care_flow (res://tools/run_tests.gd:421)
+              [1] _initialize (res://tools/run_tests.gd:56)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_store_ads_and_settings_ui (res://tools/run_tests.gd:1081)
+          GDScript backtrace (most recent call first):
+              [0] _test_store_ads_and_settings_ui (res://tools/run_tests.gd:1081)
+              [1] _initialize (res://tools/run_tests.gd:57)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_english_screens (res://tools/run_tests.gd:1159)
+          GDScript backtrace (most recent call first):
+              [0] _test_english_screens (res://tools/run_tests.gd:1159)
+              [1] _initialize (res://tools/run_tests.gd:58)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_stain_book_ui (res://tools/run_tests.gd:1289)
+          GDScript backtrace (most recent call first):
+              [0] _test_stain_book_ui (res://tools/run_tests.gd:1289)
+              [1] _initialize (res://tools/run_tests.gd:59)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_room_book_and_wash_ui (res://tools/run_tests.gd:1697)
+          GDScript backtrace (most recent call first):
+              [0] _test_room_book_and_wash_ui (res://tools/run_tests.gd:1697)
+              [1] _initialize (res://tools/run_tests.gd:60)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_care_motion (res://tools/run_tests.gd:175)
+          GDScript backtrace (most recent call first):
+              [0] _test_care_motion (res://tools/run_tests.gd:175)
+              [1] _initialize (res://tools/run_tests.gd:61)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_home_entry (res://tools/run_tests.gd:339)
+          GDScript backtrace (most recent call first):
+              [0] _test_home_entry (res://tools/run_tests.gd:339)
+              [1] _initialize (res://tools/run_tests.gd:62)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_reference_design (res://tools/run_tests.gd:1508)
+          GDScript backtrace (most recent call first):
+              [0] _test_reference_design (res://tools/run_tests.gd:1508)
+              [1] _initialize (res://tools/run_tests.gd:63)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_live_stations (res://tools/run_tests.gd:95)
+          GDScript backtrace (most recent call first):
+              [0] _test_live_stations (res://tools/run_tests.gd:95)
+              [1] _initialize (res://tools/run_tests.gd:64)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_new_stain_recipe (res://tools/run_tests.gd:1447)
+          GDScript backtrace (most recent call first):
+              [0] _test_new_stain_recipe (res://tools/run_tests.gd:1447)
+              [1] _initialize (res://tools/run_tests.gd:65)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_told_life_rules (res://tools/run_tests.gd:1409)
+          GDScript backtrace (most recent call first):
+              [0] _test_told_life_rules (res://tools/run_tests.gd:1409)
+              [1] _initialize (res://tools/run_tests.gd:66)
+SCRIPT ERROR: Invalid assignment of property or key 'preview_mode' with value of type 'bool' on a base object of type 'Control'.
+          at: _test_sheets_fit_small_screens (res://tools/run_tests.gd:1340)
+          GDScript backtrace (most recent call first):
+              [0] _test_sheets_fit_small_screens (res://tools/run_tests.gd:1340)
+              [1] _initialize (res://tools/run_tests.gd:67)
+PASS: 37 Little Laundry gameplay, economy, timer, teaching, recipe film, life rules, layout, home, motion, reference-design and station checks
+WARNING: 13 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2692)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)

@@ -1,0 +1,125 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Whole large-text shell fits: workshop
+PASS: Wallet keeps the full exact amount: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header target/status visible: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+PASS: Header controls never overlap: workshop
+ERROR: Screen heading is fully readable: workshop
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] header_fits (res://tools/test_mobile_header_ui.gd:24)
+       [2] _run (res://tools/test_mobile_header_ui.gd:50)
+       [3] enlarge (res://tools/test_mobile_header_ui.gd:8)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Large navigation target fits: home
+PASS: Large navigation target fits: workshop
+PASS: Large navigation target fits: atlas
+PASS: Rendered viewport: en-large-workshop
+PASS: Screenshot saved: en-large-workshop
+ERROR: Whole large-text shell fits: atlas
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] header_fits (res://tools/test_mobile_header_ui.gd:12)
+       [2] _run (res://tools/test_mobile_header_ui.gd:50)
+       [3] enlarge (res://tools/test_mobile_header_ui.gd:8)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Wallet keeps the full exact amount: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+PASS: Header target/status visible: atlas
+ERROR: Header target/status visible: atlas
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] header_fits (res://tools/test_mobile_header_ui.gd:18)
+       [2] _run (res://tools/test_mobile_header_ui.gd:50)
+       [3] enlarge (res://tools/test_mobile_header_ui.gd:8)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+PASS: Header controls never overlap: atlas
+ERROR: Screen heading is fully readable: atlas
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] header_fits (res://tools/test_mobile_header_ui.gd:24)
+       [2] _run (res://tools/test_mobile_header_ui.gd:50)
+       [3] enlarge (res://tools/test_mobile_header_ui.gd:8)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Large navigation target fits: home
+PASS: Large navigation target fits: workshop
+ERROR: Large navigation target fits: atlas
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] header_fits (res://tools/test_mobile_header_ui.gd:27)
+       [2] _run (res://tools/test_mobile_header_ui.gd:50)
+       [3] enlarge (res://tools/test_mobile_header_ui.gd:8)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Rendered viewport: en-large-atlas
+PASS: Screenshot saved: en-large-atlas
+PASS: Whole large-text shell fits: chapters
+PASS: Wallet keeps the full exact amount: chapters
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header target/status visible: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+PASS: Header controls never overlap: chapters
+ERROR: Screen heading is fully readable: chapters
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] header_fits (res://tools/test_mobile_header_ui.gd:24)
+       [2] _run (res://tools/test_mobile_header_ui.gd:50)
+       [3] enlarge (res://tools/test_mobile_header_ui.gd:8)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Rendered viewport: en-large-chapters
+PASS: Screenshot saved: en-large-chapters
+PASS: Whole large-text shell fits: closet
+PASS: Wallet keeps the full exact amount: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header target/status visible: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+PASS: Header controls never overlap: closet
+ERROR: Screen heading is fully readable: closet
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] header_fits (res://tools/test_mobile_header_ui.gd:24)
+       [2] _run (res://tools/test_mobile_header_ui.gd:50)
+       [3] enlarge (res://tools/test_mobile_header_ui.gd:8)
+       [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Large navigation target fits: home
+PASS: Large navigation target fits: workshop
+PASS: Large navigation target fits: atlas
+PASS: Rendered viewport: en-large-closet
+PASS: Screenshot saved: en-large-closet
+PASS: Visible pointer target: Nav_workshop
+PASS: Native tab opens its actual view: workshop
+PASS: Visible pointer target: Nav_atlas
+PASS: Native tab opens its actual view: atlas
+PASS: Visible pointer target: Nav_home
+PASS: Native tab opens its actual view: home
+PASS: Navigation preserves actual order, gold and chapter goals
+Mobile header UI: 72 checks, 7 failures, 4 views

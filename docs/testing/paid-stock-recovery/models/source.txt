@@ -1,0 +1,2 @@
+Source: 39f792baf9d1b8a6eb0734edbfc22e2c1be50673
+22/22 groups; full logs /tmp/ll-paid-stock-models/

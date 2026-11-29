@@ -1,0 +1,167 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: No home sock shortcut
+WARNING: The "move_to_foreground()" method is deprecated, use "grab_focus()" instead.
+   at: move_to_foreground (scene/main/window.cpp:593)
+   GDScript backtrace (most recent call first):
+       [0] _focus_native_window (res://tools/test_chapter_ui_playthrough.gd:94)
+       [1] tap (res://tools/test_recovery_ui.gd:16)
+       [2] start_wash_fixture (res://tools/test_recovery_ui.gd:36)
+       [3] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Eligible real offer reaches buttons
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_four_holes
+PASS: Slack loop joins tightening without a visual size jump
+PASS: Thread starts at hole and finishes fully taut
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Actual fast pointer target: SmallJobChoice_point_1
+PASS: Real pointer commits exactly one sewing action
+PASS: Rendered viewport: 320-stitch-1-phase-00
+PASS: Screenshot saved: 320-stitch-1-phase-00
+PASS: Rendered viewport: 320-stitch-1-phase-22
+PASS: Screenshot saved: 320-stitch-1-phase-22
+PASS: Rendered viewport: 320-stitch-1-phase-48
+PASS: Screenshot saved: 320-stitch-1-phase-48
+PASS: Rendered viewport: 320-stitch-1-phase-72
+PASS: Screenshot saved: 320-stitch-1-phase-72
+PASS: Rendered viewport: 320-stitch-1-phase-100
+PASS: Screenshot saved: 320-stitch-1-phase-100
+PASS: Slack loop joins tightening without a visual size jump
+PASS: Thread starts at hole and finishes fully taut
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Actual fast pointer target: SmallJobChoice_point_2
+PASS: Real pointer commits exactly one sewing action
+PASS: Rendered viewport: 320-stitch-2-phase-00
+PASS: Screenshot saved: 320-stitch-2-phase-00
+PASS: Rendered viewport: 320-stitch-2-phase-22
+PASS: Screenshot saved: 320-stitch-2-phase-22
+PASS: Rendered viewport: 320-stitch-2-phase-48
+PASS: Screenshot saved: 320-stitch-2-phase-48
+PASS: Rendered viewport: 320-stitch-2-phase-72
+PASS: Screenshot saved: 320-stitch-2-phase-72
+PASS: Rendered viewport: 320-stitch-2-phase-100
+PASS: Screenshot saved: 320-stitch-2-phase-100
+PASS: Slack loop joins tightening without a visual size jump
+PASS: Thread starts at hole and finishes fully taut
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Actual fast pointer target: SmallJobChoice_point_3
+PASS: Real pointer commits exactly one sewing action
+PASS: Rendered viewport: 320-stitch-3-phase-00
+PASS: Screenshot saved: 320-stitch-3-phase-00
+PASS: Rendered viewport: 320-stitch-3-phase-22
+PASS: Screenshot saved: 320-stitch-3-phase-22
+PASS: Rendered viewport: 320-stitch-3-phase-48
+PASS: Screenshot saved: 320-stitch-3-phase-48
+PASS: Rendered viewport: 320-stitch-3-phase-72
+PASS: Screenshot saved: 320-stitch-3-phase-72
+PASS: Rendered viewport: 320-stitch-3-phase-100
+PASS: Screenshot saved: 320-stitch-3-phase-100
+PASS: All sewing phases finish with one five-gold payment
+PASS: No home sock shortcut
+PASS: Visible pointer target: HomeStart
+PASS: No offer before washer starts
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: Actual program starts running machine
+PASS: Visible pointer target: RecoveryEntry
+PASS: Visible pointer target: CustomerOfferDecline
+PASS: Visible pointer target: RecoveryNext
+PASS: Eligible real offer reaches buttons
+PASS: Visible pointer target: RecoveryStart
+PASS: Visible pointer target: SmallJobChoice_four_holes
+PASS: Slack loop joins tightening without a visual size jump
+PASS: Thread starts at hole and finishes fully taut
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Actual fast pointer target: SmallJobChoice_point_1
+PASS: Real pointer commits exactly one sewing action
+PASS: Rendered viewport: 844-stitch-1-phase-00
+PASS: Screenshot saved: 844-stitch-1-phase-00
+PASS: Rendered viewport: 844-stitch-1-phase-22
+PASS: Screenshot saved: 844-stitch-1-phase-22
+PASS: Rendered viewport: 844-stitch-1-phase-48
+PASS: Screenshot saved: 844-stitch-1-phase-48
+PASS: Rendered viewport: 844-stitch-1-phase-72
+PASS: Screenshot saved: 844-stitch-1-phase-72
+PASS: Rendered viewport: 844-stitch-1-phase-100
+PASS: Screenshot saved: 844-stitch-1-phase-100
+PASS: Slack loop joins tightening without a visual size jump
+PASS: Thread starts at hole and finishes fully taut
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Actual fast pointer target: SmallJobChoice_point_2
+PASS: Real pointer commits exactly one sewing action
+PASS: Rendered viewport: 844-stitch-2-phase-00
+PASS: Screenshot saved: 844-stitch-2-phase-00
+PASS: Rendered viewport: 844-stitch-2-phase-22
+PASS: Screenshot saved: 844-stitch-2-phase-22
+PASS: Rendered viewport: 844-stitch-2-phase-48
+PASS: Screenshot saved: 844-stitch-2-phase-48
+PASS: Rendered viewport: 844-stitch-2-phase-72
+PASS: Screenshot saved: 844-stitch-2-phase-72
+PASS: Rendered viewport: 844-stitch-2-phase-100
+PASS: Screenshot saved: 844-stitch-2-phase-100
+PASS: Slack loop joins tightening without a visual size jump
+PASS: Thread starts at hole and finishes fully taut
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Sewing hit area stays inside fabric work surface
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Needle passes through holes inside physical button
+PASS: Actual fast pointer target: SmallJobChoice_point_3
+PASS: Real pointer commits exactly one sewing action
+PASS: Rendered viewport: 844-stitch-3-phase-00
+PASS: Screenshot saved: 844-stitch-3-phase-00
+PASS: Rendered viewport: 844-stitch-3-phase-22
+PASS: Screenshot saved: 844-stitch-3-phase-22
+PASS: Rendered viewport: 844-stitch-3-phase-48
+PASS: Screenshot saved: 844-stitch-3-phase-48
+PASS: Rendered viewport: 844-stitch-3-phase-72
+PASS: Screenshot saved: 844-stitch-3-phase-72
+PASS: Rendered viewport: 844-stitch-3-phase-100
+PASS: Screenshot saved: 844-stitch-3-phase-100
+PASS: All sewing phases finish with one five-gold payment
+Sewing storyboard UI: 156 checks, 0 failures, 2 cases

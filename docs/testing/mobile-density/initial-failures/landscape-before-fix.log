@@ -1,0 +1,142 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Purchase shows actual quantity and gold price
+PASS: Package price and purchase fit without scrolling
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Touch opens full product information
+PASS: Visible pointer target: ProductInfoClose
+PASS: Reading product information does not change game
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase grants exactly displayed package
+PASS: Rendered viewport: product-320-tr
+PASS: Screenshot saved: product-320-tr
+PASS: Detached product button cannot open a stale information sheet
+PASS: Locked chapter does not expose future recipe prose
+PASS: Locked chapter keeps visual contents preview
+PASS: Rendered viewport: locked-320-tr
+PASS: Screenshot saved: locked-320-tr
+PASS: Visible pointer target: ChapterAll
+PASS: Purchase shows actual quantity and gold price
+PASS: Package price and purchase fit without scrolling
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Touch opens full product information
+PASS: Visible pointer target: ProductInfoClose
+PASS: Reading product information does not change game
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase grants exactly displayed package
+PASS: Rendered viewport: product-320-en
+PASS: Screenshot saved: product-320-en
+PASS: Detached product button cannot open a stale information sheet
+PASS: Locked chapter does not expose future recipe prose
+PASS: Locked chapter keeps visual contents preview
+PASS: Rendered viewport: locked-320-en
+PASS: Screenshot saved: locked-320-en
+PASS: Visible pointer target: ChapterAll
+PASS: Purchase shows actual quantity and gold price
+PASS: Package price and purchase fit without scrolling
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Touch opens full product information
+PASS: Visible pointer target: ProductInfoClose
+PASS: Reading product information does not change game
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase grants exactly displayed package
+PASS: Rendered viewport: product-390-tr
+PASS: Screenshot saved: product-390-tr
+PASS: Detached product button cannot open a stale information sheet
+PASS: Locked chapter does not expose future recipe prose
+PASS: Locked chapter keeps visual contents preview
+PASS: Rendered viewport: locked-390-tr
+PASS: Screenshot saved: locked-390-tr
+PASS: Visible pointer target: ChapterAll
+PASS: Purchase shows actual quantity and gold price
+PASS: Package price and purchase fit without scrolling
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Touch opens full product information
+PASS: Visible pointer target: ProductInfoClose
+PASS: Reading product information does not change game
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase grants exactly displayed package
+PASS: Rendered viewport: product-390-en
+PASS: Screenshot saved: product-390-en
+PASS: Detached product button cannot open a stale information sheet
+PASS: Locked chapter does not expose future recipe prose
+PASS: Locked chapter keeps visual contents preview
+PASS: Rendered viewport: locked-390-en
+PASS: Screenshot saved: locked-390-en
+PASS: Visible pointer target: ChapterAll
+PASS: Purchase shows actual quantity and gold price
+ERROR: Package price and purchase fit without scrolling
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_mobile_density_ui.gd:19)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Touch opens full product information
+PASS: Visible pointer target: ProductInfoClose
+PASS: Reading product information does not change game
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase grants exactly displayed package
+PASS: Rendered viewport: product-844-tr
+PASS: Screenshot saved: product-844-tr
+PASS: Detached product button cannot open a stale information sheet
+PASS: Locked chapter does not expose future recipe prose
+PASS: Locked chapter keeps visual contents preview
+PASS: Rendered viewport: locked-844-tr
+PASS: Screenshot saved: locked-844-tr
+PASS: Visible pointer target: ChapterAll
+PASS: Purchase shows actual quantity and gold price
+ERROR: Package price and purchase fit without scrolling
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] require (res://tools/test_recovery_ui.gd:7)
+       [1] _run (res://tools/test_mobile_density_ui.gd:19)
+       [2] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Touch opens full product information
+PASS: Visible pointer target: ProductInfoClose
+PASS: Reading product information does not change game
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase grants exactly displayed package
+PASS: Rendered viewport: product-844-en
+PASS: Screenshot saved: product-844-en
+PASS: Detached product button cannot open a stale information sheet
+PASS: Locked chapter does not expose future recipe prose
+PASS: Locked chapter keeps visual contents preview
+PASS: Rendered viewport: locked-844-en
+PASS: Screenshot saved: locked-844-en
+PASS: Visible pointer target: ChapterAll
+PASS: Purchase shows actual quantity and gold price
+PASS: Package price and purchase fit without scrolling
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Touch opens full product information
+PASS: Visible pointer target: ProductInfoClose
+PASS: Reading product information does not change game
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase grants exactly displayed package
+PASS: Rendered viewport: product-768-tr
+PASS: Screenshot saved: product-768-tr
+PASS: Detached product button cannot open a stale information sheet
+PASS: Locked chapter does not expose future recipe prose
+PASS: Locked chapter keeps visual contents preview
+PASS: Rendered viewport: locked-768-tr
+PASS: Screenshot saved: locked-768-tr
+PASS: Visible pointer target: ChapterAll
+PASS: Purchase shows actual quantity and gold price
+PASS: Package price and purchase fit without scrolling
+PASS: Visible pointer target: ProductInfo_glycerin
+PASS: Touch opens full product information
+PASS: Visible pointer target: ProductInfoClose
+PASS: Reading product information does not change game
+PASS: Visible pointer target: ClosetBuy_glycerin
+PASS: Native purchase grants exactly displayed package
+PASS: Rendered viewport: product-768-en
+PASS: Screenshot saved: product-768-en
+PASS: Detached product button cannot open a stale information sheet
+PASS: Locked chapter does not expose future recipe prose
+PASS: Locked chapter keeps visual contents preview
+PASS: Rendered viewport: locked-768-en
+PASS: Screenshot saved: locked-768-en
+PASS: Visible pointer target: ChapterAll
+Mobile density UI: 128 checks, 2 failures

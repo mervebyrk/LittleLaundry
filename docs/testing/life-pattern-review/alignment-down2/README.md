@@ -1,0 +1,1 @@
+Kullanıcı önceki hizadan2px daha aşağı istedi. Label üst/alt ofsetleri+2px.0/1/5, normal/%35 büyük font, dar/yatay pencerede12 gerçek render alınıp gözle incelendi. Ekonomi/oynanış değişmedi; önceki tam regresyon yeniden koşulmuş sayılmaz. Önceki sürücünün aynısı kullanıldı: ../alignment/capture-driver.gd.txt

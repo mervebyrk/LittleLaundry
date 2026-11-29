@@ -1,0 +1,85 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+ERROR: Valid historical recipe snapshot loads: coffee:fresh
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: coffee:fresh
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: coffee:fresh
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: coffee:fresh
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: wine:set
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: wine:set
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: wine:set
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: wine:set
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: oil:wool
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: oil:wool
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: oil:wool
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: oil:wool
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: ink:silk
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: ink:silk
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: ink:silk
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+ERROR: Valid historical recipe snapshot loads: ink:silk
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tools/test_recovery_job.gd:11)
+       [1] _init (/private/tmp/littlelaundry-legacy-variant/tools/test_legacy_variant_resume.gd:20)
+Legacy variant resume: 722 checks, 16 failures
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1028)
