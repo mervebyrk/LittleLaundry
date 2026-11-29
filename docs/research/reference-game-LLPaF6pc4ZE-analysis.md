@@ -13,13 +13,13 @@ Referans bir çamaşırhane/idle yönetim oyunu değil, **tek temel etkileşimi 
 
 Bizim önerilen döngümüz:
 
-**Müşteri işini gör → bakımı yap → altını al → altınla içerik/ekipman veya ürün al → yeni müşteri işi.**
+**Müşteri işini gör → gerekli sipariş içeriğini tamamla → bölüm hedefini ilerlet ve altını al → bölüm aç → malzeme/ekipmanı altınla geliştir.**
 
 - Oyuncuya görünen tek para **altın**; gelir iş, tamamlanan isteğe bağlı reklam veya doğrulanmış altın paketinden gelir.
 - Satın alınan içerik/ekipman erişimi kalıcıdır. **Tüketilen temizlik ürünü aynı altınla yeniden alınabilir**; tek para kuralı bütün harcamaların kalıcı olması demek değildir.
 - Mevcut uzun sipariş akışı ilk oturumda **Bakım → Makine → Teslim** şeklinde üç anlaşılır grupta sunulabilir; sekiz gerçek faz hemen silinmez. Kısa iş şablonları ve tam sepetin ileri içerik olması ayrıca prototip önerisidir.
 - Ana seviyede **İşler · Atölye · Kitap**. İlk eylem tek bir **Siparişe devam et** veya **İşi al** düğmesidir. #14 kararı uyarınca dört ek işten **tek rastgele müşteri talebi** sunulur; zorunlu üç kart seçimi eklenmez.
-- İş/sipariş numarası bir oynanış etiketi; altınla alınmış kademe bir kalıcı içerik hakkıdır. Aynı sayaç veya ikinci deneyim sistemi değildir.
+- Bölümler tanımlı sipariş/içerik hedefleriyle açılır. “2/3 hedef” sayacı yalnız ilerleme bilgisidir; XP veya ikinci para değildir. Altınla bölüm satın alınmaz, reklam/IAP sipariş hedefi yerine geçmez.
 
 ## 2. Yöntem, erişim ve sınırlar
 
@@ -91,7 +91,7 @@ Depoda uygulanabilir `AGENTS.md` bulunmadı. `game_state`, `economy_rules`, `pro
 
 **[V]** Düzensiz çok renkli durumdan düzenli tek renkli duruma geçiş, kapak ve parçacık geri bildirimiyle görünür. **[Ö]** Bizde lekenin solması, eşleşmiş çorap çiftinin ayrılması, paketin kapanması veya kırışığın düzelmesi ilerlemeyi taşımalı. Yalnız metinde “başarılı” yazması yeterli değil.
 
-Sipariş tamamlanınca altın fişi, ardından sonraki müşteri veya altınla alınabilecek en yakın açılım sunulmalı. Bir sonraki iş numarasına geçmek otomatik içerik satın almak değildir. Yeni kumaş/ürün/ekipman erişimi mevcut karar uyarınca altınla alınır; bu hak bakiye azalınca kaybolmaz.
+Sipariş tamamlanınca hedef katkısı ve altın fişi gösterilir. Son zorunlu hedef bitince sonraki bölüm ve onun kumaş/tarif/ürün satın alma erişimi açılır; altın bedeli kesilmez. Ürün paketleri ve ekipman altınla edinilir. Açılmış bölüm ve edinilmiş kalıcı hak bakiye azalınca kaybolmaz.
 
 ### 4.3 Ödül katmanları
 
@@ -167,10 +167,7 @@ bonusu değiştireceğini tek yerde görmez. Hesap parça kalitesi, can ve stokl
 olur. Dolap 1, oda/yan bakım 2, teklif/mağaza 3 siparişte otomatik açılır.
 Kaynak: [`progression_rules.gd:6–84`](../../scripts/progression_rules.gd#L6-L84).
 
-**Boşluk:** “Sipariş sayısı” para değildir ama oyuncunun karar vermediği ikinci bir
-ilerleme mantığıdır. Hedef yalnız altınla yapıda açılmanın nedenini oyuncu “bu kalıcı alanı
-altın ile açtım” diye okuyabilmelidir. Öğretici içerik sıralaması ayrı kalabilir; fakat
-ekonomik erişim sipariş sayısıyla sessizce açılmamalıdır.
+**Boşluk:** Ham toplam sipariş sayısı hangi içeriğin öğrenildiğini söylemez. Güncel hedef, görünür bölüm checklistidir: hangi tarif/giysi/sepet siparişi tamamlandı, ne kaldı ve sonraki bölüm ne açıyor? Genel completed_orders yerine #2 içerik filtresi olan hedefler kullanılır; altın ekonomik kaynaktır, bölüm açma koşulu değildir.
 
 ### 6.4 Mevcut harcama ve mağaza
 
@@ -252,7 +249,7 @@ Bu güçlü temel korunmalıdır. Ancak hedef ekonomi için yeni kayıt sürüm�
 | Para | UI’da altın; kodda `coins` | Tek ad ve tek bakiye: altın | Terminoloji ve göç borcu |
 | Kazanım | Sipariş, yan iş; reklam can/doz; IAP çeşitli içerik | İş + tamamlanmış ödüllü reklam + doğrulanmış altın paketi | Monetizasyon sözleşmesi hedefle çelişiyor |
 | Harcama | Kalıcı yükseltme + ürün paketi + süreli kira | Kalıcı erişim ve tüketilen ürün açıkça etiketli, hepsi altın | Mülkiyet/sarf/süre farkı yeterince belirgin değil |
-| İlerleme | Sipariş sayısı aşaması ve otomatik kilit açma | Görünür altın maliyetli kalıcı açılım | Oyuncu nedeni ve hedefi öngöremiyor |
+| İlerleme | Ham sipariş sayısı aşaması ve otomatik kilit açma | Tanımlı sipariş/içerik hedefi → bölüm | Oyuncu hangi içeriğin kaldığını göremiyor |
 | İş sunumu | Aktif sipariş otomatik oluşur | Tek açık ana iş ve tek rastgele ek müşteri talebi (#14) | Ödül ve iş boyu baştan görünmüyor |
 | Ödül sunumu | Teslim sonunda parça yüzdesi/fiş | Kabulde tahmin, sonuçta açık hesap | #15 merkezi hesap gerektiriyor |
 | Navigasyon | Ana + sipariş + kitap + dolap + oda + mağaza | İşler / Atölye / Kitap | Ekran ve kavram tekrarı |
@@ -268,7 +265,7 @@ Oyuncu uygulamayı açtığında üç saniye içinde şunları bilmelidir:
 
 1. Şimdi hangi kısa işi yapabilirim?
 2. Bitirince kaç altın kazanacağım?
-3. Bir sonraki kalıcı atölye açılımım ne ve kaç altın?
+3. Bölümümde hangi sipariş hedefi kaldı; hangi ekipman/malzeme için kaç altın gerekiyor?
 
 Bu, mevcut tasarım yol haritasındaki “durum → odak nesnesi → tek sonraki karar” ve tek
 yeşil ana eylem ilkesiyle uyumludur.
@@ -283,8 +280,7 @@ yeşil ana eylem ilkesiyle uyumludur.
    ayrı kaydedilen mikro adımlara bölünür.
 4. **Sonuç:** `Taban + açık bonus = toplam altın`; bakiye artış animasyonu; “Yeni iş” ana
    eylemi, “Atölyeye bak” ikincil eylemi.
-5. **Kalıcı açılım:** Oyuncu isterse altın ile yeni iş türü, ek iş kartı yuvası, yeni bakım
-   aracı veya görsel/işlevsel atölye alanı açar.
+5. **Bölüm ve geliştirme:** Hedefleri tamamlayınca sonraki bölüm açılır; oyuncu o bölümün malzeme ve ekipmanını altınla edinir. Kalıcı kapasite alımı ayrı ekonomik işlemdir.
 
 Hedef aktif oturum ilk üç işte yaklaşık 45–90 saniye, sonraki karma işler için 90–180
 saniye olarak prototiplenebilir. Bu değerler ölçülmeden denge sabiti yapılmamalıdır.
@@ -299,7 +295,7 @@ Uygulama
 │   ├── Çalışma ekranı
 │   └── Sonuç / altın makbuzu
 ├── Atölye
-│   ├── Geliştir (altınla kalıcı içerik/ekipman)
+│   ├── Geliştir (açık bölümün altınla ekipman/kapasitesi)
 │   ├── Ürünler (altınla doz paketleri)
 │   └── Altın Al (doğrulanmış IAP)
 ├── Kitap
@@ -393,11 +389,11 @@ oyun veya iş bloke olmaz.
 
 İki açık harcama sınıfı vardır. Kalıcı `unlock_id`:
 
-- yeni iş türü;
+- açık bölümün ekipmanı/kapasitesi;
 - ek iş kartı yuvası;
 - yeni istasyon/araç;
 - kalıcı kapasite artışı;
-- bakım kitabı veya içerik bölümü için işlevsel atölye açılımı.
+- bölüm erişiminden bağımsız dekor/işlevsel atölye iyileştirmesi. Bölüm ve tarif erişimi satın alınmaz; ilgili sipariş hedefleriyle açılır.
 
 Satın alma sonucunda `owned_unlocks` içine kimlik yazılır. Aynı kilit ikinci kez satılmaz.
 Görsel dekor eklenirse işlevsel ilerlemeyi bloke etmemeli ve ayrı para kullanmamalıdır.
@@ -421,14 +417,20 @@ Bu sade sunum, yan iş/kısa iş için örnektir; ana siparişte mevcut kaliteye
 Gizli hız çarpanı, reklam çarpanı, rastgele jackpot ve sonradan görünen kesinti yoktur.
 Mevcut ana siparişin kaliteye bağlı ödeme hesabı otomatik kaldırılmaz; kartta olası azalma ve fişte neden açıklanır. Gerçek sarfta net gelir = ödeme − yenileme maliyeti; #15 hem bu hesabı hem paket nakit ihtiyacını karşılaştırır. Kazanılmış altın bakiyeden ayrıca geri alınmaz. Sayılar denge kararı değil sunum örneğidir.
 
-### 9.5 İlerleme ve “altın kademesi” (#2)
+### 9.5 Sipariş içeriğiyle bölüm ilerlemesi (#2/#16)
 
-#2’deki satın alma modeli korunur: önceki kademe + açık altın bedeli → kalıcı içerik hakkı. Deneyim veya ikinci para eklenmez. Kabul koşulları:
+Bölüm fiyatı veya deneyim eşiği yoktur. ChapterDefinition zorunlu objective_id'leri
+belirler; tamamlanan uygun siparişler hedefe bir kez sayılır. Bütün hedefler bittiğinde
+sonraki bölüm açılır. Aynı sipariş farklı hedefleri gerçekten karşılıyorsa birden
+fazlasına katkı yapabilir; aynı job_id aynı hedefe ikinci kez sayılmaz.
 
-- Oyuncuya ikinci kazanılabilir bir sayı gösterilmeyecek.
-- Tier, ayrı harcanamaz puan/XP toplamayacak.
-- Kademe adı/numarası yalnız satın alınmış içeriği tanımlar; iş/sipariş numarasıyla karıştırılmaz. UI ve üretici aynı kalıcı erişim kaynağını kullanır.
-- Bakiye veya toplam kazanım eşiğiyle otomatik açılım mevcut altınla satın alma kararının alternatifi gibi eklenmez; alınmış kademe bakiye azalınca kapanmaz.
+Örnek: Renkli sepet bölümünde yağ siparişi, şarap siparişi ve renkli ayırma içeren teslim.
+Ekran “2/3 hedef; kalan: renkli sepet siparişini teslim et” gösterir. Hedefe dokunmak
+#3'ün garantili uygun işine götürür; şans veya satın alma ilerleme engeli olmaz.
+
+Yeni tarif/giysi erişimi bölümle, onun malzeme/ekipmanı altınla edinilir. Yeni bölümün
+ürünü bir önceki bölümün zorunlu hedefinde istenmez. Yardım kullanımı veya düşük kalite
+varsayılan içerik tamamlamasını geçersiz kılmaz; isteğe bağlı ustalık ayrı kalır.
 
 ## 10. Mobil arayüz kuralları
 
@@ -459,9 +461,7 @@ LittleLaundry kabul kuralları:
 
 ## 11. Öncelikli, uygulanabilir backlog
 
-Bu tablo yeni GitHub maddesi açmaz; verilen mevcut maddelere yerel eşlemedir. Issue
-içerikleri bu oturumda yeniden doğrulanmadığı için başlık yorumu, kullanıcı tarafından
-sağlanan eşlemeye dayanır.
+GitHub #1–#15 güncel gövdeleri okunup bölüm hedefleri kararına uyarlandı. Hazırlanan UI/tasarım paketleri #16–#20 olarak açıldı; bu bölüm uygulama kapsamını özetler. Kod ve oynanış henüz değiştirilmedi.
 
 ### P0 — Ürün sözleşmesini dondur
 
@@ -588,8 +588,8 @@ Kabul ölçütleri:
 
 Görevler:
 
-1. #2’deki önerilen kademe kataloğundan ilk 3–4 satın alma için küçük prototip grafiği kur; yeni/çelişen bir ikinci katalog üretme.
-2. Her düğüm `fiyat → anında görünür işlev → açtığı iş/içerik` gösterir.
+1. #2 bölüm kataloğunun ilk 2–3 bölümü için zorunlu sipariş hedeflerini ve ayrı altınla ekipman alımlarını prototiple; çelişen ikinci ilerleme kataloğu üretme.
+2. Bölüm kartı `kalan sipariş hedefi → açılan içerik`, ekipman kartı `altın fiyatı → kalıcı işlev` gösterir; iki koşul karışmaz.
 3. Çoklu iş kuyruğunu ancak tek aktif iş akışı anlaşılır olduktan sonra ekle.
 4. “Mastery” ayrı XP değil; açılmış iş varyasyonu/bakım bilgisi olarak ifade edilsin.
 
@@ -609,7 +609,7 @@ Görevler:
 1. Mevcut Leke Kitabı/Bakım Defteri/Tuzaklar içeriğini tek arama/filtre derinliğinde
    sadeleştir.
 2. Bilgiyi iş sırasında kısa `?`, iş dışında ayrıntılı kitap olarak iki katmana ayır.
-3. Yeni leke/kumaş tarif erişimi ilgili altın kademesi alındığında açılsın; ücretsiz okuma/yardım ilk işten önce hazır olsun. İş sonrası yalnız görüldü/temizlendi rozeti eklenir; ayrı okuma ücreti veya ilk başarı kilidi yok.
+3. Yeni leke/kumaş tarif erişimi ilgili bölüm açıldığında gelsin; ücretsiz okuma/yardım ilk işten önce hazır olsun. Uygun sipariş tamamlanınca #2 hedefi ve görüldü/temizlendi kaydı güncellenir; ilk başarıya kadar bilgi gizlenmez.
 
 Kabul ölçütleri:
 
@@ -731,8 +731,8 @@ leke görünür biçimde solar. Ses/titreşim destek olur, tek geri bildirim de�
 2. **P0:** #3/#6/#14 — ortak iş tanımı, tek rastgele müşteri teklifi ve kayıt/göç sözleşmesi.
 3. **P1:** Üç ana hedefli gri kutu + mevcut siparişi Bakım/Makine/Teslim olarak gruplayan
    oynanabilir prototip. Bu yeni UI işi mevcut kodu değiştirmeden önce incelenir.
-4. **P1:** #8/#14 — dört küçük iş aynı kabukta; makine bitişi bloklamaz; ödül bir kez.
-5. **P1:** #4 — altınla alınan tarif erişimi, ücretsiz demo/kitap, öğrenildi durumları.
+4. **P1:** #8/#14/#18 — dört küçük iş aynı kabukta; makine bitişi bloklamaz; ödül bir kez. Yan iş bölüm hedefiyse bu açıkça tanımlanır, ana teslim hedefinin yerini almaz.
+5. **P1:** #4/#16 — bölümle gelen tarif erişimi, ücretsiz demo/kitap, tamamlanan/kalan hedefler.
 6. **P2:** #9/#11/#12 — gerçek kapasite, bakım çeşitliliği ve yeni giysi paketleri; ilk
    oturuma bütün kurallar birlikte yüklenmez.
 7. **Yayın:** #13 — altın paketleri/altın reklamı ve bildirimler gerçek platformlarda
@@ -742,3 +742,35 @@ Sonuç: Magic Sort'tan alınabilecek güçlü omurga **az fiil, büyük oyun nes
 hedef, kademeli yeni kural ve net tamamlama**dır. Little Laundry'nin kumaş/giysi bakım
 kimliği korunarak bu omurga kullanılabilir. Mağaza ve ödüller ise referansı kopyalamak
 üzere değil, kullanıcının tek altın ekonomisi ve #15 ölçümleriyle belirlenmelidir.
+
+## 17. Oluşturulan ayrıntılı UI ve tasarım maddeleri
+
+- [#16 — Bölüm haritası, sipariş hedefleri ve görünür ilerleme](https://github.com/mervebyrk/LittleLaundry/issues/16)
+- [#17 — İşler/Atölye/Kitap navigasyonu ve mağaza ayrımı](https://github.com/mervebyrk/LittleLaundry/issues/17)
+- [#18 — Ortak çalışma ekranı, Bakım → Makine → Teslim](https://github.com/mervebyrk/LittleLaundry/issues/18)
+- [#19 — Müşteri kartı, sonuç fişi ve bölüm açılışı](https://github.com/mervebyrk/LittleLaundry/issues/19)
+- [#20 — Görsel tutarlılık, dokunsal geri bildirim ve erişilebilirlik](https://github.com/mervebyrk/LittleLaundry/issues/20)
+
+İlerleme kuralları #2, garantili sipariş #3, defter #4, ekonomi #5/#15, kayıt #6 ve
+ileri içerik #12 mevcut maddeler güncellenerek karşılanır; tekrar issue açılmadı.
+Her yeni maddede iş adımları, bağımlılıklar, kapsam sınırı ve kabul/test matrisi vardır.
+
+## 18. Uygulama ve release çalışma düzeni
+
+Bu rapordaki işler her issue için ayrı `issue/<numara>-<ad>` branch’inde uygulanır.
+İlişkili birkaç iş `release/vX.Y.Z` altında toplanır; issue → release → main sırası
+izlenir. Yeni branch’lere upstream atanmaz. PR paketi test özeti, bağımlılıklar ve
+birleştirme sırası içerir; Git bundle dosyası anlamına gelmez.
+
+İlk sürüm `release/v0.2.0`: #2 → #3 → #6. Sonraki issue branch’i, önceki iş release’e
+alındıktan sonra güncel release commitinden açılır. Ayrıntılar ve kontrol listesi:
+[Release ve PR çalışma düzeni](../development/release-workflow.md).
+
+Her issue PR'ı açık kalır, base'i hedef release branch'idir ve ne issue PR'ı ne de
+release otomatik birleştirilir. Oynanış değişiklikleri yalnız saf testlerle değil,
+render edilmiş Godot UI'da gerçek `InputEvent` girdileriyle otomatik baştan sona akış
+ve anlamlı ekran görüntüleriyle doğrulanır; bu çalışma manuel test diye sunulmaz.
+Backend henüz `GameState`, kayıt ve UI'ya bağlı değilse UI doğrulaması yapılmış sayılmaz.
+Bir issue ancak tüm kabul maddeleri bittikten sonra `mervebyrk` kullanıcısına atanır,
+gövdesine yapılanlar ve gerçek test sonuçları eklenir ve kapatılır; kalan işi bulunan
+issue açık tutulur.
