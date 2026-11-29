@@ -20,3 +20,11 @@ B ilk bölümde yine yalnız çorap sunar. #15 analiz araçları bu kitin devam�
 
 Refs #7. **İnsan ölçümü henüz yok; #7 açık kalır.** Bu PR yalnız teknik hazırlıktır.
 Yöntem ve kullanım: [baseline-study-v1](../../research/baseline-study-v1/README.md).
+
+## Gerçek teknik doğrulama
+
+Kaynak58304fea778e51ad3af4cbc948e9ef0c014a1406: native InputEvent M/A/B
+**74/0,3 kol,exit0**. İlk test parse hatası String bildirimiyle düzeltildi;
+başarısız log ayrı korundu. Gerçek başlatıcı tam SHA/katalog metadata'sını
+üretti; mevcut oturumu exit2 ile korudu. İnsan sonucu oluşturulmadı.
+[Loglar/kareler ve sınırlar](../../testing/baseline-study-kit/README.md).
