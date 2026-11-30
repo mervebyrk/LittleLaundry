@@ -1,0 +1,1988 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS: Whole large-text shell fits: feel
+PASS: Wallet keeps the full exact amount: feel
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: FeelTest_pinch
+PASS: Visible button keeps a 48px touch target: FeelTest_water
+PASS: Visible button keeps a 48px touch target: FeelTest_palm
+PASS: Visible button keeps a 48px touch target: FeelTest_light
+PASS: Visible button keeps a 48px touch target: @Button@154
+PASS: Visible button keeps a 48px touch target: @Button@156
+PASS: Visible button keeps a 48px touch target: @Button@157
+PASS: Visible button keeps a 48px touch target: @Button@158
+PASS: Visible button keeps a 48px touch target: @Button@159
+PASS: Action dock fits large-text work phase: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Work action stays on screen: @Button@154
+PASS: Work action stays on screen: @Button@156
+PASS: Work action stays on screen: @Button@157
+PASS: Work action stays on screen: @Button@158
+PASS: Work action stays on screen: @Button@159
+WARNING: The "move_to_foreground()" method is deprecated, use "grab_focus()" instead.
+     at: move_to_foreground (scene/main/window.cpp:593)
+     GDScript backtrace (most recent call first):
+         [0] _focus_native_window (res://tools/test_chapter_ui_playthrough.gd:94)
+         [1] capture (res://tools/test_chapter_ui_playthrough.gd:102)
+         [2] _run (res://tools/test_work_large_text_ui.gd:35)
+         [3] enlarge (res://tools/test_mobile_header_ui.gd:8)
+         [4] wait_ui (res://tools/test_chapter_ui_playthrough.gd:24)
+PASS: Rendered viewport: 320-tr-feel
+PASS: Screenshot saved: 320-tr-feel
+PASS: Whole large-text shell fits: formula
+PASS: Wallet keeps the full exact amount: formula
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: WorkBook
+PASS: Visible button keeps a 48px touch target: DemoReplay
+PASS: Visible button keeps a 48px touch target: @Button@191
+PASS: Visible button keeps a 48px touch target: ProductTile_liquid_soap
+PASS: Visible button keeps a 48px touch target: ProductTile_glycerin
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: Action dock fits large-text work phase: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Work action stays on screen: @Button@191
+PASS: Work action stays on screen: ProductTile_liquid_soap
+PASS: Work action stays on screen: ProductTile_glycerin
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 320-tr-formula
+PASS: Screenshot saved: 320-tr-formula
+PASS: Whole large-text shell fits: prepare
+PASS: Wallet keeps the full exact amount: prepare
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@225
+PASS: Visible button keeps a 48px touch target: @Button@229
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Work action stays on screen: @Button@229
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 320-tr-prepare
+PASS: Screenshot saved: 320-tr-prepare
+PASS: Whole large-text shell fits: sort
+PASS: Wallet keeps the full exact amount: sort
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@250
+PASS: Visible button keeps a 48px touch target: @Button@253
+PASS: Visible button keeps a 48px touch target: @Button@255
+PASS: Visible button keeps a 48px touch target: @Button@256
+PASS: Visible button keeps a 48px touch target: @Button@257
+PASS: Action dock fits large-text work phase: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Work action stays on screen: @Button@253
+PASS: Work action stays on screen: @Button@255
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@256
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@257
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Rendered viewport: 320-tr-sort
+PASS: Screenshot saved: 320-tr-sort
+PASS: Whole large-text shell fits: wash
+PASS: Wallet keeps the full exact amount: wash
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@285
+PASS: Visible button keeps a 48px touch target: @Button@287
+PASS: Action dock fits large-text work phase: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Work action stays on screen: @Button@285
+PASS: Work action stays on screen: @Button@287
+PASS: Rendered viewport: 320-tr-wash
+PASS: Screenshot saved: 320-tr-wash
+PASS: Whole large-text shell fits: dry
+PASS: Wallet keeps the full exact amount: dry
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@311
+PASS: Visible button keeps a 48px touch target: WorkDry_sun
+PASS: Visible button keeps a 48px touch target: WorkDry_shade
+PASS: Visible button keeps a 48px touch target: WorkDry_flat
+PASS: Action dock fits large-text work phase: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Work action stays on screen: @Button@311
+PASS: Work action stays on screen: WorkDry_sun
+PASS: Work action stays on screen: WorkDry_shade
+PASS: Work action stays on screen: WorkDry_flat
+PASS: Rendered viewport: 320-tr-dry
+PASS: Screenshot saved: 320-tr-dry
+PASS: Whole large-text shell fits: fold
+PASS: Wallet keeps the full exact amount: fold
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@348
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Work action stays on screen: @Button@348
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 320-tr-fold
+PASS: Screenshot saved: 320-tr-fold
+PASS: Whole large-text shell fits: delivery
+PASS: Wallet keeps the full exact amount: delivery
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ReceiptEconomy
+PASS: Visible button keeps a 48px touch target: DeliveryContinue
+PASS: White button text remains readable in normal: DeliveryContinue
+PASS: White button text remains readable in hover: DeliveryContinue
+PASS: White button text remains readable in pressed: DeliveryContinue
+PASS: Action dock fits large-text work phase: delivery
+PASS: Work action stays on screen: DeliveryContinue
+PASS: Rendered viewport: 320-tr-delivery
+PASS: Screenshot saved: 320-tr-delivery
+PASS: Whole large-text shell fits: feel
+PASS: Wallet keeps the full exact amount: feel
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: FeelTest_pinch
+PASS: Visible button keeps a 48px touch target: FeelTest_water
+PASS: Visible button keeps a 48px touch target: FeelTest_palm
+PASS: Visible button keeps a 48px touch target: FeelTest_light
+PASS: Visible button keeps a 48px touch target: @Button@518
+PASS: Visible button keeps a 48px touch target: @Button@520
+PASS: Visible button keeps a 48px touch target: @Button@521
+PASS: Visible button keeps a 48px touch target: @Button@522
+PASS: Visible button keeps a 48px touch target: @Button@523
+PASS: Action dock fits large-text work phase: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Work action stays on screen: @Button@518
+PASS: Work action stays on screen: @Button@520
+PASS: Work action stays on screen: @Button@521
+PASS: Work action stays on screen: @Button@522
+PASS: Work action stays on screen: @Button@523
+PASS: Rendered viewport: 320-en-feel
+PASS: Screenshot saved: 320-en-feel
+PASS: Whole large-text shell fits: formula
+PASS: Wallet keeps the full exact amount: formula
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: WorkBook
+PASS: Visible button keeps a 48px touch target: DemoReplay
+PASS: Visible button keeps a 48px touch target: @Button@555
+PASS: Visible button keeps a 48px touch target: ProductTile_liquid_soap
+PASS: Visible button keeps a 48px touch target: ProductTile_glycerin
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: Action dock fits large-text work phase: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Work action stays on screen: @Button@555
+PASS: Work action stays on screen: ProductTile_liquid_soap
+PASS: Work action stays on screen: ProductTile_glycerin
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 320-en-formula
+PASS: Screenshot saved: 320-en-formula
+PASS: Whole large-text shell fits: prepare
+PASS: Wallet keeps the full exact amount: prepare
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@589
+PASS: Visible button keeps a 48px touch target: @Button@593
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Work action stays on screen: @Button@593
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 320-en-prepare
+PASS: Screenshot saved: 320-en-prepare
+PASS: Whole large-text shell fits: sort
+PASS: Wallet keeps the full exact amount: sort
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@614
+PASS: Visible button keeps a 48px touch target: @Button@617
+PASS: Visible button keeps a 48px touch target: @Button@619
+PASS: Visible button keeps a 48px touch target: @Button@620
+PASS: Visible button keeps a 48px touch target: @Button@621
+PASS: Action dock fits large-text work phase: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Work action stays on screen: @Button@617
+PASS: Work action stays on screen: @Button@619
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@620
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@621
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Rendered viewport: 320-en-sort
+PASS: Screenshot saved: 320-en-sort
+PASS: Whole large-text shell fits: wash
+PASS: Wallet keeps the full exact amount: wash
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@649
+PASS: Visible button keeps a 48px touch target: @Button@651
+PASS: Action dock fits large-text work phase: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Work action stays on screen: @Button@649
+PASS: Work action stays on screen: @Button@651
+PASS: Rendered viewport: 320-en-wash
+PASS: Screenshot saved: 320-en-wash
+PASS: Whole large-text shell fits: dry
+PASS: Wallet keeps the full exact amount: dry
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@675
+PASS: Visible button keeps a 48px touch target: WorkDry_sun
+PASS: Visible button keeps a 48px touch target: WorkDry_shade
+PASS: Visible button keeps a 48px touch target: WorkDry_flat
+PASS: Action dock fits large-text work phase: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Work action stays on screen: @Button@675
+PASS: Work action stays on screen: WorkDry_sun
+PASS: Work action stays on screen: WorkDry_shade
+PASS: Work action stays on screen: WorkDry_flat
+PASS: Rendered viewport: 320-en-dry
+PASS: Screenshot saved: 320-en-dry
+PASS: Whole large-text shell fits: fold
+PASS: Wallet keeps the full exact amount: fold
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@712
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Work action stays on screen: @Button@712
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 320-en-fold
+PASS: Screenshot saved: 320-en-fold
+PASS: Whole large-text shell fits: delivery
+PASS: Wallet keeps the full exact amount: delivery
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ReceiptEconomy
+PASS: Visible button keeps a 48px touch target: DeliveryContinue
+PASS: White button text remains readable in normal: DeliveryContinue
+PASS: White button text remains readable in hover: DeliveryContinue
+PASS: White button text remains readable in pressed: DeliveryContinue
+PASS: Action dock fits large-text work phase: delivery
+PASS: Work action stays on screen: DeliveryContinue
+PASS: Rendered viewport: 320-en-delivery
+PASS: Screenshot saved: 320-en-delivery
+PASS: Whole large-text shell fits: feel
+PASS: Wallet keeps the full exact amount: feel
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: FeelTest_pinch
+PASS: Visible button keeps a 48px touch target: FeelTest_water
+PASS: Visible button keeps a 48px touch target: FeelTest_palm
+PASS: Visible button keeps a 48px touch target: FeelTest_light
+PASS: Visible button keeps a 48px touch target: @Button@882
+PASS: Visible button keeps a 48px touch target: @Button@884
+PASS: Visible button keeps a 48px touch target: @Button@885
+PASS: Visible button keeps a 48px touch target: @Button@886
+PASS: Visible button keeps a 48px touch target: @Button@887
+PASS: Action dock fits large-text work phase: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Work action stays on screen: @Button@882
+PASS: Work action stays on screen: @Button@884
+PASS: Work action stays on screen: @Button@885
+PASS: Work action stays on screen: @Button@886
+PASS: Work action stays on screen: @Button@887
+PASS: Whole large-text shell fits: formula
+PASS: Wallet keeps the full exact amount: formula
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: WorkBook
+PASS: Visible button keeps a 48px touch target: DemoReplay
+PASS: Visible button keeps a 48px touch target: @Button@919
+PASS: Visible button keeps a 48px touch target: ProductTile_liquid_soap
+PASS: Visible button keeps a 48px touch target: ProductTile_glycerin
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: Action dock fits large-text work phase: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Work action stays on screen: @Button@919
+PASS: Work action stays on screen: ProductTile_liquid_soap
+PASS: Work action stays on screen: ProductTile_glycerin
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: prepare
+PASS: Wallet keeps the full exact amount: prepare
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@953
+PASS: Visible button keeps a 48px touch target: @Button@957
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Work action stays on screen: @Button@957
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: sort
+PASS: Wallet keeps the full exact amount: sort
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@978
+PASS: Visible button keeps a 48px touch target: @Button@981
+PASS: Visible button keeps a 48px touch target: @Button@983
+PASS: Visible button keeps a 48px touch target: @Button@984
+PASS: Visible button keeps a 48px touch target: @Button@985
+PASS: Action dock fits large-text work phase: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Work action stays on screen: @Button@981
+PASS: Work action stays on screen: @Button@983
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@984
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@985
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Whole large-text shell fits: wash
+PASS: Wallet keeps the full exact amount: wash
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1013
+PASS: Visible button keeps a 48px touch target: @Button@1015
+PASS: Action dock fits large-text work phase: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Work action stays on screen: @Button@1013
+PASS: Work action stays on screen: @Button@1015
+PASS: Whole large-text shell fits: dry
+PASS: Wallet keeps the full exact amount: dry
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1039
+PASS: Visible button keeps a 48px touch target: WorkDry_sun
+PASS: Visible button keeps a 48px touch target: WorkDry_shade
+PASS: Visible button keeps a 48px touch target: WorkDry_flat
+PASS: Action dock fits large-text work phase: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Work action stays on screen: @Button@1039
+PASS: Work action stays on screen: WorkDry_sun
+PASS: Work action stays on screen: WorkDry_shade
+PASS: Work action stays on screen: WorkDry_flat
+PASS: Whole large-text shell fits: fold
+PASS: Wallet keeps the full exact amount: fold
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1076
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Work action stays on screen: @Button@1076
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: delivery
+PASS: Wallet keeps the full exact amount: delivery
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ReceiptEconomy
+PASS: Visible button keeps a 48px touch target: DeliveryContinue
+PASS: White button text remains readable in normal: DeliveryContinue
+PASS: White button text remains readable in hover: DeliveryContinue
+PASS: White button text remains readable in pressed: DeliveryContinue
+PASS: Action dock fits large-text work phase: delivery
+PASS: Work action stays on screen: DeliveryContinue
+PASS: Whole large-text shell fits: feel
+PASS: Wallet keeps the full exact amount: feel
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: FeelTest_pinch
+PASS: Visible button keeps a 48px touch target: FeelTest_water
+PASS: Visible button keeps a 48px touch target: FeelTest_palm
+PASS: Visible button keeps a 48px touch target: FeelTest_light
+PASS: Visible button keeps a 48px touch target: @Button@1246
+PASS: Visible button keeps a 48px touch target: @Button@1248
+PASS: Visible button keeps a 48px touch target: @Button@1249
+PASS: Visible button keeps a 48px touch target: @Button@1250
+PASS: Visible button keeps a 48px touch target: @Button@1251
+PASS: Action dock fits large-text work phase: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Work action stays on screen: @Button@1246
+PASS: Work action stays on screen: @Button@1248
+PASS: Work action stays on screen: @Button@1249
+PASS: Work action stays on screen: @Button@1250
+PASS: Work action stays on screen: @Button@1251
+PASS: Whole large-text shell fits: formula
+PASS: Wallet keeps the full exact amount: formula
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: WorkBook
+PASS: Visible button keeps a 48px touch target: DemoReplay
+PASS: Visible button keeps a 48px touch target: @Button@1283
+PASS: Visible button keeps a 48px touch target: ProductTile_liquid_soap
+PASS: Visible button keeps a 48px touch target: ProductTile_glycerin
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: Action dock fits large-text work phase: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Work action stays on screen: @Button@1283
+PASS: Work action stays on screen: ProductTile_liquid_soap
+PASS: Work action stays on screen: ProductTile_glycerin
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: prepare
+PASS: Wallet keeps the full exact amount: prepare
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1317
+PASS: Visible button keeps a 48px touch target: @Button@1321
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Work action stays on screen: @Button@1321
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: sort
+PASS: Wallet keeps the full exact amount: sort
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1342
+PASS: Visible button keeps a 48px touch target: @Button@1345
+PASS: Visible button keeps a 48px touch target: @Button@1347
+PASS: Visible button keeps a 48px touch target: @Button@1348
+PASS: Visible button keeps a 48px touch target: @Button@1349
+PASS: Action dock fits large-text work phase: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Work action stays on screen: @Button@1345
+PASS: Work action stays on screen: @Button@1347
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@1348
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@1349
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Whole large-text shell fits: wash
+PASS: Wallet keeps the full exact amount: wash
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1377
+PASS: Visible button keeps a 48px touch target: @Button@1379
+PASS: Action dock fits large-text work phase: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Work action stays on screen: @Button@1377
+PASS: Work action stays on screen: @Button@1379
+PASS: Whole large-text shell fits: dry
+PASS: Wallet keeps the full exact amount: dry
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1403
+PASS: Visible button keeps a 48px touch target: WorkDry_sun
+PASS: Visible button keeps a 48px touch target: WorkDry_shade
+PASS: Visible button keeps a 48px touch target: WorkDry_flat
+PASS: Action dock fits large-text work phase: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Work action stays on screen: @Button@1403
+PASS: Work action stays on screen: WorkDry_sun
+PASS: Work action stays on screen: WorkDry_shade
+PASS: Work action stays on screen: WorkDry_flat
+PASS: Whole large-text shell fits: fold
+PASS: Wallet keeps the full exact amount: fold
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1440
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Work action stays on screen: @Button@1440
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: delivery
+PASS: Wallet keeps the full exact amount: delivery
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ReceiptEconomy
+PASS: Visible button keeps a 48px touch target: DeliveryContinue
+PASS: White button text remains readable in normal: DeliveryContinue
+PASS: White button text remains readable in hover: DeliveryContinue
+PASS: White button text remains readable in pressed: DeliveryContinue
+PASS: Action dock fits large-text work phase: delivery
+PASS: Work action stays on screen: DeliveryContinue
+PASS: Whole large-text shell fits: feel
+PASS: Wallet keeps the full exact amount: feel
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: FeelTest_pinch
+PASS: Visible button keeps a 48px touch target: FeelTest_water
+PASS: Visible button keeps a 48px touch target: FeelTest_palm
+PASS: Visible button keeps a 48px touch target: FeelTest_light
+PASS: Visible button keeps a 48px touch target: @Button@1610
+PASS: Visible button keeps a 48px touch target: @Button@1612
+PASS: Visible button keeps a 48px touch target: @Button@1613
+PASS: Visible button keeps a 48px touch target: @Button@1614
+PASS: Visible button keeps a 48px touch target: @Button@1615
+PASS: Action dock fits large-text work phase: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Work action stays on screen: @Button@1610
+PASS: Work action stays on screen: @Button@1612
+PASS: Work action stays on screen: @Button@1613
+PASS: Work action stays on screen: @Button@1614
+PASS: Work action stays on screen: @Button@1615
+PASS: Rendered viewport: 844-tr-feel
+PASS: Screenshot saved: 844-tr-feel
+PASS: Whole large-text shell fits: formula
+PASS: Wallet keeps the full exact amount: formula
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: WorkBook
+PASS: Visible button keeps a 48px touch target: DemoReplay
+PASS: Visible button keeps a 48px touch target: @Button@1647
+PASS: Visible button keeps a 48px touch target: ProductTile_liquid_soap
+PASS: Visible button keeps a 48px touch target: ProductTile_glycerin
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: Action dock fits large-text work phase: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Work action stays on screen: @Button@1647
+PASS: Work action stays on screen: ProductTile_liquid_soap
+PASS: Work action stays on screen: ProductTile_glycerin
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 844-tr-formula
+PASS: Screenshot saved: 844-tr-formula
+PASS: Whole large-text shell fits: prepare
+PASS: Wallet keeps the full exact amount: prepare
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1681
+PASS: Visible button keeps a 48px touch target: @Button@1685
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Work action stays on screen: @Button@1685
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 844-tr-prepare
+PASS: Screenshot saved: 844-tr-prepare
+PASS: Whole large-text shell fits: sort
+PASS: Wallet keeps the full exact amount: sort
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1706
+PASS: Visible button keeps a 48px touch target: @Button@1709
+PASS: Visible button keeps a 48px touch target: @Button@1711
+PASS: Visible button keeps a 48px touch target: @Button@1712
+PASS: Visible button keeps a 48px touch target: @Button@1713
+PASS: Action dock fits large-text work phase: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Work action stays on screen: @Button@1709
+PASS: Work action stays on screen: @Button@1711
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@1712
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@1713
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Rendered viewport: 844-tr-sort
+PASS: Screenshot saved: 844-tr-sort
+PASS: Whole large-text shell fits: wash
+PASS: Wallet keeps the full exact amount: wash
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1741
+PASS: Visible button keeps a 48px touch target: @Button@1743
+PASS: Action dock fits large-text work phase: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Work action stays on screen: @Button@1741
+PASS: Work action stays on screen: @Button@1743
+PASS: Rendered viewport: 844-tr-wash
+PASS: Screenshot saved: 844-tr-wash
+PASS: Whole large-text shell fits: dry
+PASS: Wallet keeps the full exact amount: dry
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1767
+PASS: Visible button keeps a 48px touch target: WorkDry_sun
+PASS: Visible button keeps a 48px touch target: WorkDry_shade
+PASS: Visible button keeps a 48px touch target: WorkDry_flat
+PASS: Action dock fits large-text work phase: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Work action stays on screen: @Button@1767
+PASS: Work action stays on screen: WorkDry_sun
+PASS: Work action stays on screen: WorkDry_shade
+PASS: Work action stays on screen: WorkDry_flat
+PASS: Rendered viewport: 844-tr-dry
+PASS: Screenshot saved: 844-tr-dry
+PASS: Whole large-text shell fits: fold
+PASS: Wallet keeps the full exact amount: fold
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@1804
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Work action stays on screen: @Button@1804
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 844-tr-fold
+PASS: Screenshot saved: 844-tr-fold
+PASS: Whole large-text shell fits: delivery
+PASS: Wallet keeps the full exact amount: delivery
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ReceiptEconomy
+PASS: Visible button keeps a 48px touch target: DeliveryContinue
+PASS: White button text remains readable in normal: DeliveryContinue
+PASS: White button text remains readable in hover: DeliveryContinue
+PASS: White button text remains readable in pressed: DeliveryContinue
+PASS: Action dock fits large-text work phase: delivery
+PASS: Work action stays on screen: DeliveryContinue
+PASS: Rendered viewport: 844-tr-delivery
+PASS: Screenshot saved: 844-tr-delivery
+PASS: Whole large-text shell fits: feel
+PASS: Wallet keeps the full exact amount: feel
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: FeelTest_pinch
+PASS: Visible button keeps a 48px touch target: FeelTest_water
+PASS: Visible button keeps a 48px touch target: FeelTest_palm
+PASS: Visible button keeps a 48px touch target: FeelTest_light
+PASS: Visible button keeps a 48px touch target: @Button@1974
+PASS: Visible button keeps a 48px touch target: @Button@1976
+PASS: Visible button keeps a 48px touch target: @Button@1977
+PASS: Visible button keeps a 48px touch target: @Button@1978
+PASS: Visible button keeps a 48px touch target: @Button@1979
+PASS: Action dock fits large-text work phase: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Work action stays on screen: @Button@1974
+PASS: Work action stays on screen: @Button@1976
+PASS: Work action stays on screen: @Button@1977
+PASS: Work action stays on screen: @Button@1978
+PASS: Work action stays on screen: @Button@1979
+PASS: Rendered viewport: 844-en-feel
+PASS: Screenshot saved: 844-en-feel
+PASS: Whole large-text shell fits: formula
+PASS: Wallet keeps the full exact amount: formula
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: WorkBook
+PASS: Visible button keeps a 48px touch target: DemoReplay
+PASS: Visible button keeps a 48px touch target: @Button@2011
+PASS: Visible button keeps a 48px touch target: ProductTile_glycerin
+PASS: Visible button keeps a 48px touch target: ProductTile_liquid_soap
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: Action dock fits large-text work phase: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Work action stays on screen: @Button@2011
+PASS: Work action stays on screen: ProductTile_glycerin
+PASS: Work action stays on screen: ProductTile_liquid_soap
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 844-en-formula
+PASS: Screenshot saved: 844-en-formula
+PASS: Whole large-text shell fits: prepare
+PASS: Wallet keeps the full exact amount: prepare
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2045
+PASS: Visible button keeps a 48px touch target: @Button@2049
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Work action stays on screen: @Button@2049
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 844-en-prepare
+PASS: Screenshot saved: 844-en-prepare
+PASS: Whole large-text shell fits: sort
+PASS: Wallet keeps the full exact amount: sort
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2070
+PASS: Visible button keeps a 48px touch target: @Button@2073
+PASS: Visible button keeps a 48px touch target: @Button@2075
+PASS: Visible button keeps a 48px touch target: @Button@2076
+PASS: Visible button keeps a 48px touch target: @Button@2077
+PASS: Action dock fits large-text work phase: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Work action stays on screen: @Button@2073
+PASS: Work action stays on screen: @Button@2075
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@2076
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@2077
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Rendered viewport: 844-en-sort
+PASS: Screenshot saved: 844-en-sort
+PASS: Whole large-text shell fits: wash
+PASS: Wallet keeps the full exact amount: wash
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2105
+PASS: Visible button keeps a 48px touch target: @Button@2107
+PASS: Action dock fits large-text work phase: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Work action stays on screen: @Button@2105
+PASS: Work action stays on screen: @Button@2107
+PASS: Rendered viewport: 844-en-wash
+PASS: Screenshot saved: 844-en-wash
+PASS: Whole large-text shell fits: dry
+PASS: Wallet keeps the full exact amount: dry
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2131
+PASS: Visible button keeps a 48px touch target: WorkDry_sun
+PASS: Visible button keeps a 48px touch target: WorkDry_shade
+PASS: Visible button keeps a 48px touch target: WorkDry_flat
+PASS: Action dock fits large-text work phase: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Work action stays on screen: @Button@2131
+PASS: Work action stays on screen: WorkDry_sun
+PASS: Work action stays on screen: WorkDry_shade
+PASS: Work action stays on screen: WorkDry_flat
+PASS: Rendered viewport: 844-en-dry
+PASS: Screenshot saved: 844-en-dry
+PASS: Whole large-text shell fits: fold
+PASS: Wallet keeps the full exact amount: fold
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2168
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Work action stays on screen: @Button@2168
+PASS: Work action stays on screen: WorkPrimary
+PASS: Rendered viewport: 844-en-fold
+PASS: Screenshot saved: 844-en-fold
+PASS: Whole large-text shell fits: delivery
+PASS: Wallet keeps the full exact amount: delivery
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ReceiptEconomy
+PASS: Visible button keeps a 48px touch target: DeliveryContinue
+PASS: White button text remains readable in normal: DeliveryContinue
+PASS: White button text remains readable in hover: DeliveryContinue
+PASS: White button text remains readable in pressed: DeliveryContinue
+PASS: Action dock fits large-text work phase: delivery
+PASS: Work action stays on screen: DeliveryContinue
+PASS: Rendered viewport: 844-en-delivery
+PASS: Screenshot saved: 844-en-delivery
+PASS: Whole large-text shell fits: feel
+PASS: Wallet keeps the full exact amount: feel
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: FeelTest_pinch
+PASS: Visible button keeps a 48px touch target: FeelTest_water
+PASS: Visible button keeps a 48px touch target: FeelTest_palm
+PASS: Visible button keeps a 48px touch target: FeelTest_light
+PASS: Visible button keeps a 48px touch target: @Button@2338
+PASS: Visible button keeps a 48px touch target: @Button@2340
+PASS: Visible button keeps a 48px touch target: @Button@2341
+PASS: Visible button keeps a 48px touch target: @Button@2342
+PASS: Visible button keeps a 48px touch target: @Button@2343
+PASS: Action dock fits large-text work phase: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Work action stays on screen: @Button@2338
+PASS: Work action stays on screen: @Button@2340
+PASS: Work action stays on screen: @Button@2341
+PASS: Work action stays on screen: @Button@2342
+PASS: Work action stays on screen: @Button@2343
+PASS: Whole large-text shell fits: formula
+PASS: Wallet keeps the full exact amount: formula
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: WorkBook
+PASS: Visible button keeps a 48px touch target: DemoReplay
+PASS: Visible button keeps a 48px touch target: @Button@2375
+PASS: Visible button keeps a 48px touch target: ProductTile_liquid_soap
+PASS: Visible button keeps a 48px touch target: ProductTile_glycerin
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: Action dock fits large-text work phase: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Work action stays on screen: @Button@2375
+PASS: Work action stays on screen: ProductTile_liquid_soap
+PASS: Work action stays on screen: ProductTile_glycerin
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: prepare
+PASS: Wallet keeps the full exact amount: prepare
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2409
+PASS: Visible button keeps a 48px touch target: @Button@2413
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Work action stays on screen: @Button@2413
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: sort
+PASS: Wallet keeps the full exact amount: sort
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2434
+PASS: Visible button keeps a 48px touch target: @Button@2437
+PASS: Visible button keeps a 48px touch target: @Button@2439
+PASS: Visible button keeps a 48px touch target: @Button@2440
+PASS: Visible button keeps a 48px touch target: @Button@2441
+PASS: Action dock fits large-text work phase: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Work action stays on screen: @Button@2437
+PASS: Work action stays on screen: @Button@2439
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@2440
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@2441
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Whole large-text shell fits: wash
+PASS: Wallet keeps the full exact amount: wash
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2469
+PASS: Visible button keeps a 48px touch target: @Button@2471
+PASS: Action dock fits large-text work phase: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Work action stays on screen: @Button@2469
+PASS: Work action stays on screen: @Button@2471
+PASS: Whole large-text shell fits: dry
+PASS: Wallet keeps the full exact amount: dry
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2495
+PASS: Visible button keeps a 48px touch target: WorkDry_sun
+PASS: Visible button keeps a 48px touch target: WorkDry_shade
+PASS: Visible button keeps a 48px touch target: WorkDry_flat
+PASS: Action dock fits large-text work phase: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Work action stays on screen: @Button@2495
+PASS: Work action stays on screen: WorkDry_sun
+PASS: Work action stays on screen: WorkDry_shade
+PASS: Work action stays on screen: WorkDry_flat
+PASS: Whole large-text shell fits: fold
+PASS: Wallet keeps the full exact amount: fold
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2532
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Work action stays on screen: @Button@2532
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: delivery
+PASS: Wallet keeps the full exact amount: delivery
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ReceiptEconomy
+PASS: Visible button keeps a 48px touch target: DeliveryContinue
+PASS: White button text remains readable in normal: DeliveryContinue
+PASS: White button text remains readable in hover: DeliveryContinue
+PASS: White button text remains readable in pressed: DeliveryContinue
+PASS: Action dock fits large-text work phase: delivery
+PASS: Work action stays on screen: DeliveryContinue
+PASS: Whole large-text shell fits: feel
+PASS: Wallet keeps the full exact amount: feel
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header target/status visible: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Header controls never overlap: feel
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: FeelTest_pinch
+PASS: Visible button keeps a 48px touch target: FeelTest_water
+PASS: Visible button keeps a 48px touch target: FeelTest_palm
+PASS: Visible button keeps a 48px touch target: FeelTest_light
+PASS: Visible button keeps a 48px touch target: @Button@2702
+PASS: Visible button keeps a 48px touch target: @Button@2704
+PASS: Visible button keeps a 48px touch target: @Button@2705
+PASS: Visible button keeps a 48px touch target: @Button@2706
+PASS: Visible button keeps a 48px touch target: @Button@2707
+PASS: Action dock fits large-text work phase: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Stage indicator fits: feel
+PASS: Work action stays on screen: @Button@2702
+PASS: Work action stays on screen: @Button@2704
+PASS: Work action stays on screen: @Button@2705
+PASS: Work action stays on screen: @Button@2706
+PASS: Work action stays on screen: @Button@2707
+PASS: Whole large-text shell fits: formula
+PASS: Wallet keeps the full exact amount: formula
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header target/status visible: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Header controls never overlap: formula
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: WorkBook
+PASS: Visible button keeps a 48px touch target: DemoReplay
+PASS: Visible button keeps a 48px touch target: @Button@2739
+PASS: Visible button keeps a 48px touch target: ProductTile_glycerin
+PASS: Visible button keeps a 48px touch target: ProductTile_liquid_soap
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: Action dock fits large-text work phase: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Stage indicator fits: formula
+PASS: Work action stays on screen: @Button@2739
+PASS: Work action stays on screen: ProductTile_glycerin
+PASS: Work action stays on screen: ProductTile_liquid_soap
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: prepare
+PASS: Wallet keeps the full exact amount: prepare
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header target/status visible: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Header controls never overlap: prepare
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2773
+PASS: Visible button keeps a 48px touch target: @Button@2777
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Stage indicator fits: prepare
+PASS: Work action stays on screen: @Button@2777
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: sort
+PASS: Wallet keeps the full exact amount: sort
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header target/status visible: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Header controls never overlap: sort
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2798
+PASS: Visible button keeps a 48px touch target: @Button@2801
+PASS: Visible button keeps a 48px touch target: @Button@2803
+PASS: Visible button keeps a 48px touch target: @Button@2804
+PASS: Visible button keeps a 48px touch target: @Button@2805
+PASS: Action dock fits large-text work phase: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Stage indicator fits: sort
+PASS: Work action stays on screen: @Button@2801
+PASS: Work action stays on screen: @Button@2803
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@2804
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Work action stays on screen: @Button@2805
+PASS: Short basket label retains full accessible group
+PASS: Basket label fits as a whole word
+PASS: Whole large-text shell fits: wash
+PASS: Wallet keeps the full exact amount: wash
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header target/status visible: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Header controls never overlap: wash
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2833
+PASS: Visible button keeps a 48px touch target: @Button@2835
+PASS: Action dock fits large-text work phase: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Stage indicator fits: wash
+PASS: Work action stays on screen: @Button@2833
+PASS: Work action stays on screen: @Button@2835
+PASS: Whole large-text shell fits: dry
+PASS: Wallet keeps the full exact amount: dry
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header target/status visible: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Header controls never overlap: dry
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2859
+PASS: Visible button keeps a 48px touch target: WorkDry_sun
+PASS: Visible button keeps a 48px touch target: WorkDry_shade
+PASS: Visible button keeps a 48px touch target: WorkDry_flat
+PASS: Action dock fits large-text work phase: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Stage indicator fits: dry
+PASS: Work action stays on screen: @Button@2859
+PASS: Work action stays on screen: WorkDry_sun
+PASS: Work action stays on screen: WorkDry_shade
+PASS: Work action stays on screen: WorkDry_flat
+PASS: Whole large-text shell fits: fold
+PASS: Wallet keeps the full exact amount: fold
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header target/status visible: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Header controls never overlap: fold
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ChapterMapEntry
+PASS: Visible button keeps a 48px touch target: OrderRewardQuote
+PASS: Visible button keeps a 48px touch target: @Button@2896
+PASS: Visible button keeps a 48px touch target: WorkPrimary
+PASS: White button text remains readable in normal: WorkPrimary
+PASS: White button text remains readable in hover: WorkPrimary
+PASS: White button text remains readable in pressed: WorkPrimary
+PASS: Action dock fits large-text work phase: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Stage indicator fits: fold
+PASS: Work action stays on screen: @Button@2896
+PASS: Work action stays on screen: WorkPrimary
+PASS: Whole large-text shell fits: delivery
+PASS: Wallet keeps the full exact amount: delivery
+PASS: Wallet exposes its exact unit to accessibility
+PASS: Back control has its actual navigation meaning
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header target/status visible: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Header controls never overlap: delivery
+PASS: Visible button keeps a 48px touch target: NavigationBack
+PASS: Visible button keeps a 48px touch target: LifeStatus
+PASS: Visible button keeps a 48px touch target: ReceiptEconomy
+PASS: Visible button keeps a 48px touch target: DeliveryContinue
+PASS: White button text remains readable in normal: DeliveryContinue
+PASS: White button text remains readable in hover: DeliveryContinue
+PASS: White button text remains readable in pressed: DeliveryContinue
+PASS: Action dock fits large-text work phase: delivery
+PASS: Work action stays on screen: DeliveryContinue
+Work large text UI: 1976 checks, 0 failures, 64 views
