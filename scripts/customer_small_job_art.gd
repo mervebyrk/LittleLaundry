@@ -34,6 +34,18 @@ func _draw() -> void:
 		return
 	var extent := Vector2(minf(size.x-10,(size.y-10)*1.35),size.y-10)
 	var box := Rect2((size-extent)*0.5,extent)
+	if choice.is_empty():
+		# Work targets still use work_box(); the wood is only the lower layer.
+		var board := work_box()
+		var corners := PackedVector2Array([
+			board.position + Vector2(12, 0), Vector2(board.end.x - 12, board.position.y),
+			board.end, Vector2(board.position.x, board.end.y),
+		])
+		draw_colored_polygon(corners, Design.TABLE_WOOD)
+		for row in range(1, 5):
+			var depth := float(row) / 5.0
+			draw_line(corners[0].lerp(corners[3], depth), corners[1].lerp(corners[2], depth), Color(INK, 0.16), 1.0, true)
+		draw_polyline(PackedVector2Array([corners[0], corners[1], corners[2], corners[3], corners[0]]), INK, 1.5, true)
 	if task.kind == "packing":
 		_packing_art(choice if not choice.is_empty() else preload("res://scripts/customer_small_job.gd").target(task))
 

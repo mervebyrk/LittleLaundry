@@ -4,8 +4,8 @@ static func section(view: String) -> String:
 	return "workshop" if view in ["workshop","closet","room","store"] else ("atlas" if view == "atlas" else "home")
 static func render(ui) -> void:
 	var extent: Vector2 = ui.get_viewport_rect().size
-	var home: bool = ui.active_view == "home"
-	var compact: bool = extent.y < 640
+	var short_wide: bool = ui.page_layout.short_wide
+	ui.nav_dock.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if short_wide else Control.SIZE_FILL
 	var art := {"home":ui.HOME_NAV_ROOM,"workshop":ui.HOME_NAV_CABINET,"atlas":ui.HOME_NAV_BOOK}
 	var names := {"home":"İşler","workshop":"Atölye","atlas":"Kitap"}
 	for id in ui.nav_buttons:
@@ -16,10 +16,9 @@ static func render(ui) -> void:
 		ui._clear(button)
 		button.text = ""
 		button.name = "Nav_"+id
-		button.custom_minimum_size = Vector2(0,(76 if compact else 88) if home else 62)
+		button.custom_minimum_size = Vector2(ui.page_layout.tab_width, ui.page_layout.tab_height)
 		var selected: bool = section(ui.active_view) == id
-		ui._style_button(button,ui.SAGE_LIGHT if selected else ui.PAPER,ui.INK)
-		if home: ui._style_paper_button(button)
+		ui._style_button(button, ui.SAGE_LIGHT if selected else ui.PAPER, ui.INK, ui.GREEN if selected else ui.TILE_EDGE, 12)
 		button.tooltip_text = ui.tr(names[id])
 		button.accessibility_name = ui.tr(names[id])
 		button.accessibility_description = ui.tr("Seçili") if selected else ""
@@ -32,7 +31,7 @@ static func render(ui) -> void:
 		button.add_child(stack)
 		var image := TextureRect.new()
 		image.texture = art[id]
-		image.custom_minimum_size = Vector2(0,38 if home else 24)
+		image.custom_minimum_size = Vector2(0, 21 if short_wide else (26 if extent.y < 640 else 31))
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		stack.add_child(image)
@@ -41,6 +40,7 @@ static func render(ui) -> void:
 		stack.add_child(label)
 		ui._ignore_mouse(stack)
 	ui.nav_row.visible = ui.active_view in ["home","workshop","atlas","closet","room","store"]
+	ui.nav_dock.visible = ui.nav_row.visible
 
 static func workshop(ui) -> void:
 	var items := [

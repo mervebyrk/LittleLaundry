@@ -8,7 +8,7 @@ const MAX_WIDE_CONTENT_WIDTH := 1180.0
 const MAX_CONTENT_WIDTH := MAX_WIDE_CONTENT_WIDTH
 const TABLET_MIN_SHORT_SIDE := 600.0
 
-static func metrics(viewport_size: Vector2) -> Dictionary:
+static func metrics(viewport_size: Vector2, safe_insets: Dictionary = {}) -> Dictionary:
 	var width := maxf(viewport_size.x, 1.0)
 	var height := maxf(viewport_size.y, 1.0)
 	var short_side := minf(width, height)
@@ -21,7 +21,12 @@ static func metrics(viewport_size: Vector2) -> Dictionary:
 		gutter = 24.0
 	elif width >= 360.0:
 		gutter = 16.0
-	var available_width := maxf(1.0, width - gutter * 2.0)
+	var short_wide := wide and height < 520.0
+	var vertical_gutter := minf(gutter, roundf(height * 0.055)) if short_wide else gutter
+	var horizontal_insets := roundf(safe_insets.get("left", 0.0)) + roundf(safe_insets.get("right", 0.0))
+	var vertical_insets := roundf(safe_insets.get("top", 0.0)) + roundf(safe_insets.get("bottom", 0.0))
+	var available_width := maxf(1.0, width - horizontal_insets - gutter * 2.0)
+	var content_height := maxf(1.0, height - vertical_insets - vertical_gutter * 2.0)
 	var max_width := MAX_WIDE_CONTENT_WIDTH if wide else MAX_PORTRAIT_CONTENT_WIDTH
 	var content_width := minf(available_width, max_width)
 	var size_class := "compact"
@@ -32,15 +37,25 @@ static func metrics(viewport_size: Vector2) -> Dictionary:
 	# Yatay telefonda iki alan da okunabilir kalmalı; tablette görev paneli biraz büyür.
 	var task_dock_width := 0.0
 	if wide:
-		task_dock_width = clampf(content_width * (0.36 if tablet else 0.38), 280.0, 420.0)
+		var minimum_dock := minf(280.0, content_width * 0.46)
+		task_dock_width = clampf(content_width * (0.36 if tablet else 0.42), minimum_dock, 420.0)
 	return {
 		"gutter": gutter,
+		"vertical_gutter": vertical_gutter,
 		"content_width": content_width,
-		"compact_height": height < 720.0,
+		"content_height": content_height,
+		"compact_height": height - vertical_insets < 720.0,
+		"short_wide": short_wide,
+		"compact_work": short_wide or content_height <= 760.0,
+		"tight_landscape": short_wide and content_height < 310.0,
 		"wide": wide,
 		"tablet": tablet,
 		"size_class": size_class,
 		"task_dock_width": task_dock_width,
+		"work_gap": clampf(roundf(content_width * 0.017), 8.0, 16.0),
+		"home_room_height": clampf(roundf(content_height * 0.23), 72.0, 180.0),
+		"tab_width": clampf(floorf((content_width - 26.0) * 0.21), 48.0, 170.0) if short_wide else 0.0,
+		"tab_height": clampf(roundf(content_height * 0.125), 50.0, 54.0) if short_wide else clampf(roundf(content_height * 0.082), 58.0, 68.0),
 		"ui_scale": clampf(minf(width / 390.0, height / 844.0), 0.88, 1.16),
 	}
 

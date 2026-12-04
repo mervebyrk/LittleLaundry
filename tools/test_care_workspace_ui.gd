@@ -3,10 +3,14 @@ extends "res://tools/test_final_chapter_chain_ui.gd"
 # are shortened; no phase, inventory, reward or chapter progression is injected.
 func _run() -> void:
 	output = "/tmp/ll-care-workspace-ui"
+	var compact := "--compact" in OS.get_cmdline_user_args()
+	if compact:
+		output += "-compact"
 	DirAccess.make_dir_recursive_absolute(output)
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
-	root.content_scale_size = Vector2i(390,760)
-	root.size = Vector2i(390,760)
+	var extent := Vector2i(320, 568) if compact else Vector2i(390, 760)
+	root.content_scale_size = extent
+	root.size = extent
 	await create_scene("tr")
 	accelerate_test_only()
 	await ready_ui()
@@ -17,6 +21,9 @@ func _run() -> void:
 	for tick in range(500):
 		await clear_teaching()
 		var phase: String = main.game.phase
+		if compact:
+			var scrollbar: VScrollBar = main.content.get_parent().get_v_scroll_bar()
+			require(scrollbar.max_value - scrollbar.page <= 1.0, "Earned %s step fits without a scrollbar" % phase)
 		var key := "%d-%s" % [orders+1,phase]
 		if not seen.has(key):
 			seen[key] = true
@@ -25,7 +32,8 @@ func _run() -> void:
 				for node in nodes(main):
 					if node.get_script() == main.StationArea:
 						require(node.kind != "machine", "Care table contains no washer station")
-				require(main.chapter_button.get_parent() == main.hearts_pill.get_parent(), "Care progress shares the status row")
+				var progress_row: Node = main.journey_row if compact else main.hearts_pill.get_parent()
+				require(main.chapter_button.get_parent() == progress_row, "Care progress shares a header row")
 				require(main.chapter_button.accessibility_name.contains("0/") or main.chapter_button.accessibility_name.contains("1/"), "Compact progress retains its full accessible description")
 			await capture(key)
 		if phase == "delivery":

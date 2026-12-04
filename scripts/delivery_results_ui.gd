@@ -6,20 +6,21 @@ static func render(ui) -> void:
 	var payment: int = int(result.gross) if not result.is_empty() else ui.game.last_payment
 	var paid: bool = payment > 0
 	var compact: bool = ui.get_viewport_rect().size.y < 640
+	var tight: bool = ui.page_layout.tight_landscape
 	var panel := PanelContainer.new()
 	panel.name = "DeliveryResultCard"
-	panel.add_theme_stylebox_override("panel",ui._panel_style(ui.PAPER,24,ui.TILE_EDGE,1,16,14))
+	panel.add_theme_stylebox_override("panel",ui._paper_panel_style(16, 6 if tight else 14))
 	ui.content.add_child(panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation",8)
+	stack.add_theme_constant_override("separation",4 if tight else 8)
 	panel.add_child(stack)
 	var heading: String = ui.tr("Eline sağlık!") if paid else ui.tr("Bu sefer kazanç yok")
 	if not notice.is_empty():
 		heading = ui.tr("Bütün bölümler tamamlandı!") if notice.finished else ui.tr("Yeni bölüm açıldı!")
-	var title: Label = ui._wrapping_label(heading,22 if compact else 27,ui.INK)
+	var title: Label = ui._wrapping_label(heading,18 if tight else (22 if compact else 27),ui.INK)
 	title.name = "DeliveryResultTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_override("font",ui.title_font)
+	title.add_theme_font_override("font",ui.display_font)
 	var heading_row := HBoxContainer.new()
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading_row.add_child(title)
@@ -35,7 +36,7 @@ static func render(ui) -> void:
 	reward.alignment = BoxContainer.ALIGNMENT_CENTER
 	reward.add_theme_constant_override("separation",8)
 	reward.add_child(ui.UiIcon.new("coin",ui.GOLD,28))
-	var gold: Label = ui._small_label(("+%d" % payment) if paid else "0",32 if compact else 38,ui.GREEN if paid else ui.RED,true)
+	var gold: Label = ui._small_label(("+%d" % payment) if paid else "0",25 if tight else (32 if compact else 38),ui.GREEN if paid else ui.RED,true)
 	gold.name = "DeliveryResultGold"
 	gold.accessibility_name = ui.tr("%d altın") % payment
 	gold.size_flags_horizontal = Control.SIZE_FILL

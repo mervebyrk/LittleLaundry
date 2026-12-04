@@ -9,9 +9,12 @@ static func add_chip(ui, parent: Control) -> void:
 	var quote: Dictionary = ui.game.order_reward_quote()
 	var chip: Button = ui._button("",ui.PAPER)
 	chip.name = "OrderRewardQuote"
-	chip.custom_minimum_size = Vector2(120,ui.Design.TOUCH_MIN)
+	var compact: bool = ui.page_layout.tight_landscape
+	var width := 68 if compact else 120
+	chip.custom_minimum_size = Vector2(width,ui.Design.TOUCH_MIN)
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_END
 	chip.tooltip_text = summary(ui)
+	chip.accessibility_name = chip.tooltip_text
 	parent.add_child(chip)
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -21,9 +24,12 @@ static func add_chip(ui, parent: Control) -> void:
 	row.add_theme_constant_override("separation",5)
 	chip.add_child(row)
 	row.add_child(ui.UiIcon.new("coin",ui.GOLD,15))
-	var label: Label = ui._small_label((ui.tr("En fazla %d") if quote.source == "accepted" else ui.tr("Tahmini %d")) % int(quote.maximum_gross),12,ui.INK,true)
+	var amount := str(int(quote.maximum_gross))
+	if not compact:
+		amount = (ui.tr("En fazla %d") if quote.source == "accepted" else ui.tr("Tahmini %d")) % int(quote.maximum_gross)
+	var label: Label = ui._small_label(amount,12,ui.INK,true)
 	row.add_child(label)
-	row.minimum_size_changed.connect(func() -> void: chip.custom_minimum_size.x = maxf(120,row.get_combined_minimum_size().x+16))
+	row.minimum_size_changed.connect(func() -> void: chip.custom_minimum_size.x = maxf(width,row.get_combined_minimum_size().x+16))
 	ui._ignore_mouse(row)
 	chip.pressed.connect(open.bind(ui,str(quote.job_id),weakref(chip)))
 
