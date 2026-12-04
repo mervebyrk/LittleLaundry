@@ -1,0 +1,28 @@
+{
+  "retrieved": "2026-11-30",
+  "target_source": "436a992f3c3a72ed846cade0747bd84144d0cad5",
+  "inspected": [
+    "Current local art assets/tokens/design docs",
+    "Existing local native QA captures with provenance",
+    "Official GPGP press images",
+    "Official Cats & Soup site and US App Store first3 iPhone screenshots via public lookup API",
+    "Official Assemble with Care screenshot",
+    "Official A Little to the Left press screenshot",
+    "Unpacking community capture",
+    "Tiny Glade review capture",
+    "Six public Steam store pages",
+    "Public App Store and Steam review pages"
+  ],
+  "scope": "Art direction, composition, perception and production fit; no purchases, no new gameplay, no APK reverse engineering or live competitor sessions",
+  "gaps": [
+    "Google Play listing could not be read reliably: Android first3 image order not asserted",
+    "X/Medium/Pinterest/GitHub searched, no decisive controlled style-preference source; not used to rank preference",
+    "YouTube leads found but no frame-by-frame timed footage viewed; no motion timing inferred",
+    "Reddit lead dates/text not independently readable; excluded from hard findings",
+    "Steam bulk review JSON endpoints returned non-JSON: no100-review sample or computed preference statistics",
+    "Store scores/downloads measure whole games and are not art-only preference data",
+    "Some sources are cached; date accessed is not the pictured build date"
+  ],
+  "rights": "Competitor images are attributed research references outside runtime assets, not reusable production art. No competitor code/art copied into gameplay.",
+  "approval": "Overall art style not selected; prior Blender A/B material options are unapproved and suspended."
+}

@@ -1,0 +1,9 @@
+{
+  "date_client": "2026-11-30",
+  "type": "Research atlas browser checks, NOT Godot gameplay or human acceptance",
+  "desktop": {"viewport":[1200,900],"page_width":1200,"images_decoded":9,"broken_images":0,"failed_local_links":0},
+  "mobile": {"viewport":[390,844],"page_width":390,"images_decoded":9,"broken_images":0,"wide_evidence_table":"scrolls inside its own container"},
+  "visual_review":"All six competitor reference images and three local captures inspected individually; desktop/mobile atlas viewport screenshots inspected",
+  "game_tests":"Not rerun: no production code, game assets, save or economy changes",
+  "source_limits":"Historical target screenshots and marketing/community captures are labeled; no new play session or preference survey"
+}

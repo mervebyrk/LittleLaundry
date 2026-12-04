@@ -1,0 +1,25 @@
+{
+  "reference": "../approved-style/s1-storybook-reference.png",
+  "outputs": [
+    {
+      "file": "care-motion-storyboard.png",
+      "width": 1199,
+      "height": 1312,
+      "method": "built-in imagegen edit using approved S1 reference",
+      "status": "proposal, pending user approval; not runtime asset",
+      "source_filename": "exec-5ddbb44f-697f-4e3e-b406-11aef2dba1df.png"
+    },
+    {
+      "file": "camera-options.png",
+      "width": 1536,
+      "height": 1024,
+      "method": "built-in imagegen edit using approved S1 reference",
+      "status": "proposal, pending user approval; not runtime asset",
+      "source_filename": "exec-32959102-bc9f-45f2-bb12-324becca7bad.png"
+    }
+  ],
+  "content_check": "Both outputs inspected inline; camera angle varies with some incidental generative differences. Not a controlled experiment. Storyboard is static, its timing is proposed, not observed.",
+  "status": "Rejected: wrong visual reference; coffee brush also recipe-inappropriate",
+  "archived_reference": "incorrect-painterly-reference.png",
+  "valid_for_production": false
+}
