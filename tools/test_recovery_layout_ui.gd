@@ -5,7 +5,7 @@ func _run() -> void:
 	output = "/tmp/ll-sock-wait-layout"
 	DirAccess.make_dir_recursive_absolute(output)
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
-	for extent in [Vector2i(320,568),Vector2i(390,844),Vector2i(844,390),Vector2i(768,1024)]:
+	for extent in [Vector2i(320,568),Vector2i(390,844),Vector2i(568,320),Vector2i(844,390),Vector2i(768,1024)]:
 		root.content_scale_size = extent
 		root.size = extent
 		for language in ["tr","en"]:
@@ -21,6 +21,9 @@ func _run() -> void:
 			await wait_ui()
 			await tap("RecoveryEntry")
 			await tap("RecoveryStart")
+			var scrollbar: VScrollBar = main.modal_scroll.get_v_scroll_bar()
+			require(scrollbar.max_value - scrollbar.page <= 1.0, "Sock matching fits without scrolling")
+			require(in_screen(named("RecoveryBack")), "Back stays visible during the small job")
 			for sock in main.game.recovery_sock_options(): require(in_screen(named("RecoveryChoice_" + sock)), "Sock choice inside viewport")
 			await tap("RecoveryChoice_" + main.game.recovery_sock_id())
 			require(main.game.recovery_job().step == 1, "Pointer matches patterned sock")

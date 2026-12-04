@@ -1,5 +1,6 @@
 extends Control
 
+const Design = preload("res://scripts/design_tokens.gd")
 const Cloth = preload("res://scripts/fold_cloth.gd")
 
 var kind := "rub"
@@ -49,7 +50,9 @@ func _draw() -> void:
 func _draw_care(center: Vector2, fade: float) -> void:
 	var radius := minf(24, source.size.x * 0.12)
 	var tool := center
-	if kind == "rub":
+	if action_id == "brush":
+		tool.x += sin(progress * TAU * 2) * radius
+	elif kind == "rub":
 		tool += Vector2(cos(progress * TAU * 2), sin(progress * TAU * 2) * 0.55) * radius
 	elif kind == "dab":
 		tool.y -= absf(sin(progress * PI * 3)) * 15
@@ -66,11 +69,26 @@ func _draw_care(center: Vector2, fade: float) -> void:
 			draw_arc(Vector2(center.x, y), 28, 0.2, PI - 0.2, 20, Color(0.55, 0.76, 0.87, fade), 4, true)
 		return
 	if action_id in ["soften", "sun", "sprinkle", "squeeze", "paste"]:
-		draw_arc(center, 24, -PI * 0.5, -PI * 0.5 + TAU * progress, 40, Color(0.65, 0.55, 0.76, fade), 3, true)
+		draw_arc(center, 24, -PI * 0.5, -PI * 0.5 + TAU * progress, 40, Color(Design.GREEN_DARK, fade), 3, true)
+		return
+	if action_id == "brush":
+		# Bristle tips touch the cloth below the wooden back; the handle is above.
+		draw_set_transform(tool)
+		for tooth in range(8):
+			var x := -21.0 + tooth * 6.0
+			draw_line(Vector2(x, -9), Vector2(x, 5), Color(0.92, 0.82, 0.57, fade), 4, true)
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color(Design.WOOD, fade)
+		back.border_color = Color(Design.INK, fade)
+		back.set_border_width_all(2)
+		back.set_corner_radius_all(5)
+		draw_style_box(back, Rect2(-28, -22, 56, 15))
+		draw_line(Vector2(20, -17), Vector2(48, -36), Color(Design.GREEN_DARK, fade), 9, true)
+		draw_set_transform(Vector2.ZERO)
 		return
 	var cloth := StyleBoxFlat.new()
 	cloth.bg_color = Color(1.0, 0.98, 0.93, fade)
-	cloth.border_color = Color(0.77, 0.68, 0.81, fade)
+	cloth.border_color = Color(Design.WOOD, fade)
 	cloth.set_border_width_all(2)
 	cloth.set_corner_radius_all(7)
 	cloth.shadow_color = Color(0.29, 0.24, 0.36, fade * 0.16)

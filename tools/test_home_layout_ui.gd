@@ -20,6 +20,7 @@ func assert_home() -> void:
 	require(not main.task_dock.get_global_rect().intersects(main.nav_row.get_global_rect()),"Home panel clears bottom navigation")
 	for key in ["home","workshop","atlas"]:
 		require(on_screen(main.nav_buttons[key]),"Navigation visible: " + key)
+		require(main.nav_buttons[key].size.x >= 48 and main.nav_buttons[key].size.y >= 48, "Navigation retains a 48 px touch target: " + key)
 		require(not main.nav_buttons[key].get_global_rect().intersects(main.task_dock.get_global_rect()),"Navigation clears actions")
 
 func _run() -> void:
@@ -58,13 +59,12 @@ func _run() -> void:
 			require(main.active_view == "game" and main.game.order_job_id == job and main.game.coins == wallet,"Continue resumes same order without spending")
 			main.queue_free()
 			await process_frame
-	# Also test the shipped expand stretch setting at the user's window height.
-	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
-	root.content_scale_size = Vector2i(390,844)
+	# Also test the user's shorter portrait window.
+	root.content_scale_size = Vector2i(390,740)
 	root.size = Vector2i(390,740)
 	await create_scene("tr")
 	assert_home()
-	await capture("expand-390x740-home")
+	await capture("390x740-launch-home")
 	main.queue_free()
 	await process_frame
 	print("Home layout UI: %d checks, %d failures" % [checks,failures])

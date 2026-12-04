@@ -1,0 +1,5 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+PASS: 308 save migration, atomic recovery, replay and micro-step checks; files=/tmp/littlelaundry-save-tests-126177
+ERROR: Condition "ret != noErr" is true. Returning: ""
+   at: get_system_ca_certificates (platform/macos/os_macos.mm:1014)
