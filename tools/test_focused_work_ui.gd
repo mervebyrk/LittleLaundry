@@ -12,7 +12,7 @@ func _run() -> void:
 	output = "/tmp/ll-focused-work-ui"
 	DirAccess.make_dir_recursive_absolute(output)
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
-	for extent in ([Vector2i(320,568)] if "--smoke" in OS.get_cmdline_user_args() else [Vector2i(320,568),Vector2i(390,844),Vector2i(844,390),Vector2i(768,1024)]):
+	for extent in ([Vector2i(320,568)] if "--smoke" in OS.get_cmdline_user_args() or "--compact" in OS.get_cmdline_user_args() else [Vector2i(320,568),Vector2i(390,844),Vector2i(844,390),Vector2i(768,1024)]):
 		root.content_scale_size = extent
 		root.size = extent
 		for language in (["tr"] if "--smoke" in OS.get_cmdline_user_args() else ["tr","en"]):

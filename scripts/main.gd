@@ -693,13 +693,15 @@ func _render() -> void:
 	# Match the reference hierarchy on portrait home screens: life/status at the
 	# left, currency and settings at the right, with breathing room in between.
 	var top_bar := hearts_pill.get_parent()
-	# Keep the chapter label readable without squeezing it between status pills.
+	# Care uses compact progress in the status flow; other portrait views
+	# retain the full chapter row. HFlow can wrap at larger accessibility sizes.
 	var wide_header: bool = Responsive.metrics(get_viewport_rect().size).wide
-	var chapter_parent: Node = top_bar if wide_header else root_layout
+	var care_workspace: bool = active_view == "game" and game.phase in [GameState.PHASE_FEEL, GameState.PHASE_FORMULA, GameState.PHASE_PREPARE]
+	var chapter_parent: Node = top_bar if wide_header or care_workspace else root_layout
 	if chapter_button.get_parent() != chapter_parent:
 		chapter_button.reparent(chapter_parent, false)
 		if chapter_parent == root_layout: root_layout.move_child(chapter_button, 2)
-	chapter_button.custom_minimum_size.x = 120 if wide_header else 0
+	chapter_button.custom_minimum_size.x = 76 if care_workspace else (120 if wide_header else 0)
 	var portrait_home := active_view == "home" and get_viewport_rect().size.x <= get_viewport_rect().size.y
 	top_bar.move_child(hearts_pill, 0 if portrait_home else 3)
 	back_button.visible = active_view != "home"
@@ -714,7 +716,8 @@ func _render() -> void:
 		dev_reset_armed = false
 	chapter_button.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
 	var progress: Dictionary = game.chapter_summary(settings.language)
-	chapter_button.text = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
+	chapter_button.accessibility_name = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
+	chapter_button.text = "%d · %d/%d" % [progress.index + 1, progress.completed, progress.total] if care_workspace else chapter_button.accessibility_name
 	title_label.visible = active_view not in ["home","game"] and not (active_view == "closet" and not selected_closet_product.is_empty())
 	chapter_button.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
 	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
@@ -4104,6 +4107,9 @@ func _reference_texture(asset_id: String) -> Texture2D:
 func _art_height() -> float:
 	var height := get_viewport_rect().size.y
 	if height < 700.0:
+		# Compact care header returns one row to the actual garment.
+		if active_view == "game" and game.phase == GameState.PHASE_FORMULA and game.stain_step in [GameState.STAIN_ACTION_ONE, GameState.STAIN_ACTION_TWO]:
+			return 154.0 if height >= 500.0 else 112.0
 		return 112.0
 	if height < 820.0:
 		return 240.0

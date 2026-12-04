@@ -1,0 +1,133 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+WARNING: The "move_to_foreground()" method is deprecated, use "grab_focus()" instead.
+     at: move_to_foreground (scene/main/window.cpp:593)
+     GDScript backtrace (most recent call first):
+         [0] _focus_native_window (res://tools/test_chapter_ui_playthrough.gd:94)
+         [1] capture (res://tools/test_chapter_ui_playthrough.gd:102)
+         [2] _run (res://tools/test_care_workspace_ui.gd:13)
+         [3] ready_ui (res://tools/test_release_chain_ui.gd:19)
+         [4] wait_ui (res://tools/test_release_chain_ui.gd:14)
+PASS: Rendered viewport: workshop
+PASS: Screenshot saved: workshop
+PASS: Visible pointer target: HomeStart
+PASS: Care angle uses its own table
+PASS: Care table contains no washer station
+PASS: Care progress shares the status row
+PASS: Compact progress retains its full accessible description
+PASS: Rendered viewport: 1-feel
+PASS: Screenshot saved: 1-feel
+PASS: UI button: Sık
+PASS: New fabric has real test surface
+PASS: UI button: Pamuk
+PASS: UI button: Şimdi sen dene
+PASS: UI button: Anladım
+PASS: Care angle uses its own table
+PASS: Care table contains no washer station
+PASS: Care progress shares the status row
+PASS: Compact progress retains its full accessible description
+PASS: Rendered viewport: 1-formula
+PASS: Screenshot saved: 1-formula
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_glycerin
+PASS: UI button: Uygula · 1 doz
+PASS: Atomic native checkpoint: active-care
+PASS: Saved checkpoint has a checksum
+PASS: Load checkpoint into a fresh scene: active-care
+PASS: Fresh scene preserves order, quote, gold, stock and chapter evidence
+PASS: Visible pointer target: HomeStart
+PASS: Native resume cannot pay or progress the loaded order
+PASS: UI button: 10 dk yumuşat
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: UI button: Tamponla
+PASS: UI button: Tamponla
+PASS: UI button: Tamponla
+PASS: UI button: Hazırla
+PASS: Care angle uses its own table
+PASS: Care table contains no washer station
+PASS: Care progress shares the status row
+PASS: Compact progress retains its full accessible description
+PASS: Rendered viewport: 1-prepare
+PASS: Screenshot saved: 1-prepare
+PASS: UI button: Cepleri boşalt
+PASS: UI button: Düğmeleri kapat
+PASS: UI button: Ters çevir
+PASS: Rendered viewport: 1-sort
+PASS: Screenshot saved: 1-sort
+PASS: UI button: Beyazlar
+PASS: Rendered viewport: 1-wash
+PASS: Screenshot saved: 1-wash
+PASS: UI button: Beyazlar
+PASS: UI button: Normal
+PASS: UI button: Anladım
+PASS: Rendered viewport: 1-dry
+PASS: Screenshot saved: 1-dry
+PASS: UI button: Güneşte as
+PASS: Rendered viewport: 1-fold
+PASS: Screenshot saved: 1-fold
+PASS: UI button: Sola katla
+PASS: UI button: Sağa katla
+PASS: UI button: Yukarı katla
+PASS: Rendered viewport: 1-delivery
+PASS: Screenshot saved: 1-delivery
+PASS: Earned delivery preserves payment and lives
+PASS: Materials route returns home after teaching
+PASS: Visible pointer target: HomeMaterials
+PASS: Missing material has a purchasable package
+PASS: Main income can buy required package
+PASS: Paid package plan covers order
+PASS: Visible pointer target: MaterialPlanPlay
+PASS: UI button: Şimdi sen dene
+PASS: Care angle uses its own table
+PASS: Care table contains no washer station
+PASS: Care progress shares the status row
+PASS: Compact progress retains its full accessible description
+PASS: Rendered viewport: 2-formula
+PASS: Screenshot saved: 2-formula
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_talc
+PASS: UI button: Uygula · 1 doz
+PASS: UI button: Serp ve beklet
+PASS: Main recipe stock remains available
+PASS: Visible pointer target: ProductTile_liquid_soap
+PASS: UI button: Uygula · 1 doz
+PASS: UI button: Hafifçe ov
+PASS: UI button: Hafifçe ov
+PASS: UI button: Hazırla
+PASS: Care angle uses its own table
+PASS: Care table contains no washer station
+PASS: Care progress shares the status row
+PASS: Compact progress retains its full accessible description
+PASS: Rendered viewport: 2-prepare
+PASS: Screenshot saved: 2-prepare
+PASS: UI button: Bakım etiketini oku
+PASS: UI button: Ters çevir
+PASS: Rendered viewport: 2-sort
+PASS: Screenshot saved: 2-sort
+PASS: UI button: Renkliler
+PASS: UI button: Renkliler
+PASS: Rendered viewport: 2-wash
+PASS: Screenshot saved: 2-wash
+PASS: UI button: Renkliler
+PASS: UI button: Normal
+PASS: Rendered viewport: 2-dry
+PASS: Screenshot saved: 2-dry
+PASS: UI button: Gölgede as
+PASS: UI button: Gölgede as
+PASS: Rendered viewport: 2-fold
+PASS: Screenshot saved: 2-fold
+PASS: UI button: Sola katla
+PASS: UI button: Sağa katla
+PASS: UI button: Yukarı katla
+PASS: UI button: Sola katla
+PASS: UI button: Sağa katla
+PASS: UI button: Yukarı katla
+PASS: Rendered viewport: 2-delivery
+PASS: Screenshot saved: 2-delivery
+PASS: Earned delivery preserves payment and lives
+PASS: First two orders finish through rendered InputEvents
+PASS: Active care resumes from disk without progression changes
+Care workspace UI: 121 checks, 0 failures, 2 orders

@@ -24,8 +24,14 @@ func _process(_delta: float) -> void:
 
 func _layout() -> void:
 	if is_instance_valid(garment):
-		garment.position = size * Vector2(0.18, 0.02)
-		garment.size = size * Vector2(0.64, 0.72)
+		if kind == "care":
+			# The cloth is the interaction surface; keep its silhouette above the
+			# table edge, with a side lane for an owned inspection lamp.
+			garment.position = size * Vector2(0.12, 0.01)
+			garment.size = size * Vector2(0.76, 0.88)
+		else:
+			garment.position = size * Vector2(0.18, 0.02)
+			garment.size = size * Vector2(0.64, 0.72)
 	if is_instance_valid(lamp_target):
 		lamp_target.position = Vector2(0, size.y * 0.22)
 		lamp_target.size = Vector2(maxf(44, size.x * 0.24), maxf(44, size.y * 0.52))
@@ -54,6 +60,10 @@ func _draw() -> void:
 		for index in range(capacity):
 			var x := size.x * (0.10 + 0.80 * (index + 0.5) / capacity)
 			draw_line(Vector2(x, rope_y - 3), Vector2(x, rope_y + 9), Color("#8f79a9"), 5, true)
+	elif kind == "care":
+		# One tabletop under the cloth, never a machine or furniture collage.
+		_box(Rect2(size.x * 0.04, size.y * 0.01, size.x * 0.92, size.y * 0.91), Color("#edc99f"), 9, wood)
+		_box(Rect2(size.x * 0.04, size.y * 0.92, size.x * 0.92, size.y * 0.05), Color("#c7986d"), 4, Design.BORDER)
 	else:
 		_box(Rect2(size.x * 0.08, size.y * 0.71, size.x * 0.84, size.y * 0.07), Color("#e6c49e"), 7, wood)
 		for x in [0.12, 0.85]:
