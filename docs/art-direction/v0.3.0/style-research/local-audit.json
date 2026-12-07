@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-30",
+  "production_commit": "436a992f3c3a72ed846cade0747bd84144d0cad5",
+  "production_equals_tested_source": "9b1944d44189b9ae7eed4359df0d58b69d44a2c3",
+  "method": "Read current design docs/tokens and inspect existing rendered QA captures; no new device or human session performed",
+  "observations": [
+    {"id":"LL1","file":"assets/art/home/atelier_room_portrait_v01.png","type":"current reusable production background","observation":"Painterly warm atelier; naturalistic wood, softly lit plaster, botanical detail; fixed perspective, no proof of runtime 3D"},
+    {"id":"LL2","file":"docs/testing/ui17/320x568-tr-home.png","type":"historical QA screenshot, not newly executed","observation":"Painterly room plus flat paper UI; material and shadow richness concentrated in background"},
+    {"id":"LL3","file":"docs/testing/baseline-study-kit/M-first-order.png","capture_source":"58304fea778e51ad3af4cbc948e9ef0c014a1406","type":"existing automated native InputEvent QA capture","observation":"Large front-view outlined garment; simpler material/shading and more schematic table than home background"},
+    {"id":"LL4","file":"docs/testing/four-customer-jobs/final-release-candidate-20261129/320-stitch-1-phase-48.png","capture_source":"c0852404eb5b3ef590950ac71c33b64f78d2a663","type":"existing automated native UI motion capture","observation":"Close-up button/needle with readable shape; flatter vector-like material language"},
+    {"id":"LL5","file":"docs/art-direction/v0.3.0/material-study-B.png","type":"unapproved Blender material study","observation":"Soft simplified 3D props; cannot by itself establish the desired whole-game drawing style"}
+  ],
+  "inference": "Current direction is warm painterly storybook 2.5D with flat illustrated interactive objects; visual consistency across those layers is unresolved, not a missing 3D engine.",
+  "approval": "A/B material question superseded by user's request to decide overall art direction first; neither option approved."
+}

@@ -1,5 +1,7 @@
 # Little Laundry tasarım sistemi
 
+> Güncel esas referans: [kullanıcının seçtiği görsel](art-direction/v0.3.0/approved-style/user-selected-reference.png). Önceki S1/S2 etiket eşleştirmesi düzeltildi. Belirgin konturlar, çoğunlukla düz renk, sade gölge ve hafif kâğıt dokusu korunur; yoğun yağlıboya/gerçekçi3D referans sayılmaz. [Güncel sözlük](art-direction/v0.3.0/style-dictionary.md).
+
 ## Kuzey yıldızı: Yaşayan Sakin Atölye
 
 Oyun, temizliği hız ve baskı üzerinden değil özen, merak ve küçük ustalıklar üzerinden hissettirmeli. Görsel dil sıcak bir butik çamaşır atölyesi ile resimli bir hikâye kitabının birleşimidir: inandırıcı ahşap, kumaş, emaye ve bitki dokuları; yumuşak gün ışığı; zengin fakat düzenli bir 2.5D diorama hissi.

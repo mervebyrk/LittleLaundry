@@ -1,0 +1,33 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4
+
+WARNING: The "move_to_foreground()" method is deprecated, use "grab_focus()" instead.
+     at: move_to_foreground (scene/main/window.cpp:593)
+     GDScript backtrace (most recent call first):
+         [0] _focus_native_window (res://tools/test_chapter_ui_playthrough.gd:94)
+         [1] tap (res://tools/test_recovery_ui.gd:16)
+         [2] _run (res://tools/test_storybook_pilot_ui.gd:29)
+         [3] create_scene (res://tools/test_recovery_ui.gd:28)
+         [4] wait_ui (res://tools/test_release_chain_ui.gd:14)
+PASS: Visible pointer target: HomeStart
+PASS: Product remains reachable in the illustrated care screen
+PASS: Product has a visible keyboard focus ring
+PASS: Real keyboard input selects the product
+PASS: Keyboard primary applies exactly one dose
+PASS: Rendered viewport: tr-coffee-action
+PASS: Screenshot saved: tr-coffee-action
+PASS: Visible pointer target: HomeStart
+PASS: Product remains reachable in the illustrated care screen
+PASS: Product has a visible keyboard focus ring
+PASS: Real keyboard input selects the product
+PASS: Keyboard primary applies exactly one dose
+PASS: Rendered viewport: en-coffee-action
+PASS: Screenshot saved: en-coffee-action
+PASS: Visible pointer target: HomeStart
+PASS: UI button: Kuruyunca fırçala
+PASS: Actual mud input starts the brush-specific visual
+PASS: Rendered viewport: mud-bristle-contact
+PASS: Screenshot saved: mud-bristle-contact
+PASS: Brush animation does not spend stock or grant chapter progress
+PASS: Brush advances only the intended recipe step
+Storybook pilot UI: 21 checks, 0 failures

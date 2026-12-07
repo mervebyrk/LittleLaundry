@@ -1,0 +1,31 @@
+{
+  "reference": "user-selected-reference.png",
+  "reference_sha256": "4023460fa9ae26d8b388b34831bd6e4be44ad45efc99efd7f9dab3296bb21f9f",
+  "selection_basis": "User attached this exact visual and explicitly corrected the reference. Visual takes precedence over earlier S1/S2 labels.",
+  "status": "Overall visual reference approved; no heavy-painterly or realistic3D substitution",
+  "visual_contract": [
+    "Clearly drawn warm/plum contours",
+    "Mostly flat illustrated colour areas with restrained soft shading",
+    "Light paper grain and restrained watercolor texture",
+    "Warm wood, lavender wall, ivory shirt and sage accents",
+    "Legible stain/garment silhouettes",
+    "Preserve the illustrated UI character"
+  ],
+  "camera_flow": "Atelier establishing view first; garment care view only when the task needs it; return to current order/station flow without skipping washing or delivery",
+  "motion_dispatch": [
+    "stain_id",
+    "fabric_or_variant",
+    "current_recipe_step.action_id",
+    "current_recipe_step.product_id",
+    "reduced_motion"
+  ],
+  "brush_correction": "Wooden back above, bristle tips against fabric, handle away from contact surface. Brush is not the coffee action; use it only for its mapped recipe step.",
+  "rejected": "Previous camera/motion images used the wrong painterly reference. Previous coffee-brush storyboard additionally conflicts with the game catalog. Neither is approved.",
+  "pending": [
+    "Correct-reference camera/flow examples",
+    "Recipe-specific action illustrations",
+    "Component/state examples and narrow/standard phone review",
+    "Prototype timing and real game integration"
+  ],
+  "runtime_changes": false
+}

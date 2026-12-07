@@ -1,13 +1,9 @@
 extends Control
 
-const Design = preload("res://scripts/design_tokens.gd")
-const HOME_PORTRAIT: Texture2D = preload("res://assets/art/home/atelier_room_portrait_v01.png")
-const HOME_LANDSCAPE: Texture2D = preload("res://assets/art/home/atelier_room_base_v01.png")
-const HOME_PORTRAIT_FLOOR_RATIO := 0.558
-const HOME_LANDSCAPE_FLOOR_RATIO := 0.653
+const PORTRAIT: Texture2D = preload("res://assets/art/storybook/workshop_room_v01.png")
+const TABLET: Texture2D = preload("res://assets/art/storybook/workshop_room_tablet_v01.png")
+const LANDSCAPE: Texture2D = preload("res://assets/art/storybook/workshop_room_wide_v01.png")
 
-# Quiet, code-drawn room from the original Tactile Puzzle boards.
-# The garment and tools remain separate interactive layers.
 var room := "home":
 	set(value):
 		room = value
@@ -17,47 +13,62 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
 
-static func home_art_layout(viewport_size: Vector2) -> Dictionary:
-	var portrait := viewport_size.x < viewport_size.y
-	var texture := HOME_PORTRAIT if portrait else HOME_LANDSCAPE
+static func art_layout(viewport_size: Vector2, view: String) -> Dictionary:
+	var aspect := viewport_size.x / maxf(viewport_size.y, 1.0)
+	var texture := PORTRAIT
+	# Floor starts at the lower edge of the baseboard in each illustration.
+	var source_floor := 896.0
+	if aspect >= 1.58:
+		texture = LANDSCAPE
+		source_floor = 576.0
+	elif aspect >= 1.0:
+		texture = TABLET
+		source_floor = 659.0
+
 	var scale := maxf(viewport_size.x / texture.get_width(), viewport_size.y / texture.get_height())
 	var drawn_size := texture.get_size() * scale
 	var origin := (viewport_size - drawn_size) * 0.5
-	if drawn_size.y > viewport_size.y:
-		var vertical_overflow := drawn_size.y - viewport_size.y
-		var crop_bias := 0.68 if portrait or viewport_size.y < 500.0 else 0.59
-		origin.y = -vertical_overflow * crop_bias
+	var target_ratio := 0.54 if view == "home" else (0.48 if view in ["wash", "dry"] else 0.57)
+	var short_portrait := view == "home" and aspect < 1.0 and viewport_size.y < 720.0
+	if short_portrait:
+		var available_height := clampf(inverse_lerp(560.0, 720.0, viewport_size.y), 0.0, 1.0)
+		target_ratio = lerpf(0.405, 0.54, available_height)
+
+	var target_y := viewport_size.y * target_ratio - source_floor * scale
+	origin.y = clampf(target_y, minf(0.0, viewport_size.y - drawn_size.y), 0.0)
+	var floor_extension := Rect2()
+	if short_portrait and target_y < origin.y:
+		# In a short portrait room the floor needs to start above the task
+		# panel. Reframe the wall at its original scale and lengthen only
+		# the open floor below the baseboard to fill the bottom of the screen.
+		origin.y = target_y
+		var floor_y := origin.y + source_floor * scale
+		floor_extension = Rect2(origin.x, floor_y, drawn_size.x, viewport_size.y - floor_y)
 	return {
 		"texture": texture,
 		"rect": Rect2(origin, drawn_size),
-		"floor_y": origin.y + drawn_size.y * (HOME_PORTRAIT_FLOOR_RATIO if portrait else HOME_LANDSCAPE_FLOOR_RATIO),
+		"floor_y": origin.y + source_floor * scale,
+		"floor_extension": floor_extension,
+		"source_floor": source_floor,
 	}
 
 static func home_floor_y(viewport_size: Vector2) -> float:
-	return float(home_art_layout(viewport_size).floor_y)
+	return art_layout(viewport_size, "home").floor_y
 
 func _draw() -> void:
-	if room == "home":
-		var layout := home_art_layout(size)
-		draw_texture_rect(layout.texture, layout.rect, false)
-		# A light mauve veil keeps runtime text and status controls readable while
-		# preserving the room's sunlight and material detail.
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.26, 0.18, 0.28, 0.035))
+	if size.x <= 0.0 or size.y <= 0.0:
 		return
-	var wall := Design.CANVAS_LAVENDER
-	if room == "dry":
-		wall = Design.CANVAS_COOL
-	elif room in ["feel", "formula", "prepare", "fold"]:
-		wall = Design.CANVAS_WARM
-	draw_rect(Rect2(Vector2.ZERO, size), wall)
-	var floor_y := size.y * 0.70
-	for x in range(18, int(size.x), 36):
-		for y in range(90, int(floor_y), 36):
-			draw_circle(Vector2(x, y), 1.3, Color(1, 1, 1, 0.42))
-	draw_rect(Rect2(0, floor_y, size.x, size.y - floor_y), Design.FLOOR)
-	draw_rect(Rect2(0, floor_y, size.x, 6), Design.FLOOR_EDGE)
-	for y in range(int(floor_y + 70), int(size.y), 72):
-		draw_line(Vector2(0, y), Vector2(size.x, y), Color(0.62, 0.43, 0.30, 0.12), 1.0)
-	# A soft spotlight instead of detailed furniture behind the controls.
-	for ring in range(10, 0, -1):
-		draw_circle(Vector2(size.x * 0.5, size.y * 0.36), minf(size.x * 0.46, size.y * 0.26) * ring / 10.0, Color(1, 1, 1, 0.025))
+	var layout := art_layout(size, room)
+	var extension: Rect2 = layout.floor_extension
+	if extension.has_area():
+		var texture: Texture2D = layout.texture
+		var source := texture.get_size()
+		var wall := Rect2(layout.rect.position, Vector2(layout.rect.size.x, extension.position.y - layout.rect.position.y))
+		draw_texture_rect_region(texture, wall, Rect2(0, 0, source.x, layout.source_floor))
+		draw_texture_rect_region(texture, extension, Rect2(0, layout.source_floor, source.x, source.y - layout.source_floor))
+	else:
+		draw_texture_rect(layout.texture, layout.rect, false)
+	var opacity := 0.12 if room == "home" else 0.30
+	if room in ["workshop", "atlas", "closet", "room", "store", "settings", "dev", "chapters"]:
+		opacity = 0.56
+	draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.96, 0.87, opacity))

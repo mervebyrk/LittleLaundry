@@ -1,0 +1,21 @@
+{
+  "approved_reference": "docs/art-direction/v0.3.0/approved-style/user-selected-reference.png",
+  "approved_reference_sha256": "4023460fa9ae26d8b388b34831bd6e4be44ad45efc99efd7f9dab3296bb21f9f",
+  "room_source": "built-in imagegen with approved reference; original retained",
+  "room_layer_excludes": [
+    "washer",
+    "care table",
+    "garments",
+    "UI",
+    "text"
+  ],
+  "room_floor_ratio": 0.558,
+  "editable_props": [
+    "washer_v01.svg",
+    "table_v01.svg",
+    "plant_v01.svg"
+  ],
+  "interactive_geometry": "existing shirt viewBox/silhouette and stain layer retained",
+  "ui_text": "runtime localized text, not baked into images",
+  "paid_plugin_or_external_API_purchase": false
+}
