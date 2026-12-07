@@ -109,6 +109,7 @@ const MESSAGES := {
 	"Kesinti": "Reduction",
 	"Tam ücret": "Full price",
 	"Kumaş hatası": "Fabric mistake",
+	"Sıradaki sipariş · Kalan teslim: %d": "Next order · Deliveries left: %d",
 	"Bu bölümde açılanlar": "Unlocked in this chapter",
 	"Fiş": "Receipt",
 	"Yetersiz altın": "Not enough gold",

@@ -8,6 +8,14 @@ func load_result(kind: String) -> void:
 	main.runtime_timer.stop()
 	main._queue_render()
 	await wait_ui()
+func enlarge_result() -> void:
+	for node in nodes(main):
+		if node is Label or node is Button:
+			if not node.has_meta("ui26_base_font"):
+				node.set_meta("ui26_base_font", node.get_theme_font_size("font_size"))
+			node.add_theme_font_size_override("font_size", ceili(int(node.get_meta("ui26_base_font")) * 1.35))
+	await wait_ui()
+
 func _run() -> void:
 	output = "/tmp/ll-ui26-results"
 	DirAccess.make_dir_recursive_absolute(output)
@@ -22,12 +30,7 @@ func _run() -> void:
 			for kind in ["normal","unlock","final","unpaid","zero-life"]:
 				await load_result(kind)
 				if extent.x == 320 and language == "en":
-					for node in nodes(main):
-						if node is Label or node is Button:
-							if not node.has_meta("ui26_base_font"):
-								node.set_meta("ui26_base_font",node.get_theme_font_size("font_size"))
-							node.add_theme_font_size_override("font_size",ceili(int(node.get_meta("ui26_base_font"))*1.35))
-					await wait_ui()
+					await enlarge_result()
 				var viewport := Rect2(Vector2.ZERO,Vector2(extent))
 				var body: Rect2 = main.content.get_parent().get_global_rect()
 				var next: Control = named("ChapterUnlockContinue")
@@ -39,6 +42,15 @@ func _run() -> void:
 				require(viewport.grow(1).encloses(main.root_layout.get_global_rect()),"Entire result layout fits viewport")
 				require(not main.journey_row.visible and not main.feedback_panel.visible,"Duplicate journey and payment banners are removed")
 				require(main.current_art == null,"No decorative stage pushes the receipt down")
+				var preview: Label = named("DeliveryNextOrderGoal")
+				var notice: Dictionary = main.game.pending_chapter_notice()
+				if not notice.is_empty() and not notice.finished:
+					var target: Dictionary = main.game.chapter_summary(language).objectives[0]
+					require(preview != null and preview.text == target.text and in_rect(preview, body), "Localized next objective is fully visible")
+					var caption: Label = named("DeliveryNextOrderCaption")
+					require(caption.text == main.tr("Sıradaki sipariş · Kalan teslim: %d") % (target.required - target.completed), "Preview uses the remaining deliveries")
+				else:
+					require(preview == null, "No guaranteed next objective on receipts without a chapter unlock")
 				var before: Dictionary = Save.to_dictionary(main.game)
 				await capture("%s-%s-%s" % [extent.x,language,kind])
 				if kind in ["normal","unpaid"]:
@@ -52,35 +64,15 @@ func _run() -> void:
 			main.queue_free()
 			await process_frame
 	# Actual InputEvents complete the final folds, acknowledge and create next job.
-	root.content_scale_size = Vector2i(390,844)
-	root.size = Vector2i(390,844)
+	for language in ["tr", "en"]:
+		var extent := Vector2i(320,568) if language == "en" else Vector2i(390,844)
+		root.content_scale_size = extent
+		root.size = extent
+		await create_scene(language)
+		await check_unlock_flow(language)
+		main.queue_free()
+		await process_frame
 	await create_scene("tr")
-	await load_result("before-payment")
-	for direction in ["Sola katla","Sağa katla","Yukarı katla"]: await click(direction)
-	require(main.game.coins == 42 and main.game.phase == "delivery","Actual last fold pays once")
-	while main.care_motion.busy or main.view_transitioning: await wait_ui(0.1)
-	await wait_ui(0.2)
-	var button: Button = named("ChapterUnlockContinue")
-	require(button != null,"Acknowledgement renders after the last fold animation")
-	if button == null:
-		quit(1)
-		return
-	var old_job: String = main.game.order_job_id
-	var queued: Callable = button.pressed.get_connections()[0].callable
-	var path: String = output+"/before-continue.json"
-	require(Save.save_to_disk(main.game,path),"Save before presentation acknowledgement")
-	await tap("ReceiptEconomy")
-	queued.call()
-	require(main.game.order_job_id == old_job and main.game.coins == 42,"Continue is ignored while details are open")
-	await tap("ReceiptEconomyClose")
-	await tap("ChapterUnlockContinue")
-	var new_job: String = main.game.order_job_id
-	require(new_job != old_job and main.game.phase != "delivery" and main.game.coins == 42,"Single continue starts next order without paying again")
-	queued.call()
-	require(main.game.order_job_id == new_job and main.game.coins == 42,"Old duplicate continue cannot skip the new basket")
-	require(Save.save_to_disk(main.game,output+"/after-continue.json"),"Save after acknowledge and next order")
-	var fresh = main.GameState.new()
-	require(Save.load_from_disk(fresh,output+"/after-continue.json") and fresh.order_job_id == new_job and fresh.pending_chapter_notice().is_empty(),"Reload keeps new basket and acknowledgement")
 	await load_result("zero-life")
 	var zero_id: String = main.game.order_job_id
 	var zero_gold: int = main.game.coins
@@ -95,3 +87,47 @@ func _run() -> void:
 	await process_frame
 	print("Delivery results UI: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
+
+func check_unlock_flow(language: String) -> void:
+	await load_result("before-payment")
+	for direction in ["Sola katla","Sağa katla","Yukarı katla"]: await click(main.tr(direction))
+	require(main.game.coins == 42 and main.game.phase == "delivery","Actual last fold pays once")
+	while main.care_motion.busy or main.view_transitioning: await wait_ui(0.1)
+	await wait_ui(0.2)
+	var button: Button = named("ChapterUnlockContinue")
+	require(button != null,"Acknowledgement renders after the last fold animation")
+	if button == null:
+		quit(1)
+		return
+	if language == "en": await enlarge_result()
+	var target: Dictionary = main.game.chapter_summary(language).objectives[0]
+	var preview: Label = named("DeliveryNextOrderGoal")
+	require(preview != null and preview.text == target.text and in_rect(preview, main.content.get_parent().get_global_rect()), "Actual chapter unlock visibly previews its next objective")
+	await capture(language + "-next-order-preview")
+	var old_job: String = main.game.order_job_id
+	var queued: Callable = button.pressed.get_connections()[0].callable
+	var path: String = output+"/before-continue.json"
+	require(Save.save_to_disk(main.game,path),"Save before presentation acknowledgement")
+	await tap("ReceiptEconomy")
+	queued.call()
+	require(main.game.order_job_id == old_job and main.game.coins == 42,"Continue is ignored while details are open")
+	await tap("ReceiptEconomyClose")
+	await tap("NavigationBack")
+	await tap("HomeStart")
+	require(main.game.order_job_id == old_job and main.game.coins == 42 and not main.game.pending_chapter_notice().is_empty(), "Back and resume preserve the pending notice and settled payment")
+	require(Save.load_from_disk(main.game, path), "Reload the receipt before acknowledging it")
+	main._queue_render()
+	await wait_ui()
+	if language == "en": await enlarge_result()
+	require(named("DeliveryNextOrderGoal") != null and named("DeliveryNextOrderGoal").text == target.text, "Reload keeps the exact next objective visible")
+	var duplicate: Callable = named("ChapterUnlockContinue").pressed.get_connections()[0].callable
+	await tap("ChapterUnlockContinue")
+	var new_job: String = main.game.order_job_id
+	require(new_job != old_job and main.game.phase != "delivery" and main.game.coins == 42,"Single continue starts next order without paying again")
+	require(main.game.order_objective_id == target.id, "The actual next order targets the objective shown on the receipt")
+	await capture(language + "-next-order-start")
+	duplicate.call()
+	require(main.game.order_job_id == new_job and main.game.coins == 42,"Old duplicate continue cannot skip the new basket")
+	require(Save.save_to_disk(main.game,output+"/after-continue.json"),"Save after acknowledge and next order")
+	var fresh = main.GameState.new()
+	require(Save.load_from_disk(fresh,output+"/after-continue.json") and fresh.order_job_id == new_job and fresh.pending_chapter_notice().is_empty(),"Reload keeps new basket and acknowledgement")
