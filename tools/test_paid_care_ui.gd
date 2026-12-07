@@ -86,8 +86,11 @@ func _run() -> void:
 			await wait_ui(2.5)
 			require(main.game.phase == "dry" and named("PracticeApply") == null,"Washer completion pauses paid inputs and permits main drying")
 			require(main.game.coins == 0 and main.game.paid_care_job().cursor == 1,"Pausing charges nothing and pays nothing")
+			require(named("PaidCareLoadReady") != null and named("PaidCareLoadReady").text == main.tr("Yük hazır"), "Paused paid job announces the ready load")
+			require(named("PaidCareClose").text == main.tr("Kurutmaya dön"), "Paused paid job exposes a return to drying")
 			await capture("%d-%s-paused" % [extent.x,language])
 			await tap("PaidCareClose")
+			require(not main.modal_overlay.visible and main.game.phase == "dry" and main.game.paid_care_job().cursor == 1, "Return to drying keeps accepted paid care at its previous step")
 			# Explicit next-order/wash fixture; not an earned delivery/chapter claim.
 			main.game._start_order(1234)
 			main.game.completed_orders = 3

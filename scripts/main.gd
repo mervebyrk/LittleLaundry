@@ -2628,6 +2628,11 @@ func _open_paid_care() -> void:
 	_open_modal(tr("Bakım işi"), false, true)
 	paid_sheet_open = true
 	paid_was_running = game.paid_care_running()
+	var ready_to_dry: bool = job.get("status") == "accepted" and game.phase == GameState.PHASE_DRY
+	if ready_to_dry:
+		var ready := _wrapping_label(tr("Yük hazır"), 18, INK)
+		ready.name = "PaidCareLoadReady"
+		modal_stack.add_child(ready)
 	if job.is_empty():
 		modal_stack.add_child(_wrapping_label(tr("Şimdilik yeni bakım işi yok."),16,INK))
 	else:
@@ -2654,7 +2659,7 @@ func _open_paid_care() -> void:
 			next.pressed.connect(_paid_care_decision.bind(str(job.id),"next",modal_generation))
 			modal_stack.add_child(next)
 	_render_paid_care_restock(job)
-	var close := _button(tr("Kapat"),CARD)
+	var close := _button(tr("Kurutmaya dön"), APPLY_GREEN, Color.WHITE) if ready_to_dry else _button(tr("Kapat"), CARD)
 	close.name = "PaidCareClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)

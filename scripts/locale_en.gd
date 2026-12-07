@@ -620,6 +620,7 @@ const MESSAGES := {
 	"Her üründen rafta en fazla %d paket bulunur.": "Each shelf holds at most %d packs of a product.",
 	"Kumaşı hisset · %d parçalık sepet": "Feel the fabric · %d-piece basket",
 	"Yük hazır": "Load ready",
+	"Kurutmaya dön": "Return to drying",
 	"Makineye dönersen yan işin bu adımı korunur.": "Return to the washer and your side job keeps its place.",
 	"Yan işe kaldığın adımdan dönebilirsin.": "You can resume the side job where you left off.",
 	"Yıkama bitti": "Washing is done",
