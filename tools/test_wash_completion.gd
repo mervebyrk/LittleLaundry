@@ -54,8 +54,17 @@ func run() -> void:
 		main._on_runtime_tick()
 		await settle()
 		check(main.game.phase == "wash", "Finished laundry must not silently abandon side work")
+		if side_open:
+			check(continue_button(main.task_actions) == null, "Side screen should offer a non-destructive return")
+			var back: Button = main.find_child("LegacySideReturnToWasher", true, false)
+			check(back != null, "Ready side screen offers a return to the washer")
+			if back != null:
+				back.pressed.emit()
+			await create_timer(0.12).timeout
+			await settle()
+			check(not main.side_care_open and main.game.side_task_stain_index == 0, "Returning keeps optional work")
 		var button := continue_button(main.task_actions)
-		check(button != null, "Both machine and side-job screens must offer continuation when washing finishes")
+		check(button != null, "Machine screen must offer explicit continuation when washing finishes")
 		if OS.get_cmdline_user_args().has("--capture"):
 			view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 			await RenderingServer.frame_post_draw

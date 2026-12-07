@@ -47,12 +47,35 @@ func _run() -> void:
 		var balance: int = main.game.coins
 		await tap("LegacySideCancel")
 		require(main.game.coins == balance and main.game.stock == stock and main.game.current_side_stain().is_empty(),"Historical cancellation grants neither reward nor materials")
-		# A saved pending job remains reachable when the washer finishes first.
-		require(main.game.start_side_care(),"Create accepted washer-finished historical fixture")
-		for job in main.game.wash_queue.jobs: job.finishes_at = int(Time.get_unix_time_from_system()) - 1
-		await wait_ui(1.3)
-		require(main.game.phase == "wash", "Pending historical job remains resumable after machine deadline")
+		# Start the historic job, spend a dose, and let the timer expire in its view.
+		require(main.game.start_side_care(), "Create accepted washer-finished historical fixture")
+		await wait_ui()
 		await tap("LegacySideCareResume")
+		var recipe: Dictionary = main.game.current_side_stain()
+		await tap("LegacySideProduct_" + recipe.product_one)
+		require(main.game.side_task_step == 1, "A real input advances the side job before the timer expires")
+		var partial_stock: Dictionary = main.game.stock.duplicate()
+		require(named("WorkTaskTitle").text != main.tr("Yük hazır"), "Running load has no ready message")
+		for job in main.game.wash_queue.jobs:
+			job.finishes_at = int(Time.get_unix_time_from_system()) - 1
+		await wait_ui(1.3)
+		require(main.game.phase == "wash" and main.side_care_open, "Machine deadline keeps the partially completed side job visible")
+		require(named("WorkTaskTitle").text == main.tr("Yük hazır"), "Ready message appears inside the side job")
+		await capture(language + "-ready-in-side-job")
+		await tap("LegacySideReturnToWasher")
+		require(not main.side_care_open and main.game.side_task_step == 1 and main.game.stock == partial_stock and main.game.coins == balance, "Return keeps the step, spent dose and balance")
+		require(named("WorkTaskTitle").text == main.tr("Yük hazır"), "Washer shows the same ready status")
+		await capture(language + "-ready-at-washer")
+		require(Save.save_to_disk(main.game, path), "Save the partial side job after the washer is ready")
+		main.queue_free()
+		await process_frame
+		await create_scene(language)
+		require(Save.load_from_disk(main.game, path), "Reload the ready washer and partial job")
+		main._queue_render()
+		await wait_ui()
+		await tap("HomeStart")
+		await tap("LegacySideCareResume")
+		require(main.game.side_task_step == 1 and main.game.stock == partial_stock, "Reopened side job resumes at its paid-for action")
 		for tick in range(20):
 			if main.game.current_side_stain().is_empty(): break
 			var stain: Dictionary = main.game.current_side_stain()
