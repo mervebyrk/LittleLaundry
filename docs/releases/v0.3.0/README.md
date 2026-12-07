@@ -35,4 +35,4 @@ Yerel issue dalı özgün commit geçmişini tutuyor.
 - Sipariş üretimi, bölüm ilerlemesi ve teslim, yıkama bitişi ve kayıt/göç
   model testleri geçti. [Godot ekran görüntüleri](evidence/issue-89/compact-work/).
 
-Fiziksel cihaz kabulü açık. Sürüm şu anda `release/v0.3.0` dalında.
+Fiziksel cihaz kabulü açık. Main teslimi [PR #116](https://github.com/mervebyrk/LittleLaundry/pull/116) üzerinden izlenir.
