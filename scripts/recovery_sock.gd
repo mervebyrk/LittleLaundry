@@ -3,6 +3,7 @@ extends Control
 
 # Code-native sock catalogue. The id is the visual identity: matching never
 # falls back to a colour comparison.
+const Design = preload("res://scripts/design_tokens.gd")
 const DEFINITIONS := [
 	{"id": "rose_stripe_crew", "name": "Çizgili", "shape": "crew", "color": "#dfada0", "pattern": "stripe"},
 	{"id": "rose_dot_ankle", "name": "Benekli", "shape": "ankle", "color": "#dfada0", "pattern": "dot"},
@@ -47,9 +48,9 @@ func _draw() -> void:
 	draw_colored_polygon(shape, Color(str(item.color)))
 	var outline := shape.duplicate()
 	outline.append(shape[0])
-	draw_polyline(outline, Color("#5b4a6e"), 2, true)
-	draw_line(Vector2(26, cuff), Vector2(52, cuff), Color("#fff9ee"), 5, true)
-	var ink := Color("#5b4a6e")
+	draw_polyline(outline, Design.INK, 2, true)
+	draw_line(Vector2(26, cuff), Vector2(52, cuff), Design.PAPER, 5, true)
+	var ink := Design.INK
 	match str(item.pattern):
 		"stripe":
 			for y in [24, 34, 44]: draw_line(Vector2(28, y), Vector2(50, y), ink, 3, true)

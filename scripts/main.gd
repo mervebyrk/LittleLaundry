@@ -4533,7 +4533,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 	var declined: bool = offer.get("status") == "declined"
 	var amount: int = int(offer.get("reward", _small_reward_amount("socks")))
 	var compact: bool=get_viewport_rect().size.y<450
-	var summary: BoxContainer=HBoxContainer.new() if compact else VBoxContainer.new()
+	var summary := HBoxContainer.new()
 	summary.add_theme_constant_override("separation",6)
 	modal_stack.add_child(summary)
 	if not offer.is_empty():
@@ -4572,10 +4572,14 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		var progress := _wrapping_label(("%d/3" if compact else tr("Eşini bul · %d/3")) % int(task.step),16,INK)
 		progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		target_column.add_child(progress)
+		var surface := PanelContainer.new()
+		surface.add_theme_stylebox_override("panel", _panel_style(PAPER, 12, TILE_EDGE, 1, 5, 6))
+		surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		work_parent.add_child(surface)
 		var options := HBoxContainer.new()
 		options.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		options.add_theme_constant_override("separation",8)
-		work_parent.add_child(options)
+		surface.add_child(options)
 		for sock_id in game.recovery_sock_options():
 			var sock_name := tr(str(RecoverySock.definition(sock_id).name))
 			var choice := _button("", CARD)
@@ -4917,7 +4921,8 @@ func _match_recovery_sock(job_id: String, step: int, sock_id: String, generation
 		carrier.add_child(moving)
 		var transfer: Callable=func(weight: float) -> void:
 			var end: Rect2=slot.rendered_frame_global_rect()
-			carrier.position=layer.to_local(start.get_center().lerp(end.get_center(),weight))
+			var center := start.get_center().lerp(end.get_center(), weight) - Vector2(0, sin(PI * weight) * 14)
+			carrier.position = layer.to_local(center)
 			carrier.scale=start.size.lerp(end.size,weight)/layer.get_global_transform().get_scale().abs()/Vector2(64,76)
 		transfer.call(0.0)
 		layer.set_meta("flight_start_rect",moving.get_global_rect())

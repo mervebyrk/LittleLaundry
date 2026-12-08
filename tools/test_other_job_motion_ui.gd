@@ -83,9 +83,13 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			require(root.get_texture().get_image().save_png(output+"/"+kind+"-moving.png")==OK,"Actual work frame captured")
 			if kind=="socks":
-				for frame in range(30):
-					if layer.has_meta("flight_landing_rect"):break
+				var deadline := Time.get_ticks_msec() + 1500
+				while is_instance_valid(layer) and not layer.has_meta("flight_landing_rect") and Time.get_ticks_msec() < deadline:
 					await process_frame
+				if not is_instance_valid(layer) or not layer.has_meta("flight_landing_rect"):
+					require(false, "Sock flight reaches its landing before sheet redraw")
+					quit(1)
+					return
 				var landing: Rect2=layer.get_meta("flight_landing_rect")
 				require(landing.get_center().distance_to(expected_sock_end.get_center())<1 and landing.size.distance_to(expected_sock_end.size)<1,"Matched sock lands exactly in its pair slot")
 		elif mode=="reduced":

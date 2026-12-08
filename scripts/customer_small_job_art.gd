@@ -18,8 +18,8 @@ var parcel_has_contents := true:
 		queue_redraw()
 const Design = preload("res://scripts/design_tokens.gd")
 const INK := Design.INK
-const PAPER := Color("fff8eb")
-const GREEN := Color("4b806b")
+const PAPER := Design.PAPER
+const GREEN := Design.GREEN_DARK
 
 func _init(work: Dictionary = {}, option: String = "") -> void:
 	task = work.duplicate(true)
@@ -41,6 +41,10 @@ func _draw() -> void:
 			board.position + Vector2(12, 0), Vector2(board.end.x - 12, board.position.y),
 			board.end, Vector2(board.position.x, board.end.y),
 		])
+		var shadow := PackedVector2Array()
+		for corner in corners:
+			shadow.append(corner + Vector2(0, 4))
+		draw_colored_polygon(shadow, Color(Design.INK, 0.18))
 		draw_colored_polygon(corners, Design.TABLE_WOOD)
 		for row in range(1, 5):
 			var depth := float(row) / 5.0
@@ -211,6 +215,9 @@ func _draw_ironing() -> void:
 			var alpha:=minf(1.0,(1-progress)*8)
 			draw_arc(iron+Vector2(-6,-25),4,PI*0.1,PI*1.2,12,Color(PAPER,alpha*0.75),1.8,true)
 			draw_arc(iron+Vector2(5,-29),4,PI*0.1,PI*1.2,12,Color(PAPER,alpha*0.65),1.8,true)
+			draw_set_transform(center + Vector2(sweep, 3), 0.0, Vector2(1.0, 0.24))
+			draw_circle(Vector2.ZERO, 24, Color(INK, alpha * 0.17), true, -1.0, true)
+			draw_set_transform(Vector2.ZERO)
 			var sole:=PackedVector2Array([iron+Vector2(-24,12),iron+Vector2(-20,-3),iron+Vector2(12,-3),iron+Vector2(29,10),iron+Vector2(-24,12)])
 			draw_colored_polygon(sole,Color("c7d7cf"))
 			draw_polyline(sole,INK,1.6,true)
