@@ -757,8 +757,9 @@ func _render() -> void:
 	var wide_header: bool = page_layout.wide
 	var care_workspace: bool = active_view == "game" and game.phase in [GameState.PHASE_FEEL, GameState.PHASE_FORMULA, GameState.PHASE_PREPARE]
 	var compact_header := active_view == "game" and not wide_header and get_viewport_rect().size.x <= 360.0
-	var chapter_parent: Node = top_bar if wide_header or care_workspace else root_layout
-	if compact_header:
+	var shirt_fold := _uses_shirt_fold_layout()
+	var chapter_parent: Node = top_bar if wide_header or care_workspace or shirt_fold else root_layout
+	if compact_header and not shirt_fold:
 		chapter_parent = journey_row
 	if chapter_button.get_parent() != chapter_parent:
 		chapter_button.reparent(chapter_parent, false)
@@ -786,10 +787,10 @@ func _render() -> void:
 	chapter_button.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
 	var progress: Dictionary = game.chapter_summary(settings.language)
 	chapter_button.accessibility_name = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
-	chapter_button.text = "%d · %d/%d" % [progress.index + 1, progress.completed, progress.total] if care_workspace or compact_header else chapter_button.accessibility_name
+	chapter_button.text = "%d · %d/%d" % [progress.index + 1, progress.completed, progress.total] if care_workspace or compact_header or shirt_fold else chapter_button.accessibility_name
 	title_label.visible = active_view not in ["home","game"] and not (active_view == "closet" and not selected_closet_product.is_empty())
 	chapter_button.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
-	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
+	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY and not shirt_fold
 	feedback_panel.visible = active_view != "home" and not (active_view == "game" and game.phase == GameState.PHASE_DELIVERY) and Time.get_ticks_msec() < feedback_until
 	_render_nav()
 	_render_feedback()
@@ -827,7 +828,7 @@ func _render() -> void:
 		return
 	title_label.text = tr(PHASE_TITLES.get(game.phase, "Little Laundry"))
 	_render_journey()
-	if game.phase != GameState.PHASE_DELIVERY:
+	if game.phase != GameState.PHASE_DELIVERY and not shirt_fold:
 		var progress_row := HBoxContainer.new()
 		progress_row.add_theme_constant_override("separation", 4 if page_layout.tight_landscape else 8)
 		var objective := _wrapping_label(_work_objective_text(),12,MUTED)
@@ -1001,7 +1002,14 @@ func _on_feedback_event(success: bool, intensity: String) -> void:
 	if not success and active_view == "game":
 		_sync_hint_state()
 		hint_misses += 1
-	feedback_fx.play(success, intensity, feedback_panel, self)
+	if intensity == "celebrate" and care_motion.busy and current_art is FoldCloth and current_art.shirt_fold_layout:
+		care_motion.finished.connect(func() -> void:
+			if active_view != "game" or app_input_suspended:
+				return
+			feedback_fx.play(success, "complete" if settings.reduced_motion else intensity, feedback_panel, self)
+		, CONNECT_ONE_SHOT)
+	else:
+		feedback_fx.play(success, intensity, feedback_panel, self)
 	_queue_render()
 
 # Losing a life should be felt: the heart counter flashes and shakes, and a
@@ -2228,6 +2236,9 @@ func _acknowledge_rule(rule: String) -> void:
 	game.announce_rule(rule)
 	_save_progress()
 
+func _uses_shirt_fold_layout() -> bool:
+	return active_view == "game" and game.phase == GameState.PHASE_FOLD and game.current_folding_garment().get("id") == "white_shirt"
+
 func _render_fold() -> void:
 	var garment: Dictionary = game.current_folding_garment()
 	if garment.is_empty():
@@ -2241,20 +2252,32 @@ func _render_fold() -> void:
 	var art := FoldCloth.new()
 	art.texture = _garment_texture(garment.name)
 	art.sequence = sequence
+	art.shirt_fold_layout = _uses_shirt_fold_layout()
+	art.reduced_motion = settings.reduced_motion
 	art.completed_folds = game.fold_step
-	art.custom_minimum_size = Vector2(0, _art_height())
+	var height := _art_height()
+	if art.shirt_fold_layout and not page_layout.short_wide:
+		height = clampf(page_layout.content_height * 0.58, 180.0, 425.0)
+	art.custom_minimum_size = Vector2(0, height)
 	current_art = art
 	current_texture = art.texture
 	compact_scene = _station_surface(art, "fold")
 	pad.add_child(compact_scene)
-	var arrow_holder := CenterContainer.new()
-	arrow_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	arrow_holder.add_child(UiIcon.new(direction, TITLE_BG, 64))
-	art.add_child(arrow_holder)
+	if not art.shirt_fold_layout:
+		var arrow_holder := CenterContainer.new()
+		arrow_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		arrow_holder.add_child(UiIcon.new(direction, TITLE_BG, 64))
+		art.add_child(arrow_holder)
 	_ignore_mouse(art)
-	content.add_child(_small_label(tr("Kat %d / %d") % [game.fold_step + 1, sequence.size()], 14, INK, false))
+	var fold_count := tr("Kat %d / %d") % [game.fold_step + 1, sequence.size()]
 	var direction_name: String = tr({"left": "Sola katla", "right": "Sağa katla", "up": "Yukarı katla", "down": "Aşağı katla"}[direction])
-	_task(direction_name, tr("Kıyafetin üzerinde ok yönünde kaydır."), CareHints.fold_tip(garment.name) + "\n\n" + tr("Kaydırmak yerine alttaki düğmeye de dokunabilirsin."))
+	var fold_help := CareHints.fold_tip(garment.name) + "\n\n" + tr("Kaydırmak yerine alttaki düğmeye de dokunabilirsin.")
+	var instruction := tr("Kıyafetin üzerinde ok yönünde kaydır.")
+	if art.shirt_fold_layout:
+		_task(fold_count, "", instruction + "\n\n" + fold_help + "\n\n" + _work_objective_text())
+	else:
+		content.add_child(_small_label(fold_count, 14, INK, false))
+		_task(direction_name, instruction, fold_help)
 	_primary(direction_name, _animate_fold.bind(direction, WorkFlowUi.action_context(self)))
 
 func _render_delivery() -> void:

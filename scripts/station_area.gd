@@ -33,6 +33,13 @@ func _layout() -> void:
 				# beside it only when an owned lamp has an interactive target.
 				garment.position = size * (Vector2(0.15, 0.02) if is_instance_valid(lamp_target) else Vector2(0.04, 0.02))
 				garment.size = size * (Vector2(0.79, 0.91) if is_instance_valid(lamp_target) else Vector2(0.92, 0.91))
+			"fold":
+				if garment is Fit and garment.shirt_fold_layout:
+					garment.position = size * Vector2(0.04, 0.09)
+					garment.size = size * Vector2(0.92, 0.76)
+				else:
+					garment.position = size * Vector2(0.18, 0.02)
+					garment.size = size * Vector2(0.64, 0.72)
 			"sort":
 				garment.position = size * Vector2(0.12, 0.03)
 				garment.size = size * Vector2(0.76, 0.85)
@@ -78,11 +85,11 @@ func _draw() -> void:
 		for x in [0.38, 0.62]:
 			var pin := Vector2(size.x * x, rail_start.y)
 			draw_line(pin - Vector2(0, 3), pin + Vector2(0, 10), Design.GREEN_DARK, 5, true)
-	elif kind in ["care", "sort"]:
+	elif kind in ["care", "sort"] or (kind == "fold" and garment is Fit and garment.shirt_fold_layout):
 		_draw_worktop()
 	else:
 		draw_texture_rect(TABLE, Rect2(size * Vector2(0.06, 0.67), size * Vector2(0.88, 0.33)), false)
-	if kind in ["dry", "fold"]:
+	if kind in ["dry", "fold"] and not (garment is Fit and garment.shirt_fold_layout):
 		for index in range(capacity):
 			var slot := slot_rect(index)
 			if kind == "dry":

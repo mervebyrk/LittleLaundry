@@ -38,7 +38,7 @@ func play(kind: String, host: Control, surface: Control, texture: Texture2D, des
 	overlay.kind = kind
 	overlay.texture = texture
 	overlay.action_id = action_id
-	overlay.finish_stack = finish_stack
+	overlay.finish_stack = finish_stack and not (source is Cloth and source.shirt_fold_layout)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	host.add_child(overlay)
@@ -80,7 +80,7 @@ func _advance(value: float) -> void:
 		source.rotation = sin(value * TAU * 3) * 0.025 * (1.0 - value)
 	if _kind == "fold":
 		(source as Cloth).progress = minf(1.0, value / 0.78) if _finish_stack else value
-		if _finish_stack and value > 0.78:
+		if _finish_stack and value > 0.78 and not (source as Cloth).shirt_fold_layout:
 			var t := (value - 0.78) / 0.22
 			source.pivot_offset = source.size * 0.5
 			source.scale = Vector2.ONE * lerpf(1.0, 0.65, t)
