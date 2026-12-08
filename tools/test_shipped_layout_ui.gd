@@ -76,9 +76,8 @@ func _run() -> void:
 		require(main.get_viewport_rect().size == Vector2(extent), "Active work uses the resized window")
 		require(main.game.order_job_id == job and main.game.phase == phase, "Resize preserves the working order and phase")
 		require(Rect2(Vector2.ZERO, Vector2(extent)).grow(1).encloses(main.task_dock.get_global_rect()), "Task frame remains within the window")
-		check_scene_text(named("WorkObjective"))
-		var inactive_stage: Control = named("WorkStage_1")
-		check_scene_text(inactive_stage.get_child(0))
+		require(named("WorkObjective") == null, "Work has no separate goal banner")
+		check_scene_text(named("WorkStage_0"))
 		if extent.x > extent.y and extent.y < 520:
 			var test_button: Control = named("FeelTest_pinch")
 			var work_body := main.content.get_parent() as ScrollContainer

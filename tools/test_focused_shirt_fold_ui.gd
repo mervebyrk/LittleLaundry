@@ -17,7 +17,7 @@ func _run() -> void:
 		await ready_ui()
 		var expected_job: String = main.game.order_job_id
 		var starting_gold: int = main.game.coins
-		require(main.game.phase == "fold" and main.current_art.shirt_fold_layout, "White shirt opens in the focused layout")
+		require(main.game.phase == "fold" and main.current_art.garment_id == "white_shirt", "White shirt opens in the focused layout")
 		require(not main.journey_row.visible and named("WorkObjective") == null and named("WorkInstruction") == null, "Repeated stage and instruction stay out of the folding scene")
 		require(main.chapter_button.is_visible_in_tree(), "Chapter access stays available")
 		var viewport := main.content.get_parent() as ScrollContainer
@@ -44,6 +44,25 @@ func _run() -> void:
 		await ready_ui()
 		require(main.game.phase == "delivery" and main.game.order_job_id == expected_job, "Final fold enters the receipt for the same order")
 		require(main.game.coins == starting_gold + 30 and main.game.completed_orders == 1, "Final fold pays exactly once")
+		main.queue_free()
+		await process_frame
+	for garment_id in ["silk_blouse", "tshirt", "wool_sweater", "jeans"]:
+		await create_scene("tr")
+		main.game.set_order([garment_id], [{"id": "coffee", "variant": "dried", "piece": 0}])
+		main.game.phase = "fold"
+		main._queue_render()
+		await ready_ui()
+		await tap("HomeStart")
+		await ready_ui()
+		require(main.current_art.garment_id == garment_id, "Fold layout uses the current garment")
+		for step in range(3):
+			var cloth = main.current_art
+			require(cloth.completed_folds == step and not cloth.pieces_after(step + 1).is_empty(), "Fold keeps the previous fabric layers")
+			if step == 1:
+				await capture(garment_id + "-second-fold")
+			await tap("WorkPrimary")
+			await ready_ui()
+		require(main.game.phase == "delivery" and main.game.completed_orders == 1, "All three folds reach delivery once for " + garment_id)
 		main.queue_free()
 		await process_frame
 	print("Focused shirt fold UI: %d checks, %d failures" % [checks, failures])

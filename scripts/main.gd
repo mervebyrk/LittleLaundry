@@ -163,6 +163,8 @@ var help_overlay: Control
 var help_card: PanelContainer
 var help_scroll: ScrollContainer
 var help_text: Label
+var help_actions: HBoxContainer
+var help_heading: Label
 var current_help := ""
 var last_screen_key := ""
 var feedback_until := 0
@@ -467,17 +469,21 @@ func _build_help_overlay() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	help_overlay.add_child(center)
 	help_card = PanelContainer.new()
-	help_card.add_theme_stylebox_override("panel", _panel_style(PAPER, Design.RADIUS_CARD, Design.BORDER, 2, 20, 20))
+	help_card.add_theme_stylebox_override("panel", _paper_panel_style(16, 14))
 	center.add_child(help_card)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 16)
 	help_card.add_child(stack)
-	stack.add_child(_small_label("Küçük bir ipucu", 22, TITLE_BG, true))
+	help_heading = _small_label("", 20, TITLE_BG, true)
+	stack.add_child(help_heading)
 	help_scroll = ScrollContainer.new()
 	help_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	stack.add_child(help_scroll)
 	help_text = _wrapping_label("", 16, INK)
 	help_scroll.add_child(help_text)
+	help_actions = HBoxContainer.new()
+	help_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_child(help_actions)
 	var close := _button(tr("Anladım, devam et"), APPLY_GREEN, Color.WHITE)
 	close.name = "WorkHelpClose"
 	close.pressed.connect(func() -> void: help_overlay.hide())
@@ -488,7 +494,13 @@ func _show_help() -> void:
 	if app_input_suspended: return
 	if care_motion.busy:
 		return
+	help_heading.text = tr("Küçük bir ipucu")
+	_clear(help_actions)
+	if active_view == "game" and game.phase != GameState.PHASE_DELIVERY:
+		RewardQuoteUi.add_chip(self, help_actions)
 	help_text.text = current_help if not current_help.is_empty() else tr("Kıyafete bak ve alttaki yönergeyi izle. Her seferinde tek bir adım yaparsın.")
+	if active_view == "game" and game.phase != GameState.PHASE_DELIVERY:
+		help_text.text += "\n\n" + _work_objective_text()
 	help_scroll.scroll_vertical = 0
 	_layout_help()
 	help_overlay.show()
@@ -497,7 +509,7 @@ func _show_help() -> void:
 # the text has wrapped; it stays hidden for that one frame.
 func _layout_help() -> void:
 	var viewport_size := get_viewport_rect().size
-	help_card.custom_minimum_size.x = minf(viewport_size.x - 48.0, 520.0)
+	help_card.custom_minimum_size.x = minf(viewport_size.x - 32.0, 520.0)
 	help_scroll.custom_minimum_size.y = _help_max_height()
 	help_overlay.modulate.a = 0.0
 	_fit_help.call_deferred()
@@ -757,13 +769,11 @@ func _render() -> void:
 	var wide_header: bool = page_layout.wide
 	var care_workspace: bool = active_view == "game" and game.phase in [GameState.PHASE_FEEL, GameState.PHASE_FORMULA, GameState.PHASE_PREPARE]
 	var compact_header := active_view == "game" and not wide_header and get_viewport_rect().size.x <= 360.0
-	var shirt_fold := _uses_shirt_fold_layout()
-	var chapter_parent: Node = top_bar if wide_header or care_workspace or shirt_fold else root_layout
-	if compact_header and not shirt_fold:
-		chapter_parent = journey_row
+	var chapter_parent: Node = top_bar if active_view == "game" else root_layout
 	if chapter_button.get_parent() != chapter_parent:
 		chapter_button.reparent(chapter_parent, false)
-		if chapter_parent == root_layout: root_layout.move_child(chapter_button, 2)
+		if chapter_parent == root_layout:
+			root_layout.move_child(chapter_button, 2)
 	chapter_button.custom_minimum_size.x = 64 if compact_header else (76 if care_workspace else (120 if wide_header else 0))
 	chapter_button.autowrap_mode = TextServer.AUTOWRAP_OFF if compact_header else TextServer.AUTOWRAP_WORD_SMART
 	for state in ["normal", "hover", "pressed"]:
@@ -787,10 +797,10 @@ func _render() -> void:
 	chapter_button.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
 	var progress: Dictionary = game.chapter_summary(settings.language)
 	chapter_button.accessibility_name = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
-	chapter_button.text = "%d · %d/%d" % [progress.index + 1, progress.completed, progress.total] if care_workspace or compact_header or shirt_fold else chapter_button.accessibility_name
+	chapter_button.text = "%d · %d/%d" % [progress.index + 1, progress.completed, progress.total] if active_view == "game" else chapter_button.accessibility_name
 	title_label.visible = active_view not in ["home","game"] and not (active_view == "closet" and not selected_closet_product.is_empty())
 	chapter_button.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
-	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY and not shirt_fold
+	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY and game.phase != GameState.PHASE_FOLD
 	feedback_panel.visible = active_view != "home" and not (active_view == "game" and game.phase == GameState.PHASE_DELIVERY) and Time.get_ticks_msec() < feedback_until
 	_render_nav()
 	_render_feedback()
@@ -828,14 +838,6 @@ func _render() -> void:
 		return
 	title_label.text = tr(PHASE_TITLES.get(game.phase, "Little Laundry"))
 	_render_journey()
-	if game.phase != GameState.PHASE_DELIVERY and not shirt_fold:
-		var progress_row := HBoxContainer.new()
-		progress_row.add_theme_constant_override("separation", 4 if page_layout.tight_landscape else 8)
-		var objective := _wrapping_label(_work_objective_text(),12,MUTED)
-		objective.name = "WorkObjective"
-		progress_row.add_child(objective)
-		RewardQuoteUi.add_chip(self,progress_row)
-		content.add_child(progress_row)
 	match game.phase:
 		GameState.PHASE_FEEL:
 			_render_feel()
@@ -885,25 +887,14 @@ func _render_feedback() -> void:
 	feedback_label.text = game.feedback
 
 func _render_journey() -> void:
-	var compact_header := chapter_button.get_parent() == journey_row
-	for child in journey_row.get_children():
-		if child != chapter_button:
-			journey_row.remove_child(child)
-			child.queue_free()
-	journey_row.add_theme_constant_override("separation", 4 if compact_header else 6)
+	_clear(journey_row)
+	if not journey_row.visible:
+		return
 	var current := WorkFlowUi.stage(game.phase)
 	var titles := [tr("Bakım"), tr("Makine"), tr("Teslim")]
-	for index in range(titles.size()):
-		var pill := PanelContainer.new()
-		pill.name = "WorkStage_%d" % index
-		pill.add_theme_stylebox_override("panel", _panel_style(PAPER if index == current else Color.TRANSPARENT, 12, GOLD if index == current else Color.TRANSPARENT, 1, 4 if compact_header else 8, 4))
-		var title: String = titles[index]
-		if index < current and not compact_header:
-			title = "✓ " + title
-		pill.add_child(_small_label(title, 12, INK if index == current else MUTED, false))
-		journey_row.add_child(pill)
-	if compact_header:
-		journey_row.move_child(chapter_button, -1)
+	var label := _small_label(titles[current], 12, INK, true)
+	label.name = "WorkStage_%d" % current
+	journey_row.add_child(label)
 
 func _set_active_view(view_id: String) -> void:
 	if app_input_suspended: return
@@ -1002,7 +993,7 @@ func _on_feedback_event(success: bool, intensity: String) -> void:
 	if not success and active_view == "game":
 		_sync_hint_state()
 		hint_misses += 1
-	if intensity == "celebrate" and care_motion.busy and current_art is FoldCloth and current_art.shirt_fold_layout:
+	if intensity == "celebrate" and care_motion.busy and current_art is FoldCloth:
 		care_motion.finished.connect(func() -> void:
 			if active_view != "game" or app_input_suspended:
 				return
@@ -1466,11 +1457,11 @@ func _render_formula() -> void:
 			_task(tr("%s bitti") % tr(GameState.PRODUCTS[needed].name), tr("Rafı doldur, sonra devam et."), tr("Altınla paket alabilir veya raf işinden altın kazanabilirsin."))
 			_render_restock_support(needed)
 			return
-		var task_title: String = tr("%s kullan") % answer if named else tr("Doğru ürünü seç")
+		var task_title: String = tr("Ürünler")
 		var line: String = tr("1 uygulama · 1 doz") if named else clue
 		if not game.selected_product.is_empty():
-			task_title = tr("Lekeye uygula")
-			line = tr("Uygula'ya dokun · 1 doz.")
+			task_title = tr(GameState.PRODUCTS[game.selected_product].name)
+			line = ""
 		_task(task_title, line, help + "\n\n" + why + "\n\n" + tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar."))
 		_product_tray(needed, show_answer)
 		_maybe_rule_notice.call_deferred()
@@ -1509,6 +1500,7 @@ func _run_motion(kind: String, operation: Callable, destination := Rect2(), acti
 	if not is_instance_valid(current_art):
 		operation.call()
 		return
+	care_motion.reduced_motion = settings.reduced_motion
 	care_motion.play(kind, self, current_art, current_texture, destination, action_id, finish_stack)
 	operation.call()
 
@@ -1539,7 +1531,10 @@ func _animate_product(context: Dictionary = {}) -> void:
 		return
 	var stain: Dictionary = game.current_stain()
 	var expected: String = stain.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else stain.product_two
+	var bottle := _product_icon(game.selected_product)
 	_run_motion("apply" if game.selected_product == expected else "reject", game.apply_formula)
+	if care_motion.overlay != null:
+		care_motion.overlay.tool_texture = bottle
 	_animate_stain_fade(stain.id)
 
 func _animate_care(action_id: String, context: Dictionary = {}) -> void:
@@ -1564,7 +1559,7 @@ func _animate_prepare(step_id: String, context: Dictionary = {}) -> void:
 	if not _accept_work_action(context): return
 	if game.phase != GameState.PHASE_PREPARE:
 		return
-	_run_motion("flip" if step_id == "flip" else "prepare", _complete_prep_step.bind(step_id))
+	_run_motion("flip" if step_id == "flip" else "prepare", _complete_prep_step.bind(step_id), Rect2(), step_id)
 
 func _animate_sort(group: String, source, context: Dictionary = {}) -> void:
 	if not _accept_work_action(context): return
@@ -1849,8 +1844,7 @@ func _render_prepare() -> void:
 	_make_tappable(art, _animate_prepare.bind(step_id, WorkFlowUi.action_context(self)))
 	_add_touch_cue(art)
 	var done_text := tr("Hazırlık · %d / %d") % [current + 1, steps.size()]
-	content.add_child(_small_label(done_text, 13, MUTED, false))
-	_task(tr(info.title), tr("Kıyafete ya da düğmeye dokun."), tr(info.why))
+	_task(done_text, "", tr("Kıyafete ya da düğmeye dokun.") + "\n\n" + tr(info.why))
 	_primary(tr(info.title), _animate_prepare.bind(step_id, WorkFlowUi.action_context(self)))
 
 func _complete_prep_step(step_id: String) -> void:
@@ -2236,9 +2230,6 @@ func _acknowledge_rule(rule: String) -> void:
 	game.announce_rule(rule)
 	_save_progress()
 
-func _uses_shirt_fold_layout() -> bool:
-	return active_view == "game" and game.phase == GameState.PHASE_FOLD and game.current_folding_garment().get("id") == "white_shirt"
-
 func _render_fold() -> void:
 	var garment: Dictionary = game.current_folding_garment()
 	if garment.is_empty():
@@ -2252,32 +2243,23 @@ func _render_fold() -> void:
 	var art := FoldCloth.new()
 	art.texture = _garment_texture(garment.name)
 	art.sequence = sequence
-	art.shirt_fold_layout = _uses_shirt_fold_layout()
+	art.garment_id = garment.id
 	art.reduced_motion = settings.reduced_motion
 	art.completed_folds = game.fold_step
 	var height := _art_height()
-	if art.shirt_fold_layout and not page_layout.short_wide:
+	if not page_layout.short_wide:
 		height = clampf(page_layout.content_height * 0.58, 180.0, 425.0)
 	art.custom_minimum_size = Vector2(0, height)
 	current_art = art
 	current_texture = art.texture
 	compact_scene = _station_surface(art, "fold")
 	pad.add_child(compact_scene)
-	if not art.shirt_fold_layout:
-		var arrow_holder := CenterContainer.new()
-		arrow_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		arrow_holder.add_child(UiIcon.new(direction, TITLE_BG, 64))
-		art.add_child(arrow_holder)
 	_ignore_mouse(art)
 	var fold_count := tr("Kat %d / %d") % [game.fold_step + 1, sequence.size()]
 	var direction_name: String = tr({"left": "Sola katla", "right": "Sağa katla", "up": "Yukarı katla", "down": "Aşağı katla"}[direction])
 	var fold_help := CareHints.fold_tip(garment.name) + "\n\n" + tr("Kaydırmak yerine alttaki düğmeye de dokunabilirsin.")
 	var instruction := tr("Kıyafetin üzerinde ok yönünde kaydır.")
-	if art.shirt_fold_layout:
-		_task(fold_count, "", instruction + "\n\n" + fold_help + "\n\n" + _work_objective_text())
-	else:
-		content.add_child(_small_label(fold_count, 14, INK, false))
-		_task(direction_name, instruction, fold_help)
+	_task(fold_count, "", instruction + "\n\n" + fold_help)
 	_primary(direction_name, _animate_fold.bind(direction, WorkFlowUi.action_context(self)))
 
 func _render_delivery() -> void:
@@ -3832,9 +3814,9 @@ func _build_modal_overlay() -> void:
 	modal_scroll.add_child(modal_stack)
 	modal_overlay.hide()
 
-func _open_modal(caption: String, reserve_scrollbar := false, work_sheet := false) -> void:
+func _open_modal(caption: String, reserve_scrollbar := false, _work_sheet := false) -> void:
 	var card := modal_scroll.get_parent() as PanelContainer
-	card.add_theme_stylebox_override("panel", _paper_panel_style(20, 20) if work_sheet else _panel_style(PAPER, 24, Color("#d5c3d8"), 2, 20, 20))
+	card.add_theme_stylebox_override("panel", _paper_panel_style(20, 20))
 	life_sheet_open = false
 	modal_generation += 1
 	# Long wrapping receipts must keep the same text width when the scrollbar
@@ -3992,7 +3974,7 @@ func _layout_demo() -> void:
 	demo_intro.visible = not layout.compact_height
 	var film_height := clampf(viewport_size.y * 0.28, 120.0, 240.0)
 	if wide:
-		film_height = clampf(viewport_size.y - 210.0, 120.0, 260.0)
+		film_height = clampf(viewport_size.y - 245.0, 120.0, 260.0)
 	demo_view.custom_minimum_size = Vector2(minf(320.0, demo_card.custom_minimum_size.x * 0.45) if wide else 0.0, film_height)
 	_on_demo_step(maxi(0, demo_view.current_step()))
 
@@ -4371,7 +4353,7 @@ func _art_height() -> float:
 	var extra_height := usable_height - 544.0
 	if active_view == "game" and game.phase == GameState.PHASE_FORMULA:
 		if game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]:
-			return clampf(112.0 + extra_height * 0.49, 88.0, 280.0)
+			return clampf(164.0 + extra_height * 0.49, 122.0, 340.0)
 		if game.stain_step in [GameState.STAIN_ACTION_ONE, GameState.STAIN_ACTION_TWO]:
 			return clampf(150.0 + extra_height * 0.65, 112.0, 340.0)
 	return clampf(112.0 + extra_height * 0.71, 88.0, 330.0)

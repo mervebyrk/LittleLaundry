@@ -5,7 +5,14 @@ extends Control
 var texture: Texture2D
 var sequence: Array = []
 var completed_folds := 0
-var shirt_fold_layout := false
+const CREASES := {
+	"white_shirt": [0.68, 0.34, 0.54],
+	"silk_blouse": [0.67, 0.33, 0.54],
+	"tshirt": [0.69, 0.35, 0.53],
+	"wool_sweater": [0.67, 0.34, 0.56],
+	"jeans": [0.50, 0.53, 0.30],
+}
+var garment_id := ""
 var reduced_motion := false
 var progress := 0.0:
 	set(value):
@@ -27,7 +34,7 @@ func pieces_after(count: int) -> Array[Dictionary]:
 		var split := _split(pieces, sequence[index], index)
 		pieces = split.still
 		var moving_pieces: Array = split.moving
-		if shirt_fold_layout: moving_pieces.reverse()
+		moving_pieces.reverse()
 		for moving in moving_pieces:
 			var folded: Dictionary = moving.duplicate()
 			var rect: Rect2 = folded.rect
@@ -51,8 +58,9 @@ func _split(pieces: Array[Dictionary], direction: String, step: int) -> Dictiona
 	var extent := bounds.size.x if horizontal else bounds.size.y
 	var origin := bounds.position.x if horizontal else bounds.position.y
 	var hinge := origin + extent * ((1.0 - fraction) if from_end else fraction)
-	if shirt_fold_layout:
-		hinge = [0.68, 0.34, 0.54][step]
+	var creases: Array = CREASES.get(garment_id, [])
+	if step < creases.size():
+		hinge = clampf(creases[step], origin, origin + extent)
 	var first := bounds
 	var second := bounds
 	if horizontal:
@@ -72,7 +80,7 @@ func _split(pieces: Array[Dictionary], direction: String, step: int) -> Dictiona
 			still.append(stationary)
 		if not flap.is_empty():
 			moving.append(flap)
-	return {"still": still, "moving": moving, "hinge": hinge, "horizontal": horizontal}
+	return {"still": still, "moving": moving, "hinge": hinge, "horizontal": horizontal, "bounds": bounds}
 
 func _crop(piece: Dictionary, clip: Rect2) -> Dictionary:
 	var original: Rect2 = piece.rect
@@ -92,41 +100,27 @@ func _draw() -> void:
 	if texture == null:
 		return
 	var area := fit_rect(texture.get_size(), Rect2(Vector2.ZERO, size))
-	if shirt_fold_layout and (progress >= 1.0 or (reduced_motion and progress >= 0.5)):
+	if progress >= 1.0 or (reduced_motion and progress >= 0.5):
 		for piece in pieces_after(completed_folds + 1):
 			_paint(piece, area)
 		return
 	var pieces := pieces_after(completed_folds)
-	if progress <= 0.0 or completed_folds >= sequence.size() or (shirt_fold_layout and reduced_motion):
+	if progress <= 0.0 or completed_folds >= sequence.size() or reduced_motion:
 		for piece in pieces:
 			_paint(piece, area)
-		if shirt_fold_layout and completed_folds < sequence.size():
+		if completed_folds < sequence.size():
 			_draw_crease(area, _split(pieces, sequence[completed_folds], completed_folds))
 		return
 	var split := _split(pieces, sequence[completed_folds], completed_folds)
 	for piece in split.still:
 		_paint(piece, area)
-	if shirt_fold_layout:
-		var moving: Array = split.moving
-		if progress >= 0.5: moving.reverse()
-		for piece in moving:
-			_draw_lifted_patch(piece, area, split)
-		return
-	var turn := cos(PI * progress)
-	for piece in split.moving:
-		var transformed: Dictionary = piece.duplicate()
-		var rect: Rect2 = piece.rect
-		if split.horizontal:
-			rect.position.x = split.hinge + (rect.position.x - split.hinge) * turn
-			rect.size.x *= turn
-		else:
-			rect.position.y = split.hinge + (rect.position.y - split.hinge) * turn
-			rect.size.y *= turn
-		transformed.rect = rect
-		_paint(transformed, area, Color.WHITE.darkened(sin(progress * PI) * 0.24))
-	draw_set_transform(Vector2.ZERO)
+	var moving: Array = split.moving
+	if progress >= 0.5:
+		moving.reverse()
+	for piece in moving:
+		_draw_lifted_patch(piece, area, split)
 
-func _paint(piece: Dictionary, area: Rect2, tint := Color.WHITE) -> void:
+func _paint(piece: Dictionary, area: Rect2) -> void:
 	var rect: Rect2 = piece.rect
 	var position_px := area.position + rect.position * area.size
 	var extent := rect.size * area.size
@@ -140,13 +134,17 @@ func _paint(piece: Dictionary, area: Rect2, tint := Color.WHITE) -> void:
 		extent.y = -extent.y
 	draw_set_transform(position_px, 0.0, Vector2(signf(extent.x), signf(extent.y)))
 	var uv: Rect2 = piece.uv
-	draw_texture_rect_region(texture, Rect2(Vector2.ZERO, extent.abs()), Rect2(uv.position * texture.get_size(), uv.size * texture.get_size()), tint)
+	draw_texture_rect_region(texture, Rect2(Vector2.ZERO, extent.abs()), Rect2(uv.position * texture.get_size(), uv.size * texture.get_size()))
 	draw_set_transform(Vector2.ZERO)
 
 func _draw_crease(area: Rect2, split: Dictionary) -> void:
 	var hinge: float = split.hinge
-	var first := Vector2(hinge, 0.16) if split.horizontal else Vector2(0.37, hinge)
-	var last := Vector2(hinge, 0.88) if split.horizontal else Vector2(0.65, hinge)
+	var bounds: Rect2 = split.bounds
+	var first := Vector2(hinge, bounds.position.y + bounds.size.y * 0.15) if split.horizontal else Vector2(bounds.position.x + bounds.size.x * 0.15, hinge)
+	var last := Vector2(hinge, bounds.end.y - bounds.size.y * 0.12) if split.horizontal else Vector2(bounds.end.x - bounds.size.x * 0.15, hinge)
+	if garment_id == "jeans" and not split.horizontal:
+		first.x = 0.53
+		last.x = 0.74
 	draw_dashed_line(area.position + first * area.size, area.position + last * area.size, Color("#795947"), 2.0, 6.0, true, true)
 	var axis := Vector2.RIGHT if split.horizontal else Vector2.DOWN
 	var direction := -axis if sequence[completed_folds] in ["left", "up"] else axis

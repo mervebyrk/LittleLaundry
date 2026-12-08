@@ -5,32 +5,40 @@ const Cloth = preload("res://scripts/fold_cloth.gd")
 
 var kind := "rub"
 var texture: Texture2D
+var tool_texture: Texture2D
+var contact := Vector2.ZERO
+var has_contact := false
 var source := Rect2()
 var destination := Rect2()
 var action_id := ""
-var finish_stack := false
+var reduced_motion := false
 var progress := 0.0:
 	set(value):
 		progress = value
 		queue_redraw()
 
 func _draw() -> void:
-	var center := source.get_center() + Vector2(source.size.x * 0.06, source.size.y * 0.07)
+	var center := contact if has_contact else source.get_center() + Vector2(source.size.x * 0.06, source.size.y * 0.07)
 	var fade := sin(PI * progress)
 	match kind:
 		"rub", "dab", "care":
 			_draw_care(center, fade)
 		"apply":
-			for index in range(5):
-				var phase := fmod(progress * 1.8 + index * 0.12, 1.0)
-				var drop := center + Vector2((index - 2) * 7.0, -45.0 + phase * 50.0)
-				draw_circle(drop, 3.0 + phase * 2.0, Color(0.65, 0.81, 0.82, fade))
-			draw_arc(center, 12.0 + progress * 23.0, 0, TAU, 40, Color(1, 1, 1, fade * 0.7), 3, true)
+			var distance := minf(64.0, source.size.y * 0.27)
+			if tool_texture != null:
+				var bottle_center := center + Vector2(24.0, -distance)
+				draw_set_transform(bottle_center, 0.0 if reduced_motion else -fade * 0.45)
+				draw_texture_rect(tool_texture, Rect2(-23.0, -28.0, 46.0, 56.0), false, Color(1, 1, 1, fade))
+				draw_set_transform(Vector2.ZERO)
+			var drop_progress := clampf((progress - 0.22) / 0.44, 0.0, 1.0)
+			if not reduced_motion or drop_progress > 0.5:
+				var drop := center if reduced_motion else center + Vector2(4, -distance * 0.7).lerp(Vector2.ZERO, drop_progress)
+				draw_circle(drop, 4.0, Color(0.51, 0.72, 0.73, fade), true, -1.0, true)
 		"sort", "hang", "flat":
 			_draw_arrange()
 		"flip":
 			var extent := source.size
-			var turn := cos(PI * progress)
+			var turn := (1.0 if progress < 0.5 else -1.0) if reduced_motion else cos(PI * progress)
 			draw_set_transform(source.get_center(), 0.0, Vector2(turn, 1.0))
 			draw_texture_rect(texture, Rect2(-extent * 0.5, extent), false, Color.WHITE.darkened(sin(PI * progress) * 0.2))
 			draw_set_transform(Vector2.ZERO)
@@ -38,27 +46,43 @@ func _draw() -> void:
 			draw_arc(center, 30, 0, TAU, 32, Color(0.78, 0.37, 0.32, fade * 0.6), 2, true)
 		"prepare":
 			draw_arc(center, 16 + progress * 28, -PI * 0.5, -PI * 0.5 + TAU * progress, 40, Color(0.37, 0.59, 0.47, fade), 4, true)
-		"fold":
-			if finish_stack and progress > 0.65:
-				var alpha := clampf((progress - 0.65) / 0.2, 0, 1)
-				var shelf := Rect2(source.position + source.size * Vector2(0.31, 0.82), source.size * Vector2(0.62, 0.035))
-				var style := StyleBoxFlat.new()
-				style.bg_color = Color(0.68, 0.48, 0.32, alpha)
-				style.set_corner_radius_all(4)
-				draw_style_box(style, shelf)
+
+func _draw_preparation(fade: float) -> void:
+	var ink := Color(Design.INK, fade)
+	var paper := Color(Design.PAPER, fade)
+	var chest := source.position + source.size * Vector2(0.5, 0.40)
+	match action_id:
+		"pockets":
+			var pocket := source.position + source.size * Vector2(0.63, 0.40)
+			var lift := 0.0 if reduced_motion else sin(PI * progress) * 22.0
+			draw_rect(Rect2(pocket - Vector2(8, 6 + lift), Vector2(16, 12)), paper)
+		"fasten":
+			for index in range(3):
+				var button := chest + Vector2(0, float(index) * 13.0)
+				if progress >= float(index) / 4.0:
+					draw_circle(button, 4.0, paper, true, -1.0, true)
+					draw_arc(button, 4.0, 0, TAU, 16, ink, 1.0, true)
+		"zip":
+			var travel := 0.5 if reduced_motion else 1.0 - progress
+			draw_line(chest, chest + Vector2(0, 28), ink, 2.0, true)
+			draw_rect(Rect2(chest + Vector2(-3, travel * 28), Vector2(6, 8)), paper)
+		"label":
+			var tag := source.position + source.size * Vector2(0.5, 0.18)
+			draw_rect(Rect2(tag - Vector2(10, 0), Vector2(20, 13)), paper)
+			draw_line(tag + Vector2(-5, 5), tag + Vector2(5, 5), ink, 1.0, true)
 
 func _draw_care(center: Vector2, fade: float) -> void:
 	var radius := minf(24, source.size.x * 0.12)
 	var tool := center
-	if action_id == "brush":
+	if not reduced_motion and action_id == "brush":
 		tool.x += sin(progress * TAU * 2) * radius
-	elif kind == "rub":
+	elif not reduced_motion and kind == "rub":
 		tool += Vector2(cos(progress * TAU * 2), sin(progress * TAU * 2) * 0.55) * radius
-	elif kind == "dab":
+	elif not reduced_motion and kind == "dab":
 		tool.y -= absf(sin(progress * PI * 3)) * 15
-	else:
+	elif not reduced_motion:
 		tool.x += sin(progress * TAU * 2) * radius
-	for index in range(12):
+	for index in range(6 if not reduced_motion and kind in ["dab", "rub"] and action_id != "brush" else 0):
 		var angle := float(index) * 2.399
 		var distance := 8.0 + fmod(index * 13.0, 34.0)
 		var bubble := center + Vector2(cos(angle), sin(angle)) * distance
@@ -93,7 +117,7 @@ func _draw_care(center: Vector2, fade: float) -> void:
 	cloth.set_corner_radius_all(7)
 	cloth.shadow_color = Color(0.29, 0.24, 0.36, fade * 0.16)
 	cloth.shadow_size = 4
-	draw_set_transform(tool, sin(progress * TAU * 2) * 0.12)
+	draw_set_transform(tool, 0.0 if reduced_motion else sin(progress * TAU * 2) * 0.12)
 	draw_style_box(cloth, Rect2(-22, -16, 44, 32))
 	for line in range(3):
 		draw_line(Vector2(-15, -8 + line * 8), Vector2(15, -8 + line * 8), Color(0.77, 0.68, 0.81, fade * 0.5), 1, true)
@@ -104,13 +128,14 @@ func _draw_arrange() -> void:
 		return
 	var target := destination if kind == "flat" else Cloth.fit_rect(texture.get_size(), destination)
 	var at := source.get_center().lerp(target.get_center(), progress)
-	at.y -= sin(PI * progress) * 24
+	if not reduced_motion:
+		at.y -= sin(PI * progress) * 24
 	var extent := source.size.lerp(target.size, progress)
 	if kind == "hang":
 		draw_line(destination.position, destination.position + Vector2(destination.size.x, 0), Color("#9c86c4"), 3, true)
 	elif kind == "flat":
 		draw_rect(destination.grow(6), Color(0.84, 0.68, 0.51, progress * 0.45))
-	draw_set_transform(at, sin(PI * progress) * (-0.1 if kind == "sort" else 0.04))
+	draw_set_transform(at, 0.0 if reduced_motion else sin(PI * progress) * (-0.1 if kind == "sort" else 0.04))
 	var alpha := 1.0 - maxf(0, progress - 0.8) * 3 if kind == "sort" else 1.0
 	draw_texture_rect(texture, Rect2(-extent * 0.5, extent), false, Color(1, 1, 1, alpha))
 	draw_set_transform(Vector2.ZERO)

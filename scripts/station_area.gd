@@ -34,12 +34,8 @@ func _layout() -> void:
 				garment.position = size * (Vector2(0.15, 0.02) if is_instance_valid(lamp_target) else Vector2(0.04, 0.02))
 				garment.size = size * (Vector2(0.79, 0.91) if is_instance_valid(lamp_target) else Vector2(0.92, 0.91))
 			"fold":
-				if garment is Fit and garment.shirt_fold_layout:
-					garment.position = size * Vector2(0.04, 0.09)
-					garment.size = size * Vector2(0.92, 0.76)
-				else:
-					garment.position = size * Vector2(0.18, 0.02)
-					garment.size = size * Vector2(0.64, 0.72)
+				garment.position = size * Vector2(0.04, 0.09)
+				garment.size = size * Vector2(0.92, 0.76)
 			"sort":
 				garment.position = size * Vector2(0.12, 0.03)
 				garment.size = size * Vector2(0.76, 0.85)
@@ -85,22 +81,17 @@ func _draw() -> void:
 		for x in [0.38, 0.62]:
 			var pin := Vector2(size.x * x, rail_start.y)
 			draw_line(pin - Vector2(0, 3), pin + Vector2(0, 10), Design.GREEN_DARK, 5, true)
-	elif kind in ["care", "sort"] or (kind == "fold" and garment is Fit and garment.shirt_fold_layout):
+	elif kind in ["care", "sort", "fold"]:
 		_draw_worktop()
 	else:
 		draw_texture_rect(TABLE, Rect2(size * Vector2(0.06, 0.67), size * Vector2(0.88, 0.33)), false)
-	if kind in ["dry", "fold"] and not (garment is Fit and garment.shirt_fold_layout):
+	if kind == "dry":
 		for index in range(capacity):
 			var slot := slot_rect(index)
-			if kind == "dry":
-				draw_line(slot.position, Vector2(slot.end.x, slot.position.y), wood, 3, true)
-				draw_line(slot.position + Vector2(slot.size.x * 0.5, -3), slot.position + Vector2(slot.size.x * 0.5, 5), Design.GREEN_DARK, 4, true)
-			else:
-				_box(slot, Color("#f5e8d9"), 5, wood)
+			draw_line(slot.position, Vector2(slot.end.x, slot.position.y), wood, 3, true)
+			draw_line(slot.position + Vector2(slot.size.x * 0.5, -3), slot.position + Vector2(slot.size.x * 0.5, 5), Design.GREEN_DARK, 4, true)
 			if index < completed.size():
 				var cloth_area := Fit.fit_rect(completed[index].get_size(), slot.grow(-3))
-				if kind == "fold":
-					cloth_area = Rect2(slot.position + slot.size * Vector2(0.18, 0.28), slot.size * Vector2(0.64, 0.44))
 				draw_texture_rect(completed[index], cloth_area, false)
 	if kind == "care":
 		if equipment.has("stain_drawer"):

@@ -4,7 +4,7 @@ func fits(control: Control, bounds: Rect2) -> bool:
 func focused_bounds() -> void:
 	var viewport := Rect2(Vector2.ZERO, main.get_viewport_rect().size)
 	var scroll: Rect2 = main.content.get_parent().get_global_rect()
-	require(fits(named("WorkObjective"), scroll), "Objective visible without scrolling")
+	require(fits(main.chapter_button, viewport), "Chapter entry visible without scrolling")
 	require(fits(main.current_art, scroll), "Active garment visible without scrolling")
 	require(fits(main.task_dock, viewport), "Action dock fits viewport")
 	require(fits(named("WorkPrimary"), viewport), "Primary action fits viewport")

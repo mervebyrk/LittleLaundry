@@ -32,7 +32,7 @@ func _run() -> void:
 				for node in nodes(main):
 					if node.get_script() == main.StationArea:
 						require(node.kind != "machine", "Care table contains no washer station")
-				var progress_row: Node = main.journey_row if compact else main.hearts_pill.get_parent()
+				var progress_row: Node = main.hearts_pill.get_parent()
 				require(main.chapter_button.get_parent() == progress_row, "Care progress shares a header row")
 				require(main.chapter_button.accessibility_name.contains("0/") or main.chapter_button.accessibility_name.contains("1/"), "Compact progress retains its full accessible description")
 			await capture(key)
