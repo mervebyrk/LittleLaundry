@@ -525,6 +525,10 @@ func _fit_help() -> void:
 	help_overlay.modulate.a = 1.0
 
 func _task(title: String, instruction: String, explanation := "") -> void:
+	if game.phase == GameState.PHASE_FORMULA and title == tr("Lekeye uygula") and not game.selected_product.is_empty():
+		title = tr(GameState.PRODUCTS[game.selected_product].name)
+		if instruction == tr("Uygula'ya dokun · 1 doz."):
+			instruction = ""
 	current_help = explanation if not explanation.is_empty() else instruction
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -1460,8 +1464,8 @@ func _render_formula() -> void:
 		var task_title: String = tr("Ürünler")
 		var line: String = tr("1 uygulama · 1 doz") if named else clue
 		if not game.selected_product.is_empty():
-			task_title = tr(GameState.PRODUCTS[game.selected_product].name)
-			line = ""
+			task_title = tr("Lekeye uygula")
+			line = tr("Uygula'ya dokun · 1 doz.")
 		_task(task_title, line, help + "\n\n" + why + "\n\n" + tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar."))
 		_product_tray(needed, show_answer)
 		_maybe_rule_notice.call_deferred()
