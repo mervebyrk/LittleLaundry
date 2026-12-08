@@ -2291,6 +2291,12 @@ func _receipt_row(left: String, right: String, right_color: Color) -> HBoxContai
 
 # The stain book has three tabs: stain pages, the care notebook and the traps.
 func _render_atlas() -> void:
+	if not selected_book_stain.is_empty():
+		_render_stain_pages()
+		return
+	if not selected_care_card.is_empty():
+		_render_care_cards()
+		return
 	var tabs := HFlowContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
 	content.add_child(tabs)
