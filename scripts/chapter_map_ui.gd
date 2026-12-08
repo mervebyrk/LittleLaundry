@@ -12,7 +12,6 @@ static func render(ui) -> void:
 	if ui.selected_chapter >= 0:
 		_detail(ui, ui.selected_chapter)
 		return
-	ui._lead(ui.tr("Sipariş hedeflerini tamamla, sonraki bölüm açılsın."))
 	var grid := GridContainer.new()
 	grid.columns = 3 if ui.get_viewport_rect().size.x >= 700 else 2
 	grid.add_theme_constant_override("h_separation", 10)
@@ -36,7 +35,7 @@ static func _chapter_tile(ui, grid: GridContainer, progress: Dictionary) -> void
 	var tile: Button = ui._button("", ui.PAPER)
 	tile.name = "ChapterInspect_" + str(progress.index)
 	ui._style_button(tile, ui.PAPER, ui.INK, ui.GOLD if progress.state == "current" else Color.TRANSPARENT, 18)
-	tile.custom_minimum_size.y = 185
+	tile.custom_minimum_size.y = 156
 	tile.pressed.connect(ui._select_chapter.bind(progress.index))
 	tile.tooltip_text = progress.title + " · " + ui.tr("Hedefleri gör")
 	holder.add_child(tile)
@@ -56,7 +55,7 @@ static func _chapter_tile(ui, grid: GridContainer, progress: Dictionary) -> void
 	var garment_id: String = chapter.garments[0] if not chapter.garments.is_empty() else ui.StainCatalog.variant(chapter.recipes[0].get_slice(":", 0), chapter.recipes[0].get_slice(":", 1)).garment_type
 	var garment: Dictionary = ui.StainCatalog.garment(garment_id)
 	var art: TextureRect = ui._texture_rect(ui._garment_texture(garment.name), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-	art.custom_minimum_size.y = 64
+	art.custom_minimum_size.y = 50
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	if progress.state == "locked": art.modulate.a = 0.6
 	var art_back := PanelContainer.new()
@@ -71,12 +70,12 @@ static func _chapter_tile(ui, grid: GridContainer, progress: Dictionary) -> void
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(status)
 	ui._ignore_mouse(stack)
-	stack.minimum_size_changed.connect(func() -> void: tile.custom_minimum_size.y = maxf(185, stack.get_combined_minimum_size().y + 16))
+	stack.minimum_size_changed.connect(func() -> void: tile.custom_minimum_size.y = maxf(156, stack.get_combined_minimum_size().y + 16))
 
 static func _card(ui, parent: Node, node_name: String) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.name = node_name
-	panel.add_theme_stylebox_override("panel", ui._panel_style(ui.PAPER, 18, ui.TILE_EDGE, 1, 14, 12))
+	panel.add_theme_stylebox_override("panel", ui._paper_panel_style(14, 10))
 	parent.add_child(panel)
 	var stack := VBoxContainer.new()
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -134,7 +133,7 @@ static func _detail(ui, index: int) -> void:
 	if progress.is_empty():
 		ui.content.add_child(ui._wrapping_label(ui.tr("Bölüm bilgisi okunamadı."), 15, ui.RED))
 		return
-	_heading(ui, ui.content, progress)
+	_heading(ui, _card(ui, ui.content, "ChapterDetailCard"), progress)
 	if progress.state == "locked":
 		var previous: Dictionary = ui.game.ChapterProgression.CHAPTERS[index - 1]
 		ui.content.add_child(ui._wrapping_label(ui.tr("Önce Bölüm %d · %s") % [index, previous.get(ui.settings.language, previous.tr)], 13, ui.MUTED))
@@ -142,6 +141,7 @@ static func _detail(ui, index: int) -> void:
 		return
 	if progress.total == 0:
 		ui.content.add_child(ui._wrapping_label(ui.tr("Bu bölümde zorunlu hedef yok."), 14, ui.MUTED))
+	var goals := _card(ui, ui.content, "ChapterGoalsCard")
 	var definitions: Array = ui.game.ChapterProgression.CHAPTERS[index].objectives
 	var next_objective: Dictionary = {}
 	for offset in range(progress.objectives.size()):
@@ -151,7 +151,7 @@ static func _detail(ui, index: int) -> void:
 		var row := HBoxContainer.new()
 		row.name = "ChapterGoal_" + objective.id
 		row.add_theme_constant_override("separation", 8)
-		ui.content.add_child(row)
+		goals.add_child(row)
 		row.add_child(ui.UiIcon.new("check" if complete else "ring", ui.GREEN if complete else ui.TITLE_BG, 18))
 		row.add_child(ui._wrapping_label(_short_objective(ui, definition), 15, ui.INK))
 		row.add_child(ui._small_label("%d/%d" % [objective.completed, objective.required], 12, ui.MUTED, true))
@@ -162,7 +162,6 @@ static func _detail(ui, index: int) -> void:
 			help.tooltip_text = ui.tr("Tarifi göster")
 			help.pressed.connect(ui._open_recipe_help.bind(recipe))
 			row.add_child(help)
-		ui.content.add_child(HSeparator.new())
 		if progress.state == "current" and not complete and next_objective.is_empty():
 			next_objective = definition
 	if not next_objective.is_empty():

@@ -279,6 +279,8 @@ const MESSAGES := {
 	"Hazır": "Ready",
 	"Makine %d": "Machine %d",
 	"Boş": "Empty",
+	"Stok ve paketler": "Stock and packs",
+	"Kapasite ve kiralama": "Capacity and rentals",
 	"İstasyonlar": "Stations",
 	"Tüm kartlar": "All cards",
 	"Bakım kartını aç": "Open care card",

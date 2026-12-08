@@ -44,8 +44,8 @@ static func render(ui) -> void:
 
 static func workshop(ui) -> void:
 	var items := [
-		["closet","WorkshopProducts","Ürünler","Altınla temizlik dozu al.",ui.HOME_NAV_CABINET],
-		["room","WorkshopEquipment","Geliştir","Kalıcı ekipman ve kapasite.",ui.HOME_NAV_ROOM],
+		["closet","WorkshopProducts","Ürünler","Stok ve paketler",ui.HOME_NAV_CABINET],
+		["room","WorkshopEquipment","Ekipman","Kapasite ve kiralama",ui.HOME_NAV_ROOM],
 		["store","WorkshopGold","Altın al","İsteğe bağlı altın paketleri.",null],
 	]
 	for item in items:

@@ -2928,7 +2928,7 @@ func _render_closet() -> void:
 		var product: Dictionary = GameState.PRODUCTS[product_id]
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.add_theme_stylebox_override("panel", _panel_style(PAPER, 16, TILE_EDGE, 2, 10, 10))
+		card.add_theme_stylebox_override("panel", _paper_panel_style(9, 9))
 		grid.add_child(card)
 		var stack := VBoxContainer.new()
 		stack.add_theme_constant_override("separation", 4)
@@ -2944,6 +2944,7 @@ func _render_closet() -> void:
 		var stock: int = game.stock[product_id]
 		stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 12, RED if stock <= 0 else GREEN, false))
 		var inspect := _button(tr("İncele"), CARD)
+		inspect.accessibility_name = tr(product.name) + " · " + tr("İncele")
 		inspect.name = "ClosetInspect_" + product_id
 		inspect.pressed.connect(_select_closet_product.bind(product_id))
 		stack.add_child(inspect)
@@ -2970,7 +2971,7 @@ func _render_product_detail(product_id: String) -> void:
 	else:
 		_stage([], _art_layer(_product_icon(product_id), 110))
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, TILE_EDGE, 1, 16, 14))
+	card.add_theme_stylebox_override("panel", _paper_panel_style(14, 12))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail_parent.add_child(card)
 	var stack := VBoxContainer.new()
@@ -3028,7 +3029,6 @@ func _unlocked_product_ids() -> Array[String]:
 	return game.chapters.eligible_content().products
 
 func _render_room() -> void:
-	_lead(tr("Altınınla çamaşırhanende yeni alanlar aç."))
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	content.add_child(tabs)
@@ -3091,7 +3091,7 @@ func _render_machine_rental() -> void:
 # A room card: art, a bold title with its details beside it, and one action.
 func _station_card(title_text: String, texture: Texture2D, details: Array, action: Control) -> void:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, Color("#d5c3d8"), 1, 14, 12))
+	card.add_theme_stylebox_override("panel", _paper_panel_style(14, 12))
 	content.add_child(card)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 8)
@@ -3329,7 +3329,7 @@ func _render_equipment() -> void:
 		var owned: bool = game.has_equipment(equipment_id)
 		var price := int(EconomyRules.EQUIPMENT[equipment_id].price)
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, Color("#d5c3d8"), 1, 14, 12))
+		card.add_theme_stylebox_override("panel", _paper_panel_style(14, 12))
 		content.add_child(card)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
