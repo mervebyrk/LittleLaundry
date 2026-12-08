@@ -1454,15 +1454,29 @@ func _render_formula() -> void:
 	var help := CareHints.formula_hint(stain, game.stain_step, CareHints.LEVEL_REVEAL, answer)
 	if picking:
 		var needed: String = stain.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else stain.product_two
+		var quote: Dictionary = game.order_material_quote()
+		var stock_line := ""
+		var package_line := ""
+		for item in quote.items:
+			if item.product_id == needed and item.missing > 0:
+				var product: Dictionary = GameState.PRODUCTS[needed]
+				stock_line = tr("Rafta %d doz · Gerekli %d") % [item.stock, item.needed]
+				package_line = tr("Paket: %d doz · %d altın") % [product.doses, product.price]
+				break
+		var stock_help := stock_line + "\n" + package_line if not stock_line.is_empty() else ""
 		if game.stock[needed] <= 0:
-			_task(tr("%s bitti") % tr(GameState.PRODUCTS[needed].name), tr("Rafı doldur, sonra devam et."), tr("Altınla paket alabilir veya raf işinden altın kazanabilirsin."))
-			_render_restock_support(needed)
+			var instruction := stock_line + " · " + (tr("Paket: %d doz") % GameState.PRODUCTS[needed].doses)
+			_task(tr("%s bitti") % tr(GameState.PRODUCTS[needed].name), instruction, stock_help + "\n\n" + tr("Altınla paket alabilir veya raf işinden altın kazanabilirsin."))
+			_render_restock_support(needed, quote)
 			return
 		var task_title: String = tr("%s kullan") % answer if named else tr("Doğru ürünü seç")
 		var line: String = tr("1 uygulama · 1 doz") if named else clue
 		if not game.selected_product.is_empty():
 			task_title = tr("Lekeye uygula")
 			line = tr("Uygula'ya dokun · 1 doz.")
+		if not stock_line.is_empty():
+			line = stock_line
+			help += "\n\n" + stock_help
 		_task(task_title, line, help + "\n\n" + why + "\n\n" + tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar."))
 		_product_tray(needed, show_answer)
 		_maybe_rule_notice.call_deferred()
@@ -1668,7 +1682,6 @@ func _product_tray(needed_product: String, show_answer: bool) -> void:
 		apply.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		apply.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		actions.add_child(_product_page_button(1, pages))
-	_render_restock_support(needed_product)
 
 func _product_page_button(direction: int, pages: int) -> Button:
 	var button := _button("‹" if direction < 0 else "›", CARD)
@@ -1749,12 +1762,9 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 	return tile
 
 # Missing supplies: earned gold or optional provider rewards; no free-dose fallback.
-func _render_restock_support(needed_product: String) -> void:
+func _render_restock_support(needed_product: String, quote: Dictionary) -> void:
 	var needed: Dictionary = GameState.PRODUCTS[needed_product]
-	if game.stock[needed_product] > 0:
-		return
 	var compact: bool = page_layout.compact_work
-	var quote: Dictionary = game.order_material_quote()
 	if int(quote.gold) > 0:
 		var missing: Array[String] = []
 		for item in quote.items:
