@@ -32,6 +32,10 @@ func _run() -> void:
 		pointer(origin, true)
 		await process_frame
 		pointer(origin - Vector2(64, 0), false)
+		if language == "tr":
+			await create_timer(0.24).timeout
+			require(main.care_motion.busy and main.current_art.progress > 0.0, "The real swipe lifts the cloth before it lands")
+			await capture("tr-sleeve-lifting")
 		await ready_ui()
 		require(main.game.fold_step == 1 and main.current_art.completed_folds == 1, "A real swipe moves one fold and keeps the landed sleeve")
 		RenderingServer.force_draw()

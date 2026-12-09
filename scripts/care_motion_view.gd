@@ -6,6 +6,8 @@ const Cloth = preload("res://scripts/fold_cloth.gd")
 var kind := "rub"
 var texture: Texture2D
 var tool_texture: Texture2D
+var tool_start := Vector2.ZERO
+var has_tool_start := false
 var contact := Vector2.ZERO
 var has_contact := false
 var source := Rect2()
@@ -24,16 +26,7 @@ func _draw() -> void:
 		"rub", "dab", "care":
 			_draw_care(center, fade)
 		"apply":
-			var distance := minf(64.0, source.size.y * 0.27)
-			if tool_texture != null:
-				var bottle_center := center + Vector2(24.0, -distance)
-				draw_set_transform(bottle_center, 0.0 if reduced_motion else -fade * 0.45)
-				draw_texture_rect(tool_texture, Rect2(-23.0, -28.0, 46.0, 56.0), false, Color(1, 1, 1, fade))
-				draw_set_transform(Vector2.ZERO)
-			var drop_progress := clampf((progress - 0.22) / 0.44, 0.0, 1.0)
-			if not reduced_motion or drop_progress > 0.5:
-				var drop := center if reduced_motion else center + Vector2(4, -distance * 0.7).lerp(Vector2.ZERO, drop_progress)
-				draw_circle(drop, 4.0, Color(0.51, 0.72, 0.73, fade), true, -1.0, true)
+			_draw_application(center, fade)
 		"sort", "hang", "flat":
 			_draw_arrange()
 		"flip":
@@ -45,7 +38,27 @@ func _draw() -> void:
 		"reject":
 			draw_arc(center, 30, 0, TAU, 32, Color(0.78, 0.37, 0.32, fade * 0.6), 2, true)
 		"prepare":
-			draw_arc(center, 16 + progress * 28, -PI * 0.5, -PI * 0.5 + TAU * progress, 40, Color(0.37, 0.59, 0.47, fade), 4, true)
+			_draw_preparation(fade)
+
+func _draw_application(center: Vector2, fade: float) -> void:
+	var distance := minf(64.0, source.size.y * 0.27)
+	if tool_texture != null:
+		var target := center + Vector2(13.0, -distance)
+		var lift := smoothstep(0.0, 0.52, progress)
+		var at := target
+		if has_tool_start and not reduced_motion:
+			at = tool_start.lerp(target, lift)
+			at.x += sin(lift * PI) * 14.0
+		var extent := minf(100.0, maxf(50.0, source.size.x * 0.30))
+		var fitted := Cloth.fit_rect(tool_texture.get_size(), Rect2(-extent * 0.5, -extent * 0.5, extent, extent))
+		var tilt := 0.0 if reduced_motion else smoothstep(0.20, 0.60, progress) * 0.64
+		draw_set_transform(at, -tilt)
+		draw_texture_rect(tool_texture, fitted, false, Color(1, 1, 1, fade))
+		draw_set_transform(Vector2.ZERO)
+	var fall := smoothstep(0.42, 0.86, progress)
+	if fall > 0.0:
+		var drop := center if reduced_motion else center + Vector2(4, -distance * 0.63).lerp(Vector2.ZERO, fall)
+		draw_circle(drop, 4.0, Color(0.51, 0.72, 0.73, fade), true, -1.0, true)
 
 func _draw_preparation(fade: float) -> void:
 	var ink := Color(Design.INK, fade)

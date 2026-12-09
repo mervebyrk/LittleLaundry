@@ -17,6 +17,8 @@ var parcel_has_contents := true:
 		parcel_has_contents=value
 		queue_redraw()
 const Design = preload("res://scripts/design_tokens.gd")
+const PaperArt = preload("res://scripts/paper_laundry_art.gd")
+const Cloth = preload("res://scripts/fold_cloth.gd")
 const INK := Design.INK
 const PAPER := Design.PAPER
 const GREEN := Design.GREEN_DARK
@@ -45,10 +47,8 @@ func _draw() -> void:
 		for corner in corners:
 			shadow.append(corner + Vector2(0, 4))
 		draw_colored_polygon(shadow, Color(Design.INK, 0.18))
-		draw_colored_polygon(corners, Design.TABLE_WOOD)
-		for row in range(1, 5):
-			var depth := float(row) / 5.0
-			draw_line(corners[0].lerp(corners[3], depth), corners[1].lerp(corners[2], depth), Color(INK, 0.16), 1.0, true)
+		var uvs := PackedVector2Array([Vector2(0.12, 0.34), Vector2(0.88, 0.34), Vector2(1, 0.66), Vector2(0, 0.66)])
+		draw_polygon(corners, PackedColorArray([Color.WHITE]), uvs, PaperArt.TABLE)
 		draw_polyline(PackedVector2Array([corners[0], corners[1], corners[2], corners[3], corners[0]]), INK, 1.5, true)
 	if task.kind == "packing":
 		_packing_art(choice if not choice.is_empty() else preload("res://scripts/customer_small_job.gd").target(task))
@@ -195,7 +195,7 @@ func _needle(tip: Vector2, direction: Vector2, visibility: float) -> void:
 
 func _draw_ironing() -> void:
 	var box:=work_box()
-	_work_shirt(box)
+	draw_texture_rect(PaperArt.SHIRT, Cloth.fit_rect(PaperArt.SHIRT.get_size(), box.grow(-4)), false)
 	for index in range(3):
 		if index<int(task.step):continue
 		var center:=work_point(index)
@@ -223,14 +223,6 @@ func _draw_ironing() -> void:
 			draw_polyline(sole,INK,1.6,true)
 			draw_line(iron+Vector2(-23,9),iron+Vector2(26,8),Color("8d969f"),3,true)
 			draw_arc(iron+Vector2(-1,-4),9,PI,TAU,16,INK,4,true)
-
-func _work_shirt(box: Rect2) -> void:
-	var points:=PackedVector2Array([Vector2(0.22,0.1),Vector2(0.38,0.08),Vector2(0.45,0.18),Vector2(0.55,0.18),Vector2(0.62,0.08),Vector2(0.78,0.1),Vector2(0.98,0.26),Vector2(0.84,0.45),Vector2(0.78,0.39),Vector2(0.78,0.94),Vector2(0.22,0.94),Vector2(0.22,0.39),Vector2(0.16,0.45),Vector2(0.02,0.26)])
-	for index in range(points.size()):points[index]=box.position+points[index]*box.size
-	draw_colored_polygon(points,Design.SAGE_LIGHT)
-	points.append(points[0])
-	draw_polyline(points,INK,1.7,true)
-	draw_line(box.position+box.size*Vector2(0.26,0.88),box.position+box.size*Vector2(0.74,0.88),Design.GREEN,1,true)
 
 # The flight uses the actual garment frame, not the wide Control or the entire
 # parcel. The two render frames differ in size and vertical centre.
@@ -265,26 +257,15 @@ func _packing_art(garment: String) -> void:
 	draw_circle(Vector2(48,72-packing_progress*15),2.5,Design.GREEN_DARK)
 
 func _garment(kind: String, box: Rect2) -> void:
-	var points: PackedVector2Array
-	var color := Design.SAGE_LIGHT
-	match kind:
-		"shirt": points=PackedVector2Array([Vector2(24,10),Vector2(8,23),Vector2(18,39),Vector2(27,33),Vector2(27,72),Vector2(60,72),Vector2(60,33),Vector2(69,39),Vector2(79,23),Vector2(61,10),Vector2(51,10),Vector2(44,18),Vector2(35,10)])
-		"trousers":
-			points=PackedVector2Array([Vector2(22,8),Vector2(61,8),Vector2(68,74),Vector2(47,74),Vector2(41,37),Vector2(35,74),Vector2(14,74)])
-			color=Color("b9aed0")
-		_:
-			points=PackedVector2Array([Vector2(14,12),Vector2(68,12),Vector2(68,71),Vector2(14,71)])
-			color=Color("f4e2ba")
-	for index in range(points.size()):points[index]=box.position+points[index]*box.size/80.0
-	draw_colored_polygon(points,color)
-	points.append(points[0])
-	draw_polyline(points,INK,1.7,true)
-	if kind == "towel":
-		for y in [19,24,59,64]: draw_line(box.position+Vector2(17,y)*box.size/80.0,box.position+Vector2(65,y)*box.size/80.0,Color("bd936a"),1.6,true)
-	elif kind == "trousers":
-		draw_line(box.position+Vector2(23,18)*box.size/80.0,box.position+Vector2(60,18)*box.size/80.0,INK,1.3,true)
-	else:
-		draw_line(box.position+Vector2(30,63)*box.size/80.0,box.position+Vector2(57,63)*box.size/80.0,Color("7f9f7e"),1.2,true)
+	var texture: Texture2D = PaperArt.SHIRT if kind == "shirt" else (PaperArt.JEANS if kind == "trousers" else null)
+	if texture != null:
+		draw_texture_rect(texture, Cloth.fit_rect(texture.get_size(), box.grow(-3)), false)
+		return
+	var towel := Rect2(box.position + box.size * Vector2(0.17, 0.15), box.size * Vector2(0.67, 0.72))
+	draw_style_box(_panel(PAPER), towel)
+	for fraction: float in [0.13, 0.22, 0.79, 0.87]:
+		var y := towel.position.y + towel.size.y * fraction
+		draw_line(Vector2(towel.position.x + 3, y), Vector2(towel.end.x - 3, y), Design.GREEN, 1.6, true)
 
 func _panel(color: Color) -> StyleBoxFlat:
 	var panel := StyleBoxFlat.new()
