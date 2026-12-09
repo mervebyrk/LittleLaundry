@@ -1456,7 +1456,7 @@ func _test_new_stain_recipe() -> void:
 	var stain: Dictionary = main.game.current_stain()
 	_expect(main.game.phase == GameState.PHASE_FORMULA and main.game.is_new_stain(), "A known fabric with an unseen stain goes straight to its new recipe")
 	_expect(main.demo_overlay.visible and main.demo_view.steps.size() == CareHints.recipe(stain).size(), "A new stain should open its recipe film by itself")
-	_expect(main.content.find_child("RecipeStrip", true, false) == null and main.content.find_child("DemoReplay", true, false) != null and main.content.find_child("WorkBook", true, false) != null, "A new stain has free recipe and replay access without a duplicate strip")
+	_expect(main.content.find_child("RecipeStrip", true, false) == null, "A new stain does not duplicate the recipe strip")
 	_expect(not _has_recommended_tile(main.task_actions), "The recipe names the steps but the shelf still has to be searched")
 	main.demo_view.seek(main.demo_view.duration())
 	_expect(main.demo_step_title.text == main.tr("Leke çıktı!"), "The film should end on the clean garment")
@@ -1464,6 +1464,12 @@ func _test_new_stain_recipe() -> void:
 	main._render()
 	await _settle_ui()
 	_expect(not main.demo_overlay.visible, "The film opens only once per stained piece")
+	var recipe_controls: Control = main.content
+	if main.portrait_product_tray:
+		main._show_help()
+		recipe_controls = main.help_actions
+	_expect(recipe_controls.find_child("DemoReplay", true, false) != null and recipe_controls.find_child("WorkBook", true, false) != null, "A new stain exposes its free recipe and film")
+	main.help_overlay.hide()
 	for dimensions in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(844, 390), Vector2i(1366, 768)]:
 		viewport.size = dimensions
 		main._open_demo(stain, false)

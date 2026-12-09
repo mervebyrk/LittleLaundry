@@ -44,8 +44,8 @@ static func render(ui) -> void:
 
 static func workshop(ui) -> void:
 	var items := [
-		["closet","WorkshopProducts","Ürünler","Stok ve paketler",ui.HOME_NAV_CABINET],
-		["room","WorkshopEquipment","Ekipman","Kapasite ve kiralama",ui.HOME_NAV_ROOM],
+		["closet","WorkshopProducts","Ürünler","Stok ve paketler",ui.PaperArt.GLYCERIN],
+		["room","WorkshopEquipment","Ekipman","Kapasite ve kiralama",ui.PaperArt.WASHER],
 		["store","WorkshopGold","Altın al","İsteğe bağlı altın paketleri.",null],
 	]
 	for item in items:
@@ -53,10 +53,11 @@ static func workshop(ui) -> void:
 		var icon: Control
 		if item[4] != null:
 			icon = ui._texture_rect(item[4],TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-			icon.custom_minimum_size = Vector2(52,52)
+			icon.custom_minimum_size = Vector2(58, 64)
 		else: icon = ui.UiIcon.new("coin",ui.GOLD,38)
 		var note: String = ui.tr(str(item[3])) if unlocked else ui.tr("İki sipariş tesliminden sonra açılır.")
-		var card: Button = ui._choice_card(ui.tr(str(item[2])),note,ui.PAPER,false,icon)
+		var card: Button = ui._choice_card(ui.tr(str(item[2])), note, ui.PAPER, false, icon)
+		card.custom_minimum_size.y = 86
 		card.name = str(item[1])
 		card.disabled = not unlocked
 		card.pressed.connect(ui._set_active_view.bind(str(item[0])))

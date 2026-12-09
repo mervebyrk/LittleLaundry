@@ -1,5 +1,8 @@
 extends Control
 
+const PaperArt = preload("res://scripts/paper_laundry_art.gd")
+const Design = preload("res://scripts/design_tokens.gd")
+
 const PORTRAIT: Texture2D = preload("res://assets/art/storybook/workshop_room_v01.png")
 const TABLET: Texture2D = preload("res://assets/art/storybook/workshop_room_tablet_v01.png")
 const LANDSCAPE: Texture2D = preload("res://assets/art/storybook/workshop_room_wide_v01.png")
@@ -55,8 +58,17 @@ static func art_layout(viewport_size: Vector2, view: String) -> Dictionary:
 static func home_floor_y(viewport_size: Vector2) -> float:
 	return art_layout(viewport_size, "home").floor_y
 
+static func shows_worktop(viewport_size: Vector2, view: String) -> bool:
+	return viewport_size.x < viewport_size.y and view in ["product_tray", "feel", "formula", "prepare", "sort", "fold", "atlas"]
+
 func _draw() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
+		return
+	if shows_worktop(size, room):
+		var scene := Rect2(Vector2.ZERO, size)
+		draw_texture_rect(PaperArt.TABLE, scene, false, Color(0.98, 0.97, 0.98))
+		if room == "atlas":
+			draw_rect(scene, Color(Design.PAPER, 0.36))
 		return
 	var layout := art_layout(size, room)
 	var extension: Rect2 = layout.floor_extension

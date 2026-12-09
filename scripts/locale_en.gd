@@ -286,7 +286,6 @@ const MESSAGES := {
 	"Bakım kartını aç": "Open care card",
 	"Tüm lekeler": "All stains",
 	"İncele": "View",
-	"Çamaşırhanen": "Your little laundry",
 	"Biraz özen, biraz huzur.": "A little care. A little calm.",
 	"İlk sepetin hazır": "Your first basket is ready",
 	"Oynamaya başla": "Start playing",

@@ -34,7 +34,7 @@ static func _chapter_tile(ui, grid: GridContainer, progress: Dictionary) -> void
 	grid.add_child(holder)
 	var tile: Button = ui._button("", ui.PAPER)
 	tile.name = "ChapterInspect_" + str(progress.index)
-	ui._style_button(tile, ui.PAPER, ui.INK, ui.GOLD if progress.state == "current" else Color.TRANSPARENT, 18)
+	ui._style_button(tile, ui.PAPER, ui.INK, ui.Design.SELECTION_EDGE if progress.state == "current" else ui.TILE_EDGE, 18)
 	tile.custom_minimum_size.y = 156
 	tile.pressed.connect(ui._select_chapter.bind(progress.index))
 	tile.tooltip_text = progress.title + " · " + ui.tr("Hedefleri gör")
@@ -55,15 +55,17 @@ static func _chapter_tile(ui, grid: GridContainer, progress: Dictionary) -> void
 	var garment_id: String = chapter.garments[0] if not chapter.garments.is_empty() else ui.StainCatalog.variant(chapter.recipes[0].get_slice(":", 0), chapter.recipes[0].get_slice(":", 1)).garment_type
 	var garment: Dictionary = ui.StainCatalog.garment(garment_id)
 	var art: TextureRect = ui._texture_rect(ui._garment_texture(garment.name), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-	art.custom_minimum_size.y = 50
+	art.custom_minimum_size.y = 62
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	if progress.state == "locked": art.modulate.a = 0.6
 	var art_back := PanelContainer.new()
-	art_back.add_theme_stylebox_override("panel", ui._panel_style(ui.CARD, 14, Color.TRANSPARENT, 0, 8, 4))
+	var surface: Color = ui.Design.SELECTION_PAPER if progress.state == "current" else ui.SAGE_LIGHT
+	art_back.add_theme_stylebox_override("panel", ui._panel_style(surface, 15, Color.TRANSPARENT, 0, 8, 4))
 	art_back.add_child(art)
 	stack.add_child(art_back)
 	var title: Label = ui._wrapping_label(progress.title, 16, ui.INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", ui.display_font)
 	title.custom_minimum_size.y = 38
 	stack.add_child(title)
 	var status: Label = ui._wrapping_label(ui.tr({"completed": "Tamamlandı", "current": "Mevcut bölüm", "locked": "Kilitli"}[progress.state]) + " · %d/%d" % [progress.completed, progress.total], 11, ui.MUTED)
