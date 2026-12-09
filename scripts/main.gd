@@ -159,11 +159,12 @@ var product_page := -1
 var task_actions: VBoxContainer
 var home_title_card: PanelContainer
 var help_button: Button
+var tray_help_button: Button
 var help_overlay: Control
 var help_card: PanelContainer
 var help_scroll: ScrollContainer
 var help_text: Label
-var help_actions: HBoxContainer
+var help_actions: HFlowContainer
 var help_heading: Label
 var current_help := ""
 var last_screen_key := ""
@@ -356,6 +357,12 @@ func _build_shell() -> void:
 	_center_child(settings_button, UiIcon.new("gear", INK, 22))
 	settings_button.pressed.connect(_set_active_view.bind("settings"))
 	top_bar.add_child(settings_button)
+	tray_help_button = _button("?", PAPER)
+	tray_help_button.name = "TrayHelp"
+	tray_help_button.custom_minimum_size = Vector2.ONE * Design.TOUCH_MIN
+	tray_help_button.pressed.connect(_show_help)
+	tray_help_button.hide()
+	top_bar.add_child(tray_help_button)
 
 	chapter_button = _button("", CARD)
 	chapter_button.name = "ChapterMapEntry"
@@ -481,8 +488,8 @@ func _build_help_overlay() -> void:
 	stack.add_child(help_scroll)
 	help_text = _wrapping_label("", 16, INK)
 	help_scroll.add_child(help_text)
-	help_actions = HBoxContainer.new()
-	help_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	help_actions = HFlowContainer.new()
+	help_actions.alignment = FlowContainer.ALIGNMENT_CENTER
 	stack.add_child(help_actions)
 	var close := _button(tr("Anladım, devam et"), APPLY_GREEN, Color.WHITE)
 	close.name = "WorkHelpClose"
@@ -498,9 +505,28 @@ func _show_help() -> void:
 	_clear(help_actions)
 	if active_view == "game" and game.phase != GameState.PHASE_DELIVERY:
 		RewardQuoteUi.add_chip(self, help_actions)
+	if _uses_close_product_tray():
+		var book := _button(tr("Leke Kitabı"), CARD)
+		book.name = "WorkBook"
+		book.pressed.connect(_open_book_page)
+		help_actions.add_child(book)
+		if game.is_new_stain():
+			var replay := _button(tr("Tarifi izle"), CARD)
+			replay.name = "DemoReplay"
+			replay.pressed.connect(func() -> void:
+				help_overlay.hide()
+				_open_demo(game.current_stain(), false))
+			help_actions.add_child(replay)
+		var chapters := _button(tr("Bölümler"), CARD)
+		chapters.pressed.connect(func() -> void:
+			help_overlay.hide()
+			_open_chapter_map())
+		help_actions.add_child(chapters)
 	help_text.text = current_help if not current_help.is_empty() else tr("Kıyafete bak ve alttaki yönergeyi izle. Her seferinde tek bir adım yaparsın.")
 	if active_view == "game" and game.phase != GameState.PHASE_DELIVERY:
 		help_text.text += "\n\n" + _work_objective_text()
+		if _uses_close_product_tray():
+			help_text.text += "\n" + coins_label.accessibility_name + " · " + hearts_pill.accessibility_name
 	help_scroll.scroll_vertical = 0
 	_layout_help()
 	help_overlay.show()
@@ -525,11 +551,14 @@ func _fit_help() -> void:
 	help_overlay.modulate.a = 1.0
 
 func _task(title: String, instruction: String, explanation := "") -> void:
-	if game.phase == GameState.PHASE_FORMULA and title == tr("Lekeye uygula") and not game.selected_product.is_empty():
-		title = tr(GameState.PRODUCTS[game.selected_product].name)
-		if instruction == tr("Uygula'ya dokun · 1 doz."):
-			instruction = ""
 	current_help = explanation if not explanation.is_empty() else instruction
+	if _uses_close_product_tray():
+		help_button = tray_help_button
+		if not instruction.is_empty() and instruction != tr("Uygula'ya dokun · 1 doz."):
+			var status := _wrapping_label(instruction, 12, MUTED)
+			status.name = "WorkInstruction"
+			task_actions.add_child(status)
+		return
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	task_actions.add_child(row)
@@ -798,13 +827,18 @@ func _render() -> void:
 	dev_button.visible = dev_tools_enabled and active_view not in ["home", "dev"] and not settings.dev_button_hidden
 	if active_view != "dev":
 		dev_reset_armed = false
-	chapter_button.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY
+	var close_tray := _uses_close_product_tray()
+	tray_help_button.visible = close_tray
+	tray_help_button.accessibility_name = tr("Bu adım nasıl yapılır?")
+	hearts_pill.visible = not close_tray
+	coins_label.get_parent().get_parent().visible = not close_tray
+	chapter_button.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY and not close_tray
 	var progress: Dictionary = game.chapter_summary(settings.language)
 	chapter_button.accessibility_name = tr("Bölümler · %d · %d/%d") % [progress.index + 1, progress.completed, progress.total]
 	chapter_button.text = "%d · %d/%d" % [progress.index + 1, progress.completed, progress.total] if active_view == "game" else chapter_button.accessibility_name
 	title_label.visible = active_view not in ["home","game"] and not (active_view == "closet" and not selected_closet_product.is_empty())
 	chapter_button.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
-	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY and game.phase != GameState.PHASE_FOLD
+	journey_row.visible = active_view == "game" and game.phase != GameState.PHASE_DELIVERY and game.phase != GameState.PHASE_FOLD and not close_tray
 	feedback_panel.visible = active_view != "home" and not (active_view == "game" and game.phase == GameState.PHASE_DELIVERY) and Time.get_ticks_msec() < feedback_until
 	_render_nav()
 	_render_feedback()
@@ -1413,6 +1447,13 @@ func _is_guided() -> bool:
 func _hint_level(revealed: bool) -> int:
 	return CareHints.level_for(hint_misses + (1 if game.order_assist else 0), revealed)
 
+func _uses_close_product_tray() -> bool:
+	if active_view != "game" or game.phase != GameState.PHASE_FORMULA or game.selected_product.is_empty():
+		return false
+	var stain: Dictionary = game.current_stain()
+	var needed: String = stain.get("product_one", "") if game.stain_step == GameState.STAIN_PRODUCT_ONE else stain.get("product_two", "")
+	return game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO] and int(game.stock.get(needed, 0)) > 0 and get_viewport_rect().size.y > get_viewport_rect().size.x
+
 func _render_formula() -> void:
 	var stain: Dictionary = game.current_stain()
 	# Only the guided first order highlights the answers. A stain the player
@@ -1427,27 +1468,32 @@ func _render_formula() -> void:
 	var answer := _formula_answer_name(stain, game.stain_step)
 	# The active garment keeps its room; full instructions live in free help.
 	var art_height := _art_height()
-	var art := _art_layer(_stain_garment_texture(stain), art_height, _stain_overlay_texture(stain.id), 1.0 - game.stain_progress / 100.0)
+	var garment_texture := _stain_garment_texture(stain)
+	if garment_texture == CLEAN_WHITE_SHIRT_TEXTURE:
+		garment_texture = preload("res://assets/generated/clean_white_shirt.png")
+	var art := _art_layer(garment_texture, art_height, _stain_overlay_texture(stain.id), 1.0 - game.stain_progress / 100.0)
 	current_art = art
-	current_texture = _stain_garment_texture(stain)
+	current_texture = garment_texture
 	var action: String = stain.action_one if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_two
+	var close_tray := _uses_close_product_tray()
 	_stage([], art)
-	_add_book_button(art)
-	if fresh:
-		_add_demo_button(art)
-	var heading := tr(stain.garment_kind) + " · " + tr(stain.name)
-	if game.order_stains.size() > 1:
-		heading = tr("Leke %d / %d") % [game.stain_index + 1, game.order_stains.size()] + " · " + heading
-	# The garment is named without its fabric; the fabric (named in Hisset or
-	# already known) decides which formula applies.
-	var about := HFlowContainer.new()
-	about.alignment = FlowContainer.ALIGNMENT_CENTER
-	about.add_theme_constant_override("h_separation", 8)
-	about.add_theme_constant_override("v_separation", 4)
-	about.name = "WorkFabricCaption"
-	content.add_child(about)
-	about.add_child(_small_label(heading, 14, INK, false))
-	about.add_child(_pill(tr("Kumaş: %s") % tr(StainCatalog.FABRICS[stain.fabric].name), CARD, INK, 12))
+	if not close_tray:
+		_add_book_button(art)
+		if fresh:
+			_add_demo_button(art)
+		var heading := tr(stain.garment_kind) + " · " + tr(stain.name)
+		if game.order_stains.size() > 1:
+			heading = tr("Leke %d / %d") % [game.stain_index + 1, game.order_stains.size()] + " · " + heading
+		# The garment is named without its fabric; the fabric (named in Hisset or
+		# already known) decides which formula applies.
+		var about := HFlowContainer.new()
+		about.alignment = FlowContainer.ALIGNMENT_CENTER
+		about.add_theme_constant_override("h_separation", 8)
+		about.add_theme_constant_override("v_separation", 4)
+		about.name = "WorkFabricCaption"
+		content.add_child(about)
+		about.add_child(_small_label(heading, 14, INK, false))
+		about.add_child(_pill(tr("Kumaş: %s") % tr(StainCatalog.FABRICS[stain.fabric].name), CARD, INK, 12))
 	if complete:
 		_render_formula_complete(stain)
 		return
@@ -1660,7 +1706,7 @@ func _product_tray(needed_product: String, show_answer: bool) -> void:
 			current_help += "\n\n" + tr("Diğer ürünler için rafı yana kaydır.")
 	for product_id in products:
 		var tile := _product_tile(product_id, game.selected_product == product_id, show_answer and product_id == needed_product)
-		tile.custom_minimum_size = Vector2(Design.TOUCH_MIN, 76 if page_layout.tight_landscape else 88) if compact else Vector2(76 if products.size() <= 3 else 86, 102)
+		tile.custom_minimum_size = Vector2(Design.TOUCH_MIN, 76 if page_layout.tight_landscape else (100 if _uses_close_product_tray() else 88)) if compact else Vector2(76 if products.size() <= 3 else 86, 102)
 		row.add_child(tile)
 	var selection_visible := products.has(game.selected_product)
 	var label := tr("Uygula · 1 doz") if selection_visible else tr("Bir ürün seç")
@@ -1708,11 +1754,23 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 	elif recommended:
 		border = APPLY_GREEN
 		border_width = 4
-	var background := Color("#fff8e6") if selected else TILE
+	var close_tray := _uses_close_product_tray()
+	var background := (Color("#f0dff0") if close_tray else Color("#fff8e6")) if selected else TILE
+	if close_tray and selected:
+		border = Color("#8c5283")
 	tile.add_theme_stylebox_override("normal", _panel_style(background, 14, border, border_width, 4, 4))
 	tile.add_theme_stylebox_override("hover", _panel_style(background.lightened(0.3), 14, border.darkened(0.08), maxi(border_width, 2), 4, 4))
 	tile.add_theme_stylebox_override("pressed", _panel_style(background.darkened(0.05), 14, GOLD, 4, 4, 4))
 	tile.add_theme_stylebox_override("focus", _focus_ring(14))
+	if close_tray and selected:
+		var mark := UiIcon.new("check", Color("#7d426f"), 17)
+		mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		mark.offset_left = -23
+		mark.offset_top = 6
+		mark.offset_bottom = 23
+		mark.z_index = 1
+		tile.add_child(mark)
+		_ignore_mouse(mark)
 	var body := VBoxContainer.new()
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
 	body.add_theme_constant_override("separation", 1)
@@ -1728,6 +1786,11 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 	else:
 		var icon := TextureRect.new()
 		icon.texture = _product_icon(product_id)
+		if close_tray and product_id in ["glycerin", "liquid_soap"]:
+			var bottle := AtlasTexture.new()
+			bottle.atlas = icon.texture
+			bottle.region = Rect2(64, 24, 220, 372)
+			icon.texture = bottle
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.custom_minimum_size = Vector2(0, 16 if page_layout.compact_work else 52)
@@ -3978,7 +4041,7 @@ func _layout_demo() -> void:
 	demo_intro.visible = not layout.compact_height
 	var film_height := clampf(viewport_size.y * 0.28, 120.0, 240.0)
 	if wide:
-		film_height = clampf(viewport_size.y - 245.0, 120.0, 260.0)
+		film_height = clampf(viewport_size.y - (340.0 if _uses_close_product_tray() else 245.0), 120.0, 260.0)
 	demo_view.custom_minimum_size = Vector2(minf(320.0, demo_card.custom_minimum_size.x * 0.45) if wide else 0.0, film_height)
 	_on_demo_step(maxi(0, demo_view.current_step()))
 
@@ -4137,7 +4200,7 @@ func _stage(badges: Array, art: Control) -> VBoxContainer:
 	if not badges.is_empty():
 		stack.add_child(_badge_row(badges))
 	if active_view == "game" and game.phase in [GameState.PHASE_FEEL, GameState.PHASE_FORMULA, GameState.PHASE_PREPARE, GameState.PHASE_DRY]:
-		compact_scene = _station_surface(art, "dry" if game.phase == GameState.PHASE_DRY else "care")
+		compact_scene = _station_surface(art, "care_close" if _uses_close_product_tray() else ("dry" if game.phase == GameState.PHASE_DRY else "care"))
 	else:
 		compact_scene = art
 	stack.add_child(compact_scene)
@@ -4354,6 +4417,8 @@ func _art_height() -> float:
 		if active_view == "game" and game.phase == GameState.PHASE_FEEL:
 			return clampf(usable_height * 0.30, 88.0, 136.0)
 		return clampf(usable_height * 0.40, 96.0, 156.0)
+	if _uses_close_product_tray():
+		return clampf(get_viewport_rect().size.y * 0.60, 220.0, 520.0)
 	var extra_height := usable_height - 544.0
 	if active_view == "game" and game.phase == GameState.PHASE_FORMULA:
 		if game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]:
