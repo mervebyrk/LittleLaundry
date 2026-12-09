@@ -9,6 +9,7 @@ signal step_started(index: int)
 signal finished
 
 const Cloth = preload("res://scripts/fold_cloth.gd")
+const PaperArt = preload("res://scripts/paper_laundry_art.gd")
 
 const STEP_SECONDS := 2.6
 const END_SECONDS := 1.6
@@ -100,7 +101,7 @@ func _draw() -> void:
 	var garment := Cloth.fit_rect(garment_texture.get_size(), area)
 	draw_circle(garment.get_center() + Vector2(0, garment.size.y * 0.04), minf(garment.size.x, garment.size.y) * 0.5, Color(1, 0.97, 0.9, 0.7))
 	draw_texture_rect(garment_texture, garment, false)
-	var spot := Rect2(garment.position + garment.size * Vector2(0.36, 0.40), garment.size * 0.32)
+	var spot := PaperArt.stain_rect(garment, stain_texture)
 	var center := spot.get_center()
 	var radius := spot.size.x * 0.5
 	var index := clampi(floori(_time / STEP_SECONDS), 0, steps.size())

@@ -2,7 +2,7 @@ extends Control
 
 const Design = preload("res://scripts/design_tokens.gd")
 const Backdrop = preload("res://scripts/room_backdrop.gd")
-const WASHER_TEXTURE: Texture2D = preload("res://assets/art/storybook/washer_v01.svg")
+const WASHER_TEXTURE := preload("res://scripts/paper_laundry_art.gd").WASHER
 const TABLE_TEXTURE: Texture2D = preload("res://assets/art/storybook/table_v01.svg")
 const PLANT_TEXTURE: Texture2D = preload("res://assets/art/storybook/plant_v01.svg")
 const CAT_CUSHION_TEXTURE: Texture2D = preload("res://assets/art/home/cat_cushion_v01.png")
