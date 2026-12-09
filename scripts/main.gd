@@ -568,6 +568,7 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 			instruction = ""
 	current_help = explanation if not explanation.is_empty() else instruction
 	if portrait_product_tray:
+		help_button = product_help_button
 		return
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -733,7 +734,13 @@ func _uses_portrait_product_tray() -> bool:
 		return false
 	var stain: Dictionary = game.current_stain()
 	var needed: String = stain.get("product_one" if game.stain_step == GameState.STAIN_PRODUCT_ONE else "product_two", "")
-	return game.stock.get(needed, 0) > 0 and game.formula_product_options().size() == 2
+	if game.stock.get(needed, 0) <= 0 or game.formula_product_options().size() != 2:
+		return false
+	var quote: Dictionary = game.order_material_quote()
+	for item in quote.items:
+		if item.product_id == needed and int(item.missing) > 0:
+			return false
+	return true
 
 func _layout_task_dock() -> void:
 	task_dock.custom_minimum_size.x = page_layout.task_dock_width
