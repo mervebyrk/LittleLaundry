@@ -257,7 +257,7 @@ func _packing_art(garment: String) -> void:
 	draw_circle(Vector2(48,72-packing_progress*15),2.5,Design.GREEN_DARK)
 
 func _garment(kind: String, box: Rect2) -> void:
-	var texture: Texture2D = PaperArt.SHIRT if kind == "shirt" else (PaperArt.JEANS if kind == "trousers" else null)
+	var texture: Texture2D = PaperArt.TSHIRT if kind == "shirt" else (PaperArt.JEANS if kind == "trousers" else null)
 	if texture != null:
 		draw_texture_rect(texture, Cloth.fit_rect(texture.get_size(), box.grow(-3)), false)
 		return
