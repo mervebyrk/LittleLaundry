@@ -3,6 +3,7 @@ extends Control
 
 # Retain UV patches after each fold so a sleeve stays folded on the next step.
 var texture: Texture2D
+var cloth_pixels: Image
 var sequence: Array = []
 var completed_folds := 0
 const CREASES := {
@@ -20,6 +21,8 @@ var progress := 0.0:
 		queue_redraw()
 
 func _ready() -> void:
+	if texture != null:
+		cloth_pixels = texture.get_image()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
 
@@ -101,13 +104,16 @@ func _draw() -> void:
 		return
 	var area := fit_rect(texture.get_size(), Rect2(Vector2.ZERO, size))
 	if progress >= 1.0 or (reduced_motion and progress >= 0.5):
-		for piece in pieces_after(completed_folds + 1):
+		var folded := pieces_after(completed_folds + 1)
+		for piece in folded:
 			_paint(piece, area)
+		_draw_fold_edges(folded, area, completed_folds + 1)
 		return
 	var pieces := pieces_after(completed_folds)
 	if progress <= 0.0 or completed_folds >= sequence.size() or reduced_motion:
 		for piece in pieces:
 			_paint(piece, area)
+		_draw_fold_edges(pieces, area, completed_folds)
 		if completed_folds < sequence.size():
 			_draw_crease(area, _split(pieces, sequence[completed_folds], completed_folds))
 		return
@@ -134,8 +140,58 @@ func _paint(piece: Dictionary, area: Rect2) -> void:
 		extent.y = -extent.y
 	draw_set_transform(position_px, 0.0, Vector2(signf(extent.x), signf(extent.y)))
 	var uv: Rect2 = piece.uv
-	draw_texture_rect_region(texture, Rect2(Vector2.ZERO, extent.abs()), Rect2(uv.position * texture.get_size(), uv.size * texture.get_size()))
+	var tint := Color("#f8ebdb") if piece.flip_x != piece.flip_y else Color.WHITE
+	draw_texture_rect_region(texture, Rect2(Vector2.ZERO, extent.abs()), Rect2(uv.position * texture.get_size(), uv.size * texture.get_size()), tint)
 	draw_set_transform(Vector2.ZERO)
+
+# A UV patch stops at the crease. Draw the rounded edge only where cloth
+# reaches that line, so seams never cross transparent parts of the silhouette.
+func _draw_fold_edges(pieces: Array[Dictionary], area: Rect2, folds: int) -> void:
+	if folds <= 0 or cloth_pixels == null or cloth_pixels.is_empty():
+		return
+	var bounds: Rect2 = pieces[0].rect
+	for piece in pieces:
+		bounds = bounds.merge(piece.rect)
+	for step in range(mini(folds, sequence.size())):
+		var split := _split(pieces_after(step), sequence[step], step)
+		var hinge: float = split.hinge
+		var horizontal: bool = split.horizontal
+		var low := bounds.position.x if horizontal else bounds.position.y
+		var high := bounds.end.x if horizontal else bounds.end.y
+		if not (is_equal_approx(hinge, low) or is_equal_approx(hinge, high)):
+			continue
+		var first := Vector2(hinge, bounds.position.y) if horizontal else Vector2(bounds.position.x, hinge)
+		var last := Vector2(hinge, bounds.end.y) if horizontal else Vector2(bounds.end.x, hinge)
+		var inward := Vector2.RIGHT if horizontal else Vector2.DOWN
+		inward *= 0.008 if is_equal_approx(hinge, low) else -0.008
+		var segment := -1
+		for sample in range(41):
+			var point := first.lerp(last, sample / 40.0)
+			var on_cloth := _cloth_covers(pieces, point + inward)
+			if on_cloth and segment < 0:
+				segment = sample
+			if segment >= 0 and (not on_cloth or sample == 40):
+				var end := sample if on_cloth else sample - 1
+				var start_at := area.position + first.lerp(last, segment / 40.0) * area.size
+				var end_at := area.position + first.lerp(last, end / 40.0) * area.size
+				draw_line(start_at, end_at, Color(0.31, 0.19, 0.14, 0.49), 1.6, true)
+				segment = -1
+
+func _cloth_covers(pieces: Array[Dictionary], point: Vector2) -> bool:
+	for piece in pieces:
+		var rect: Rect2 = piece.rect
+		if not rect.has_point(point):
+			continue
+		var fraction := (point - rect.position) / rect.size
+		if piece.flip_x:
+			fraction.x = 1.0 - fraction.x
+		if piece.flip_y:
+			fraction.y = 1.0 - fraction.y
+		var uv: Rect2 = piece.uv
+		var at := Vector2i((uv.position + uv.size * fraction) * Vector2(cloth_pixels.get_size() - Vector2i.ONE))
+		if cloth_pixels.get_pixelv(at).a > 0.55:
+			return true
+	return false
 
 func _draw_crease(area: Rect2, split: Dictionary) -> void:
 	var hinge: float = split.hinge
@@ -183,5 +239,6 @@ func _draw_lifted_patch(piece: Dictionary, area: Rect2, split: Dictionary) -> vo
 	for point in points:
 		shadow.append(point + Vector2(4.0, 10.0) * sin(angle))
 	draw_polygon(shadow, PackedColorArray([Color(0.23, 0.13, 0.08, 0.21 * sin(angle))]), coordinates, texture)
-	var tint := Color.WHITE.darkened(sin(angle) * 0.14)
+	var face := Color("#f8ebdb") if (piece.flip_x != piece.flip_y) != (progress >= 0.5) else Color.WHITE
+	var tint := face.darkened(sin(angle) * 0.14)
 	draw_polygon(points, PackedColorArray([tint]), coordinates, texture)

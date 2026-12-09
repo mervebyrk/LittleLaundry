@@ -4,9 +4,12 @@ extends Control
 # drawing never buys equipment, consumes stock or advances the order.
 const Fit = preload("res://scripts/fold_cloth.gd")
 const Design = preload("res://scripts/design_tokens.gd")
-const WASHER: Texture2D = preload("res://assets/art/storybook/washer_v01.svg")
+const PaperArt = preload("res://scripts/paper_laundry_art.gd")
+const WASHER := PaperArt.WASHER
 const TABLE: Texture2D = preload("res://assets/art/storybook/table_v01.svg")
 var kind := "care"
+var full_worktop := false
+var close_up := false
 var capacity := 1
 var equipment: Array[String] = []
 var completed: Array[Texture2D] = []
@@ -33,12 +36,13 @@ func _layout() -> void:
 				# beside it only when an owned lamp has an interactive target.
 				garment.position = size * (Vector2(0.15, 0.02) if is_instance_valid(lamp_target) else Vector2(0.04, 0.02))
 				garment.size = size * (Vector2(0.79, 0.91) if is_instance_valid(lamp_target) else Vector2(0.92, 0.91))
-			"fold":
-				garment.position = size * Vector2(0.04, 0.09)
-				garment.size = size * Vector2(0.92, 0.76)
-			"sort":
-				garment.position = size * Vector2(0.12, 0.03)
-				garment.size = size * Vector2(0.76, 0.85)
+				if close_up and not is_instance_valid(lamp_target):
+					var diameter := minf(size.x * 1.055, size.y + 40.0)
+					garment.size = Vector2.ONE * diameter
+					garment.position = (size - garment.size) * 0.5 - Vector2(0, size.y * 0.04)
+			"fold", "sort":
+				garment.position = size * Vector2(0.04, 0.04)
+				garment.size = size * Vector2(0.92, 0.89)
 			"dry":
 				garment.position = size * Vector2(0.12, 0.07)
 				garment.size = size * Vector2(0.76, 0.69)
@@ -82,7 +86,8 @@ func _draw() -> void:
 			var pin := Vector2(size.x * x, rail_start.y)
 			draw_line(pin - Vector2(0, 3), pin + Vector2(0, 10), Design.GREEN_DARK, 5, true)
 	elif kind in ["care", "sort", "fold"]:
-		_draw_worktop()
+		if not full_worktop:
+			_draw_worktop()
 	else:
 		draw_texture_rect(TABLE, Rect2(size * Vector2(0.06, 0.67), size * Vector2(0.88, 0.33)), false)
 	if kind == "dry":
@@ -114,13 +119,8 @@ func _draw_worktop() -> void:
 	])
 	var front := Vector2(0, size.y * 0.075)
 	draw_colored_polygon(PackedVector2Array([edge[3], edge[2], edge[2] + front, edge[3] + front]), Design.WOOD)
-	draw_colored_polygon(edge, Design.TABLE_WOOD)
-	for row in range(1, 7):
-		var depth := float(row) / 7.0
-		var left := edge[0].lerp(edge[3], depth)
-		var right := edge[1].lerp(edge[2], depth)
-		draw_line(left, right, Color(Design.INK, 0.16), 1.0, true)
-		draw_line(left.lerp(right, 0.12), left.lerp(right, 0.72), Color(Design.PAPER, 0.19), 1.0, true)
+	var uvs := PackedVector2Array([Vector2(0.12, 0.24), Vector2(0.88, 0.24), Vector2(1, 0.85), Vector2(0, 0.85)])
+	draw_polygon(edge, PackedColorArray([Color.WHITE]), uvs, PaperArt.TABLE)
 	draw_polyline(PackedVector2Array([edge[0], edge[1], edge[2], edge[3], edge[0]]), Design.INK, 2.0, true)
 	draw_polyline(PackedVector2Array([edge[3], edge[3] + front, edge[2] + front, edge[2]]), Design.INK, 2.0, true)
 
@@ -133,7 +133,7 @@ func _draw_machine() -> void:
 	draw_set_transform(Vector2.ZERO)
 	draw_texture_rect(WASHER, area, false)
 	if running:
-		var center := area.position + area.size * Vector2(0.5, 119.0 / 210.0)
+		var center := area.position + area.size * Vector2(0.49, 0.56)
 		var radius := area.size.x * 0.17
 		var angle := Time.get_ticks_msec() * 0.0015 if motion_enabled else 0.0
 		draw_arc(center, radius, angle, angle + PI * 0.8, 24, Design.PAPER, 2, true)
