@@ -28,9 +28,6 @@ func _process(_delta: float) -> void:
 func _layout() -> void:
 	if is_instance_valid(garment):
 		match kind:
-			"care_close":
-				garment.position = size * Vector2(0.015, 0.02)
-				garment.size = size * Vector2(0.97, 0.96)
 			"care":
 				# The close camera fills the table with the garment. Leave room
 				# beside it only when an owned lamp has an interactive target.
@@ -84,11 +81,6 @@ func _draw() -> void:
 		for x in [0.38, 0.62]:
 			var pin := Vector2(size.x * x, rail_start.y)
 			draw_line(pin - Vector2(0, 3), pin + Vector2(0, 10), Design.GREEN_DARK, 5, true)
-	elif kind == "care_close":
-		draw_rect(Rect2(Vector2.ZERO, size), Design.TABLE_WOOD)
-		for line in range(1, 25):
-			var y := size.y * float(line) / 25.0
-			draw_line(Vector2(0, y), Vector2(size.x, y + sin(line * 1.7) * 4.0), Color(Design.WOOD, 0.24), 1.0, true)
 	elif kind in ["care", "sort", "fold"]:
 		_draw_worktop()
 	else:
