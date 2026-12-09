@@ -46,8 +46,12 @@ func run_language(language: String) -> void:
 	require(named("FirstCareTip") != null, "First product gets an independent tip")
 	require(main.current_art.get_global_rect().encloses(named("FirstCareTip").get_global_rect()), "Product tip stays inside the garment view")
 	var product_tip := named("FirstCareTip").get_global_rect()
-	require(not product_tip.intersects(named("WorkBook").get_global_rect()), "The tip leaves the Book target clear")
-	require(not product_tip.intersects(named("DemoReplay").get_global_rect()), "The tip leaves recipe replay clear")
+	var tray_help := named("TrayHelp")
+	if tray_help != null:
+		require(not product_tip.intersects(tray_help.get_global_rect()), "The starter tip leaves the tray help target clear")
+	else:
+		require(not product_tip.intersects(named("WorkBook").get_global_rect()), "The tip leaves the Book target clear")
+		require(not product_tip.intersects(named("DemoReplay").get_global_rect()), "The tip leaves recipe replay clear")
 	var product_copy: String = named("FirstCareTipCopy").text
 	await tap("FirstCareTipSkip")
 	require(named("FirstCareTip") == null and order_snapshot() == product_before, "Skipping product assistance changes neither dose nor progress")
@@ -69,7 +73,8 @@ func run_language(language: String) -> void:
 		require(restored[key] == product_before[key], "Restart preserves order field: " + key)
 	await press(main.help_button)
 	require(main.help_overlay.visible and main.help_text.text.contains(product_copy), "Free product help remains available after restart")
-	await tap("WorkHelpClose")
+	if named("TrayHelp") == null:
+		await tap("WorkHelpClose")
 	await tap("WorkBook")
 	require(main.modal_overlay.visible, "Free recipe opens without spending anything")
 	await click(main.tr("Kitabı kapat"))
