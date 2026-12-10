@@ -104,11 +104,10 @@ func _draw() -> void:
 			for x in [0.33, 0.60]:
 				draw_line(size * Vector2(x - 0.035, 0.87), size * Vector2(x + 0.035, 0.87), Design.PAPER, 3, true)
 		if equipment.has("magnifier_lamp"):
-			var tint := Color("#b1a7b8") if lamp_used else Color("#806a98")
-			draw_polyline(PackedVector2Array([size * Vector2(0.10, 0.70), size * Vector2(0.07, 0.49), size * Vector2(0.17, 0.34)]), tint, 5, true)
-			draw_circle(size * Vector2(0.17, 0.34), minf(size.x * 0.045, 15), Color("#fff4c4"), true, -1, true)
-			draw_arc(size * Vector2(0.17, 0.34), minf(size.x * 0.05, 18), 0, TAU, 24, tint, 3, true)
-			_box(Rect2(size.x * 0.045, size.y * 0.69, size.x * 0.12, 6), tint, 3)
+			var frame := Rect2(size * Vector2(0.018, 0.24), size * Vector2(0.20, 0.49))
+			var tint := Color(0.72, 0.69, 0.71) if lamp_used else Color.WHITE
+			draw_texture_rect(PaperArt.MAGNIFIER, Fit.fit_rect(PaperArt.MAGNIFIER.get_size(), frame), false, tint)
+
 	if equipment.has("cat_cushion"):
 		_box(Rect2(size.x * 0.80, size.y * 0.96, size.x * 0.18, maxf(5, size.y * 0.035)), Color("#dea898"), 6)
 
