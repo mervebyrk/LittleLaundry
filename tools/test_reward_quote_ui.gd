@@ -50,8 +50,8 @@ func _run() -> void:
 				main.queue_free()
 				await process_frame
 	# Actual delivered fixtures prove result/cost share the quote and stay read-only.
-	root.content_scale_size = Vector2i(390,844)
-	root.size = Vector2i(390,844)
+	root.content_scale_size = Vector2i(320,568)
+	root.size = Vector2i(320,568)
 	for kind in ["normal","unpaid"]:
 		await create_scene("tr")
 		require(Save.load_from_disk(main.game,"/tmp/ll-ui26-fixtures/"+kind+".json"),"Load actual paid/unpaid delivery")
@@ -63,6 +63,8 @@ func _run() -> void:
 		var result: Dictionary = main.game.order_reward_result()
 		require(not result.is_empty() and result.maximum_gross == q.maximum_gross and result.gross == main.game.last_payment,"Quote/result/actual payment agree")
 		await tap("ReceiptEconomy")
+		var amount := named("ReceiptPaidAmount") as Label
+		require(amount != null and amount.get_line_count() == 1, "Receipt amount stays on one line on a narrow screen")
 		var shows_deduction: bool = int(q.maximum_gross) > main.game.last_payment
 		require((named("ReceiptQuotedMaximum") != null) == shows_deduction and named("ReceiptNet") != null, "Receipt shows maximum only when explaining a deduction and always shows net")
 		await capture("receipt-"+kind)
