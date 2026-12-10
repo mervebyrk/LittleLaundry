@@ -97,9 +97,12 @@ func _advance(delta: float) -> void:
 func _draw() -> void:
 	if garment_texture == null or steps.is_empty():
 		return
-	var area := Rect2(Vector2.ZERO, size).grow(-6)
+	var grain := PaperArt.TABLE.get_size()
+	var wood := Rect2(0.0, grain.y * 0.29, grain.x, grain.y * 0.38)
+	draw_texture_rect_region(PaperArt.TABLE, Rect2(Vector2.ZERO, size), wood, Color(1.0, 0.96, 0.94))
+	var area := Rect2(Vector2.ZERO, size).grow(-10)
 	var garment := Cloth.fit_rect(garment_texture.get_size(), area)
-	draw_circle(garment.get_center() + Vector2(0, garment.size.y * 0.04), minf(garment.size.x, garment.size.y) * 0.5, Color(1, 0.97, 0.9, 0.7))
+	draw_texture_rect(garment_texture, Rect2(garment.position + Vector2(2, 4), garment.size), false, Color(0.28, 0.13, 0.08, 0.25))
 	draw_texture_rect(garment_texture, garment, false)
 	var spot := PaperArt.stain_rect(garment, stain_texture)
 	var center := spot.get_center()

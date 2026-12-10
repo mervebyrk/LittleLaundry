@@ -135,6 +135,7 @@ var coins_label: Label
 var life_sheet_open := false
 var life_sheet_count := -1
 var life_detail_timer: Label
+var life_detail_progress: ProgressBar
 var life_progress: ProgressBar
 var life_clock: Control
 var life_countdown: Label
@@ -472,7 +473,7 @@ func _build_help_overlay() -> void:
 	help_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(help_overlay)
 	var shade := ColorRect.new()
-	shade.color = Color(0.18, 0.12, 0.23, 0.48)
+	shade.color = Design.SHEET_SHADE
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	help_overlay.add_child(shade)
 	# A readable column on wide screens; long help scrolls so the close button stays on screen.
@@ -485,7 +486,7 @@ func _build_help_overlay() -> void:
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 16)
 	help_card.add_child(stack)
-	help_heading = _small_label("", 20, TITLE_BG, true)
+	help_heading = _paper_heading("", 22, HORIZONTAL_ALIGNMENT_CENTER)
 	stack.add_child(help_heading)
 	help_scroll = ScrollContainer.new()
 	help_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -495,7 +496,7 @@ func _build_help_overlay() -> void:
 	help_actions = HFlowContainer.new()
 	help_actions.alignment = FlowContainer.ALIGNMENT_CENTER
 	stack.add_child(help_actions)
-	var close := _button(tr("Anladım, devam et"), APPLY_GREEN, Color.WHITE)
+	var close := _paper_action(tr("Anladım, devam et"))
 	close.name = "WorkHelpClose"
 	close.pressed.connect(func() -> void: help_overlay.hide())
 	stack.add_child(close)
@@ -591,6 +592,42 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 		var line := _wrapping_label(instruction, 12 if get_viewport_rect().size.y < 700 else 14, MUTED)
 		line.name = "WorkInstruction"
 		task_actions.add_child(line)
+
+func _paper_heading(caption: String, font_size: int, alignment := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var heading := _wrapping_label(caption, font_size, INK)
+	heading.add_theme_font_override("font", display_font)
+	heading.horizontal_alignment = alignment
+	return heading
+
+func _paper_section(parent: Node, caption := "") -> VBoxContainer:
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", _paper_panel_style(12, 10))
+	parent.add_child(card)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 6)
+	card.add_child(body)
+	if not caption.is_empty():
+		body.add_child(_paper_heading(caption, 17))
+	return body
+
+func _paper_segment(caption: String, selected: bool) -> Button:
+	var button := _button(caption, PAPER)
+	var fill := Design.SELECTION_PAPER if selected else TILE
+	var edge := Design.SELECTION_EDGE if selected else TILE_EDGE
+	_style_button(button, fill, INK, edge, Design.RADIUS_CONTROL, 8)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.accessibility_description = tr("Seçili") if selected else ""
+	return button
+
+func _paper_action(caption: String) -> Button:
+	var button := _button(caption, APPLY_GREEN, PAPER)
+	_style_button(button, APPLY_GREEN, PAPER, Design.SAGE_EDGE, 28, 12)
+	button.add_theme_font_override("font", display_font)
+	button.add_theme_font_size_override("font_size", 16)
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return button
 
 func _primary(label: String, action: Callable) -> Button:
 	var button := _button(label, APPLY_GREEN, Color.WHITE)
@@ -1141,6 +1178,8 @@ func _open_life_details() -> void:
 	life_sheet_open = true
 	life_sheet_count = game.hearts
 	life_detail_timer = null
+	life_detail_progress = null
+	var details := _paper_section(modal_stack)
 	var hearts := HBoxContainer.new()
 	hearts.name = "LifeDetailsHearts"
 	hearts.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1149,24 +1188,34 @@ func _open_life_details() -> void:
 		var icon := UiIcon.new("heart",RED if index < game.hearts else Color("#d2c8c4"),28)
 		icon.name = "LifeSlot_%d" % index
 		hearts.add_child(icon)
-	modal_stack.add_child(hearts)
+	details.add_child(hearts)
 	var status := _wrapping_label(tr("Canların dolu") if game.hearts == EconomyRules.MAX_LIVES else (tr("Oynamaya hazırsın.") if game.hearts > 0 else tr("Bir can geldiğinde devam edebilirsin.")),18,INK)
 	status.name = "LifeDetailsStatus"
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	modal_stack.add_child(status)
+	details.add_child(status)
 	if game.hearts < EconomyRules.MAX_LIVES:
 		var caption := _small_label(tr("Yenilenme"),13,MUTED,false)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		modal_stack.add_child(caption)
-		life_detail_timer = _small_label(_format_duration(game.seconds_until_next_life()),30,GREEN,true)
+		details.add_child(caption)
+		life_detail_timer = _paper_heading("", 38, HORIZONTAL_ALIGNMENT_CENTER)
 		life_detail_timer.name = "LifeDetailsTimer"
-		life_detail_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		modal_stack.add_child(life_detail_timer)
+		details.add_child(life_detail_timer)
+		life_detail_progress = _progress_bar(0.0, Design.GREEN)
+		life_detail_progress.name = "LifeDetailsProgress"
+		life_detail_progress.max_value = EconomyRules.LIFE_REGEN_SECONDS
+		details.add_child(life_detail_progress)
+		_update_life_details_clock()
 	modal_stack.add_child(_wrapping_label(tr("Her 30 dakikada 1 can yenilenir."),13,MUTED))
-	var close := _button(tr("Tamam"),APPLY_GREEN,Color.WHITE)
+	var close := _paper_action(tr("Tamam"))
 	close.name = "LifeDetailsClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
+
+func _update_life_details_clock() -> void:
+	var seconds: int = game.seconds_until_next_life()
+	life_detail_timer.text = _format_duration(seconds)
+	life_detail_timer.accessibility_name = tr("Can yenilenmesi: %s") % life_detail_timer.text
+	life_detail_progress.value = EconomyRules.LIFE_REGEN_SECONDS - seconds
 
 func _on_runtime_tick() -> void:
 	game.refresh_time()
@@ -1174,8 +1223,7 @@ func _on_runtime_tick() -> void:
 	if life_sheet_open and modal_overlay.visible:
 		if life_sheet_count != game.hearts: _open_life_details()
 		elif is_instance_valid(life_detail_timer):
-			life_detail_timer.text = _format_duration(game.seconds_until_next_life())
-			life_detail_timer.accessibility_name = tr("Can yenilenmesi: %s") % life_detail_timer.text
+			_update_life_details_clock()
 	if paid_sheet_open and modal_overlay.visible and paid_was_running != game.paid_care_running():
 		_open_paid_care()
 	if recovery_sheet_open and modal_overlay.visible and recovery_was_available != game.recovery_available():
@@ -1335,12 +1383,12 @@ func _open_home_materials_plan(show_upcoming: bool = false) -> void:
 	var upcoming: Dictionary = game.upcoming_chapter_material_quote(settings.language)
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
-	var current := _button(tr("Bu iş"), SAGE_LIGHT if not show_upcoming else CARD)
+	var current := _paper_segment(tr("Bu iş"), not show_upcoming)
 	current.name = "MaterialPlanCurrent"
 	current.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	current.pressed.connect(_open_home_materials_plan.bind(false))
 	tabs.add_child(current)
-	var next := _button(tr("Bölüm planı"), SAGE_LIGHT if show_upcoming else CARD)
+	var next := _paper_segment(tr("Bölüm planı"), show_upcoming)
 	next.name = "MaterialPlanUpcoming"
 	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	next.disabled = upcoming.is_empty()
@@ -1354,59 +1402,73 @@ func _open_home_materials_plan(show_upcoming: bool = false) -> void:
 	for item in quote.items:
 		var product_id: String = item.product_id
 		var product: Dictionary = GameState.PRODUCTS[product_id]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
+		var row := _material_plan_row(product_id)
 		var copy := VBoxContainer.new()
 		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		copy.add_child(_wrapping_label(tr(product.name), 15, INK))
+		copy.add_child(_paper_heading(tr(product.name), 15))
 		copy.add_child(_wrapping_label(tr("Gereken: %d · Rafta: %d doz") % [item.needed, item.stock], 12, MUTED))
 		row.add_child(copy)
 		if int(item.missing) > 0:
 			copy.add_child(_wrapping_label(tr("Eksik: %d doz · %d paket") % [item.missing, item.packs], 12, RED))
-			var buy := _button(tr("Al · %d altın") % int(product.price), HONEY_LIGHT)
+			var buy := _button(tr("%d altın") % int(product.price), HONEY_LIGHT)
+			_style_button(buy, HONEY_LIGHT, INK, Color.TRANSPARENT, 14, 6)
+			buy.accessibility_name = tr("Al · %d altın") % int(product.price)
+			buy.tooltip_text = buy.accessibility_name
 			buy.name = "MaterialPlanBuy_" + product_id
+			buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			buy.custom_minimum_size.x = 74
 			buy.disabled = game.save_blocked or not game.product_unlocked(product_id) or game.coins < int(product.price) or game.stock[product_id] + int(product.doses) > game.shelf_capacity(product_id)
 			buy.pressed.connect(_buy_material_plan.bind(product_id,game.order_job_id,weakref(buy)))
 			row.add_child(buy)
-		modal_stack.add_child(row)
 	if quote.items.is_empty():
 		modal_stack.add_child(_wrapping_label(tr("Bu sepet için kalan malzeme gerekmiyor."), 14, MUTED))
-	var total := _wrapping_label(tr("Eksikleri tamamlama: %d altın") % int(quote.gold), 16, GREEN if int(quote.gold) == 0 else INK)
+	var total := _paper_heading(tr("Eksikleri tamamlama: %d altın") % int(quote.gold), 16)
 	total.name = "MaterialPlanTotal"
-	modal_stack.add_child(total)
+	_paper_section(modal_stack).add_child(total)
 	if game.coins < int(quote.gold):
 		modal_stack.add_child(_wrapping_label(tr("Bakiye: %d · Gereken ek altın: %d") % [game.coins, int(quote.gold) - game.coins], 13, RED))
 	if game.supply_sort_available(): modal_stack.add_child(_supply_sort_entry())
-	var resume := _button(tr("Devam et"), APPLY_GREEN, Color.WHITE)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	modal_stack.add_child(actions)
+	var resume := _paper_action(tr("Devam et"))
+	resume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	resume.name = "MaterialPlanPlay"
 	resume.pressed.connect(func() -> void:
 		modal_overlay.hide()
 		_set_active_view("game"))
-	modal_stack.add_child(resume)
 	var close := _button(tr("Kapat"), CARD)
 	close.name = "MaterialPlanClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())
-	modal_stack.add_child(close)
+	actions.add_child(close)
+	actions.add_child(resume)
+
+func _material_plan_row(product_id: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_paper_section(modal_stack).add_child(row)
+	var art := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	art.custom_minimum_size = Vector2(31, 44)
+	row.add_child(art)
+	return row
 
 # This is a preparation forecast, never a chapter entry charge or early shop.
 func _render_upcoming_materials(quote: Dictionary) -> void:
 	var title := _wrapping_label(tr("Bölüm %d · %s") % [int(quote.index) + 1, quote.title], 17, INK)
 	title.name = "MaterialPlanFutureChapter"
 	modal_stack.add_child(title)
-	var total := _wrapping_label(tr("Temel tarif bütçesi: %d altın") % int(quote.gold), 19, GREEN)
+	var total := _paper_heading(tr("Temel tarif bütçesi: %d altın") % int(quote.gold), 19)
 	total.name = "MaterialPlanFutureTotal"
-	modal_stack.add_child(total)
+	_paper_section(modal_stack).add_child(total)
 	modal_stack.add_child(_wrapping_label(tr("Giriş ücreti değil. Bölüm içi kazançlarla hazırlanabilirsin."), 12, MUTED))
 	for item in quote.items:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
+		var row := _material_plan_row(str(item.product_id))
 		var copy := VBoxContainer.new()
 		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		copy.add_child(_wrapping_label(tr(GameState.PRODUCTS[item.product_id].name), 14, INK))
+		copy.add_child(_paper_heading(tr(GameState.PRODUCTS[item.product_id].name), 15))
 		copy.add_child(_wrapping_label(tr("Gereken %d · İş sonrası %d doz") % [item.needed, item.stock], 11, MUTED))
 		row.add_child(copy)
 		row.add_child(_wrapping_label(tr("%d paket · %d altın") % [item.packs, item.gold] if int(item.packs) > 0 else tr("Ek paket yok"), 12, INK))
-		modal_stack.add_child(row)
 	modal_stack.add_child(_wrapping_label(tr("Mevcut iş önce ayrılır; alınacak paketlerin fazlası hesaba katılır. Ek lekeler bu tahmine dahil değil."), 11, MUTED))
 	var close := _button(tr("Kapat"), CARD)
 	close.name = "MaterialPlanClose"
@@ -2288,43 +2350,60 @@ func _open_wash_loads() -> void:
 	var close := _button(tr("Kapat"), APPLY_GREEN, Color.WHITE)
 	close.pressed.connect(modal_overlay.hide)
 	modal_stack.add_child(close)
+	close.name = "WashLoadsClose"
+	var illustration := _paper_section(modal_stack)
+	var machine := _texture_rect(PaperArt.WASHER, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	machine.custom_minimum_size.y = 72 if get_viewport_rect().size.y < 450.0 else 92
+	illustration.add_child(machine)
+	modal_stack.move_child(illustration.get_parent(), 1)
 
 func _render_side_care(now: int) -> void:
-	var side_stain: Dictionary = game.current_side_stain()
-	if not side_stain.is_empty():
-		content.add_child(_station_surface(_art_layer(_stain_garment_texture(side_stain), minf(180, _art_height()), _stain_overlay_texture(side_stain.id)), "care"))
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _paper_panel_style(14, 12))
-	content.add_child(panel)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 8)
-	panel.add_child(stack)
-	stack.add_child(_small_label(tr("BEKLERKEN HIZLI BAKIM  ·  %d / %d") % [game.side_tasks_completed, game.side_care_limit()], 15, INK, true))
 	var stain: Dictionary = game.current_side_stain()
-	if stain.is_empty(): return
-	var help := _button(tr("Tarifi ücretsiz aç"), CARD)
-	help.pressed.connect(func() -> void: _open_recipe_help(stain))
-	stack.add_child(help)
-	stack.add_child(_wrapping_label(tr("%s · %s lekesi") % [tr(stain.garment), tr(stain.name)], 14, INK))
-	stack.add_child(_wrapping_label(CareHints.principle_for(stain), 13, MUTED))
+	if stain.is_empty():
+		return
+	var art := _art_layer(_stain_garment_texture(stain), minf(210, _art_height()), _stain_overlay_texture(stain.id))
+	content.add_child(_station_surface(art, "care"))
+	var stack := _paper_section(content)
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 8)
+	stack.add_child(heading)
+	heading.add_child(_paper_heading(tr("%s · %s lekesi") % [tr(stain.garment), tr(stain.name)], 17))
+	var help := _button("?", PAPER)
+	help.custom_minimum_size = Vector2.ONE * Design.TOUCH_MIN
+	help.accessibility_name = tr("Tarifi ücretsiz aç")
+	help.tooltip_text = help.accessibility_name
+	help.pressed.connect(_open_recipe_help.bind(stain))
+	heading.add_child(help)
+	stack.add_child(_small_label(tr("BEKLERKEN HIZLI BAKIM  ·  %d / %d") % [game.side_tasks_completed, game.side_care_limit()], 11, MUTED, false))
 	var choices := GridContainer.new()
-	choices.columns = 1 if get_viewport_rect().size.x < 480.0 else 3
+	choices.columns = 2 if get_viewport_rect().size.x < 480.0 else 3
 	choices.add_theme_constant_override("h_separation", 6)
 	choices.add_theme_constant_override("v_separation", 6)
 	stack.add_child(choices)
 	if game.side_task_step == GameState.STAIN_PRODUCT_ONE or game.side_task_step == GameState.STAIN_PRODUCT_TWO:
 		for product_id in game.side_product_options():
 			var product: Dictionary = GameState.PRODUCTS[product_id]
-			var icon := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-			icon.custom_minimum_size = Vector2(40, 40)
-			var choice := _choice_card(tr("%s · %d doz") % [tr(product.name), game.stock[product_id]], tr(CareHints.PRODUCT_NOTES.get(product_id, "")), TILE, false, icon)
+			var choice := _button(tr("%s · %d doz") % [tr(product.name), game.stock[product_id]], TILE)
+			_style_button(choice, TILE, INK, TILE_EDGE, Design.RADIUS_CONTROL, 6)
+			choice.custom_minimum_size.y = 80
+			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			choice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			choice.icon = _product_icon(product_id)
+			choice.expand_icon = true
+			choice.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			choice.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			choice.add_theme_constant_override("icon_max_width", 29)
+			choice.add_theme_font_size_override("font_size", 12)
+			choice.accessibility_description = tr(CareHints.PRODUCT_NOTES.get(product_id, ""))
 			choice.name = "LegacySideProduct_" + product_id
 			choice.disabled = game.stock[product_id] <= 0
 			choice.pressed.connect(_perform_work_action.bind(game.apply_side_product.bind(product_id), WorkFlowUi.action_context(self)))
 			choices.add_child(choice)
 	else:
 		for action_id in game.side_action_options():
-			var action := _choice_card(tr(CareHints.ACTION_NAMES[action_id]), tr(CareHints.ACTION_NOTES.get(action_id, "")), Color("#dbe8f0"), false, UiIcon.new(CareHints.ACTION_ICONS.get(action_id, "timer"), TITLE_BG, 26))
+			var action := _action_button(action_id)
+			_style_button(action, SAGE_LIGHT, INK, TILE_EDGE, Design.RADIUS_CONTROL, 6)
+			action.accessibility_description = tr(CareHints.ACTION_NOTES.get(action_id, ""))
 			action.name = "LegacySideAction_" + action_id
 			action.pressed.connect(_perform_work_action.bind(game.perform_side_action.bind(action_id), WorkFlowUi.action_context(self)))
 			choices.add_child(action)
@@ -3005,7 +3084,8 @@ func _recipe_chips(stain: Dictionary, current_step: int, named := true) -> HBoxC
 func _recipe_chip(stain: Dictionary, entry: Dictionary, state: String, named: bool) -> PanelContainer:
 	var chip := PanelContainer.new()
 	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var looks := {"done": [SAGE_LIGHT, Color("#a9c08f"), 1], "now": [Color("#fff3d6"), GOLD, 3], "next": [TILE, TILE_EDGE, 1]}
+	chip.accessibility_name = _recipe_step_name(stain, entry)
+	var looks := {"done": [SAGE_LIGHT, Color("#a9c08f"), 1], "now": [Design.SELECTION_PAPER, Design.SELECTION_EDGE, 2], "next": [TILE, TILE_EDGE, 1]}
 	var look: Array = looks[state]
 	chip.add_theme_stylebox_override("panel", _panel_style(look[0], 12, look[1], look[2], 3, 5))
 	var stack := VBoxContainer.new()
@@ -3690,32 +3770,34 @@ func _store_item_name(store_id: String) -> String:
 
 func _render_settings() -> void:
 	if bool(game.migration_info.get("legacy_access", false)):
-		content.add_child(_wrapping_label(tr("Eski içerik hakların korundu. Bölüm hedefleri zorunlu değil."), 13, INK))
+		var legacy := _paper_section(content)
+		legacy.add_child(_wrapping_label(tr("Eski içerik hakların korundu. Bölüm hedefleri zorunlu değil."), 13, INK))
 		var mode := _button(tr("Bölüm hedeflerini takip et") if game.legacy_free_play else tr("Eski içeriklerle serbest oyna"), PAPER)
 		mode.name = "LegacyPlayMode"
 		mode.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		mode.tooltip_text = tr("Seçimin sonraki siparişlerde geçerli; açık sepet değişmez.")
 		mode.pressed.connect(game.set_legacy_free_play.bind(not game.legacy_free_play))
-		content.add_child(mode)
-	content.add_child(_section_title("Dil · Language"))
+		legacy.add_child(mode)
+	var language_card := _paper_section(content, "Dil · Language")
 	var languages := HBoxContainer.new()
 	languages.add_theme_constant_override("separation", 8)
-	content.add_child(languages)
+	language_card.add_child(languages)
 	for code in AppSettings.LANGUAGES:
 		var selected: bool = settings.language == code
 		# Language names stay in their own language.
-		var option := _button({"tr": "Türkçe", "en": "English"}[code], APPLY_GREEN if selected else PAPER, Color.WHITE if selected else INK)
+		var option := _paper_segment({"tr": "Türkçe", "en": "English"}[code], selected)
+		option.name = "SettingsLanguage_" + code
 		option.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		option.pressed.connect(_set_language.bind(code))
 		languages.add_child(option)
-	content.add_child(_section_title(tr("Ses ve titreşim")))
-	content.add_child(_toggle_row(tr("Ses efektleri"), tr("Doğru ve yanlış hamle sesleri."), settings.sound_enabled, "sound"))
-	content.add_child(_toggle_row(tr("Titreşim"), tr("Telefonlarda hafif dokunsal geri bildirim."), settings.haptics_enabled, "haptics"))
-	content.add_child(_section_title(tr("Görsel hareket")))
-	content.add_child(_toggle_row(tr("Hareketi azalt"), tr("Ortam hareketlerini durdurur ve geçişleri kısaltır."), settings.reduced_motion, "reduced_motion"))
-	content.add_child(_section_title(tr("Bildirimler")))
-	content.add_child(_toggle_row(tr("Bildirim al"), tr("Yıkama bittiğinde ve canların dolduğunda."), settings.notifications_enabled, "notifications"))
+	var audio := _paper_section(content, tr("Ses ve titreşim"))
+	audio.add_child(_setting_control(tr("Ses efektleri"), "", settings.sound_enabled, "sound"))
+	audio.add_child(_setting_control(tr("Titreşim"), tr("Telefonlarda hafif dokunsal geri bildirim."), settings.haptics_enabled, "haptics"))
+	var motion := _paper_section(content)
+	motion.add_child(_setting_control(tr("Hareketi azalt"), tr("Ortam hareketlerini durdurur ve geçişleri kısaltır."), settings.reduced_motion, "reduced_motion"))
+	var reminders := _paper_section(content)
+	reminders.add_child(_setting_control(tr("Bildirim al"), tr("Yıkama bittiğinde ve canların dolduğunda."), settings.notifications_enabled, "notifications"))
 	if dev_tools_enabled:
 		# Developer copy stays Turkish and is kept out of the translation table.
 		var dev_title := _section_title("Geliştirici")
@@ -3728,10 +3810,13 @@ func _render_settings() -> void:
 # A panel (not a button card) so long notes grow the row instead of overflowing it.
 func _toggle_row(title_text: String, note_text: String, enabled: bool, setting_id: String) -> PanelContainer:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 16, TILE_EDGE, 1, 14, 10))
+	card.add_theme_stylebox_override("panel", _paper_panel_style(12, 8))
+	card.add_child(_setting_control(title_text, note_text, enabled, setting_id))
+	return card
+
+func _setting_control(title_text: String, note_text: String, enabled: bool, setting_id: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	card.add_child(row)
+	row.add_theme_constant_override("separation", 8)
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	copy.add_theme_constant_override("separation", 2)
@@ -3739,13 +3824,17 @@ func _toggle_row(title_text: String, note_text: String, enabled: bool, setting_i
 	var title := _wrapping_label(title_text, 15, INK)
 	title.add_theme_font_override("font", bold_font)
 	copy.add_child(title)
-	copy.add_child(_wrapping_label(note_text, 12, MUTED))
-	var toggle := _button(tr("Açık") if enabled else tr("Kapalı"), APPLY_GREEN if enabled else Color("#e3dbcd"), Color.WHITE if enabled else MUTED)
-	toggle.custom_minimum_size.x = 76
+	if not note_text.is_empty():
+		copy.add_child(_wrapping_label(note_text, 12, MUTED))
+	var toggle := _paper_segment(tr("Açık") if enabled else tr("Kapalı"), enabled)
+	toggle.name = "SettingsToggle_" + setting_id
+	toggle.accessibility_name = title_text + " · " + toggle.text
+	toggle.size_flags_horizontal = Control.SIZE_FILL
+	toggle.custom_minimum_size.x = 72
 	toggle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	toggle.pressed.connect(_set_setting.bind(setting_id, not enabled))
 	row.add_child(toggle)
-	return card
+	return row
 
 func _set_setting(setting_id: String, enabled: bool) -> void:
 	match setting_id:
@@ -3961,7 +4050,7 @@ func _build_modal_overlay() -> void:
 	modal_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(modal_overlay)
 	var shade := ColorRect.new()
-	shade.color = Color(0.18, 0.12, 0.23, 0.6)
+	shade.color = Design.SHEET_SHADE
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal_overlay.add_child(shade)
 	var margin := MarginContainer.new()
@@ -3973,7 +4062,8 @@ func _build_modal_overlay() -> void:
 	center.alignment = BoxContainer.ALIGNMENT_CENTER
 	margin.add_child(center)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 24, Color("#d5c3d8"), 2, 20, 20))
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card.add_theme_stylebox_override("panel", _paper_panel_style(20, 20))
 	center.add_child(card)
 	modal_scroll = ScrollContainer.new()
 	modal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -3984,7 +4074,7 @@ func _build_modal_overlay() -> void:
 	modal_scroll.add_child(modal_stack)
 	modal_overlay.hide()
 
-func _open_modal(caption: String, reserve_scrollbar := false, _work_sheet := false) -> void:
+func _open_modal(caption: String, reserve_scrollbar := false, work_sheet := false) -> void:
 	var card := modal_scroll.get_parent() as PanelContainer
 	card.add_theme_stylebox_override("panel", _paper_panel_style(20, 20))
 	life_sheet_open = false
@@ -3998,7 +4088,10 @@ func _open_modal(caption: String, reserve_scrollbar := false, _work_sheet := fal
 	modal_stack.add_theme_constant_override("separation", 14)
 	help_overlay.hide()
 	modal_scroll.scroll_vertical = 0
-	modal_stack.add_child(_small_label(caption, 13, MUTED, true))
+	var compact := get_viewport_rect().size.y < 450.0
+	var heading := _paper_heading(caption, (15 if compact else 17) if work_sheet else (18 if compact else 22), HORIZONTAL_ALIGNMENT_CENTER)
+	heading.name = "SheetTitle"
+	modal_stack.add_child(heading)
 	modal_overlay.visible = not app_input_suspended
 	_fit_modal_to_screen()
 
@@ -4006,6 +4099,8 @@ func _open_modal(caption: String, reserve_scrollbar := false, _work_sheet := fal
 # once the text has wrapped (hidden for that one frame); a sheet taller than
 # the screen scrolls, so its buttons are never cut off.
 func _fit_modal_to_screen() -> void:
+	var card := modal_scroll.get_parent() as PanelContainer
+	card.custom_minimum_size.x = minf(get_viewport_rect().size.x - 48.0, 580.0)
 	modal_scroll.custom_minimum_size.y = _modal_max_height()
 	modal_overlay.modulate.a = 0.0
 	_fit_modal.call_deferred()
@@ -4028,23 +4123,21 @@ func _build_demo_overlay() -> void:
 	demo_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(demo_overlay)
 	var shade := ColorRect.new()
-	shade.color = Color(0.18, 0.12, 0.23, 0.55)
+	shade.color = Design.SHEET_SHADE
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	demo_overlay.add_child(shade)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	demo_overlay.add_child(center)
 	demo_card = PanelContainer.new()
-	demo_card.add_theme_stylebox_override("panel", _panel_style(PAPER, 24, Color("#d5c3d8"), 2, 16, 14))
+	demo_card.add_theme_stylebox_override("panel", _paper_panel_style(16, 14))
 	center.add_child(demo_card)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 8)
 	demo_card.add_child(stack)
 	demo_caption = _small_label("", 12, MUTED, true)
 	stack.add_child(demo_caption)
-	demo_title = _wrapping_label("", 20, TITLE_BG)
-	demo_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	demo_title.add_theme_font_override("font", title_font)
+	demo_title = _paper_heading("", 22, HORIZONTAL_ALIGNMENT_CENTER)
 	stack.add_child(demo_title)
 	demo_intro = _wrapping_label("", 13, INK)
 	demo_intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -4065,8 +4158,7 @@ func _build_demo_overlay() -> void:
 	demo_body.add_child(side)
 	demo_chips = HBoxContainer.new()
 	side.add_child(demo_chips)
-	demo_step_title = _small_label("", 16, INK, true)
-	demo_step_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	demo_step_title = _paper_heading("", 16, HORIZONTAL_ALIGNMENT_CENTER)
 	side.add_child(demo_step_title)
 	demo_step_why = _wrapping_label("", 13, MUTED)
 	demo_step_why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -4080,7 +4172,7 @@ func _build_demo_overlay() -> void:
 	replay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	replay.pressed.connect(func() -> void: demo_view.play())
 	buttons.add_child(replay)
-	demo_primary = _button("", APPLY_GREEN, Color.WHITE)
+	demo_primary = _paper_action("")
 	demo_primary.name = "DemoClose"
 	demo_primary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	demo_primary.pressed.connect(_close_demo)
@@ -4142,7 +4234,7 @@ func _layout_demo() -> void:
 	demo_card.custom_minimum_size.x = minf(viewport_size.x - 32.0, 760.0 if wide else 480.0)
 	demo_body.vertical = not wide
 	demo_intro.visible = not layout.compact_height
-	var film_height := clampf(viewport_size.y * 0.28, 120.0, 240.0)
+	var film_height := clampf(viewport_size.y * 0.33, 120.0, 270.0)
 	if wide:
 		film_height = clampf(viewport_size.y - 245.0, 120.0, 260.0)
 	demo_view.custom_minimum_size = Vector2(minf(320.0, demo_card.custom_minimum_size.x * 0.45) if wide else 0.0, film_height)
@@ -4164,7 +4256,7 @@ func _on_demo_finished() -> void:
 
 func _fill_demo_chips(current_step: int) -> void:
 	_clear(demo_chips)
-	var chips := _recipe_chips(demo_stain, current_step)
+	var chips := _recipe_chips(demo_stain, current_step, false)
 	chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	demo_chips.add_child(chips)
 
@@ -5194,15 +5286,33 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 	var result: Dictionary = game.order_reward_result()
 	var quote: Dictionary = game.order_reward_quote()
 	_open_modal(tr("Fiş"),true)
-	modal_stack.add_child(_wrapping_label(tr("%s · %d parça") % [game.order_customer,game.receipt().size()],16,INK))
-	modal_stack.add_child(_receipt_row(tr("Ödenen"), tr("%d altın") % game.last_payment, GREEN))
+	var total := _paper_section(modal_stack)
+	total.add_child(_wrapping_label(tr("%s · %d parça") % [game.order_customer,game.receipt().size()], 14, MUTED))
+	var paid := HBoxContainer.new()
+	paid.alignment = BoxContainer.ALIGNMENT_CENTER
+	paid.add_theme_constant_override("separation", 8)
+	total.add_child(paid)
+	paid.add_child(UiIcon.new("coin", GOLD, 24))
+	var amount := _small_label(tr("%d altın") % game.last_payment, 28, INK, true)
+	amount.name = "ReceiptPaidAmount"
+	amount.add_theme_font_override("font", display_font)
+	amount.accessibility_name = tr("Ödenen") + " · " + amount.text
+	paid.add_child(amount)
+	var pieces := _paper_section(modal_stack)
 	for piece in game.receipt():
 		var status: String = tr(piece.stain) if piece.stained else tr("Temiz geldi")
 		if not piece.wrong_guess.is_empty():
 			status += " · " + tr("Kumaş hatası")
 		elif piece.percent < 100: status += " · " + tr("bakım hatası")
 		var amount_text: String = "%%%d" % piece.percent
-		modal_stack.add_child(_receipt_piece_row(tr(piece.name),status,amount_text,INK))
+		var row := _receipt_piece_row(tr(piece.name), status, amount_text, INK)
+		pieces.add_child(row)
+		var art := _texture_rect(_garment_texture(str(piece.name)), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		art.custom_minimum_size = Vector2(40, 42)
+		row.vertical = false
+		row.add_theme_constant_override("separation", 8)
+		row.add_child(art)
+		row.move_child(art, 0)
 	var percent: int = EconomyRules.average_percent(result.percents) if not result.is_empty() else game.order_percent()
 	if game.receipt().size() > 1:
 		modal_stack.add_child(_receipt_row(tr("Sipariş temizliği"),"%%%d" % percent,INK))
@@ -5253,7 +5363,7 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 		var unknown := _wrapping_label(tr("Malzeme geçmişi yok; net bilinmiyor."),14,MUTED)
 		unknown.name = "ReceiptEconomyUnknown"
 		modal_stack.add_child(unknown)
-	var close := _button(tr("Kapat"),CARD)
+	var close := _paper_action(tr("Kapat"))
 	close.name = "ReceiptEconomyClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
