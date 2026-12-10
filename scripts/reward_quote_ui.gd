@@ -40,9 +40,14 @@ static func open(ui, expected_job_id: String, source: WeakRef) -> void:
 	var quote: Dictionary = ui.game.order_reward_quote()
 	ui._open_modal(ui.tr("Sipariş kazancı"))
 	var pattern: String = ui.tr("En fazla %d altın") if quote.source == "accepted" else ui.tr("Tahmini en fazla %d altın")
-	var amount: Label = ui._wrapping_label(pattern % int(quote.maximum_gross),23,ui.GREEN)
+	var summary_card: VBoxContainer = ui._paper_section(ui.modal_stack)
+	var amount: Label = ui._paper_heading(pattern % int(quote.maximum_gross), 25, HORIZONTAL_ALIGNMENT_CENTER)
 	amount.name = "RewardQuoteMaximum"
-	ui.modal_stack.add_child(amount)
+	summary_card.add_child(amount)
+	var icon: Control = ui.UiIcon.new("coin", ui.GOLD, 26)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	summary_card.add_child(icon)
+	summary_card.move_child(icon, 0)
 	if quote.source != "accepted":
 		var legacy: Label = ui._wrapping_label(ui.tr("İlk teklif bu kayıtta yok; tutar mevcut tarifenin tahminidir."),13,ui.MUTED)
 		legacy.name = "RewardQuoteLegacy"
@@ -51,7 +56,7 @@ static func open(ui, expected_job_id: String, source: WeakRef) -> void:
 	ui.modal_stack.add_child(ui._wrapping_label(ui.tr("Ödeme için en az yüzde %d temizlik gerekir.") % int(quote.minimum_percent),13,ui.MUTED))
 	ui.modal_stack.add_child(ui._wrapping_label(ui.tr("Tarif ve ipuçları ücretsizdir."),13,ui.MUTED))
 	ui.modal_stack.add_child(ui._wrapping_label(ui.tr("Malzeme alımı ayrı; net kazanç kullanılan dozlara göre değişir."),13,ui.MUTED))
-	var close: Button = ui._button(ui.tr("Kapat"),ui.CARD)
+	var close: Button = ui._paper_action(ui.tr("Kapat"))
 	close.name = "RewardQuoteClose"
 	close.pressed.connect(func() -> void: ui.modal_overlay.hide())
 	ui.modal_stack.add_child(close)

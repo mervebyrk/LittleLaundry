@@ -17,6 +17,7 @@ var parcel_has_contents := true:
 		parcel_has_contents=value
 		queue_redraw()
 const Design = preload("res://scripts/design_tokens.gd")
+const IRON: Texture2D = preload("res://assets/art/paper_laundry/iron.webp")
 const PaperArt = preload("res://scripts/paper_laundry_art.gd")
 const Cloth = preload("res://scripts/fold_cloth.gd")
 const INK := Design.INK
@@ -218,11 +219,11 @@ func _draw_ironing() -> void:
 			draw_set_transform(center + Vector2(sweep, 3), 0.0, Vector2(1.0, 0.24))
 			draw_circle(Vector2.ZERO, 24, Color(INK, alpha * 0.17), true, -1.0, true)
 			draw_set_transform(Vector2.ZERO)
-			var sole:=PackedVector2Array([iron+Vector2(-24,12),iron+Vector2(-20,-3),iron+Vector2(12,-3),iron+Vector2(29,10),iron+Vector2(-24,12)])
-			draw_colored_polygon(sole,Color("c7d7cf"))
-			draw_polyline(sole,INK,1.6,true)
-			draw_line(iron+Vector2(-23,9),iron+Vector2(26,8),Color("8d969f"),3,true)
-			draw_arc(iron+Vector2(-1,-4),9,PI,TAU,16,INK,4,true)
+			# Keep the sole on the moving crease as the illustration crosses it.
+			var extent := IRON.get_size() * (57.0 / IRON.get_width())
+			var sole := center + Vector2(sweep, 3)
+			draw_texture_rect(IRON, Rect2(sole - extent * Vector2(0.50, 0.93), extent), false, Color(1, 1, 1, alpha))
+
 
 # The flight uses the actual garment frame, not the wide Control or the entire
 # parcel. The two render frames differ in size and vertical centre.
@@ -257,15 +258,9 @@ func _packing_art(garment: String) -> void:
 	draw_circle(Vector2(48,72-packing_progress*15),2.5,Design.GREEN_DARK)
 
 func _garment(kind: String, box: Rect2) -> void:
-	var texture: Texture2D = PaperArt.TSHIRT if kind == "shirt" else (PaperArt.JEANS if kind == "trousers" else null)
-	if texture != null:
-		draw_texture_rect(texture, Cloth.fit_rect(texture.get_size(), box.grow(-3)), false)
-		return
-	var towel := Rect2(box.position + box.size * Vector2(0.17, 0.15), box.size * Vector2(0.67, 0.72))
-	draw_style_box(_panel(PAPER), towel)
-	for fraction: float in [0.13, 0.22, 0.79, 0.87]:
-		var y := towel.position.y + towel.size.y * fraction
-		draw_line(Vector2(towel.position.x + 3, y), Vector2(towel.end.x - 3, y), Design.GREEN, 1.6, true)
+	var textures := {"shirt": PaperArt.TSHIRT, "trousers": PaperArt.JEANS, "towel": PaperArt.TOWEL}
+	var texture: Texture2D = textures.get(kind, PaperArt.TOWEL)
+	draw_texture_rect(texture, Cloth.fit_rect(texture.get_size(), box.grow(-3)), false)
 
 func _panel(color: Color) -> StyleBoxFlat:
 	var panel := StyleBoxFlat.new()
