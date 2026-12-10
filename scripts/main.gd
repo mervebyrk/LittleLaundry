@@ -55,13 +55,6 @@ const TSHIRT_TEXTURE = PaperArt.TSHIRT
 const WOOL_SWEATER_TEXTURE = PaperArt.WOOL
 const JEANS_TEXTURE = PaperArt.JEANS
 const WASHER_TEXTURE = PaperArt.WASHER
-const WINE_STAIN_TEXTURE = preload("res://assets/reference/stain_wine.svg")
-const GRASS_STAIN_TEXTURE = preload("res://assets/reference/stain_grass.svg")
-const OIL_STAIN_TEXTURE = preload("res://assets/reference/stain_oil.svg")
-const INK_STAIN_TEXTURE = preload("res://assets/reference/stain_ink.svg")
-const MUD_STAIN_TEXTURE = preload("res://assets/reference/stain_mud.svg")
-const SWEAT_STAIN_TEXTURE = preload("res://assets/reference/stain_sweat.svg")
-const RUST_STAIN_TEXTURE = preload("res://assets/reference/stain_rust.svg")
 const DELIVERY_BASKET_TEXTURE = PaperArt.BASKET
 
 const CREAM := Design.CREAM
@@ -242,7 +235,6 @@ var render_queued := false
 var title_font: FontVariation
 var bold_font: FontVariation
 var display_font: SystemFont
-var icon_cache := {}
 # Hints escalate per decision: every miss or "one more hint" tap raises the level until the answer is shown.
 var hint_key := ""
 var hint_misses := 0
@@ -1677,11 +1669,13 @@ func _animate_product(context: Dictionary = {}) -> void:
 		return
 	var stain: Dictionary = game.current_stain()
 	var expected: String = stain.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else stain.product_two
-	var bottle := _product_icon(game.selected_product)
-	var tile := task_actions.find_child("ProductTile_" + game.selected_product, true, false) as Button
-	_run_motion("apply" if game.selected_product == expected else "reject", game.apply_formula)
+	var product_id: String = game.selected_product
+	var tool := _product_icon(product_id)
+	var tile := task_actions.find_child("ProductTile_" + product_id, true, false) as Button
+	_run_motion("apply" if product_id == expected else "reject", game.apply_formula, Rect2(), product_id)
 	if care_motion.overlay != null:
-		care_motion.overlay.tool_texture = bottle
+		care_motion.overlay.tool_texture = tool
+		care_motion.overlay.tool_color = GameState.PRODUCTS[product_id].color
 		if is_instance_valid(tile):
 			care_motion.overlay.tool_start = tile.get_global_rect().get_center() - global_position
 			care_motion.overlay.has_tool_start = true
@@ -1940,28 +1934,32 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 	if portrait_product_tray and product_id in ["glycerin", "liquid_soap"]:
 		_illustrate_product_tile(tile, product_id, stock)
 	else:
-		var body := VBoxContainer.new()
+		var body := BoxContainer.new()
+		body.vertical = not page_layout.tight_landscape
 		body.alignment = BoxContainer.ALIGNMENT_CENTER
-		body.add_theme_constant_override("separation", 1)
+		body.add_theme_constant_override("separation", 1 if body.vertical else 6)
 		body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		body.offset_left = 5
 		body.offset_right = -5
-		body.offset_top = 6
+		body.offset_top = 5
 		body.offset_bottom = -5
 		tile.add_child(body)
-		if page_layout.tight_landscape:
-			body.offset_top = 4
-			body.offset_bottom = -4
-		else:
-			var icon := TextureRect.new()
-			icon.texture = _product_icon(product_id)
-			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			icon.custom_minimum_size = Vector2(0, 16 if page_layout.compact_work else 52)
+		var icon := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		var copy: BoxContainer = body
+		if body.vertical:
+			icon.custom_minimum_size.y = 24 if page_layout.compact_work else 52
 			icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			if stock <= 0:
-				icon.modulate = Color(1, 1, 1, 0.4)
-			body.add_child(icon)
+		else:
+			icon.custom_minimum_size = Vector2(40, 44)
+			copy = VBoxContainer.new()
+			copy.alignment = BoxContainer.ALIGNMENT_CENTER
+			copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			copy.add_theme_constant_override("separation", 1)
+		if stock <= 0:
+			icon.modulate.a = 0.43
+		body.add_child(icon)
+		if copy != body:
+			body.add_child(copy)
 		var name_label := _small_label(product_name, 12, INK, true)
 		name_label.name = "ProductTileCaption"
 		if page_layout.compact_work:
@@ -1969,13 +1967,13 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 		else:
 			name_label.clip_text = true
 			name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		body.add_child(name_label)
+		copy.add_child(name_label)
 		var dose_color := GREEN
 		if stock <= 0:
 			dose_color = RED
 		elif stock == 1:
 			dose_color = Color("#c77d2e")
-		body.add_child(_small_label(tile.accessibility_description, 11, dose_color, false))
+		copy.add_child(_small_label(tile.accessibility_description, 11, dose_color, false))
 		_ignore_mouse(body)
 	tile.pressed.connect(_perform_work_action.bind(game.toggle_product.bind(product_id), WorkFlowUi.action_context(self)))
 	return tile
@@ -3748,8 +3746,12 @@ func _store_product_card(product_id: String) -> PanelContainer:
 
 func _store_offer_row(store_id: String) -> Button:
 	var copy: Array = STORE_OFFER_COPY[store_id]
-	var is_gold := store_id.begins_with("gold")
-	var row := _choice_card(tr(copy[0]), tr(copy[1]), PAPER, false, UiIcon.new("coin" if is_gold else "heart", GOLD if is_gold else RED, 30))
+	var pack: Texture2D = PaperArt.GOLD_PACKS.get(store_id)
+	var art: Control = UiIcon.new("heart", RED, 30)
+	if pack != null:
+		art = _texture_rect(pack, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		art.custom_minimum_size = Vector2(44, 44)
+	var row := _choice_card(tr(copy[0]), tr(copy[1]), PAPER, false, art)
 	var caption: String = tr("Test işlemi") if monetization.mock_mode else monetization.price_text(store_id)
 	if caption.is_empty(): caption = tr("Fiyat bekleniyor")
 	var price := _pill(caption, HONEY_LIGHT, INK, 13)
@@ -4472,7 +4474,7 @@ func _art_layer(texture: Texture2D, height: float, overlay: Texture2D = null, ov
 				if not is_instance_valid(layer) or not is_instance_valid(art):
 					return
 				var fitted := FoldCloth.fit_rect(texture.get_size(), Rect2(Vector2.ZERO, layer.size))
-				var spot := PaperArt.stain_rect(fitted, overlay)
+				var spot := PaperArt.stain_rect(fitted, texture, overlay)
 				art.position = spot.position
 				art.size = spot.size
 			layer.resized.connect(place_stain)
@@ -4612,20 +4614,10 @@ func _ignore_mouse(node: Node) -> void:
 		_ignore_mouse(child)
 
 func _product_icon(product_id: String) -> Texture2D:
-	match product_id:
-		"glycerin":
-			return PaperArt.GLYCERIN
-		"liquid_soap":
-			return PaperArt.SOAP
-	return _reference_texture("product_" + product_id)
+	return PaperArt.PRODUCTS.get(product_id)
 
 func _basket_icon(group: String) -> Texture2D:
-	return _reference_texture("basket_" + group)
-
-func _reference_texture(asset_id: String) -> Texture2D:
-	if not icon_cache.has(asset_id):
-		icon_cache[asset_id] = load("res://assets/reference/" + asset_id + ".svg")
-	return icon_cache[asset_id]
+	return PaperArt.BASKETS.get(group)
 
 func _art_height() -> float:
 	var usable_height: float = page_layout.content_height
@@ -4667,24 +4659,7 @@ func _stain_garment_texture(stain: Dictionary) -> Texture2D:
 
 # The stain remains separate from the piece so it can fade during an action.
 func _stain_overlay_texture(stain_id: String) -> Texture2D:
-	match stain_id:
-		"coffee":
-			return PaperArt.COFFEE
-		"wine":
-			return WINE_STAIN_TEXTURE
-		"grass":
-			return GRASS_STAIN_TEXTURE
-		"oil":
-			return OIL_STAIN_TEXTURE
-		"ink":
-			return INK_STAIN_TEXTURE
-		"mud":
-			return MUD_STAIN_TEXTURE
-		"sweat":
-			return SWEAT_STAIN_TEXTURE
-		"rust":
-			return RUST_STAIN_TEXTURE
-	return null
+	return PaperArt.STAINS.get(stain_id)
 
 func _format_duration(total_seconds: int) -> String:
 	var safe_seconds := maxi(0, total_seconds)

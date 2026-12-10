@@ -13,7 +13,6 @@ const PaperArt = preload("res://scripts/paper_laundry_art.gd")
 
 const STEP_SECONDS := 2.6
 const END_SECONDS := 1.6
-const POWDERS: Array[String] = ["salt", "talc", "baking_soda", "oxygen_bleach"]
 const WAITS: Array[String] = ["soften", "sprinkle", "sun"]
 const COLD_WATER: Array[String] = ["soak", "rinse"]
 const STAIN_COLORS := {
@@ -104,7 +103,7 @@ func _draw() -> void:
 	var garment := Cloth.fit_rect(garment_texture.get_size(), area)
 	draw_texture_rect(garment_texture, Rect2(garment.position + Vector2(2, 4), garment.size), false, Color(0.28, 0.13, 0.08, 0.25))
 	draw_texture_rect(garment_texture, garment, false)
-	var spot := PaperArt.stain_rect(garment, stain_texture)
+	var spot := PaperArt.stain_rect(garment, garment_texture, stain_texture)
 	var center := spot.get_center()
 	var radius := spot.size.x * 0.5
 	var index := clampi(floori(_time / STEP_SECONDS), 0, steps.size())
@@ -131,7 +130,7 @@ func _draw() -> void:
 			draw_circle(center, radius * (1.2 + ring * 0.55), Color(1.0, 0.86, 0.45, 0.07 * warmth))
 	_draw_stain(spot, lerpf(before, float(step.opacity), fade))
 	if not coat.is_empty():
-		_draw_coat(center, radius, coat.color, coat.amount, step.kind == "product" and step.id in POWDERS)
+		_draw_coat(center, radius, coat.color, coat.amount, step.kind == "product" and step.id in PaperArt.POWDERS)
 	if step.kind == "product":
 		_draw_product(step, center, radius, garment, t)
 	else:
@@ -182,7 +181,7 @@ func _draw_product(step: Dictionary, center: Vector2, radius: float, garment: Re
 		var pour := _smooth(0.36, 0.42, t) * (1.0 - _smooth(0.8, 0.86, t))
 		if pour > 0.0:
 			var spout := at + Vector2(-extent * 0.42, extent * 0.1)
-			var powder := product_id in POWDERS
+			var powder := product_id in PaperArt.POWDERS
 			var count := 14 if powder else 6
 			for particle in range(count):
 				var phase := fmod((t - 0.36) * (3.2 if powder else 2.2) + float(particle) / count, 1.0)
@@ -194,7 +193,8 @@ func _draw_product(step: Dictionary, center: Vector2, radius: float, garment: Re
 					_draw_drop(falling, 3.2 + phase * 1.4, Color((Color("#f0cf4a") if product_id == "lemon" else color.darkened(0.1)), pour * 0.95))
 	if texture != null:
 		draw_set_transform(at, tilt)
-		draw_texture_rect(texture, Rect2(-Vector2.ONE * extent * 0.5, Vector2.ONE * extent), false, Color(1, 1, 1, alpha))
+		var fitted := Cloth.fit_rect(texture.get_size(), Rect2(-Vector2.ONE * extent * 0.5, Vector2.ONE * extent))
+		draw_texture_rect(texture, fitted, false, Color(1, 1, 1, alpha))
 		draw_set_transform(Vector2.ZERO)
 
 func _draw_action(action_id: String, center: Vector2, radius: float, garment: Rect2, t: float) -> void:
@@ -319,13 +319,9 @@ func _draw_fingertip(at: Vector2, radius: float, alpha: float) -> void:
 	draw_circle(at + Vector2(0, -tip * 0.35), tip * 0.45, Color(1.0, 0.92, 0.88, alpha * 0.8))
 
 func _draw_brush(at: Vector2, radius: float, angle: float, alpha: float) -> void:
-	var width := maxf(34.0, radius * 1.3)
+	var width := maxf(36.0, radius * 1.85)
 	draw_set_transform(at, angle)
-	draw_rect(Rect2(-width * 0.5, -width * 0.32, width, width * 0.22), Color(0.72, 0.5, 0.33, alpha))
-	draw_rect(Rect2(-width * 0.15, -width * 0.9, width * 0.3, width * 0.6), Color(0.6, 0.4, 0.26, alpha))
-	for bristle in range(9):
-		var x := -width * 0.45 + width * 0.9 * bristle / 8.0
-		draw_line(Vector2(x, -width * 0.1), Vector2(x, width * 0.08), Color(0.36, 0.3, 0.28, alpha), 2, true)
+	draw_texture_rect(PaperArt.BRUSH, PaperArt.brush_rect(Vector2.ZERO, width), false, Color(1, 1, 1, alpha))
 	draw_set_transform(Vector2.ZERO)
 
 # A bowl of cold water held under the stain; the water rises over it and settles.

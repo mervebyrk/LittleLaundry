@@ -2,10 +2,12 @@ extends Control
 
 const Design = preload("res://scripts/design_tokens.gd")
 const Cloth = preload("res://scripts/fold_cloth.gd")
+const PaperArt = preload("res://scripts/paper_laundry_art.gd")
 
 var kind := "rub"
 var texture: Texture2D
 var tool_texture: Texture2D
+var tool_color := Color.WHITE
 var tool_start := Vector2.ZERO
 var has_tool_start := false
 var contact := Vector2.ZERO
@@ -41,24 +43,44 @@ func _draw() -> void:
 			_draw_preparation(fade)
 
 func _draw_application(center: Vector2, fade: float) -> void:
-	var distance := minf(64.0, source.size.y * 0.27)
-	if tool_texture != null:
-		var target := center + Vector2(13.0, -distance)
-		var lift := smoothstep(0.0, 0.52, progress)
-		var at := target
-		if has_tool_start and not reduced_motion:
-			at = tool_start.lerp(target, lift)
-			at.x += sin(lift * PI) * 14.0
-		var extent := minf(100.0, maxf(50.0, source.size.x * 0.30))
-		var fitted := Cloth.fit_rect(tool_texture.get_size(), Rect2(-extent * 0.5, -extent * 0.5, extent, extent))
-		var tilt := 0.0 if reduced_motion else smoothstep(0.20, 0.60, progress) * 0.64
-		draw_set_transform(at, -tilt)
-		draw_texture_rect(tool_texture, fitted, false, Color(1, 1, 1, fade))
-		draw_set_transform(Vector2.ZERO)
-	var fall := smoothstep(0.42, 0.86, progress)
-	if fall > 0.0:
-		var drop := center if reduced_motion else center + Vector2(4, -distance * 0.63).lerp(Vector2.ZERO, fall)
-		draw_circle(drop, 4.0, Color(0.51, 0.72, 0.73, fade), true, -1.0, true)
+	if tool_texture == null:
+		return
+	var extent := clampf(source.size.x * 0.30, 50.0, 100.0)
+	var fitted := Cloth.fit_rect(tool_texture.get_size(), Rect2(-Vector2.ONE * extent * 0.5, Vector2.ONE * extent))
+	var soap_bar := action_id == "gall_soap"
+	var distance := fitted.size.y * 0.30 if soap_bar else minf(64.0, source.size.y * 0.27)
+	var target := center + Vector2(0 if soap_bar else 13, -distance)
+	var lift := smoothstep(0.0, 0.52, progress)
+	var at := target
+	if has_tool_start and not reduced_motion:
+		at = tool_start.lerp(target, lift)
+		at.x += sin(lift * PI) * 14.0
+	var application := smoothstep(0.42, 0.66, progress)
+	var tilt := 0.0
+	if not reduced_motion:
+		if soap_bar:
+			at.x += sin(application * TAU) * 10.0
+		else:
+			tilt = -smoothstep(0.20, 0.60, progress) * 0.64
+	draw_set_transform(at, tilt)
+	draw_texture_rect(tool_texture, fitted, false, Color(1, 1, 1, fade))
+	draw_set_transform(Vector2.ZERO)
+	if application <= 0.0:
+		return
+	if soap_bar:
+		for index in range(5):
+			var bubble := center + Vector2.from_angle(index * 2.4) * 11.0
+			draw_circle(bubble, 2.5 + index % 3, Color(1, 0.99, 0.94, fade), true, -1, true)
+	elif action_id in PaperArt.POWDERS:
+		for index in range(9):
+			var drift := Vector2.from_angle(index * 2.4) * (3.0 + index)
+			var grain := center + drift
+			if not reduced_motion:
+				grain = (at + Vector2(-8, 1)).lerp(grain, smoothstep(0.46, 0.85 + index * 0.013, progress))
+			draw_circle(grain, 1.6 + index % 2, Color(tool_color, fade), true, -1, true)
+	else:
+		var drop := center if reduced_motion else (at + Vector2(-8, 2)).lerp(center, smoothstep(0.43, 0.86, progress))
+		draw_circle(drop, 4.0, Color(tool_color.darkened(0.12), fade), true, -1, true)
 
 func _draw_preparation(fade: float) -> void:
 	var ink := Color(Design.INK, fade)
@@ -109,19 +131,7 @@ func _draw_care(center: Vector2, fade: float) -> void:
 		draw_arc(center, 24, -PI * 0.5, -PI * 0.5 + TAU * progress, 40, Color(Design.GREEN_DARK, fade), 3, true)
 		return
 	if action_id == "brush":
-		# Bristle tips touch the cloth below the wooden back; the handle is above.
-		draw_set_transform(tool)
-		for tooth in range(8):
-			var x := -21.0 + tooth * 6.0
-			draw_line(Vector2(x, -9), Vector2(x, 5), Color(0.92, 0.82, 0.57, fade), 4, true)
-		var back := StyleBoxFlat.new()
-		back.bg_color = Color(Design.WOOD, fade)
-		back.border_color = Color(Design.INK, fade)
-		back.set_border_width_all(2)
-		back.set_corner_radius_all(5)
-		draw_style_box(back, Rect2(-28, -22, 56, 15))
-		draw_line(Vector2(20, -17), Vector2(48, -36), Color(Design.GREEN_DARK, fade), 9, true)
-		draw_set_transform(Vector2.ZERO)
+		draw_texture_rect(PaperArt.BRUSH, PaperArt.brush_rect(tool, maxf(50.0, radius * 2.6)), false, Color(1, 1, 1, fade))
 		return
 	var cloth := StyleBoxFlat.new()
 	cloth.bg_color = Color(1.0, 0.98, 0.93, fade)
