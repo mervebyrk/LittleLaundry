@@ -11,6 +11,9 @@ func _run() -> void:
 			cases += 1
 			await create_scene(language)
 			require(Save.load_from_disk(main.game,"/tmp/ll-ui26-fixtures/zero-life.json"),"Load real delivered zero-life fixture")
+			# Fixture loads may already replenish hearts when its old deadline
+			# has passed. Recreate the saved waiting state at today's clock.
+			main.game.hearts = 0
 			main.game.next_life_at = int(Time.get_unix_time_from_system())+1800
 			main.active_view = "game"
 			main._queue_render()
@@ -38,6 +41,8 @@ func _run() -> void:
 			var wallet_before_sheet: int = main.game.coins
 			await press(main.hearts_pill)
 			require(named("LifeDetailsTimer") != null and named("LifeDetailsHearts").get_child_count() == 5,"Heart button explains next life with five visual slots")
+			var progress := named("LifeDetailsProgress") as ProgressBar
+			require(progress != null and progress.max_value == main.EconomyRules.LIFE_REGEN_SECONDS, "The illustrated refill bar uses the actual life interval")
 			var title: Label = main.modal_stack.get_child(0)
 			require(title.text.begins_with("Canlar" if language == "tr" else "Lives"),"Life sheet title uses the selected language")
 			await capture("%d-%s-life-details-zero" % [extent.x,language])
