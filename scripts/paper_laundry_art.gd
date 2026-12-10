@@ -1,6 +1,5 @@
 extends RefCounted
 
-const TOWEL: Texture2D = preload("res://assets/art/paper_laundry/towel.webp")
 const TABLE: Texture2D = preload("res://assets/art/paper_laundry/table.webp")
 const WASHER: Texture2D = preload("res://assets/art/paper_laundry/washer.webp")
 const BASKET: Texture2D = preload("res://assets/art/paper_laundry/basket.webp")
@@ -8,6 +7,7 @@ const SILK: Texture2D = preload("res://assets/art/paper_laundry/silk.webp")
 const TSHIRT: Texture2D = preload("res://assets/art/paper_laundry/tshirt.webp")
 const WOOL: Texture2D = preload("res://assets/art/paper_laundry/wool.webp")
 const JEANS: Texture2D = preload("res://assets/art/paper_laundry/jeans.webp")
+const TOWEL: Texture2D = preload("res://assets/art/paper_laundry/towel.webp")
 const SHIRT: Texture2D = preload("res://assets/art/paper_laundry/shirt.webp")
 const COFFEE: Texture2D = preload("res://assets/art/paper_laundry/coffee.webp")
 const GLYCERIN: Texture2D = preload("res://assets/art/paper_laundry/glycerin.webp")
