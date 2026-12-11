@@ -1479,6 +1479,8 @@ func _render_formula() -> void:
 			help += "\n\n" + stock_help
 		_task(task_title, line, help + "\n\n" + why + "\n\n" + tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar."))
 		_product_tray(needed, show_answer)
+		if game.stain_step == GameState.STAIN_PRODUCT_ONE:
+			_first_care_tip(art, "first_product_tip_seen_v1", tr("Ürün rafta, tarif Kitap’ta."))
 		_maybe_rule_notice.call_deferred()
 	else:
 		var move_title: String = tr(CareHints.ACTION_NAMES[action]) if named else tr("Doğru hareketi seç")
@@ -1624,6 +1626,46 @@ func _make_tappable(art: Control, action: Callable) -> void:
 	target.pressed.connect(action)
 	art.add_child(target)
 
+# These two starter cues only change their own dismissal flags.
+func _first_care_tip(art: Control, key: String, copy: String) -> void:
+	if not _is_guided():
+		return
+	current_help += "\n\n" + copy
+	if game.save_extensions.get(key) == true:
+		return
+	var panel := PanelContainer.new()
+	panel.name = "FirstCareTip"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", _panel_style(PAPER, 12, TILE_EDGE, 1, 8, 4))
+	art.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	var inset := 56 if game.phase == GameState.PHASE_FORMULA else 6
+	panel.offset_left = inset
+	panel.offset_right = -inset
+	panel.offset_bottom = -4
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(row)
+	var label := _wrapping_label(copy, 12, INK)
+	label.name = "FirstCareTipCopy"
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var skip := _button(tr("Atla"), CARD)
+	skip.name = "FirstCareTipSkip"
+	skip.accessibility_name = tr("İpucunu atla")
+	skip.pressed.connect(_perform_work_action.bind(_dismiss_first_care_tip.bind(key), WorkFlowUi.action_context(self)))
+	row.add_child(skip)
+
+func _dismiss_first_care_tip(key: String) -> void:
+	game.save_extensions[key] = true
+	_save_progress()
+
+func _select_care_product(product_id: String) -> void:
+	if _is_guided() and game.stain_step == GameState.STAIN_PRODUCT_ONE:
+		game.save_extensions["first_product_tip_seen_v1"] = true
+	game.toggle_product(product_id)
+
 func _add_touch_cue(art: Control) -> void:
 	var cue := UiIcon.new("touch", Color.WHITE, 44)
 	cue.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -1758,7 +1800,7 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 		dose_color = Color("#c77d2e")
 	body.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d doz") % stock, 11, dose_color, false))
 	_ignore_mouse(body)
-	tile.pressed.connect(_perform_work_action.bind(game.toggle_product.bind(product_id), WorkFlowUi.action_context(self)))
+	tile.pressed.connect(_perform_work_action.bind(_select_care_product.bind(product_id), WorkFlowUi.action_context(self)))
 	return tile
 
 # Missing supplies: earned gold or optional provider rewards; no free-dose fallback.
@@ -3177,6 +3219,8 @@ func _render_feel() -> void:
 	var explanation := tr("Sık: pamuk ve ipek ince, yün ve kot kalın.\nSu damlat: pamuk ve kot emer; ipek ve yünde boncuklanır.\nAvuçla: ipek serin, yün sıcak, pamuk ve kot ılık.\nIşığa tut: yalnız ipek parlar.") + "\n\n" + tr("Her yeni kumaşta 2 test hakkın var; hangilerini seçeceğin sana kalmış. Doğru bildiğin kumaş bir daha sorulmaz, yanlış tahmin 1 can götürür.") + "\n\n" + tr("Kumaşı bilmek önemli: ipekte ve yünde alkol ya da limon kullanma.")
 	if not feel_test.is_empty(): explanation += "\n\n" + tr(FEEL_TEST_GESTURES[feel_test])
 	_task(tr("Kumaşı hisset"), instruction, explanation)
+	if not tested and feel_test.is_empty():
+		_first_care_tip(art, "first_fabric_tip_seen_v1", tr("Test seç, giyside dene."))
 	if not feel_test.is_empty():
 		# A tap consumes exactly the same test as the gesture, never guesses fabric.
 		var apply := _primary(tr("Testi uygula"), _on_fabric_tested.bind(feel_test, WorkFlowUi.action_context(self)))
@@ -3237,6 +3281,8 @@ func _select_feel_test(test_id: String, context: Dictionary = {}) -> void:
 	if game.fabric_tests.has(test_id) or game.fabric_tests_left() == 0:
 		return
 	feel_test = "" if feel_test == test_id else test_id
+	if _is_guided() and game.save_extensions.get("first_fabric_tip_seen_v1") != true:
+		_dismiss_first_care_tip("first_fabric_tip_seen_v1")
 	_queue_render()
 
 func _on_fabric_tested(test_id: String, context: Dictionary = {}) -> void:
