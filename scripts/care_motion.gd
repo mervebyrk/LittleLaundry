@@ -76,7 +76,9 @@ func _advance(value: float) -> void:
 		return
 	overlay.progress = value
 	if is_instance_valid(_stain):
-		_stain.modulate.a = lerpf(_stain_from, _stain_to, value)
+		var contact_start := 0.42 if _kind == "apply" else 0.20
+		var cleaned := value if reduced_motion else smoothstep(contact_start, 0.98, value)
+		_stain.modulate.a = lerpf(_stain_from, _stain_to, cleaned)
 	if _kind == "reject":
 		source.pivot_offset = source.size * 0.5
 		source.rotation = sin(value * TAU * 3) * 0.025 * (1.0 - value)
