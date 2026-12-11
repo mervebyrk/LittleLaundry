@@ -208,9 +208,10 @@ func _iron_travel(progress: float) -> float:
 	return smoothstep(0.19, 0.76, progress)
 
 func _draw_crease(center: Vector2, index: int, travel: float, active: bool) -> void:
-	if travel >= 0.999:
+	# The remaining ridge is shorter than a pixel at the end of the pass.
+	if travel >= 0.985:
 		return
-	var strength := 0.61 if active else 0.34
+	var strength := (0.61 if active else 0.34) * (1.0 - smoothstep(0.92, 0.985, travel))
 	var ridge := PackedVector2Array()
 	var shadow := PackedVector2Array()
 	var highlight := PackedVector2Array()
