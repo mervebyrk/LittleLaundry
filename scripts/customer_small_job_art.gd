@@ -268,14 +268,14 @@ func _packing_art(garment: String) -> void:
 	if choice.is_empty():
 		if piece_visible:
 			draw_set_transform((size - Vector2(100, 88) * scale_factor) * 0.5, 0.0, Vector2.ONE * scale_factor)
-			draw_style_box(_panel(Color(INK, 0.12)), Rect2(25, 63, 50, 7))
+			draw_style_box(_panel(Color(INK, 0.14), false), Rect2(25, 63, 50, 7))
 			_garment(garment, Rect2(5, 0, 90, 88))
 		return
 	# Render the front and the flap separately. The crease stays hinged
 	# while the paper moves over the garment.
 	var frame := Rect2(8, 32, 84, 49)
 	var close := smoothstep(0.0, 0.64, packing_progress)
-	draw_style_box(_panel(Color(Design.INK, 0.12)), Rect2(12, 80, 76, 6))
+	draw_style_box(_panel(Color(Design.INK, 0.14), false), Rect2(12, 80, 76, 6))
 	draw_style_box(_panel(Color("#9c704d")), Rect2(8, 43, 84, 36))
 	var back := PackedVector2Array([Vector2(8, 48), Vector2(17, 32), Vector2(83, 32), Vector2(92, 48), Vector2(92, 61), Vector2(8, 61)])
 	SurfaceArt.paint(self, frame, back, SurfaceArt.KRAFT, Color(0.78, 0.76, 0.80))
@@ -322,10 +322,10 @@ func _garment(kind: String, box: Rect2) -> void:
 	var texture: Texture2D = textures.get(kind, PaperArt.TOWEL)
 	draw_texture_rect(texture, Cloth.fit_rect(texture.get_size(), box.grow(-3)), false)
 
-func _panel(color: Color) -> StyleBoxFlat:
+func _panel(color: Color, bordered := true) -> StyleBoxFlat:
 	var panel := StyleBoxFlat.new()
 	panel.bg_color=color
 	panel.border_color=INK
-	panel.set_border_width_all(1)
+	panel.set_border_width_all(1 if bordered else 0)
 	panel.set_corner_radius_all(8)
 	return panel
