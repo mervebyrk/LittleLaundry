@@ -4863,7 +4863,8 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		var work_parent: BoxContainer=HBoxContainer.new() if compact else VBoxContainer.new()
 		work_parent.add_theme_constant_override("separation",12)
 		modal_stack.add_child(work_parent)
-		var target_column:=VBoxContainer.new()
+		var target_column := VBoxContainer.new()
+		target_column.add_theme_constant_override("separation", 2 if compact else 4)
 		work_parent.add_child(target_column)
 		if not compact:target_column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		var target := HBoxContainer.new()
@@ -4873,7 +4874,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		var context := _job_drag_context(task, "socks")
 		var sample := RecoverySock.new(sock_id)
 		sample.name = "SockTargetArt"
-		sample.custom_minimum_size = Vector2(57, 68) if compact else Vector2(68, 78)
+		sample.custom_minimum_size = Vector2(54, 62) if compact else Vector2(68, 78)
 		var pair := _job_surface(SAGE_LIGHT)
 		target.add_child(pair)
 		var pair_row := HBoxContainer.new()
@@ -4898,7 +4899,12 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		var tip := _wrapping_label(tr("Eşini sürükle veya dokun."), 13, INK)
 		tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		target_column.add_child(tip)
-		target_column.add_child(_job_progress(int(task.step), 3))
+		var progress := _job_progress(int(task.step), 3)
+		# Keep the pair, its instruction and the return action in sight on short windows.
+		if compact:
+			summary.add_child(progress)
+		else:
+			target_column.add_child(progress)
 		var surface := PanelContainer.new()
 		surface.add_theme_stylebox_override("panel", _panel_style(SAGE_LIGHT, 16, TILE_EDGE, 1, 5, 6))
 		surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
