@@ -1,7 +1,9 @@
 class_name LaundryUiIcon
 extends Control
 
-# Nunito has no star, heart, check or arrow glyphs, so these small symbols are drawn in code.
+const PaperArt = preload("res://scripts/paper_laundry_art.gd")
+
+# Draw the small interface symbols at the dimensions of their control.
 
 var kind := "star"
 var color := Color.WHITE
@@ -56,8 +58,8 @@ func _draw() -> void:
 				c + Vector2(0.25, -0.04) * s,
 			]), color)
 		"coin":
-			draw_circle(c, s * 0.48, color)
-			draw_arc(c, s * 0.31, 0.0, TAU, 28, color.darkened(0.28), maxf(1.2, s * 0.08), true)
+			var side := Vector2.ONE * s
+			draw_texture_rect(PaperArt.GOLD_COIN, Rect2(c - side * 0.5, side), false)
 		"check":
 			draw_polyline(PackedVector2Array([c + Vector2(-0.32, 0.02) * s, c + Vector2(-0.08, 0.26) * s, c + Vector2(0.34, -0.24) * s]), color, stroke, true)
 		"cross":

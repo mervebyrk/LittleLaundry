@@ -13,7 +13,9 @@ func header_fits(view: String) -> void:
 	require(main.coins_label.text == "99999","Wallet keeps the full exact amount: "+view)
 	require(main.coins_label.accessibility_name == main.tr("%d altın") % 99999,"Wallet exposes its exact unit to accessibility")
 	if main.back_button.visible: require(main.back_button.accessibility_name == main.tr("Geri"),"Back control has its actual navigation meaning")
-	var controls: Array[Control] = [main.hearts_pill,main.coins_label.get_parent().get_parent()]
+	var controls: Array[Control] = []
+	for item in [main.hearts_pill, main.coins_label.get_parent().get_parent(), main.product_help_button]:
+		if item.visible: controls.append(item)
 	if main.back_button.visible: controls.append(main.back_button)
 	if main.settings_button.visible: controls.append(main.settings_button)
 	if main.chapter_button.visible: controls.append(main.chapter_button)

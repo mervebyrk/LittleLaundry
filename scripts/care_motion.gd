@@ -9,10 +9,10 @@ const Design = preload("res://scripts/design_tokens.gd")
 
 var busy := false
 var duration_scale := 1.0
+var reduced_motion := false
 var overlay: Control
 var source: Control
 var _original_modulate := Color.WHITE
-var _original_position := Vector2.ZERO
 var _tween: Tween
 var _kind := ""
 var _finish_stack := false
@@ -32,13 +32,12 @@ func play(kind: String, host: Control, surface: Control, texture: Texture2D, des
 	_finish_stack = finish_stack
 	source = surface
 	_original_modulate = source.modulate
-	_original_position = source.position
 	overlay = MotionView.new()
 	overlay.name = "CareMotionOverlay"
 	overlay.kind = kind
 	overlay.texture = texture
 	overlay.action_id = action_id
-	overlay.finish_stack = finish_stack
+	overlay.reduced_motion = reduced_motion
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	host.add_child(overlay)
@@ -65,6 +64,9 @@ func fade_stain(layer: CanvasItem, opacity: float) -> void:
 	if not busy:
 		return
 	_stain = layer
+	if layer is Control and is_instance_valid(overlay):
+		overlay.contact = overlay.get_global_transform().affine_inverse() * layer.get_global_rect().get_center()
+		overlay.has_contact = true
 	_stain_from = layer.modulate.a
 	_stain_to = clampf(opacity, 0.0, 1.0)
 
@@ -74,17 +76,14 @@ func _advance(value: float) -> void:
 		return
 	overlay.progress = value
 	if is_instance_valid(_stain):
-		_stain.modulate.a = lerpf(_stain_from, _stain_to, value)
+		var contact_start := 0.42 if _kind == "apply" else 0.20
+		var cleaned := value if reduced_motion else smoothstep(contact_start, 0.98, value)
+		_stain.modulate.a = lerpf(_stain_from, _stain_to, cleaned)
 	if _kind == "reject":
 		source.pivot_offset = source.size * 0.5
 		source.rotation = sin(value * TAU * 3) * 0.025 * (1.0 - value)
 	if _kind == "fold":
 		(source as Cloth).progress = minf(1.0, value / 0.78) if _finish_stack else value
-		if _finish_stack and value > 0.78:
-			var t := (value - 0.78) / 0.22
-			source.pivot_offset = source.size * 0.5
-			source.scale = Vector2.ONE * lerpf(1.0, 0.65, t)
-			source.position = _original_position + source.size * Vector2(0.15, 0.32) * t
 
 func cancel() -> void:
 	if not busy:
@@ -100,7 +99,6 @@ func _finish() -> void:
 		source.modulate = _original_modulate
 		source.scale = Vector2.ONE
 		source.rotation = 0.0
-		source.position = _original_position
 	if is_instance_valid(overlay):
 		overlay.queue_free()
 	overlay = null

@@ -4,8 +4,12 @@ func fits(control: Control, bounds: Rect2) -> bool:
 func focused_bounds() -> void:
 	var viewport := Rect2(Vector2.ZERO, main.get_viewport_rect().size)
 	var scroll: Rect2 = main.content.get_parent().get_global_rect()
-	require(fits(named("WorkObjective"), scroll), "Objective visible without scrolling")
-	require(fits(main.current_art, scroll), "Active garment visible without scrolling")
+	if main.portrait_product_tray:
+		require(fits(main.product_help_button, viewport), "Help and chapter route visible without scrolling")
+		require(viewport.has_point(main.current_art.get_global_rect().get_center()), "Full-bleed garment is centered on the visible worktop")
+	else:
+		require(fits(main.chapter_button, viewport), "Chapter entry visible without scrolling")
+		require(fits(main.current_art, scroll), "Active garment visible without scrolling")
 	require(fits(main.task_dock, viewport), "Action dock fits viewport")
 	require(fits(named("WorkPrimary"), viewport), "Primary action fits viewport")
 func _run() -> void:
@@ -31,7 +35,12 @@ func _run() -> void:
 				if main.modal_overlay.visible: await click(main.tr("Anladım"))
 				focused_bounds()
 				require(named("RecipeStrip") == null, "Full recipe does not duplicate the active work")
-				require(named("WorkBook") != null and named("DemoReplay") != null, "New recipe keeps book and replay access")
+				if main.portrait_product_tray:
+					await tap("TrayHelp")
+					require(named("WorkBook") != null and named("DemoReplay") != null and named("HelpChapterMap") != null, "One help button opens the recipe, film and chapters")
+					await tap("WorkHelpClose")
+				else:
+					require(named("WorkBook") != null and named("DemoReplay") != null, "New recipe keeps book and replay access")
 				if step == 1:
 					require(named("WorkInstruction").text == main.tr("Süre temsili; beklemeden dokunabilirsin."), "Recipe duration is explicitly illustrative")
 					await press(main.help_button)
@@ -48,7 +57,13 @@ func _run() -> void:
 			main.game.stain_step = 0
 			main._queue_render()
 			await wait_ui()
-			require(named("RecipeStrip") == null and named("DemoReplay") == null and named("WorkBook") != null, "Known recipe has a compact workspace and free full recipe")
+			require(named("RecipeStrip") == null, "Known recipe has a compact workspace")
+			if main.portrait_product_tray:
+				await tap("TrayHelp")
+				require(named("WorkBook") != null, "Known recipe is still free in help")
+				await tap("WorkHelpClose")
+			else:
+				require(named("WorkBook") != null and named("DemoReplay") == null, "Known recipe keeps book access")
 			focused_bounds()
 			require(main.game.coins == wallet and main.game.stock == stock and main.game.chapters.to_dictionary() == chapter, "Reading help, recipe and demo consumes no resources or goals")
 			await tap("ProductTile_glycerin")
