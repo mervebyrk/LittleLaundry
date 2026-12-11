@@ -1914,11 +1914,11 @@ func _render_wash() -> void:
 	if side_care_open and not game.current_side_stain().is_empty():
 		_render_side_care(now)
 		if _wash_ready_for_drying(now):
-			_task(tr("Yıkama bitti"), tr("Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin."))
-			_primary(tr("Yan işi bırak ve kurutmaya geç"), _perform_work_action.bind(_continue_to_drying, WorkFlowUi.action_context(self)))
+			_task(tr("Yük hazır"), tr("Makineye dönersen yan işin bu adımı korunur."))
 		else:
 			_task(tr("Makinen çalışmaya devam ediyor"), tr("Bu küçük iş bitince yıkamaya dönebilirsin."))
-			_primary(tr("Makineye dön"), _perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
+		var washer := _primary(tr("Makineye dön"), _perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
+		washer.name = "LegacySideReturnToWasher"
 		return
 	_render_machine_area(jobs, now)
 	if game.paid_care_running(now) and (game.paid_care_job().get("status") == "accepted" or (ProgressionRules.feature_unlocked("side_care",game.completed_orders) and not game.cleaned_variants.is_empty())):
@@ -1966,7 +1966,7 @@ func _render_wash() -> void:
 	else:
 		# All loads are clean but a side job is still open: say so instead of "washing".
 		if _wash_ready_for_drying(now) and not game.current_side_stain().is_empty():
-			_task(tr("Yıkama bitti"), tr("Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin."))
+			_task(tr("Yük hazır"), tr("Yan işe kaldığın adımdan dönebilirsin."))
 			_primary(tr("Yan işi bırak ve kurutmaya geç"), _perform_work_action.bind(_continue_to_drying, WorkFlowUi.action_context(self)))
 			var resume := _button(tr("Yan işe dön"), CARD)
 			resume.name = "LegacySideCareResume"
@@ -2627,6 +2627,11 @@ func _open_paid_care() -> void:
 	_open_modal(tr("Bakım işi"), false, true)
 	paid_sheet_open = true
 	paid_was_running = game.paid_care_running()
+	var ready_to_dry: bool = job.get("status") == "accepted" and game.phase == GameState.PHASE_DRY
+	if ready_to_dry:
+		var ready := _wrapping_label(tr("Yük hazır"), 18, INK)
+		ready.name = "PaidCareLoadReady"
+		modal_stack.add_child(ready)
 	if job.is_empty():
 		modal_stack.add_child(_wrapping_label(tr("Şimdilik yeni bakım işi yok."),16,INK))
 	else:
@@ -2653,7 +2658,7 @@ func _open_paid_care() -> void:
 			next.pressed.connect(_paid_care_decision.bind(str(job.id),"next",modal_generation))
 			modal_stack.add_child(next)
 	_render_paid_care_restock(job)
-	var close := _button(tr("Kapat"),CARD)
+	var close := _button(tr("Kurutmaya dön"), APPLY_GREEN, Color.WHITE) if ready_to_dry else _button(tr("Kapat"), CARD)
 	close.name = "PaidCareClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
