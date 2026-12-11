@@ -1,5 +1,6 @@
 extends RefCounted
 
+const MAGNIFIER: Texture2D = preload("res://assets/art/paper_laundry/magnifier.webp")
 const TABLE: Texture2D = preload("res://assets/art/paper_laundry/table.webp")
 const WASHER: Texture2D = preload("res://assets/art/paper_laundry/washer.webp")
 const BASKET: Texture2D = preload("res://assets/art/paper_laundry/basket.webp")

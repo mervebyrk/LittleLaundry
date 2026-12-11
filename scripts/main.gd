@@ -3128,12 +3128,12 @@ func _buy_product_from_ui(product_id: String, expected_job_id: String, source: W
 
 func _open_recipe_product(product_id: String) -> void:
 	_open_modal(tr(GameState.PRODUCTS[product_id].name))
-	modal_stack.add_child(_wrapping_label(tr(CareHints.PRODUCT_NOTES.get(product_id, "")), 14, INK))
+	var details := _product_sheet_details(product_id)
 	var product: Dictionary = GameState.PRODUCTS[product_id]
 	var unlocked: bool = game.chapters.eligible_content().products.has(product_id)
-	modal_stack.add_child(_wrapping_label(tr("%d / %d doz") % [game.stock[product_id], game.shelf_capacity(product_id)], 13, INK))
+	details.add_child(_paper_heading(tr("%d / %d doz") % [game.stock[product_id], game.shelf_capacity(product_id)], 16, HORIZONTAL_ALIGNMENT_CENTER))
 	if unlocked:
-		var buy := _button(tr("%d doz al · %d altın") % [product.doses, product.price], APPLY_GREEN, Color.WHITE)
+		var buy := _paper_action(tr("%d doz al · %d altın") % [product.doses, product.price])
 		buy.name = "RecipeProductBuy_" + product_id
 		buy.disabled = game.save_blocked or game.coins < product.price or game.stock[product_id] + product.doses > game.shelf_capacity(product_id) or not game.product_unlocked(product_id)
 		buy.pressed.connect(_buy_product_from_ui.bind(product_id, game.order_job_id, weakref(buy), true))
@@ -3302,7 +3302,7 @@ func _render_closet() -> void:
 		var product: Dictionary = GameState.PRODUCTS[product_id]
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.add_theme_stylebox_override("panel", _panel_style(PAPER, 16, TILE_EDGE, 2, 10, 10))
+		card.add_theme_stylebox_override("panel", _paper_panel_style(9, 9))
 		grid.add_child(card)
 		var stack := VBoxContainer.new()
 		stack.add_theme_constant_override("separation", 4)
@@ -3318,6 +3318,7 @@ func _render_closet() -> void:
 		var stock: int = game.stock[product_id]
 		stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 12, RED if stock <= 0 else GREEN, false))
 		var inspect := _button(tr("İncele"), CARD)
+		inspect.accessibility_name = tr(product.name) + " · " + tr("İncele")
 		inspect.name = "ClosetInspect_" + product_id
 		inspect.pressed.connect(_select_closet_product.bind(product_id))
 		stack.add_child(inspect)
@@ -3344,7 +3345,7 @@ func _render_product_detail(product_id: String) -> void:
 	else:
 		_stage([], _art_layer(_product_icon(product_id), 110))
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, TILE_EDGE, 1, 16, 14))
+	card.add_theme_stylebox_override("panel", _paper_panel_style(14, 12))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail_parent.add_child(card)
 	var stack := VBoxContainer.new()
@@ -3389,26 +3390,34 @@ func _render_product_detail(product_id: String) -> void:
 func _open_product_information(product_id: String, source: WeakRef) -> void:
 	if not _live_purchase_source(source): return
 	_open_modal(tr(GameState.PRODUCTS[product_id].name), true)
-	modal_stack.add_child(_wrapping_label(tr(CareHints.PRODUCT_NOTES.get(product_id, "")), 14, INK))
+	var details := _product_sheet_details(product_id)
 	var used_in := _stains_using(product_id)
 	if not used_in.is_empty():
-		modal_stack.add_child(_wrapping_label(tr("Tariflerde: %s") % ", ".join(used_in), 13, INK))
-	var close := _button(tr("Kapat"), CARD)
+		details.add_child(_wrapping_label(tr("Tariflerde: %s") % ", ".join(used_in), 13, MUTED))
+	var close := _paper_action(tr("Kapat"))
 	close.name = "ProductInfoClose"
 	close.pressed.connect(func() -> void: modal_overlay.hide())
 	modal_stack.add_child(close)
+
+func _product_sheet_details(product_id: String) -> VBoxContainer:
+	var details := _paper_section(modal_stack)
+	var art := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	art.custom_minimum_size.y = 82 if get_viewport_rect().size.y < 450.0 else 122
+	details.add_child(art)
+	details.add_child(_wrapping_label(tr(CareHints.PRODUCT_NOTES.get(product_id, "")), 14, INK))
+	return details
 
 func _unlocked_product_ids() -> Array[String]:
 	return game.chapters.eligible_content().products
 
 func _render_room() -> void:
-	_lead(tr("Altınınla çamaşırhanende yeni alanlar aç."))
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	content.add_child(tabs)
 	for tab in ["stations", "equipment"]:
 		var selected: bool = room_tab == tab
-		var button := _button(tr("İstasyonlar") if tab == "stations" else tr("Ekipman"), APPLY_GREEN if selected else PAPER, Color.WHITE if selected else INK)
+		var button := _paper_segment(tr("İstasyonlar") if tab == "stations" else tr("Ekipman"), selected)
+		button.name = "RoomTab_" + tab
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_set_room_tab.bind(tab))
 		tabs.add_child(button)
@@ -3417,8 +3426,8 @@ func _render_room() -> void:
 		return
 	_render_machine_rental()
 	var station_data := {
-		"drying": ["Askı alanı", "Beklerken bir ek bakım işi al.", preload("res://assets/reference/drying.svg")],
-		"folding": ["Katlama rafı", "Beklerken bir ek bakım işi al.", preload("res://assets/reference/folding.svg")],
+		"drying": ["Askı alanı", "Beklerken bir ek bakım işi al.", preload("res://assets/art/paper_laundry/drying_rack.webp")],
+		"folding": ["Katlama rafı", "Beklerken bir ek bakım işi al.", preload("res://assets/art/paper_laundry/folding_shelf.webp")],
 	}
 	for station_id in ["drying", "folding"]:
 		var info: Array = station_data[station_id]
@@ -3438,34 +3447,39 @@ func _render_machine_rental() -> void:
 	for slot in range(EconomyRules.RENTED_MACHINES):
 		var renting: bool = game.wash_queue.rental_active(slot, now)
 		var row := BoxContainer.new()
-		row.vertical = get_viewport_rect().size.x < 600
+		row.vertical = get_viewport_rect().size.x < 320
 		row.add_theme_constant_override("separation", 8)
-		rows.add_child(row)
+		var slot_card := PanelContainer.new()
+		slot_card.add_theme_stylebox_override("panel", _panel_style(TILE, 14, TILE_EDGE, 1, 8, 6))
+		rows.add_child(slot_card)
+		slot_card.add_child(row)
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_child(info)
-		var machine_name := _small_label(tr("Makine %d") % game.rented_machine_number(slot), 14, INK, true)
+		var machine_name := _paper_heading(tr("Makine %d") % game.rented_machine_number(slot), 16)
 		machine_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		info.add_child(machine_name)
 		var state := _rental_pill(slot, now) if renting else _pill(tr("Kiralık değil"), CARD, MUTED, 11)
 		state.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		info.add_child(state)
 		var label := tr("Uzat · +%d dk · %d altın") if renting else tr("Kirala · %d dk · %d altın")
-		var rent := _button(label % [minutes, EconomyRules.MACHINE_RENTAL_PRICE], HONEY_LIGHT)
+		var rent := _paper_action(label % [minutes, EconomyRules.MACHINE_RENTAL_PRICE])
 		rent.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		rent.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rent.size_flags_horizontal = Control.SIZE_FILL
+		rent.custom_minimum_size.x = 123
+		rent.add_theme_font_size_override("font_size", 14)
 		rent.name = "RentMachine%d" % game.rented_machine_number(slot)
 		rent.disabled = not game.can_rent_machine(slot, now) or game.coins < EconomyRules.MACHINE_RENTAL_PRICE
 		rent.pressed.connect(game.rent_machine.bind(slot))
 		row.add_child(rent)
-	var summary := tr("Makine 1 senin. Diğer %d makineyi %d dakikalığına ayrı ayrı kirala; her biri aynı anda bir yük daha yıkar.") % [EconomyRules.RENTED_MACHINES, minutes]
+	var summary := tr("Bir makine senin. Kiraladığın her makine bir yük daha yıkar.")
 	_station_card(tr("Çamaşır makineleri"), WASHER_TEXTURE, [_wrapping_label(summary, 13, MUTED)], rows)
 
 # A room card: art, a bold title with its details beside it, and one action.
 func _station_card(title_text: String, texture: Texture2D, details: Array, action: Control) -> void:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, Color("#d5c3d8"), 1, 14, 12))
+	card.add_theme_stylebox_override("panel", _paper_panel_style(14, 12))
 	content.add_child(card)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 8)
@@ -3479,8 +3493,7 @@ func _station_card(title_text: String, texture: Texture2D, details: Array, actio
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(copy)
-	var title := _wrapping_label(title_text, 16, INK)
-	title.add_theme_font_override("font", bold_font)
+	var title := _paper_heading(title_text, 18)
 	copy.add_child(title)
 	for detail in details:
 		copy.add_child(detail)
@@ -3693,40 +3706,37 @@ func _stains_using(product_id: String) -> Array[String]:
 	return names
 
 func _render_equipment() -> void:
-	content.add_child(_section_title(tr("Ekipman")))
 	var details := {
-		"stain_drawer": ["Leke çekmecesi", "Her üründen rafta 3 paket durur.", "bottle"],
-		"magnifier_lamp": ["Büyüteçli lamba", "Her siparişte bir kez kumaşı etiketten okursun.", "hint"],
-		"cat_cushion": ["Kedi minderi", "Süs · kedi arada uğrar.", "heart"],
+		"stain_drawer": ["Leke çekmecesi", "Her üründen rafta 3 paket durur.", HOME_NAV_CABINET],
+		"magnifier_lamp": ["Büyüteçli lamba", "Her siparişte bir kez kumaşı etiketten okursun.", PaperArt.MAGNIFIER],
+		"cat_cushion": ["Kedi minderi", "Süs · kedi arada uğrar.", preload("res://assets/art/home/cat_cushion_v01.png")],
 	}
 	for equipment_id in ["stain_drawer", "magnifier_lamp", "cat_cushion"]:
 		var info: Array = details[equipment_id]
 		var owned: bool = game.has_equipment(equipment_id)
 		var price := int(EconomyRules.EQUIPMENT[equipment_id].price)
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _panel_style(PAPER, 20, Color("#d5c3d8"), 1, 14, 12))
-		content.add_child(card)
+		var card := _paper_section(content)
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
+		row.add_theme_constant_override("separation", 10)
 		card.add_child(row)
-		var icon := CenterContainer.new()
-		icon.custom_minimum_size = Vector2(44, 44)
-		icon.add_child(UiIcon.new(info[2], TITLE_BG, 26))
-		row.add_child(icon)
+		var art := _texture_rect(info[2], TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		art.custom_minimum_size = Vector2(56, 54)
+		row.add_child(art)
 		var copy := VBoxContainer.new()
 		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(copy)
-		var title := _wrapping_label(tr(info[0]), 15, INK)
-		title.add_theme_font_override("font", bold_font)
-		copy.add_child(title)
+		copy.add_child(_paper_heading(tr(info[0]), 17))
 		copy.add_child(_wrapping_label(tr(info[1]), 12, MUTED))
-		var buy := _button(tr("Odada") if owned else tr("Al · %d altın") % price, SAGE_LIGHT if owned else HONEY_LIGHT)
-		buy.custom_minimum_size.x = 112
-		buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		buy.add_theme_font_size_override("font_size", 13)
-		buy.disabled = owned or game.coins < price
-		buy.pressed.connect(game.buy_equipment.bind(equipment_id))
-		row.add_child(buy)
+		if owned:
+			var status := _pill(tr("Odada"), SAGE_LIGHT, GREEN, 13)
+			status.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			card.add_child(status)
+		else:
+			var buy := _paper_action(tr("Al · %d altın") % price)
+			buy.name = "EquipmentBuy_" + equipment_id
+			buy.disabled = game.coins < price
+			buy.pressed.connect(game.buy_equipment.bind(equipment_id))
+			card.add_child(buy)
 
 func _render_care_cards() -> void:
 	if not selected_care_card.is_empty():
@@ -3842,17 +3852,21 @@ func _return_to_order() -> void:
 
 func _render_store() -> void:
 	if not store_focus_product.is_empty():
-		var back := _button(tr("Siparişe dön"),CARD)
+		var back := _button(tr("Siparişe dön"), CARD)
 		back.name = "StoreReturnToOrder"
 		back.pressed.connect(_return_to_order)
 		content.add_child(back)
-	content.add_child(_wrapping_label(tr("Ürünler altınla alınır. Burada yalnız altın paketleri bulunur."),14,MUTED))
+	var info := _paper_section(content)
+	info.add_child(_wrapping_label(tr("Ürünler altınla alınır. Burada yalnız altın paketleri bulunur."), 14, INK))
 	if monetization.mock_mode:
-		content.add_child(_wrapping_label(tr("Test mağazası: gerçek ödeme alınmaz."),13,MUTED))
+		info.add_child(_wrapping_label(tr("Test mağazası: gerçek ödeme alınmaz."), 13, MUTED))
 	elif not monetization.store_available:
-		content.add_child(_wrapping_label(tr("Mağaza şu an kullanılamıyor."),13,MUTED))
+		info.add_child(_wrapping_label(tr("Mağaza şu an kullanılamıyor."), 13, MUTED))
+	var offers := HBoxContainer.new()
+	offers.add_theme_constant_override("separation", 8)
+	content.add_child(offers)
 	for store_id in MonetizationService.NEW_PURCHASE_IDS:
-		content.add_child(_store_offer_row(store_id))
+		_render_gold_offer(offers, store_id)
 
 func _store_product_card(product_id: String) -> PanelContainer:
 	var product: Dictionary = GameState.PRODUCTS[product_id]
@@ -3885,24 +3899,26 @@ func _store_product_card(product_id: String) -> PanelContainer:
 	stack.add_child(buy)
 	return card
 
-func _store_offer_row(store_id: String) -> Button:
-	var copy: Array = STORE_OFFER_COPY[store_id]
-	var pack: Texture2D = PaperArt.GOLD_PACKS.get(store_id)
-	var art: Control = UiIcon.new("heart", RED, 30)
-	if pack != null:
-		art = _texture_rect(pack, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-		art.custom_minimum_size = Vector2(44, 44)
-	var row := _choice_card(tr(copy[0]), tr(copy[1]), PAPER, false, art)
-	var caption: String = tr("Test işlemi") if monetization.mock_mode else monetization.price_text(store_id)
-	if caption.is_empty(): caption = tr("Fiyat bekleniyor")
-	var price := _pill(caption, HONEY_LIGHT, INK, 13)
-	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_ignore_mouse(price)
-	(row.get_child(0) as HBoxContainer).add_child(price)
-	row.name = "GoldOffer_"+store_id
-	row.disabled = game.save_blocked or not monetization.store_available or (not monetization.mock_mode and monetization.price_text(store_id).is_empty()) or not game.store_purchasable(store_id)
-	row.pressed.connect(monetization.request_purchase.bind(store_id))
-	return row
+func _render_gold_offer(parent: Node, store_id: String) -> void:
+	var card := _paper_section(parent)
+	card.add_child(_gold_pack_art(store_id, 72))
+	var title := _paper_heading(_store_item_name(store_id), 21, HORIZONTAL_ALIGNMENT_CENTER)
+	card.add_child(title)
+	var priced: String = monetization.price_text(store_id)
+	var text := tr("Test işlemi") if monetization.mock_mode else priced
+	if text.is_empty():
+		text = tr("Fiyat bekleniyor")
+	var buy := _paper_action(text)
+	buy.name = "GoldOffer_" + store_id
+	buy.accessibility_name = title.text + " · " + text
+	buy.disabled = game.save_blocked or not monetization.store_available or (not monetization.mock_mode and priced.is_empty()) or not game.store_purchasable(store_id)
+	buy.pressed.connect(monetization.request_purchase.bind(store_id))
+	card.add_child(buy)
+
+func _gold_pack_art(store_id: String, height: float) -> TextureRect:
+	var art := _texture_rect(PaperArt.GOLD_PACKS[store_id], TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	art.custom_minimum_size.y = height
+	return art
 
 func _store_item_name(store_id: String) -> String:
 	if store_id.begins_with("shelf_"):
@@ -4407,13 +4423,12 @@ func _on_purchase_requested(store_id: String) -> void:
 	if store_id not in MonetizationService.NEW_PURCHASE_IDS or game.save_blocked or not monetization.mock_mode: return
 	pending_purchase = store_id
 	_open_modal(tr("TEST SATIN ALMA"))
-	var title := _wrapping_label(_store_item_name(store_id), 22, INK)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_override("font", title_font)
-	modal_stack.add_child(title)
-	modal_stack.add_child(_small_label(monetization.price_text(store_id), 20, TITLE_BG, true))
-	modal_stack.add_child(_small_label(tr("Test modu: gerçek ödeme alınmaz."), 13, MUTED, false))
-	var confirm := _button(tr("Satın al"), APPLY_GREEN, Color.WHITE)
+	var offer := _paper_section(modal_stack)
+	offer.add_child(_gold_pack_art(store_id, 74))
+	offer.add_child(_paper_heading(_store_item_name(store_id), 24, HORIZONTAL_ALIGNMENT_CENTER))
+	offer.add_child(_paper_heading(monetization.price_text(store_id), 18, HORIZONTAL_ALIGNMENT_CENTER))
+	modal_stack.add_child(_wrapping_label(tr("Test modu: gerçek ödeme alınmaz."), 13, MUTED))
+	var confirm := _paper_action(tr("Satın al"))
 	confirm.pressed.connect(_finish_mock_purchase.bind(true))
 	modal_stack.add_child(confirm)
 	var cancel := _button(tr("Vazgeç"), CARD)
