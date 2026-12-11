@@ -1116,11 +1116,17 @@ func _on_feedback_event(success: bool, intensity: String) -> void:
 		care_motion.finished.connect(func() -> void:
 			if active_view != "game" or app_input_suspended:
 				return
-			feedback_fx.play(success, "complete" if settings.reduced_motion else intensity, feedback_panel, self)
+			_play_feedback(success, intensity, feedback_panel)
 		, CONNECT_ONE_SHOT)
 	else:
-		feedback_fx.play(success, intensity, feedback_panel, self)
+		_play_feedback(success, intensity, feedback_panel)
 	_queue_render()
+
+func _play_feedback(success: bool, intensity: String, target: Control = null) -> void:
+	if app_input_suspended:
+		return
+	feedback_fx.reduced_motion = settings.reduced_motion
+	feedback_fx.play(success, intensity, target, self)
 
 # Losing a life should be felt: the heart counter flashes and shakes, and a
 # small "-1" drops from it.
@@ -1128,6 +1134,8 @@ func _on_life_lost() -> void:
 	if not is_instance_valid(hearts_pill) or not hearts_pill.is_inside_tree():
 		return
 	hearts_label.text = str(game.hearts)
+	if settings.reduced_motion:
+		return
 	hearts_pill.pivot_offset = hearts_pill.size * 0.5
 	hearts_pill.modulate = Color(1.0, 0.62, 0.56)
 	var shake := create_tween()
@@ -2151,7 +2159,7 @@ func _complete_prep_step(step_id: String) -> void:
 	var steps := CareHints.prep_steps_for(game.current_stain().garment)
 	if step_id != steps[mini(prep_done.size(), steps.size() - 1)]: return
 	if step_id == "flip":
-		feedback_fx.play(true, "complete", feedback_panel, self)
+		_play_feedback(true, "complete", feedback_panel)
 		game.flip_garment()
 		return
 	if not prep_done.has(step_id):
@@ -2160,7 +2168,7 @@ func _complete_prep_step(step_id: String) -> void:
 	game.feedback = tr("%s: tamam.") % tr(CareHints.PREP_STEPS[step_id].title)
 	feedback_tone = "good"
 	toned_feedback = game.feedback
-	feedback_fx.play(true, "light", feedback_panel, self)
+	_play_feedback(true, "light", feedback_panel)
 	game.changed.emit()
 
 func _render_sort() -> void:
@@ -3052,12 +3060,15 @@ func _practice_apply(session: RefCounted, generation: int, cursor: int, source: 
 
 func _finish_practice_step(session: RefCounted, generation: int, cursor: int, paid: bool = false) -> void:
 	if not _practice_live(session,generation,paid) or session.cursor != cursor: return
+	var move: Dictionary = session.current()
+	var cue := "apply" if move.kind == "product" else "light"
 	if paid:
-		game.advance_paid_care(str(session.get_meta("job_id")),cursor)
+		if game.advance_paid_care(str(session.get_meta("job_id")), cursor):
+			_play_feedback(true, "complete" if game.paid_care_job().status == "completed" else cue)
 		_open_paid_care()
-	else:
-		var move: Dictionary = session.current()
-		if session.attempt(move.kind,move.id,cursor): _render_notebook_practice()
+	elif session.attempt(move.kind, move.id, cursor):
+		_play_feedback(true, "complete" if session.cursor == session.moves.size() else cue)
+		_render_notebook_practice()
 
 func _open_paid_care() -> void:
 	game.begin_paid_care()
@@ -4514,7 +4525,7 @@ func _finish_mock_purchase(confirmed: bool) -> void:
 	pending_purchase = ""
 	modal_overlay.hide()
 	if confirmed and not store_id.is_empty() and monetization.complete_mock_purchase(game, store_id):
-		feedback_fx.play(true, "complete", feedback_panel, self)
+		_play_feedback(true, "complete", feedback_panel)
 		_show_notice("good")
 
 func _on_rewarded_ad_requested(placement_id: String) -> void:
