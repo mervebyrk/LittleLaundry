@@ -2839,9 +2839,14 @@ func _render_care_lesson(lesson: RefCounted, paid: bool) -> void:
 			if move.kind == "product":
 				var context := {"kind": "paid_care", "id": session.get_meta("job_id"), "step": session.cursor, "generation": generation}
 				stage.drop_context = context
+				var stage_ref: WeakRef = weakref(stage)
+				var surface_ref: WeakRef = weakref(surface)
 				stage.dropped.connect(func(_choice: String) -> void:
-					surface.product_origin = stage.drop_position
-					on_cloth.call())
+					var live_stage := stage_ref.get_ref() as SideJobControl
+					var live_surface := surface_ref.get_ref() as StainDemo
+					if live_stage != null and live_surface != null:
+						live_surface.product_origin = live_stage.drop_position
+						on_cloth.call())
 				var tool := _job_control()
 				tool.name = "PaidCareTool"
 				tool.focus_mode = Control.FOCUS_NONE
@@ -2861,8 +2866,10 @@ func _render_care_lesson(lesson: RefCounted, paid: bool) -> void:
 				stage.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 				stage.stroke_axis = Vector2.DOWN if move.id in ["dab", "rinse", "soak"] else Vector2.RIGHT
 				stage.stroke_finished.connect(on_cloth)
+				var stage_ref: WeakRef = weakref(stage)
 				stage.pressed.connect(func() -> void:
-					if is_instance_valid(stage) and not stage.suppress_tap:
+					var live_stage := stage_ref.get_ref() as SideJobControl
+					if live_stage != null and not live_stage.suppress_tap:
 						commit.call())
 		teaching.add_child(apply)
 	var footer := HBoxContainer.new()
@@ -5217,8 +5224,10 @@ func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) 
 					target.position -= Vector2(12, 6)
 		art.resized.connect(place)
 		place.call_deferred()
+		var target_ref: WeakRef = weakref(target)
 		target.pressed.connect(func() -> void:
-			if is_instance_valid(target) and not target.suppress_tap:
+			var live_target := target_ref.get_ref() as SideJobControl
+			if live_target != null and not live_target.suppress_tap:
 				commit.call())
 	var completed_steps := maxi(0, int(task.step) - 1) if task.kind == "buttons" else int(task.step)
 	modal_stack.add_child(_job_progress(completed_steps, 3))
