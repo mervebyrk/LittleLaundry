@@ -309,14 +309,17 @@ func _test_responsive_layouts() -> void:
 	_expect(Responsive.metrics(Vector2(320, 568)).compact_height, "Short phone should use compact spacing")
 
 func _test_main_scene_layout() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(390, 844)
+	root.add_child(viewport)
 	var main: Control = load("res://scenes/Main.tscn").instantiate()
 	main.preview_mode = true
-	root.add_child(main)
+	viewport.add_child(main)
 	for _frame in range(3):
 		await process_frame
 	if not "content" in main:
 		_expect(false, "Main scene script failed to load")
-		main.queue_free()
+		viewport.queue_free()
 		return
 	var viewport_height: float = main.get_viewport_rect().size.y
 	var scroll := main.content.get_parent() as ScrollContainer
@@ -329,7 +332,7 @@ func _test_main_scene_layout() -> void:
 		await process_frame
 	_expect(main.active_view == "game" and main.back_button.visible and main.journey_row.visible, "Continue should enter gameplay with a visible route back home")
 	_expect(not main.nav_row.visible, "Room navigation must not compete with the current care decision")
-	main.queue_free()
+	viewport.queue_free()
 
 func _test_home_entry() -> void:
 	var viewport := SubViewport.new()
@@ -1730,7 +1733,7 @@ func _test_room_book_and_wash_ui() -> void:
 	main.active_view = "game"
 	main._render()
 	await _settle_ui()
-	_expect(_has_text(main.task_actions, main.tr("Yıkama bitti")), "A finished wash with an open side job should say so instead of washing")
+	_expect(_has_text(main.task_actions, main.tr("Yük hazır")), "A finished wash with an open side job should say so instead of washing")
 	_expect(_find_button(main.task_actions, main.tr("Yan işi bırak ve kurutmaya geç")) != null, "Finished loads must offer a direct exit from optional work")
 	main.game.side_task_stain_index = -1
 	main.game.wash_queue.clear_order(3)
