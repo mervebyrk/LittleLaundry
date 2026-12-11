@@ -15,10 +15,10 @@ func _run() -> void:
 				main._queue_render()
 				await wait_ui()
 				require(Flow.stage(phase) == (0 if phase in ["feel","formula","prepare","sort"] else (1 if phase == "wash" else 2)), "Business phase maps to one stage")
-				if phase == "delivery":
-					require(not main.journey_row.visible, "Result avoids duplicate journey banner")
+				if phase in ["fold", "delivery"]:
+					require(not main.journey_row.visible, "Finishing work avoids a duplicate journey banner")
 				else:
-					require(main.journey_row.get_child_count() == 3, "Exactly three stage labels")
+					require(main.journey_row.get_child_count() == 1, "Only the current stage label is shown")
 					for child in main.journey_row.get_children():
 						require(Rect2(Vector2.ZERO,Vector2(extent)).encloses(child.get_global_rect()), "Stage label fits viewport")
 			main.queue_free()

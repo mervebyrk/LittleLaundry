@@ -27,13 +27,15 @@ func _run() -> void:
 					require(inside(named(id),viewport),"Home action fits with financial summary: " + id)
 				if extent == Vector2i(390,844) and language == "tr" and not legacy: await capture("home-accepted")
 				await tap("HomeStart")
+				require(named("OrderRewardQuote") == null, "Quote leaves the work surface clear")
+				await press(main.help_button)
 				var chip: Button = named("OrderRewardQuote")
-				require(chip != null and inside(chip,main.content.get_parent().get_global_rect()),"Financial chip is visible before first care action")
+				require(chip != null and inside(chip,main.help_card.get_global_rect()),"Financial details are reachable from free work help")
 				if extent.x == 320 and language == "en":
 					for node in nodes(chip):
 						if node is Label: node.add_theme_font_size_override("font_size",ceili(node.get_theme_font_size("font_size")*1.35))
 					await wait_ui()
-					require(inside(chip,main.content.get_parent().get_global_rect()),"Large-text financial chip stays in content viewport")
+					require(inside(chip,main.help_card.get_global_rect()),"Large-text financial chip stays in content viewport")
 				var delayed: Callable = chip.pressed.get_connections()[0].callable
 				await press(chip)
 				require(main.modal_overlay.visible and named("RewardQuoteMaximum").text.contains(str(q.maximum_gross)),"Pointer opens same backend quote")
@@ -48,8 +50,8 @@ func _run() -> void:
 				main.queue_free()
 				await process_frame
 	# Actual delivered fixtures prove result/cost share the quote and stay read-only.
-	root.content_scale_size = Vector2i(390,844)
-	root.size = Vector2i(390,844)
+	root.content_scale_size = Vector2i(320,568)
+	root.size = Vector2i(320,568)
 	for kind in ["normal","unpaid"]:
 		await create_scene("tr")
 		require(Save.load_from_disk(main.game,"/tmp/ll-ui26-fixtures/"+kind+".json"),"Load actual paid/unpaid delivery")
@@ -61,7 +63,10 @@ func _run() -> void:
 		var result: Dictionary = main.game.order_reward_result()
 		require(not result.is_empty() and result.maximum_gross == q.maximum_gross and result.gross == main.game.last_payment,"Quote/result/actual payment agree")
 		await tap("ReceiptEconomy")
-		require(named("ReceiptQuotedMaximum") != null and named("ReceiptNet") != null,"One receipt shows accepted maximum and exact net")
+		var amount := named("ReceiptPaidAmount") as Label
+		require(amount != null and amount.get_line_count() == 1, "Receipt amount stays on one line on a narrow screen")
+		var shows_deduction: bool = int(q.maximum_gross) > main.game.last_payment
+		require((named("ReceiptQuotedMaximum") != null) == shows_deduction and named("ReceiptNet") != null, "Receipt shows maximum only when explaining a deduction and always shows net")
 		await capture("receipt-"+kind)
 		await tap("ReceiptEconomyClose")
 		require(main.game.coins == wallet and main.game.order_reward_result() == result,"Receipt never repays or rewrites result")

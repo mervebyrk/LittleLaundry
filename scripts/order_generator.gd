@@ -5,6 +5,7 @@ extends RefCounted
 # carry which stain variant. The same seed always builds the same order, so a
 # resumed save and a test see identical baskets.
 
+const Chapters = preload("res://scripts/chapter_progression.gd")
 const Catalog = preload("res://scripts/stain_catalog.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
 
@@ -115,14 +116,12 @@ static func generate_for_chapter(chapters, seed: int, clean_counts: Dictionary, 
 	var access := eligible_content(chapters)
 	var progress: Dictionary = chapters.summary()
 	var target: Dictionary = {}
-	for objective in progress.objectives:
-		if free_play:
-			break
-		if objective.completed < objective.required:
-			for definition in chapters.CHAPTERS[progress.index].objectives:
-				if definition.id == objective.id:
-					target = definition
-			break
+	if not free_play:
+		var objective := Chapters.next_order_objective(progress)
+		for definition in chapters.CHAPTERS[progress.index].objectives:
+			if definition.id == objective.get("id", ""):
+				target = definition
+				break
 	var candidates: Array[String] = []
 	for key in access.recipes:
 		var recipe: Dictionary = Catalog.variant(key.get_slice(":", 0), key.get_slice(":", 1))

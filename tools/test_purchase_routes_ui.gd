@@ -27,8 +27,9 @@ func _run() -> void:
 	output = "/tmp/ll-purchase-routes-ui"
 	DirAccess.make_dir_recursive_absolute(output)
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
-	root.content_scale_size = Vector2i(390,760)
-	root.size = Vector2i(390,760)
+	var extent := Vector2i(320, 568) if "--compact" in OS.get_cmdline_user_args() else Vector2i(390, 760)
+	root.content_scale_size = extent
+	root.size = extent
 	for language in ["tr","en"]:
 		for route in ["restock","closet","recipe"]:
 			await create_scene(language)
@@ -71,12 +72,18 @@ func _run() -> void:
 			await wait_ui()
 			require(main.game.coins == wallet and main.game.stock == stock and not main.modal_overlay.visible,"Closing a quote cancels its delayed purchase in the same basket: " + route)
 			await prepare_route()
+			name = await open_route(route)
 			main.game.save_blocked = true
 			main._queue_render()
 			await wait_ui()
-			name = await open_route(route)
+			if route == "recipe":
+				main._open_recipe_product("glycerin")
+				await wait_ui()
 			buy = named(name)
 			require(buy != null and buy.disabled,"Protected-save purchase disabled: " + route)
+			if buy == null:
+				quit(1)
+				return
 			stock = main.game.stock.duplicate()
 			wallet = main.game.coins
 			await press(buy)

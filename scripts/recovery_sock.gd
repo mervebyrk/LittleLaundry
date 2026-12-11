@@ -3,6 +3,7 @@ extends Control
 
 # Code-native sock catalogue. The id is the visual identity: matching never
 # falls back to a colour comparison.
+const Design = preload("res://scripts/design_tokens.gd")
 const DEFINITIONS := [
 	{"id": "rose_stripe_crew", "name": "Çizgili", "shape": "crew", "color": "#dfada0", "pattern": "stripe"},
 	{"id": "rose_dot_ankle", "name": "Benekli", "shape": "ankle", "color": "#dfada0", "pattern": "dot"},
@@ -43,13 +44,26 @@ func _draw() -> void:
 	draw_set_transform(origin, 0, Vector2.ONE * scale_factor)
 	var top := 2.0 if item.shape == "knee" else (13.0 if item.shape == "crew" else 25.0)
 	var cuff := top + 7.0
-	var shape := PackedVector2Array([Vector2(25, top), Vector2(53, top), Vector2(53, 45), Vector2(41, 63), Vector2(17, 72), Vector2(5, 64), Vector2(7, 54), Vector2(25, 43)])
-	draw_colored_polygon(shape, Color(str(item.color)))
+	var shape := PackedVector2Array([
+		Vector2(25, top + 2), Vector2(28, top), Vector2(50, top), Vector2(53, top + 3),
+		Vector2(53, 44), Vector2(50, 53), Vector2(42, 63), Vector2(28, 69),
+		Vector2(17, 72), Vector2(9, 70), Vector2(5, 65), Vector2(5, 59),
+		Vector2(9, 54), Vector2(23, 46), Vector2(25, 41),
+	])
+	var wool := Color(str(item.color))
+	draw_colored_polygon(shape, wool)
+	var heel := PackedVector2Array([Vector2(40, 51), Vector2(52, 45), Vector2(49, 55), Vector2(42, 63), Vector2(34, 65), Vector2(35, 57)])
+	draw_colored_polygon(heel, wool.darkened(0.18))
+	var toe := PackedVector2Array([Vector2(7, 57), Vector2(14, 56), Vector2(22, 62), Vector2(23, 70), Vector2(17, 72), Vector2(9, 70), Vector2(5, 65)])
+	draw_colored_polygon(toe, wool.darkened(0.14))
+	for line in range(4):
+		var x := 29.0 + line * 5.5
+		draw_line(Vector2(x, top + 4), Vector2(x, 48), Color(Design.PAPER, 0.22), 1, true)
 	var outline := shape.duplicate()
 	outline.append(shape[0])
-	draw_polyline(outline, Color("#5b4a6e"), 2, true)
-	draw_line(Vector2(26, cuff), Vector2(52, cuff), Color("#fff9ee"), 5, true)
-	var ink := Color("#5b4a6e")
+	draw_polyline(outline, Design.INK, 1.65, true)
+	draw_line(Vector2(27, cuff), Vector2(51, cuff), Color(Design.PAPER, 0.78), 4, true)
+	var ink := Design.INK
 	match str(item.pattern):
 		"stripe":
 			for y in [24, 34, 44]: draw_line(Vector2(28, y), Vector2(50, y), ink, 3, true)

@@ -53,7 +53,11 @@ static func render(ui) -> void:
 	chapter.name = "DeliveryResultChapter"
 	chapter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(chapter)
-	if not notice.is_empty() and not notice.finished: _preview(ui,stack,int(notice.index),compact,ui.tr("Bu bölümde açılanlar"))
+	if not notice.is_empty() and not notice.finished:
+		if ui.game.legacy_free_play:
+			_preview(ui, stack, int(notice.index), compact, ui.tr("Bu bölümde açılanlar"))
+		else:
+			_next_order_preview(ui, stack, progress)
 	if notice.is_empty() and progress.total > 0:
 		var bar := ProgressBar.new()
 		bar.name = "DeliveryChapterProgress"
@@ -75,6 +79,20 @@ static func render(ui) -> void:
 	next.disabled = ui.game.save_blocked
 	next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	next.name = "ChapterUnlockContinue" if not notice.is_empty() else "DeliveryContinue"
+
+static func _next_order_preview(ui, parent: VBoxContainer, progress: Dictionary) -> void:
+	var target: Dictionary = ui.game.ChapterProgression.next_order_objective(progress)
+	if target.is_empty():
+		return
+	var remaining: int = target.required - target.completed
+	var caption: Label = ui._wrapping_label(ui.tr("Sıradaki sipariş · Kalan teslim: %d") % remaining, 12, ui.MUTED)
+	caption.name = "DeliveryNextOrderCaption"
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	parent.add_child(caption)
+	var goal: Label = ui._wrapping_label(target.text, 15, ui.INK)
+	goal.name = "DeliveryNextOrderGoal"
+	goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	parent.add_child(goal)
 
 static func _preview(ui, parent: VBoxContainer, index: int, compact: bool, caption: String = "") -> void:
 	if not caption.is_empty():

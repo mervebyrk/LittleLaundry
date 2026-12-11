@@ -4,6 +4,10 @@ extends Control
 var task: Dictionary = {}
 var choice := ""
 var garment_only := false
+var piece_visible := true:
+	set(value):
+		piece_visible = value
+		queue_redraw()
 var work_progress := 0.0:
 	set(value):
 		work_progress=clampf(value,0.0,1.0)
@@ -12,14 +16,19 @@ var packing_progress := 0.0:
 	set(value):
 		packing_progress=clampf(value,0.0,1.0)
 		queue_redraw()
-var parcel_has_contents := true:
+var parcel_has_contents := false:
 	set(value):
 		parcel_has_contents=value
 		queue_redraw()
+const SurfaceArt = preload("res://scripts/side_job_surface_art.gd")
 const Design = preload("res://scripts/design_tokens.gd")
+const IRON: Texture2D = preload("res://assets/art/paper_laundry/iron.webp")
+const PaperArt = preload("res://scripts/paper_laundry_art.gd")
+const Cloth = preload("res://scripts/fold_cloth.gd")
 const INK := Design.INK
-const PAPER := Color("fff8eb")
-const GREEN := Color("4b806b")
+const PAPER := Design.PAPER
+const GREEN := Design.GREEN_DARK
+const THREAD := Color("#80516e")
 
 func _init(work: Dictionary = {}, option: String = "") -> void:
 	task = work.duplicate(true)
@@ -35,17 +44,7 @@ func _draw() -> void:
 	var extent := Vector2(minf(size.x-10,(size.y-10)*1.35),size.y-10)
 	var box := Rect2((size-extent)*0.5,extent)
 	if choice.is_empty():
-		# Work targets still use work_box(); the wood is only the lower layer.
-		var board := work_box()
-		var corners := PackedVector2Array([
-			board.position + Vector2(12, 0), Vector2(board.end.x - 12, board.position.y),
-			board.end, Vector2(board.position.x, board.end.y),
-		])
-		draw_colored_polygon(corners, Design.TABLE_WOOD)
-		for row in range(1, 5):
-			var depth := float(row) / 5.0
-			draw_line(corners[0].lerp(corners[3], depth), corners[1].lerp(corners[2], depth), Color(INK, 0.16), 1.0, true)
-		draw_polyline(PackedVector2Array([corners[0], corners[1], corners[2], corners[3], corners[0]]), INK, 1.5, true)
+		SurfaceArt.draw_worktop(self, work_box())
 	if task.kind == "packing":
 		_packing_art(choice if not choice.is_empty() else preload("res://scripts/customer_small_job.gd").target(task))
 
@@ -80,7 +79,7 @@ func sewing_hole(column: int, row: int) -> Vector2:
 
 func work_point(index: int) -> Vector2:
 	var box := work_box()
-	if task.kind=="ironing":return box.position+Vector2(box.size.x*0.5+(index-1)*maxf(50.0,box.size.x*0.2),box.size.y*0.62)
+	if task.kind=="ironing":return box.position + Vector2(box.size.x * 0.5 + (index - 1) * clampf(box.size.x * 0.22, 50, 63), box.size.y * 0.64)
 	return sewing_center()+[Vector2(-30,0),Vector2(30,0),Vector2(0,sewing_radius()+18)][index]
 
 func _draw_work() -> void:
@@ -91,17 +90,17 @@ func _draw_work() -> void:
 
 func _draw_sewing() -> void:
 	var box:=work_box()
-	# Folded fabric, woven texture, stitched placket: a stable surface for the needle.
-	var fabric:=Rect2(box.position+Vector2(8,0),box.size-Vector2(16,0))
-	draw_style_box(_panel(Color("dce7db")),fabric)
-	for x in range(int(fabric.position.x)+7,int(fabric.end.x),9):
-		draw_line(Vector2(x,fabric.position.y+3),Vector2(x,fabric.end.y-3),Color(INK,0.018),1,true)
-	for y in range(int(fabric.position.y)+7,int(fabric.end.y),9):
-		draw_line(Vector2(fabric.position.x+3,y),Vector2(fabric.end.x-3,y),Color(INK,0.012),1,true)
-	var seam_x:=box.get_center().x-sewing_radius()-19
-	draw_line(Vector2(seam_x,box.position.y),Vector2(seam_x,box.end.y),Color("b9ccbb"),2,true)
-	for y in range(int(box.position.y)+5,int(box.end.y)-5,10):
-		draw_line(Vector2(seam_x-5,y),Vector2(seam_x-5,y+4),Color("8fa990"),1,true)
+	# Draw the seam over the illustrated weave so the cloth stays fixed
+	# as the button, thread and needle move independently.
+	var fabric := box.grow(-9)
+	SurfaceArt.draw_linen(self, fabric, 10.0)
+	var seam_margin := maxf(36.0, sewing_radius() + 11.0)
+	var placket := Rect2(fabric.get_center().x - seam_margin, fabric.position.y + 1.0, 2 * seam_margin, fabric.size.y - 2.0)
+	draw_rect(placket, Color(Color("#d4aa7f"), 0.16))
+	for x in [placket.position.x + 4.0, placket.end.x - 4.0]:
+		draw_line(Vector2(x, placket.position.y + 3), Vector2(x, placket.end.y - 3), Color(Color("#9b7258"), 0.58), 1.2, true)
+		for y in range(int(placket.position.y) + 7, int(placket.end.y) - 5, 8):
+			draw_line(Vector2(x + 3, y), Vector2(x + 3, y + 3), Color("#a98a6f"), 1.0, true)
 	var center:=sewing_center()
 	var radius:=sewing_radius()
 	var present: bool=int(task.step)>0
@@ -111,7 +110,9 @@ func _draw_sewing() -> void:
 	# The selected button settles onto the fabric; it does not simply appear.
 	var settle:=1.0 if present else smoothstep(0.0,1.0,work_progress)
 	var button_center:=center+Vector2(0,-12*(1-settle))
-	draw_circle(button_center+Vector2(0,4),radius,Color(INK,0.10*settle))
+	draw_set_transform(button_center + Vector2(2, 5), 0.0, Vector2(1, 0.90))
+	draw_circle(Vector2.ZERO, radius, Color(INK, 0.19 * settle), true, -1, true)
+	draw_set_transform(Vector2.ZERO)
 	draw_circle(button_center,radius,Color("ecd4aa"))
 	draw_arc(button_center,radius,0,TAU,64,Color("ae8b58"),1.6,true)
 	draw_circle(button_center,radius-6,Color("dfbe87"))
@@ -149,34 +150,37 @@ func _draw_sewing() -> void:
 		for index in range(33):
 			var angle:=TAU*index/32.0
 			loop.append(knot+Vector2(cos(angle)*loop_radius,sin(angle)*loop_radius*0.55))
-		draw_polyline(loop,GREEN,2.2,true)
-		draw_line(center+Vector2(0,radius-4),knot,GREEN,2,true)
+		draw_polyline(loop,THREAD,2.2,true)
+		draw_line(center+Vector2(0,radius-4),knot,THREAD,2,true)
 		if work_progress<0.85:_needle(knot+Vector2(lerpf(-22,20,work_progress),-8),Vector2(0.88,0.46),1.0)
 	if completed>=3 or (completed==2 and work_progress>=0.999):
-		draw_circle(work_point(2),3,GREEN)
+		draw_circle(work_point(2),3,THREAD)
 
 func _sewn_bar(from: Vector2, to: Vector2, amount: float) -> void:
-	for offset in [-1.8,0.0,1.8]:
-		var shift:=Vector2(offset,0)
-		draw_line(from+shift,to.lerp(from,1-amount)+shift,GREEN,1.4,true)
-	draw_line(from+Vector2(-2,0),from.lerp(to,amount)+Vector2(-2,0),Color("8fb49b"),0.7,true)
+	var end := from.lerp(to, amount)
+	draw_line(from + Vector2(1, 1), end + Vector2(1, 1), Color(INK, 0.25), 4, true)
+	draw_line(from, end, THREAD, 3.0, true)
+	draw_line(from + Vector2(-0.8, 0), end + Vector2(-0.8, 0), Color("#b186a7"), 1.0, true)
 
 func _needle_pass(from: Vector2, to: Vector2, progress: float) -> void:
-	# Emerge -> travel with slack -> penetrate -> pull tight.
-	# Thread joins two physical holes; the needle is occluded as it enters.
-	var travel:=smoothstep(0.18,0.58,progress)
-	var tip:=from.lerp(to,travel)+Vector2(30*sin(PI*travel),-8*sin(PI*travel))
-	var visible:=smoothstep(0.0,0.16,progress)*(1-smoothstep(0.58,0.76,progress))
-	var tightening:=smoothstep(0.60,1.0,progress)
-	var endpoint:=tip if progress<0.58 else to
-	var slack:=sewing_thread_slack(progress)
-	var thread:=PackedVector2Array()
+	# The tip rises from one hole, turns with the curve and disappears
+	# into the next hole while the slack tightens behind it.
+	var travel := smoothstep(0.15, 0.60, progress)
+	var lift := sin(PI * travel)
+	var tip := from.lerp(to, travel) + Vector2(19, -7) * lift
+	var visible := smoothstep(0.0, 0.16, progress) * (1.0 - smoothstep(0.57, 0.76, progress))
+	var endpoint := tip if progress < 0.60 else to
+	var slack := sewing_thread_slack(progress)
+	var thread := PackedVector2Array()
 	for index in range(25):
-		var weight:=index/24.0
-		thread.append(from.lerp(endpoint,weight)+Vector2(slack*sin(PI*weight),0))
-	draw_polyline(thread,GREEN,2,true)
-	if tightening>0:_sewn_bar(from,to,tightening)
-	if visible>0.01:_needle(tip,Vector2(-0.30,0.95).normalized(),visible)
+		var weight := index / 24.0
+		thread.append(from.lerp(endpoint, weight) + Vector2(-slack * 0.72, slack * 0.30) * sin(PI * weight))
+	draw_polyline(thread, THREAD, 2.4, true)
+	if progress > 0.62:
+		_sewn_bar(from, to, smoothstep(0.62, 1.0, progress))
+	if visible > 0.01:
+		var tangent := (to - from + Vector2(19, -7) * PI * cos(PI * travel)).normalized()
+		_needle(tip, tangent, visible)
 
 func sewing_thread_slack(progress: float) -> float:
 	# Both sides meet at 28px: no loop-size jump when tightening starts.
@@ -190,40 +194,88 @@ func _needle(tip: Vector2, direction: Vector2, visibility: float) -> void:
 	draw_arc(tail+direction*4,1.5,0,TAU,12,INK,0.8,true)
 
 func _draw_ironing() -> void:
-	var box:=work_box()
-	_work_shirt(box)
-	for index in range(3):
-		if index<int(task.step):continue
-		var center:=work_point(index)
-		var progress:=work_progress if index==int(task.step) else 0.0
-		# The crease disappears behind the sole, not all at once by alpha.
-		var sweep:=lerpf(-25,25,smoothstep(0.08,0.84,progress))
-		var wrinkle:=PackedVector2Array([center+Vector2(-22,2),center+Vector2(-12,-5),center+Vector2(-2,3),center+Vector2(8,-4),center+Vector2(21,1)])
-		for segment in range(wrinkle.size()-1):
-			var first:=wrinkle[segment]
-			var last:=wrinkle[segment+1]
-			if progress>0:
-				if last.x<=center.x+sweep:continue
-				if first.x<center.x+sweep:first=first.lerp(last,(center.x+sweep-first.x)/(last.x-first.x))
-			draw_line(first,last,Color(INK,0.65),1.8,true)
-		if progress>0 and progress<0.999:
-			var iron:=center+Vector2(sweep,-10-5*sin(PI*progress))
-			var alpha:=minf(1.0,(1-progress)*8)
-			draw_arc(iron+Vector2(-6,-25),4,PI*0.1,PI*1.2,12,Color(PAPER,alpha*0.75),1.8,true)
-			draw_arc(iron+Vector2(5,-29),4,PI*0.1,PI*1.2,12,Color(PAPER,alpha*0.65),1.8,true)
-			var sole:=PackedVector2Array([iron+Vector2(-24,12),iron+Vector2(-20,-3),iron+Vector2(12,-3),iron+Vector2(29,10),iron+Vector2(-24,12)])
-			draw_colored_polygon(sole,Color("c7d7cf"))
-			draw_polyline(sole,INK,1.6,true)
-			draw_line(iron+Vector2(-23,9),iron+Vector2(26,8),Color("8d969f"),3,true)
-			draw_arc(iron+Vector2(-1,-4),9,PI,TAU,16,INK,4,true)
+	var source := Rect2(PaperArt.SHIRT.get_size() * Vector2(0.10, 0.30), PaperArt.SHIRT.get_size() * Vector2(0.80, 0.52))
+	var fabric := Cloth.fit_rect(source.size, work_box().grow(-4))
+	draw_texture_rect_region(PaperArt.SHIRT, fabric, source)
+	var active := int(task.step)
+	var travel := _iron_travel(work_progress)
+	for index in range(active, 3):
+		_draw_crease(work_point(index), index, travel if index == active else 0.0, index == active)
+	if active < 3:
+		_draw_iron(work_point(active), travel, work_progress)
 
-func _work_shirt(box: Rect2) -> void:
-	var points:=PackedVector2Array([Vector2(0.22,0.1),Vector2(0.38,0.08),Vector2(0.45,0.18),Vector2(0.55,0.18),Vector2(0.62,0.08),Vector2(0.78,0.1),Vector2(0.98,0.26),Vector2(0.84,0.45),Vector2(0.78,0.39),Vector2(0.78,0.94),Vector2(0.22,0.94),Vector2(0.22,0.39),Vector2(0.16,0.45),Vector2(0.02,0.26)])
-	for index in range(points.size()):points[index]=box.position+points[index]*box.size
-	draw_colored_polygon(points,Design.SAGE_LIGHT)
-	points.append(points[0])
-	draw_polyline(points,INK,1.7,true)
-	draw_line(box.position+box.size*Vector2(0.26,0.88),box.position+box.size*Vector2(0.74,0.88),Design.GREEN,1,true)
+func _iron_travel(progress: float) -> float:
+	return smoothstep(0.19, 0.76, progress)
+
+func _draw_crease(center: Vector2, index: int, travel: float, active: bool) -> void:
+	# The remaining ridge is shorter than a pixel at the end of the pass.
+	if travel >= 0.985:
+		return
+	var strength := (0.61 if active else 0.34) * (1.0 - smoothstep(0.92, 0.985, travel))
+	var ridge := PackedVector2Array()
+	var shadow := PackedVector2Array()
+	var highlight := PackedVector2Array()
+	for point in range(19):
+		var weight := lerpf(travel, 1.0, point / 18.0)
+		var taper := sin(PI * weight) * smoothstep(0.0, 0.23, float(point) / 18.0)
+		var bend := sin(weight * PI * 2.0 + index * 0.8) * (4.0 + float(index))
+		var edge := center + Vector2(lerpf(-26.0, 26.0, weight), bend)
+		ridge.append(edge)
+		if point > 0 and point < 18:
+			shadow.append(edge + Vector2(0, taper * 7.0))
+			highlight.append(edge - Vector2(0, taper * 5.0))
+	for side in range(2):
+		var surface := shadow if side == 0 else highlight
+		surface.reverse()
+		var band := ridge.duplicate()
+		band.append_array(surface)
+		var tint := Color("#a27558") if side == 0 else Color("#fff7e8")
+		draw_colored_polygon(band, Color(tint, strength))
+	draw_polyline(ridge, Color(Color("#79543f"), strength * 0.8), 1.0, true)
+
+func _draw_iron(center: Vector2, travel: float, progress: float) -> void:
+	if progress >= 0.999:
+		return
+	var approach := smoothstep(0.0, 0.19, progress)
+	var lift := smoothstep(0.76, 1.0, progress)
+	var rise := 13.0 * (1.0 - approach) + 18.0 * lift
+	var alpha := 1.0 - smoothstep(0.87, 1.0, progress)
+	var toe := center + Vector2(lerpf(-26.0, 26.0, travel), 1.5)
+	var contact := 1.0 - clampf(rise / 20.0, 0.0, 1.0)
+	if progress <= 0.001:
+		var guide := center + Vector2(0, 14)
+		draw_line(guide + Vector2(-21, 0), guide + Vector2(19, 0), GREEN, 1.5, true)
+		draw_polyline(PackedVector2Array([guide + Vector2(14, -3), guide + Vector2(19, 0), guide + Vector2(14, 3)]), GREEN, 1.5, true)
+	# The sole is behind its toe. The wrinkle flattens under the leading edge.
+	var extent := IRON.get_size() * (61.0 / IRON.get_width())
+	var heel := toe - Vector2(24, 0)
+	heel.x = maxf(heel.x, work_box().position.x + extent.x * 0.56)
+	draw_set_transform(heel + Vector2(0, 2), 0.0, Vector2(1.0, lerpf(0.39, 0.19, contact)))
+	draw_circle(Vector2.ZERO, 27, Color(Color("#76533a"), alpha * lerpf(0.14, 0.35, contact)), true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+	_draw_steam(center, progress, false)
+	draw_set_transform(heel - Vector2(0, rise), lerpf(0.11, 0.0, approach) - 0.22 * lift)
+	draw_texture_rect(IRON, Rect2(-extent * Vector2(0.52, 0.93), extent), false, Color(1, 1, 1, alpha))
+	draw_set_transform(Vector2.ZERO)
+	_draw_steam(center, progress, true)
+
+func _draw_steam(center: Vector2, progress: float, in_front: bool) -> void:
+	for puff in range(5):
+		if (puff % 2 == 0) != in_front:
+			continue
+		var emitted := 0.22 + 0.115 * puff
+		var age := (progress - emitted) / 0.32
+		if age <= 0.0 or age >= 1.0:
+			continue
+		var vent := center + Vector2(lerpf(-26.0, 26.0, _iron_travel(emitted)) - 3.0, 0)
+		var opacity := sin(PI * age) * (0.83 if in_front else 0.62)
+		var wisp := PackedVector2Array()
+		for point in range(15):
+			var height := point / 14.0
+			var curl := sin(height * TAU + age * 2.4 + puff) * height * (3.0 + 4.0 * age)
+			wisp.append(vent + Vector2(4.0 * age + curl + height * 6.0, -3.0 - age * 28.0 - height * (9.0 + 11.0 * age)))
+		draw_polyline(wisp, Color(Color("#927e6c"), opacity * 0.43), 3.7, true)
+		draw_polyline(wisp, Color(Color("#fff9ef"), opacity), lerpf(2.7, 1.2, age), true)
 
 # The flight uses the actual garment frame, not the wide Control or the entire
 # parcel. The two render frames differ in size and vertical centre.
@@ -238,51 +290,66 @@ func _packing_art(garment: String) -> void:
 	var scale_factor := minf(size.x/100.0,size.y/88.0)
 	draw_set_transform((size-Vector2(100,88)*scale_factor)*0.5,0,Vector2.ONE*scale_factor)
 	if choice.is_empty():
-		# The order shows the actual garment, not an arbitrary matching token.
-		_garment(garment,Rect2(5,0,90,88))
+		if piece_visible:
+			draw_set_transform((size - Vector2(100, 88) * scale_factor) * 0.5, 0.0, Vector2.ONE * scale_factor)
+			draw_style_box(_panel(Color(INK, 0.14), false), Rect2(25, 63, 50, 7))
+			_garment(garment, Rect2(5, 0, 90, 88))
 		return
-	# Open laundry parcels expose different silhouettes above the paper sleeve.
-	draw_style_box(_panel(Color(Design.INK,0.12)),Rect2(12,81,76,5))
-	draw_style_box(_panel(Color("d9b38c")),Rect2(8,45,84,36))
-	if parcel_has_contents: _garment(garment,Rect2(10,packing_progress*42,80,70-packing_progress*28))
-	var top := lerpf(58.0,29.0,packing_progress)
-	var sleeve := PackedVector2Array([Vector2(8,top),Vector2(50,top+6),Vector2(92,top),Vector2(92,81),Vector2(8,81),Vector2(8,top)])
-	draw_colored_polygon(sleeve,Color("e4c7a5"))
-	draw_polyline(sleeve,Color("98765d"),1.4,true)
-	draw_line(Vector2(10,78),Vector2(90,78),Color("c7a47f"),1,true)
-	draw_rect(Rect2(44,lerpf(62.0,30.0,packing_progress),8,lerpf(19.0,51.0,packing_progress)),Design.GREEN)
-	draw_rect(Rect2(9,lerpf(69.0,54.0,packing_progress),82,6),Design.GREEN)
-	var bow := PackedVector2Array([Vector2(48,72),Vector2(35,65),Vector2(30,68),Vector2(35,73),Vector2(48,72),Vector2(61,65),Vector2(66,68),Vector2(61,73),Vector2(48,72)])
-	for index in range(bow.size()):bow[index]+=Vector2(0,-packing_progress*15.0)
-	draw_polyline(bow,Design.GREEN_DARK,2,true)
-	draw_circle(Vector2(48,72-packing_progress*15),2.5,Design.GREEN_DARK)
+	# Render the front and the flap separately. The crease stays hinged
+	# while the paper moves over the garment.
+	var frame := Rect2(8, 32, 84, 49)
+	var close := smoothstep(0.0, 0.64, packing_progress)
+	draw_style_box(_panel(Color(Design.INK, 0.14), false), Rect2(12, 80, 76, 6))
+	draw_style_box(_panel(Color("#9c704d")), Rect2(8, 43, 84, 36))
+	var back := PackedVector2Array([Vector2(8, 48), Vector2(17, 32), Vector2(83, 32), Vector2(92, 48), Vector2(92, 61), Vector2(8, 61)])
+	SurfaceArt.paint(self, frame, back, SurfaceArt.KRAFT, Color(0.78, 0.76, 0.80))
+	if parcel_has_contents:
+		_garment(garment, Rect2(10, packing_progress * 42, 80, 70 - packing_progress * 28))
+	var top := lerpf(53, 43, close)
+	var front := PackedVector2Array([Vector2(8, top), Vector2(50, top + 5), Vector2(92, top), Vector2(92, 80), Vector2(8, 80)])
+	SurfaceArt.paint(self, frame, front, SurfaceArt.KRAFT, Color(0.94, 0.95, 1.0))
+	var flap_depth := lerpf(0.0, 20.0, close)
+	var flap := PackedVector2Array([Vector2(8, 44), Vector2(17, 32), Vector2(83, 32), Vector2(92, 44), Vector2(50, 44 + flap_depth)])
+	if close > 0.01:
+		draw_colored_polygon(PackedVector2Array([Vector2(8, 45), Vector2(92, 45), Vector2(50, 49 + flap_depth)]), Color(INK, close * 0.22))
+		SurfaceArt.paint(self, frame, flap, SurfaceArt.KRAFT, Color(0.98, 0.98, 1.0))
+		draw_polyline(PackedVector2Array([Vector2(8, 44), Vector2(50, 44 + flap_depth), Vector2(92, 44)]), Color("#b18a68"), 1.35, true)
+	draw_polyline(PackedVector2Array([Vector2(8, 45), Vector2(8, 80), Vector2(92, 80), Vector2(92, 45)]), Color("#a77b5b"), 1.5, true)
+	if close < 0.5:
+		var tag := Rect2(30, top + 6, 40, 21)
+		draw_style_box(_panel(Color("#fff2d7")), tag)
+		_garment(garment, tag.grow(1))
+	var ribbon := smoothstep(0.47, 0.85, packing_progress)
+	if ribbon > 0.0:
+		_draw_parcel_ribbon(ribbon, smoothstep(0.72, 1.0, packing_progress))
+
+func _draw_parcel_ribbon(ribbon: float, bow: float) -> void:
+	var knot := Vector2(50, 58)
+	var ribbon_color := Color("#80936a")
+	draw_rect(Rect2(47, lerpf(80, 32, ribbon), 6, 48 * ribbon), ribbon_color)
+	draw_rect(Rect2(50 - 40 * ribbon, 55, 80 * ribbon, 6), ribbon_color)
+	draw_line(Vector2(50 - 40 * ribbon, 56), Vector2(50 + 40 * ribbon, 56), Color("#b2bd91"), 1, true)
+	if bow <= 0.0:
+		return
+	for side in [-1.0, 1.0]:
+		var loop := PackedVector2Array()
+		for index in range(20):
+			var angle := TAU * index / 19.0
+			var point := Vector2(side * (1.0 - cos(angle)) * 8.0, sin(angle) * 4.0 - (1.0 - cos(angle)) * 1.5)
+			loop.append(knot + point * bow)
+		draw_polyline(loop, GREEN, 2.2, true)
+		draw_line(knot, knot + Vector2(7 * side, 9) * bow, ribbon_color, 3.2, true)
+	draw_circle(knot, 2.2 * bow, GREEN, true, -1, true)
 
 func _garment(kind: String, box: Rect2) -> void:
-	var points: PackedVector2Array
-	var color := Design.SAGE_LIGHT
-	match kind:
-		"shirt": points=PackedVector2Array([Vector2(24,10),Vector2(8,23),Vector2(18,39),Vector2(27,33),Vector2(27,72),Vector2(60,72),Vector2(60,33),Vector2(69,39),Vector2(79,23),Vector2(61,10),Vector2(51,10),Vector2(44,18),Vector2(35,10)])
-		"trousers":
-			points=PackedVector2Array([Vector2(22,8),Vector2(61,8),Vector2(68,74),Vector2(47,74),Vector2(41,37),Vector2(35,74),Vector2(14,74)])
-			color=Color("b9aed0")
-		_:
-			points=PackedVector2Array([Vector2(14,12),Vector2(68,12),Vector2(68,71),Vector2(14,71)])
-			color=Color("f4e2ba")
-	for index in range(points.size()):points[index]=box.position+points[index]*box.size/80.0
-	draw_colored_polygon(points,color)
-	points.append(points[0])
-	draw_polyline(points,INK,1.7,true)
-	if kind == "towel":
-		for y in [19,24,59,64]: draw_line(box.position+Vector2(17,y)*box.size/80.0,box.position+Vector2(65,y)*box.size/80.0,Color("bd936a"),1.6,true)
-	elif kind == "trousers":
-		draw_line(box.position+Vector2(23,18)*box.size/80.0,box.position+Vector2(60,18)*box.size/80.0,INK,1.3,true)
-	else:
-		draw_line(box.position+Vector2(30,63)*box.size/80.0,box.position+Vector2(57,63)*box.size/80.0,Color("7f9f7e"),1.2,true)
+	var textures := {"shirt": PaperArt.TSHIRT, "trousers": PaperArt.JEANS, "towel": PaperArt.TOWEL}
+	var texture: Texture2D = textures.get(kind, PaperArt.TOWEL)
+	draw_texture_rect(texture, Cloth.fit_rect(texture.get_size(), box.grow(-3)), false)
 
-func _panel(color: Color) -> StyleBoxFlat:
+func _panel(color: Color, bordered := true) -> StyleBoxFlat:
 	var panel := StyleBoxFlat.new()
 	panel.bg_color=color
 	panel.border_color=INK
-	panel.set_border_width_all(1)
+	panel.set_border_width_all(1 if bordered else 0)
 	panel.set_corner_radius_all(8)
 	return panel

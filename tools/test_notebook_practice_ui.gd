@@ -5,6 +5,8 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(output)
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	var extents := [Vector2i(320,568)] if "--smoke" in OS.get_cmdline_user_args() else [Vector2i(320,568),Vector2i(844,390)]
+	if "--portrait-matrix" in OS.get_cmdline_user_args():
+		extents = [Vector2i(320, 568), Vector2i(768, 1024)]
 	for extent in extents:
 		root.content_scale_size = extent
 		root.size = extent
@@ -20,6 +22,14 @@ func _run() -> void:
 			# Navigate the actual notebook. Only zero-resource conditions are a fixture.
 			await click("Kitap" if language == "tr" else "Book")
 			await tap("Recipe_coffee_dried")
+			if "--portrait-matrix" in OS.get_cmdline_user_args():
+				for node in nodes(main.content):
+					if node is Label or node is Button:
+						node.add_theme_font_size_override("font_size", ceili(node.get_theme_font_size("font_size") * 1.35))
+				await wait_ui()
+				var book_body: Control = main.content.get_parent()
+				require(main.content.get_combined_minimum_size().x <= book_body.size.x, "Large recipe text stays within the screen width")
+				await capture("%d-%s-recipe" % [extent.x,language])
 			await tap("PracticeRecipe_coffee_dried")
 			require(main.notebook_practice != null and main.notebook_practice.cursor == 0,"Zero lives/gold/stock does not block exercise")
 			var session: RefCounted = main.notebook_practice
@@ -48,6 +58,9 @@ func _run() -> void:
 			require(main.notebook_practice == null and not main.modal_overlay.visible,"Close returns to notebook")
 			old.call()
 			require(not main.modal_overlay.visible and Save.to_dictionary(main.game) == before,"Old closed choice cannot change game or reopen sheet")
+			if "--portrait-matrix" in OS.get_cmdline_user_args():
+				await click(main.tr("Siparişe dön"))
+				require(main.active_view == "game" and main.game.order_job_id == before.order_job_id, "Recipe returns to the same order")
 			var path: String = output+"/unchanged.json"
 			require(Save.save_to_disk(main.game,path),"Real save after practice succeeds")
 			main.queue_free()
