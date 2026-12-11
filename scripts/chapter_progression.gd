@@ -78,6 +78,13 @@ func chapter_summary(index: int, language: String = "tr") -> Dictionary:
 		objectives.append({"id": definition.id, "text": definition.get(language, definition.tr), "completed": actual, "required": count})
 	return {"chapter_id": chapter.id, "index": index, "title": chapter.get(language, chapter.tr), "completed": completed, "total": objectives.size(), "objectives": objectives, "finished": chapter_complete(CHAPTERS.size() - 1), "state": "completed" if chapter_complete(index) else ("current" if index == current_index() else "locked")}
 
+# The order generator and the unlock receipt use the same remaining target.
+static func next_order_objective(progress: Dictionary) -> Dictionary:
+	for objective in progress.objectives:
+		if objective.completed < objective.required:
+			return objective
+	return {}
+
 # Read only the objectives this exact delivered job actually advanced. Looking
 # at the new current chapter would show the next target after an unlock.
 func delivery_objectives(job_id: String, language: String = "tr") -> Array[Dictionary]:
