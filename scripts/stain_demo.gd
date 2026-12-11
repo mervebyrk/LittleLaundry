@@ -8,6 +8,7 @@ extends "res://scripts/care_action_art.gd"
 signal step_started(index: int)
 signal finished
 
+const SurfaceArt = preload("res://scripts/side_job_surface_art.gd")
 
 const STEP_SECONDS := 2.6
 const END_SECONDS := 1.6
@@ -24,6 +25,8 @@ const STAIN_COLORS := {
 	"rust": Color("#b0602a"),
 }
 
+var workshop := false
+var product_origin := Vector2.INF
 var garment_texture: Texture2D
 var stain_texture: Texture2D
 # One entry per step: {"kind": "product" or "action", "id": product or action
@@ -91,10 +94,14 @@ func _advance(delta: float) -> void:
 func _draw() -> void:
 	if garment_texture == null or steps.is_empty():
 		return
-	var grain := PaperArt.TABLE.get_size()
-	var wood := Rect2(0.0, grain.y * 0.29, grain.x, grain.y * 0.38)
-	draw_texture_rect_region(PaperArt.TABLE, Rect2(Vector2.ZERO, size), wood, Color(1.0, 0.96, 0.94))
-	var area := Rect2(Vector2.ZERO, size).grow(-10)
+	var inset := 7.0 if workshop else 10.0
+	var area := Rect2(Vector2.ZERO, size).grow(-inset)
+	if workshop:
+		SurfaceArt.draw_worktop(self, Rect2(Vector2.ZERO, size).grow(-4))
+	else:
+		var grain := PaperArt.TABLE.get_size()
+		var wood := Rect2(0.0, grain.y * 0.29, grain.x, grain.y * 0.38)
+		draw_texture_rect_region(PaperArt.TABLE, Rect2(Vector2.ZERO, size), wood, Color(1.0, 0.96, 0.94))
 	var garment := Cloth.fit_rect(garment_texture.get_size(), area)
 	draw_texture_rect(garment_texture, Rect2(garment.position + Vector2(2, 4), garment.size), false, Color(0.28, 0.13, 0.08, 0.25))
 	draw_texture_rect(garment_texture, garment, false)
@@ -124,12 +131,21 @@ func _draw() -> void:
 		for ring in range(4):
 			draw_circle(center, radius * (1.2 + ring * 0.55), Color(1.0, 0.86, 0.45, 0.07 * warmth))
 	_draw_stain(spot, lerpf(before, float(step.opacity), fade))
+	if workshop and t < 0.12:
+		_draw_workshop_target(center, radius, 1.0 - smoothstep(0, 0.12, t))
 	if not coat.is_empty():
 		_draw_coat(center, radius, coat.color, coat.amount, step.kind == "product" and step.id in PaperArt.POWDERS)
 	if step.kind == "product":
-		_draw_product(step, center, radius, garment, t)
+		if not workshop or t > 0.0:
+			_draw_product(step, center, radius, garment, t)
 	else:
 		_draw_action(str(step.id), center, radius, garment, t)
+
+func _draw_workshop_target(center: Vector2, radius: float, opacity: float) -> void:
+	var ink := Color("#8f5d82", opacity * 0.82)
+	for mark in range(4):
+		var angle := TAU * mark / 4.0
+		draw_arc(center, radius * 0.88, angle + 0.26, angle + 1.04, 12, ink, 1.3, true)
 
 func _draw_stain(spot: Rect2, opacity: float) -> void:
 	if stain_texture == null or opacity <= 0.01:
@@ -155,11 +171,16 @@ func _draw_product(step: Dictionary, center: Vector2, radius: float, garment: Re
 	var extent := clampf(garment.size.y * 0.3, 34.0, 76.0)
 	var hover := center + Vector2(radius * 0.8, -radius * 1.1 - extent * 0.35)
 	var enter := Vector2(size.x + extent, hover.y - extent * 0.4)
+	if workshop and product_origin.is_finite():
+		enter = product_origin
 	var at := hover
 	var tilt := 0.0
 	var alpha := 1.0
 	if t < 0.28:
-		at = enter.lerp(hover, _ease_out(t / 0.28))
+		var travel := _ease_out(t / 0.28)
+		at = enter.lerp(hover, travel)
+		if workshop:
+			at.y -= sin(PI * travel) * minf(11, radius * 0.6)
 	elif t > 0.82:
 		var leave := (t - 0.82) / 0.18
 		at = hover.lerp(enter, leave * leave)
@@ -187,6 +208,9 @@ func _draw_product(step: Dictionary, center: Vector2, radius: float, garment: Re
 				else:
 					_draw_drop(falling, 3.2 + phase * 1.4, Color((Color("#f0cf4a") if product_id == "lemon" else color.darkened(0.1)), pour * 0.95))
 	if texture != null:
+		if workshop:
+			draw_set_transform(Vector2(at.x, maxf(at.y + extent * 0.32, center.y)), 0.0, Vector2(1.0, 0.20))
+			draw_circle(Vector2.ZERO, extent * 0.28, Color(0.33, 0.20, 0.14, 0.20 * alpha), true, -1, true)
 		draw_set_transform(at, tilt)
 		var fitted := Cloth.fit_rect(texture.get_size(), Rect2(-Vector2.ONE * extent * 0.5, Vector2.ONE * extent))
 		draw_texture_rect(texture, fitted, false, Color(1, 1, 1, alpha))

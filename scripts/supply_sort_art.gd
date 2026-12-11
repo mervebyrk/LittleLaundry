@@ -1,26 +1,51 @@
 extends Control
-# Shape and seams distinguish items without relying on colour.
+
+const PaperArt = preload("res://scripts/paper_laundry_art.gd")
+const Cloth = preload("res://scripts/fold_cloth.gd")
+const Design = preload("res://scripts/design_tokens.gd")
+
 var kind := "shirt"
+var on_shelf := false
+var piece_visible := true:
+	set(value):
+		piece_visible = value
+		queue_redraw()
+var occupied := false:
+	set(value):
+		occupied = value
+		queue_redraw()
+
 func _init(value: String = "shirt") -> void:
 	kind = value
 	custom_minimum_size = Vector2(56, 64)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+static func texture_for(item: String) -> Texture2D:
+	match item:
+		"shirt": return PaperArt.SHIRT
+		"trousers": return PaperArt.JEANS
+	return PaperArt.TOWEL
+
+func _garment_rect() -> Rect2:
+	var area := Rect2(Vector2.ZERO, size).grow(-8 if not on_shelf else -4)
+	if on_shelf:
+		area.size.y *= 0.79
+	return Cloth.fit_rect(texture_for(kind).get_size(), area)
+
+func garment_global_rect() -> Rect2:
+	return get_global_transform() * _garment_rect()
+
 func _draw() -> void:
-	var scale_factor := minf(size.x / 80.0, size.y / 80.0)
-	draw_set_transform((size - Vector2(80,80)*scale_factor)/2, 0, Vector2.ONE * scale_factor)
-	var outline: PackedVector2Array
-	var color := Color("#adc6b1")
-	match kind:
-		"shirt": outline = PackedVector2Array([Vector2(24,12),Vector2(10,23),Vector2(19,39),Vector2(27,34),Vector2(27,69),Vector2(61,69),Vector2(61,34),Vector2(69,39),Vector2(77,23),Vector2(61,12),Vector2(51,12),Vector2(44,20),Vector2(36,12)])
-		"trousers":
-			outline = PackedVector2Array([Vector2(23,10),Vector2(60,10),Vector2(67,70),Vector2(46,70),Vector2(41,37),Vector2(36,70),Vector2(15,70)])
-			color = Color("#b9aed0")
-		_:
-			outline = PackedVector2Array([Vector2(14,19),Vector2(68,19),Vector2(68,65),Vector2(14,65)])
-			color = Color("#dfbd78")
-	draw_colored_polygon(outline,color)
-	outline.append(outline[0])
-	draw_polyline(outline,Color("#5b4a6e"),2,true)
-	if kind == "towel":
-		for y in [25,30,54,59]: draw_line(Vector2(17,y),Vector2(65,y),Color("#fff9ee"),2,true)
-	elif kind == "trousers": draw_line(Vector2(24,20),Vector2(59,20),Color("#5b4a6e"),2,true)
+	var frame := _garment_rect()
+	if on_shelf:
+		var sill := Rect2(4, size.y - 13, maxf(1, size.x - 8), 9)
+		draw_rect(sill.grow(1), Color("#9a6c4e"))
+		draw_texture_rect(PaperArt.TABLE, sill, false, Color("#e3bd97"))
+		draw_line(sill.position + Vector2(0, 2), Vector2(sill.end.x, sill.position.y + 2), Color("#f1d3aa"), 1, true)
+	if not piece_visible:
+		return
+	if on_shelf and not occupied:
+		draw_texture_rect(texture_for(kind), frame, false, Color(0.88, 0.78, 0.69, 0.68))
+		return
+	draw_texture_rect(texture_for(kind), Rect2(frame.position + Vector2(1, 3), frame.size), false, Color(Design.INK, 0.20))
+	draw_texture_rect(texture_for(kind), frame, false)

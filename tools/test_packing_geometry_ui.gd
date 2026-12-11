@@ -33,6 +33,8 @@ func _run() -> void:
 				if layer==null:
 					quit(1)
 					return
+				require(source.is_visible_in_tree() and is_equal_approx(source.modulate.a, 1.0), "The worktop stays visible while the garment moves")
+				require(not source.piece_visible and not parcel.parcel_has_contents, "Only the moving garment is visible before landing")
 				var flight: Control=layer.find_child("PackingFlight",true,false)
 				require(rect_matches(layer.get_meta("flight_start_rect"),expected_start),"Flight begins at exact rendered garment bounds")
 				var direction: Vector2=expected_end.get_center()-expected_start.get_center()
@@ -56,6 +58,7 @@ func _run() -> void:
 				require(layer.has_meta("flight_landing_rect"),"Flight reaches parcel before closing")
 				require(rect_matches(layer.get_meta("flight_landing_rect"),expected_end),"Flight lands at exact parcel garment centre and size")
 				require(rect_matches(layer.get_meta("flight_landing_rect"),layer.get_meta("parcel_landing_rect")),"Handoff to parcel content has no position or scale snap")
+				require(parcel.parcel_has_contents, "The parcel displays the garment after the handoff")
 				trajectory.append({"extent":[extent.x,extent.y],"language":language,"choice":choice,"start":data(expected_start),"end":data(expected_end),"frames":samples})
 				transfers+=1
 				await finish_motion()

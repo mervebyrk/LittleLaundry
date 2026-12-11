@@ -34,6 +34,9 @@ func _run() -> void:
 		await process_frame
 		await create_scene(language)
 		require(Save.load_from_disk(main.game,path),"Fresh rendered scene restores both tasks")
+		# This fixture loads after _ready, so rebuild the buttons bound to the discarded basket.
+		main._queue_render()
+		await wait_ui()
 		await tap("HomeStart")
 		await tap("PaidCareEntry")
 		await tap("PaidCareEarn")

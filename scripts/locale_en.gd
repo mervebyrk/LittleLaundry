@@ -4,6 +4,14 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Çorap yuvası": "Sock slot",
+	"Giyside çalış": "Work on the garment",
+	"Eşini sürükle veya dokun.": "Drag or tap its match.",
+	"Ütüyü kırışığın üzerinde kaydır.": "Slide the iron over the crease.",
+	"Giysiyi paketine taşı.": "Move the garment into its parcel.",
+	"İpi çekip düğümü sık.": "Pull the thread to tighten the knot.",
+	"İpi işaretli deliklerden geçir.": "Pull the thread through the marked holes.",
+	"Parçayı doğru rafa taşı.": "Move the piece to its shelf.",
 	"Yükler": "Loads",
 	"Önceki ürünler": "Previous products",
 	"Sonraki ürünler": "Next products",
@@ -13,6 +21,8 @@ const MESSAGES := {
 	"Sırayla ilerle.": "Follow the order.",
 	"Paketleniyor…": "Packing…",
 	"Paket hazır": "Parcel ready",
+	"Eşleşti": "Matched",
+	"Yerleşti": "Shelved",
 	"3 parçayı doğru pakete yerleştir.": "Put 3 items in the right parcels.",
 	"Tişörtü paketle.": "Pack the T-shirt.",
 	"Pantolonu paketle.": "Pack the trousers.",

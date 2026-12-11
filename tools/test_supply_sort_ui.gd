@@ -7,6 +7,9 @@ func _run() -> void:
 	root.size = Vector2i(390,760)
 	for language in ["tr","en"]:
 		await create_scene(language)
+		# This fixture tests recovery after time-dependent stock values have
+		# already been established. Settle the new screen before pointer input.
+		main.runtime_timer.stop()
 		main.game.phase = main.game.PHASE_FORMULA
 		main.game.announced_rules = {"product":0}
 		main.game.coins = 0
@@ -17,6 +20,8 @@ func _run() -> void:
 		for id in main.game.PRODUCTS: main.game.stock[id] = 0
 		var order_id: String = main.game.order_job_id
 		var chapter: Dictionary = main.game.chapter_summary()
+		main._queue_render()
+		await wait_ui()
 		await tap("HomeMaterials")
 		require(named("MaterialPlanTotal").text.contains("50"), "Zero-stock plan needs fifty gold")
 		require(named("RecoveryEntry") == null, "Socks are not offered without a washer")
@@ -34,6 +39,7 @@ func _run() -> void:
 		main.queue_free()
 		await process_frame
 		await create_scene(language)
+		main.runtime_timer.stop()
 		require(Save.load_from_disk(main.game,path), "Reload pending sorting job from disk")
 		main._queue_render()
 		await wait_ui()
