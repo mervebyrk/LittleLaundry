@@ -197,7 +197,10 @@ func _run() -> void:
 	await click("Anladım")
 	await click("Gliserin")
 	await click("Uygula · 1 doz")
-	await click("10 dk yumuşat")
+	require(contains_text(main, "Süre temsili; beklemeden dokunabilirsin."), "Care explains that the recipe time is illustrative")
+	await capture("02a-recipe-time")
+	await click("Yumuşat")
+	require(main.game.stain_step == main.game.STAIN_PRODUCT_TWO, "Softening advances without a countdown")
 	await click("Sıvı sabun")
 	await click("Uygula · 1 doz")
 	for _repeat in range(3):
@@ -206,6 +209,7 @@ func _run() -> void:
 	await click("Hazırla")
 	for label in ["Cepleri boşalt", "Düğmeleri kapat", "Ters çevir", "Beyazlar", "Beyazlar", "Normal"]:
 		await click(label)
+	require(main.countdowns.size() == 1, "Running load has one countdown on the work screen")
 	await capture("02-washing")
 	await resume_saved_session()
 	for _second in range(25):

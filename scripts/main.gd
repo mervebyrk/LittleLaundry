@@ -1975,7 +1975,7 @@ func _render_wash() -> void:
 			return
 		if ProgressionRules.wash_boosted(game.completed_orders):
 			var boosted := ProgressionRules.duration_label(ProgressionRules.wash_duration_seconds(game.completed_orders))
-			_task(tr("Yıkanıyor…"), tr("Yük %s içinde biter.") % boosted, tr("İlk siparişlerde makine hızlı çalışır; bu yük %s sürer. Sonra her yük %s sürer ve oyun kapalıyken de yıkanır. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % [boosted, _full_wash_label()])
+			_task(tr("Yıkanıyor…"), tr("Mola verebilirsin; oyun kapalıyken de yıkanır."), tr("İlk siparişlerde makine hızlı çalışır; bu yük %s sürer. Sonra her yük %s sürer ve oyun kapalıyken de yıkanır. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % [boosted, _full_wash_label()])
 		else:
 			_task(tr("Yıkanıyor…"), tr("Mola verebilirsin; oyun kapalıyken de yıkanır."), tr("Her yük %s sürer. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % _full_wash_label())
 		if game.recovery_available(now):
@@ -2102,7 +2102,7 @@ func _wash_timer(order_jobs: Array[Dictionary], now: int) -> void:
 			content.add_child(loads)
 		return
 	content.add_child(_small_label(summary, 13, MUTED, false))
-	_wash_queue_row(content, order_jobs, now)
+	_wash_queue_row(content, order_jobs)
 	for job in order_jobs:
 		if job.status != "running":
 			continue
@@ -2114,8 +2114,7 @@ func _wash_timer(order_jobs: Array[Dictionary], now: int) -> void:
 
 func _open_wash_loads() -> void:
 	_open_modal(tr("Yükler"))
-	var now := int(Time.get_unix_time_from_system())
-	_wash_queue_row(modal_stack, game.wash_queue.jobs_for_order(game.completed_orders), now)
+	_wash_queue_row(modal_stack, game.wash_queue.jobs_for_order(game.completed_orders))
 	var close := _button(tr("Kapat"), APPLY_GREEN, Color.WHITE)
 	close.pressed.connect(modal_overlay.hide)
 	modal_stack.add_child(close)
@@ -2549,7 +2548,7 @@ func _render_care_lesson(lesson: RefCounted, paid: bool) -> void:
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tool.add_child(label)
 			teaching.add_child(tool)
-		var action_name: String = tr("Yumuşat") if move.id == "soften" else tr(CareHints.ACTION_NAMES.get(move.id,""))
+		var action_name: String = tr(CareHints.ACTION_NAMES.get(move.id,""))
 		var apply := _button(tr("Uygula") if move.kind == "product" else action_name,APPLY_GREEN,Color.WHITE)
 		apply.name = "PracticeApply"
 		apply.pressed.connect(_practice_apply.bind(session,generation,session.cursor,weakref(apply),weakref(surface),paid))
@@ -3261,8 +3260,8 @@ func _icon_choice(title_text: String, icon_kind: String, color: Color) -> Button
 	_ignore_mouse(stack)
 	return button
 
-# One pill per load in wash order: waiting, selected, washing with its timer, or done.
-func _wash_queue_row(parent: Control, order_jobs: Array[Dictionary], now: int) -> void:
+# One status per load. The live timer sits beside its machine.
+func _wash_queue_row(parent: Control, order_jobs: Array[Dictionary]) -> void:
 	var queue := HFlowContainer.new()
 	queue.alignment = FlowContainer.ALIGNMENT_CENTER
 	queue.add_theme_constant_override("h_separation", 6)
@@ -3279,10 +3278,7 @@ func _wash_queue_row(parent: Control, order_jobs: Array[Dictionary], now: int) -
 		if job.is_empty():
 			queue.add_child(_pill(prefix + (tr("seçildi") if group == game.selected_wash_group else tr("sırada")), CARD, MUTED, 12))
 		elif job.status == "running":
-			var remaining: int = game.wash_queue.remaining_seconds(job, now)
-			var pill := _pill(prefix + _format_duration(remaining), HONEY_LIGHT, INK, 12)
-			queue.add_child(pill)
-			countdowns.append({"label": pill.get_child(0), "ends_at": now + remaining, "prefix": prefix})
+			queue.add_child(_pill(prefix + tr("Yıkanıyor…"), HONEY_LIGHT, INK, 12))
 		else:
 			queue.add_child(_pill(prefix + tr("bitti"), SAGE_LIGHT, GREEN, 12))
 

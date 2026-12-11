@@ -134,7 +134,7 @@ const PRODUCT_NOTES := {
 }
 
 const ACTION_NOTES := {
-	"soften": "Ürünü lekede bırak, işlesin.",
+	"soften": "Tarifte ürün lekede 10 dakika kalır. Oyunda hemen ilerleyebilirsin.",
 	"sprinkle": "Tozu lekeye ser, emsin.",
 	"dab": "Temiz bezle bastır, kaldır.",
 	"rub": "Parmak ucunla küçük daireler çiz.",
@@ -149,7 +149,7 @@ const ACTION_NOTES := {
 
 # Sentence-case names; GameState labels are upper case and String.to_lower() mangles Turkish I.
 const ACTION_NAMES := {
-	"soften": "10 dk yumuşat",
+	"soften": "Yumuşat",
 	"sprinkle": "Serp ve beklet",
 	"dab": "Tamponla",
 	"rub": "Hafifçe ov",
