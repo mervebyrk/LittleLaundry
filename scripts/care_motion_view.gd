@@ -1,8 +1,6 @@
-extends Control
+extends "res://scripts/care_action_art.gd"
 
 const Design = preload("res://scripts/design_tokens.gd")
-const Cloth = preload("res://scripts/fold_cloth.gd")
-const PaperArt = preload("res://scripts/paper_laundry_art.gd")
 
 var kind := "rub"
 var texture: Texture2D
@@ -26,7 +24,8 @@ func _draw() -> void:
 	var fade := sin(PI * progress)
 	match kind:
 		"rub", "dab", "care":
-			_draw_care(center, fade)
+			var radius := clampf(source.size.x * 0.11, 15.0, 29.0)
+			_draw_action(action_id, center, radius, source, progress, reduced_motion)
 		"apply":
 			_draw_application(center, fade)
 		"sort", "hang", "flat":
@@ -62,11 +61,20 @@ func _draw_application(center: Vector2, fade: float) -> void:
 			at.x += sin(application * TAU) * 10.0
 		else:
 			tilt = -smoothstep(0.20, 0.60, progress) * 0.64
+	if not reduced_motion:
+		draw_set_transform(at + Vector2(1, fitted.size.y * 0.43), 0.0, Vector2(1.0, 0.23))
+		draw_circle(Vector2.ZERO, fitted.size.x * 0.34, Color(0.34, 0.20, 0.12, fade * 0.20), true, -1, true)
 	draw_set_transform(at, tilt)
 	draw_texture_rect(tool_texture, fitted, false, Color(1, 1, 1, fade))
 	draw_set_transform(Vector2.ZERO)
 	if application <= 0.0:
 		return
+	var mouth := Vector2(0.0, -fitted.size.y * 0.45)
+	if action_id == "liquid_soap":
+		mouth.x -= fitted.size.x * 0.27
+	elif action_id == "lemon":
+		mouth.y = fitted.size.y * 0.17
+	var release := at + mouth.rotated(tilt)
 	if soap_bar:
 		for index in range(5):
 			var bubble := center + Vector2.from_angle(index * 2.4) * 11.0
@@ -76,11 +84,11 @@ func _draw_application(center: Vector2, fade: float) -> void:
 			var drift := Vector2.from_angle(index * 2.4) * (3.0 + index)
 			var grain := center + drift
 			if not reduced_motion:
-				grain = (at + Vector2(-8, 1)).lerp(grain, smoothstep(0.46, 0.85 + index * 0.013, progress))
+				grain = release.lerp(grain, smoothstep(0.46, 0.85 + index * 0.013, progress))
 			draw_circle(grain, 1.6 + index % 2, Color(tool_color, fade), true, -1, true)
 	else:
-		var drop := center if reduced_motion else (at + Vector2(-8, 2)).lerp(center, smoothstep(0.43, 0.86, progress))
-		draw_circle(drop, 4.0, Color(tool_color.darkened(0.12), fade), true, -1, true)
+		var drop := center if reduced_motion else release.lerp(center, smoothstep(0.43, 0.86, progress))
+		_draw_drop(drop, 3.1, Color(tool_color.darkened(0.12), fade))
 
 func _draw_preparation(fade: float) -> void:
 	var ink := Color(Design.INK, fade)
@@ -105,46 +113,6 @@ func _draw_preparation(fade: float) -> void:
 			var tag := source.position + source.size * Vector2(0.5, 0.18)
 			draw_rect(Rect2(tag - Vector2(10, 0), Vector2(20, 13)), paper)
 			draw_line(tag + Vector2(-5, 5), tag + Vector2(5, 5), ink, 1.0, true)
-
-func _draw_care(center: Vector2, fade: float) -> void:
-	var radius := minf(24, source.size.x * 0.12)
-	var tool := center
-	if not reduced_motion and action_id == "brush":
-		tool.x += sin(progress * TAU * 2) * radius
-	elif not reduced_motion and kind == "rub":
-		tool += Vector2(cos(progress * TAU * 2), sin(progress * TAU * 2) * 0.55) * radius
-	elif not reduced_motion and kind == "dab":
-		tool.y -= absf(sin(progress * PI * 3)) * 15
-	elif not reduced_motion:
-		tool.x += sin(progress * TAU * 2) * radius
-	for index in range(6 if not reduced_motion and kind in ["dab", "rub"] and action_id != "brush" else 0):
-		var angle := float(index) * 2.399
-		var distance := 8.0 + fmod(index * 13.0, 34.0)
-		var bubble := center + Vector2(cos(angle), sin(angle)) * distance
-		draw_circle(bubble, (3.0 + index % 4) * fade, Color(1, 1, 1, fade * 0.8))
-	if action_id in ["rinse", "soak", "hot_water"]:
-		for index in range(3):
-			var y := center.y - 20 + index * 17 + sin(progress * TAU) * 8
-			draw_arc(Vector2(center.x, y), 28, 0.2, PI - 0.2, 20, Color(0.55, 0.76, 0.87, fade), 4, true)
-		return
-	if action_id in ["soften", "sun", "sprinkle", "squeeze", "paste"]:
-		draw_arc(center, 24, -PI * 0.5, -PI * 0.5 + TAU * progress, 40, Color(Design.GREEN_DARK, fade), 3, true)
-		return
-	if action_id == "brush":
-		draw_texture_rect(PaperArt.BRUSH, PaperArt.brush_rect(tool, maxf(50.0, radius * 2.6)), false, Color(1, 1, 1, fade))
-		return
-	var cloth := StyleBoxFlat.new()
-	cloth.bg_color = Color(1.0, 0.98, 0.93, fade)
-	cloth.border_color = Color(Design.WOOD, fade)
-	cloth.set_border_width_all(2)
-	cloth.set_corner_radius_all(7)
-	cloth.shadow_color = Color(0.29, 0.24, 0.36, fade * 0.16)
-	cloth.shadow_size = 4
-	draw_set_transform(tool, 0.0 if reduced_motion else sin(progress * TAU * 2) * 0.12)
-	draw_style_box(cloth, Rect2(-22, -16, 44, 32))
-	for line in range(3):
-		draw_line(Vector2(-15, -8 + line * 8), Vector2(15, -8 + line * 8), Color(0.77, 0.68, 0.81, fade * 0.5), 1, true)
-	draw_set_transform(Vector2.ZERO)
 
 func _draw_arrange() -> void:
 	if texture == null:

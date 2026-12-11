@@ -27,6 +27,15 @@ func _run() -> void:
 		await tap("LegacySideCareResume")
 		var coins: int = main.game.coins
 		var goals: Dictionary = main.game.chapters.to_dictionary()
+		var original := named("StainOverlay")
+		require(original != null and is_equal_approx(original.modulate.a, 1.0), "An unused historical dose starts with the full stain")
+		var first_product: String = main.game.current_side_stain().product_one
+		await tap("LegacySideProduct_" + first_product)
+		while main.care_motion.busy:
+			await wait_ui()
+		await wait_ui()
+		var faded := named("StainOverlay")
+		require(faded != null and faded.modulate.a > 0.0 and faded.modulate.a < 1.0, "Spending one dose visibly fades the historical stain")
 		for tick in range(20):
 			if main.game.current_side_stain().is_empty(): break
 			var stain: Dictionary = main.game.current_side_stain()

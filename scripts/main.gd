@@ -1673,16 +1673,18 @@ func _animate_product(context: Dictionary = {}) -> void:
 	var stain: Dictionary = game.current_stain()
 	var expected: String = stain.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else stain.product_two
 	var product_id: String = game.selected_product
-	var tool := _product_icon(product_id)
-	var tile := task_actions.find_child("ProductTile_" + product_id, true, false) as Button
-	_run_motion("apply" if product_id == expected else "reject", game.apply_formula, Rect2(), product_id)
+	_play_product_motion(product_id, expected, game.apply_formula, "ProductTile_" + product_id)
+	_animate_stain_fade(stain.id, 1.0 - game.stain_progress / 100.0)
+
+func _play_product_motion(product_id: String, expected: String, operation: Callable, origin_name: String) -> void:
+	var tile := content.find_child(origin_name, true, false) as Control
+	_run_motion("apply" if product_id == expected else "reject", operation, Rect2(), product_id)
 	if care_motion.overlay != null:
-		care_motion.overlay.tool_texture = tool
+		care_motion.overlay.tool_texture = _product_icon(product_id)
 		care_motion.overlay.tool_color = GameState.PRODUCTS[product_id].color
 		if is_instance_valid(tile):
 			care_motion.overlay.tool_start = tile.get_global_rect().get_center() - global_position
 			care_motion.overlay.has_tool_start = true
-	_animate_stain_fade(stain.id)
 
 func _animate_care(action_id: String, context: Dictionary = {}) -> void:
 	if not _accept_work_action(context): return
@@ -1690,17 +1692,20 @@ func _animate_care(action_id: String, context: Dictionary = {}) -> void:
 		return
 	var stain: Dictionary = game.current_stain()
 	var expected: String = stain.action_one if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_two
-	var kind := "rub" if action_id in ["rub", "brush"] else ("dab" if action_id == "dab" else "care")
-	_run_motion(kind if action_id == expected else "reject", game.perform_stain_action.bind(action_id), Rect2(), action_id)
-	_animate_stain_fade(stain.id)
+	_play_care_motion(action_id, expected, game.perform_stain_action.bind(action_id))
+	_animate_stain_fade(stain.id, 1.0 - game.stain_progress / 100.0)
 
-func _animate_stain_fade(stain_id: String) -> void:
+func _play_care_motion(action_id: String, expected: String, operation: Callable) -> void:
+	var kind := "rub" if action_id in ["rub", "brush"] else ("dab" if action_id == "dab" else "care")
+	_run_motion(kind if action_id == expected else "reject", operation, Rect2(), action_id)
+
+func _animate_stain_fade(stain_id: String, opacity: float) -> void:
 	if not care_motion.busy or not is_instance_valid(current_art):
 		return
-	for child in current_art.get_children():
-		if child is TextureRect and child.texture == _stain_overlay_texture(stain_id):
-			care_motion.fade_stain(child, 1.0 - game.stain_progress / 100.0)
-			return
+	care_motion.overlay.stain_color = StainDemo.STAIN_COLORS.get(stain_id, Color("#826046"))
+	var stain := current_art.get_node_or_null("StainOverlay") as TextureRect
+	if stain != null:
+		care_motion.fade_stain(stain, opacity)
 
 func _animate_prepare(step_id: String, context: Dictionary = {}) -> void:
 	if not _accept_work_action(context): return
@@ -1897,7 +1902,7 @@ func _set_product_page(page: int) -> void:
 	product_page = page
 	_queue_render()
 
-func _product_tile(product_id: String, selected: bool, recommended: bool) -> Button:
+func _product_tile(product_id: String, selected: bool, recommended: bool, apply_directly := Callable()) -> Button:
 	var product: Dictionary = GameState.PRODUCTS[product_id]
 	var stock: int = game.stock[product_id]
 	var tile := Button.new()
@@ -1934,7 +1939,7 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 	var product_name := tr(product.name)
 	tile.accessibility_name = product_name
 	tile.accessibility_description = tr("BİTTİ") if stock <= 0 else tr("%d doz") % stock
-	if portrait_product_tray and product_id in ["glycerin", "liquid_soap"]:
+	if not apply_directly.is_valid() and portrait_product_tray and product_id in ["glycerin", "liquid_soap"]:
 		_illustrate_product_tile(tile, product_id, stock)
 	else:
 		var body := BoxContainer.new()
@@ -1950,7 +1955,7 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 		var icon := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		var copy: BoxContainer = body
 		if body.vertical:
-			icon.custom_minimum_size.y = 24 if page_layout.compact_work else 52
+			icon.custom_minimum_size.y = 24 if page_layout.compact_work or apply_directly.is_valid() else 52
 			icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		else:
 			icon.custom_minimum_size = Vector2(40, 44)
@@ -1965,7 +1970,7 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 			body.add_child(copy)
 		var name_label := _small_label(product_name, 12, INK, true)
 		name_label.name = "ProductTileCaption"
-		if page_layout.compact_work:
+		if page_layout.compact_work or apply_directly.is_valid():
 			name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		else:
 			name_label.clip_text = true
@@ -1978,7 +1983,11 @@ func _product_tile(product_id: String, selected: bool, recommended: bool) -> But
 			dose_color = Color("#c77d2e")
 		copy.add_child(_small_label(tile.accessibility_description, 11, dose_color, false))
 		_ignore_mouse(body)
-	tile.pressed.connect(_perform_work_action.bind(game.toggle_product.bind(product_id), WorkFlowUi.action_context(self)))
+	if apply_directly.is_valid():
+		tile.pressed.connect(apply_directly)
+		tile.add_theme_stylebox_override("disabled", _panel_style(TILE.darkened(0.08), radius, TILE_EDGE, 1, 4, 4))
+	else:
+		tile.pressed.connect(_perform_work_action.bind(game.toggle_product.bind(product_id), WorkFlowUi.action_context(self)))
 	return tile
 
 # Missing supplies: earned gold or optional provider rewards; no free-dose fallback.
@@ -2039,17 +2048,25 @@ func _action_choices(expected: String, repeats: int, show_answer: bool) -> void:
 func _action_button(action_id: String) -> Button:
 	var button := Button.new()
 	button.name = "Move_" + action_id
+	button.accessibility_name = tr(CareHints.ACTION_NAMES[action_id])
+	button.accessibility_description = tr(CareHints.ACTION_NOTES.get(action_id, ""))
+	button.tooltip_text = button.accessibility_name
 	button.custom_minimum_size = Vector2(0, 54)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_button(button, CARD, INK)
+	_style_button(button, TILE, INK, TILE_EDGE, Design.RADIUS_CONTROL, 6)
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 10
-	row.offset_right = -8
-	row.add_theme_constant_override("separation", 8)
+	row.offset_left = 8
+	row.offset_right = -6
+	row.add_theme_constant_override("separation", 6)
 	button.add_child(row)
-	row.add_child(UiIcon.new(CareHints.ACTION_ICONS.get(action_id, "timer"), TITLE_BG, 22))
-	var label := _small_label(tr(CareHints.ACTION_NAMES[action_id]), 13, INK, true)
+	var badge := Panel.new()
+	badge.custom_minimum_size = Vector2(28, 30)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge.add_theme_stylebox_override("panel", _panel_style(SAGE_LIGHT, 9, Color.TRANSPARENT, 0, 0, 0))
+	_center_child(badge, UiIcon.new(CareHints.ACTION_ICONS.get(action_id, "timer"), Design.GREEN_DARK, 18))
+	row.add_child(badge)
+	var label := _small_label(button.accessibility_name, 13, INK, true)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2144,13 +2161,24 @@ func _render_wash() -> void:
 	var jobs: Array[Dictionary] = game.wash_queue.jobs_for_order(game.completed_orders)
 	var wash_order: Array[String] = game.active_wash_order()
 	if side_care_open and not game.current_side_stain().is_empty():
-		_render_side_care(now)
-		if _wash_ready_for_drying(now):
-			_task(tr("Yıkama bitti"), tr("Yan işi bitirebilir veya bırakıp kurutmaya geçebilirsin."))
-			_primary(tr("Yan işi bırak ve kurutmaya geç"), _perform_work_action.bind(_continue_to_drying, WorkFlowUi.action_context(self)))
-		else:
-			_task(tr("Makinen çalışmaya devam ediyor"), tr("Bu küçük iş bitince yıkamaya dönebilirsin."))
-			_primary(tr("Makineye dön"), _perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
+		var ready := _wash_ready_for_drying(now)
+		_task(tr("Yük hazır") if ready else tr("Yıkanıyor…"), "")
+		help_button.hide()
+		_render_side_care()
+		var controls := HBoxContainer.new()
+		controls.add_theme_constant_override("separation", 6)
+		task_actions.add_child(controls)
+		var cancel := _button(tr("HIZLI İŞİ BIRAK"), CARD)
+		cancel.name = "LegacySideCancel"
+		cancel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cancel.pressed.connect(_perform_work_action.bind(game.cancel_side_care, WorkFlowUi.action_context(self)))
+		controls.add_child(cancel)
+		var washer := _paper_action(tr("Makineye dön"))
+		washer.name = "LegacySideReturnToWasher"
+		washer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		washer.pressed.connect(_perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
+		controls.add_child(washer)
 		return
 	_render_machine_area(jobs, now)
 	if game.paid_care_running(now) and (game.paid_care_job().get("status") == "accepted" or (ProgressionRules.feature_unlocked("side_care",game.completed_orders) and not game.cleaned_variants.is_empty())):
@@ -2358,60 +2386,83 @@ func _open_wash_loads() -> void:
 	illustration.add_child(machine)
 	modal_stack.move_child(illustration.get_parent(), 1)
 
-func _render_side_care(now: int) -> void:
+func _legacy_stain_opacity() -> float:
+	var stain: Dictionary = game.current_side_stain()
+	if stain.is_empty():
+		return 0.0
+	var step: int = game.side_task_step
+	if step == GameState.STAIN_PRODUCT_ONE or (step == GameState.STAIN_PRODUCT_TWO and stain.product_one.is_empty()):
+		return 1.0
+	var opacity := STAIN_LEFT_AFTER_STEP[step - 1]
+	if step == GameState.STAIN_ACTION_TWO:
+		opacity *= 1.0 - float(game.side_task_action_count) / maxi(1, int(stain.action_repeats))
+	return opacity
+
+func _animate_legacy_side(choice: String, product: bool, context: Dictionary) -> void:
+	if not _accept_work_action(context): return
+	if game.phase != GameState.PHASE_WASH or not side_care_open:
+		return
 	var stain: Dictionary = game.current_side_stain()
 	if stain.is_empty():
 		return
-	var art := _art_layer(_stain_garment_texture(stain), minf(210, _art_height()), _stain_overlay_texture(stain.id))
-	content.add_child(_station_surface(art, "care"))
+	var step: int = game.side_task_step
+	if product and step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]:
+		var expected: String = stain.product_one if step == GameState.STAIN_PRODUCT_ONE else stain.product_two
+		_play_product_motion(choice, expected, game.apply_side_product.bind(choice), "LegacySideProduct_" + choice)
+	elif not product and step in [GameState.STAIN_ACTION_ONE, GameState.STAIN_ACTION_TWO]:
+		var expected: String = stain.action_one if step == GameState.STAIN_ACTION_ONE else stain.action_two
+		_play_care_motion(choice, expected, game.perform_side_action.bind(choice))
+	_animate_stain_fade(stain.id, _legacy_stain_opacity())
+
+func _render_side_care() -> void:
+	var stain: Dictionary = game.current_side_stain()
+	if stain.is_empty():
+		return
+	current_texture = _stain_garment_texture(stain)
+	var height := clampf(get_viewport_rect().size.y * 0.27, 130.0, 210.0) if not page_layout.wide else minf(210, _art_height())
+	current_art = _art_layer(current_texture, height, _stain_overlay_texture(stain.id), _legacy_stain_opacity())
+	content.add_child(_station_surface(current_art, "care"))
 	var stack := _paper_section(content)
 	var heading := HBoxContainer.new()
 	heading.add_theme_constant_override("separation", 8)
 	stack.add_child(heading)
-	heading.add_child(_paper_heading(tr("%s · %s lekesi") % [tr(stain.garment), tr(stain.name)], 17))
-	var help := _button("?", PAPER)
+	var fabric := _paper_heading(tr("%s · %s lekesi") % [tr(stain.garment), tr(stain.name)], 17)
+	fabric.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(fabric)
+	var help := _button("", PAPER)
+	help.name = "LegacySideRecipe"
 	help.custom_minimum_size = Vector2.ONE * Design.TOUCH_MIN
 	help.accessibility_name = tr("Tarifi ücretsiz aç")
 	help.tooltip_text = help.accessibility_name
+	var book := UiIcon.new("book", INK, 22)
+	_center_child(help, book)
+	_ignore_mouse(book)
 	help.pressed.connect(_open_recipe_help.bind(stain))
 	heading.add_child(help)
-	stack.add_child(_small_label(tr("BEKLERKEN HIZLI BAKIM  ·  %d / %d") % [game.side_tasks_completed, game.side_care_limit()], 11, MUTED, false))
-	var choices := GridContainer.new()
-	choices.columns = 2 if get_viewport_rect().size.x < 480.0 else 3
-	choices.add_theme_constant_override("h_separation", 6)
-	choices.add_theme_constant_override("v_separation", 6)
-	stack.add_child(choices)
-	if game.side_task_step == GameState.STAIN_PRODUCT_ONE or game.side_task_step == GameState.STAIN_PRODUCT_TWO:
+	var work_choices := task_actions if page_layout.wide else stack
+	var picking: bool = game.side_task_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]
+	var context := WorkFlowUi.action_context(self)
+	if picking:
+		var tray := HBoxContainer.new()
+		tray.add_theme_constant_override("separation", 6)
+		work_choices.add_child(tray)
 		for product_id in game.side_product_options():
-			var product: Dictionary = GameState.PRODUCTS[product_id]
-			var choice := _button(tr("%s · %d doz") % [tr(product.name), game.stock[product_id]], TILE)
-			_style_button(choice, TILE, INK, TILE_EDGE, Design.RADIUS_CONTROL, 6)
-			choice.custom_minimum_size.y = 80
-			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			choice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			choice.icon = _product_icon(product_id)
-			choice.expand_icon = true
-			choice.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			choice.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-			choice.add_theme_constant_override("icon_max_width", 29)
-			choice.add_theme_font_size_override("font_size", 12)
-			choice.accessibility_description = tr(CareHints.PRODUCT_NOTES.get(product_id, ""))
+			var choice := _product_tile(product_id, false, false, _animate_legacy_side.bind(product_id, true, context))
 			choice.name = "LegacySideProduct_" + product_id
+			choice.custom_minimum_size.y = 84
 			choice.disabled = game.stock[product_id] <= 0
-			choice.pressed.connect(_perform_work_action.bind(game.apply_side_product.bind(product_id), WorkFlowUi.action_context(self)))
-			choices.add_child(choice)
+			tray.add_child(choice)
 	else:
+		var moves := GridContainer.new()
+		moves.columns = 2 if get_viewport_rect().size.x < 480.0 else 3
+		moves.add_theme_constant_override("h_separation", 6)
+		moves.add_theme_constant_override("v_separation", 6)
+		work_choices.add_child(moves)
 		for action_id in game.side_action_options():
 			var action := _action_button(action_id)
-			_style_button(action, SAGE_LIGHT, INK, TILE_EDGE, Design.RADIUS_CONTROL, 6)
-			action.accessibility_description = tr(CareHints.ACTION_NOTES.get(action_id, ""))
 			action.name = "LegacySideAction_" + action_id
-			action.pressed.connect(_perform_work_action.bind(game.perform_side_action.bind(action_id), WorkFlowUi.action_context(self)))
-			choices.add_child(action)
-	var cancel := _button(tr("HIZLI İŞİ BIRAK"), CARD)
-	cancel.name = "LegacySideCancel"
-	cancel.pressed.connect(_perform_work_action.bind(game.cancel_side_care, WorkFlowUi.action_context(self)))
-	stack.add_child(cancel)
+			action.pressed.connect(_animate_legacy_side.bind(action_id, false, context))
+			moves.add_child(action)
 
 func _render_dry() -> void:
 	var garment: Dictionary = game.current_drying_garment()
@@ -4541,6 +4592,7 @@ func _art_layer(texture: Texture2D, height: float, overlay: Texture2D = null, ov
 		var art := _texture_rect(layer_texture, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		if layer_texture == overlay:
+			art.name = "StainOverlay"
 			art.modulate.a = overlay_opacity
 			art.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 			# Position stains against the fitted cloth, not the entire wide scene.
@@ -5255,7 +5307,7 @@ func _animate_small_work(task: Dictionary, generation: int) -> void:
 		art.work_progress=1.0
 		tween.tween_interval(0.12)
 	else:
-		var duration := 0.82 if task.kind == "buttons" else 0.65
+		var duration := 0.82 if task.kind == "buttons" else 0.98
 		tween.tween_property(art, "work_progress", 1.0, duration * (1.0 - art.work_progress)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tween.tween_interval(0.12)
 	tween.tween_callback(func() -> void:

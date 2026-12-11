@@ -194,64 +194,87 @@ func _needle(tip: Vector2, direction: Vector2, visibility: float) -> void:
 	draw_arc(tail+direction*4,1.5,0,TAU,12,INK,0.8,true)
 
 func _draw_ironing() -> void:
-	var box := work_box()
-	# A close view keeps all three creases on the cloth on short screens.
 	var source := Rect2(PaperArt.SHIRT.get_size() * Vector2(0.10, 0.30), PaperArt.SHIRT.get_size() * Vector2(0.80, 0.52))
-	var fabric := Cloth.fit_rect(source.size, box.grow(-4))
+	var fabric := Cloth.fit_rect(source.size, work_box().grow(-4))
 	draw_texture_rect_region(PaperArt.SHIRT, fabric, source)
-	for index in range(3):
-		if index < int(task.step):
-			continue
-		var current := index == int(task.step)
-		var center := work_point(index)
-		var progress := work_progress if current else 0.0
-		# The sole covers the next part of the crease while the fabric behind it stays flat.
-		var sweep := lerpf(-25, 25, smoothstep(0.04, 0.90, progress))
-		var crease := PackedVector2Array()
-		for point in range(17):
-			var x := lerpf(-22.0, 22.0, point / 16.0)
-			var y := sin(x * 0.21) * 2.0 + sin(x * 0.092) * 3.0
-			crease.append(center + Vector2(x, y))
-		for segment in range(crease.size() - 1):
-			var first := crease[segment]
-			var last := crease[segment + 1]
-			if progress > 0.0:
-				if last.x <= center.x + sweep:
-					continue
-				if first.x < center.x + sweep:
-					first = first.lerp(last, (center.x + sweep - first.x) / (last.x - first.x))
-			var strength := 0.32 if current else 0.18
-			draw_line(first + Vector2(0, 2), last + Vector2(0, 2), Color(Color("#a37857"), strength), 4, true)
-			draw_line(first, last, Color(Color("#835c48"), strength * 1.5), 1.3, true)
-			draw_line(first - Vector2(0, 2), last - Vector2(0, 2), Color(Color("#fff6df"), strength + 0.2), 1.1, true)
+	var active := int(task.step)
+	var travel := _iron_travel(work_progress)
+	for index in range(active, 3):
+		_draw_crease(work_point(index), index, travel if index == active else 0.0, index == active)
+	if active < 3:
+		_draw_iron(work_point(active), travel, work_progress)
 
-		if current:
-			_draw_iron(center, sweep, progress)
+func _iron_travel(progress: float) -> float:
+	return smoothstep(0.19, 0.76, progress)
 
-func _draw_iron(center: Vector2, sweep: float, progress: float) -> void:
+func _draw_crease(center: Vector2, index: int, travel: float, active: bool) -> void:
+	if travel >= 0.999:
+		return
+	var strength := 0.61 if active else 0.34
+	var ridge := PackedVector2Array()
+	var shadow := PackedVector2Array()
+	var highlight := PackedVector2Array()
+	for point in range(19):
+		var weight := lerpf(travel, 1.0, point / 18.0)
+		var taper := sin(PI * weight) * smoothstep(0.0, 0.23, float(point) / 18.0)
+		var bend := sin(weight * PI * 2.0 + index * 0.8) * (4.0 + float(index))
+		var edge := center + Vector2(lerpf(-26.0, 26.0, weight), bend)
+		ridge.append(edge)
+		if point > 0 and point < 18:
+			shadow.append(edge + Vector2(0, taper * 7.0))
+			highlight.append(edge - Vector2(0, taper * 5.0))
+	for side in range(2):
+		var surface := shadow if side == 0 else highlight
+		surface.reverse()
+		var band := ridge.duplicate()
+		band.append_array(surface)
+		var tint := Color("#a27558") if side == 0 else Color("#fff7e8")
+		draw_colored_polygon(band, Color(tint, strength))
+	draw_polyline(ridge, Color(Color("#79543f"), strength * 0.8), 1.0, true)
+
+func _draw_iron(center: Vector2, travel: float, progress: float) -> void:
 	if progress >= 0.999:
 		return
+	var approach := smoothstep(0.0, 0.19, progress)
+	var lift := smoothstep(0.76, 1.0, progress)
+	var rise := 13.0 * (1.0 - approach) + 18.0 * lift
+	var alpha := 1.0 - smoothstep(0.87, 1.0, progress)
+	var toe := center + Vector2(lerpf(-26.0, 26.0, travel), 1.5)
+	var contact := 1.0 - clampf(rise / 20.0, 0.0, 1.0)
 	if progress <= 0.001:
-		var marker := center + Vector2(0, 9)
-		draw_line(marker + Vector2(-21, 0), marker + Vector2(19, 0), GREEN, 1.5, true)
-		draw_polyline(PackedVector2Array([marker + Vector2(14, -3), marker + Vector2(19, 0), marker + Vector2(14, 3)]), GREEN, 1.5, true)
-	var lift := smoothstep(0.83, 1.0, progress)
-	var alpha := 1.0 - lift * 0.92
-	var contact := center + Vector2(sweep, 3)
-	var extent := IRON.get_size() * (58.0 / IRON.get_width())
-	draw_set_transform(contact, 0.0, Vector2(1.0, 0.24))
-	draw_circle(Vector2.ZERO, 25, Color(INK, alpha * 0.22), true, -1.0, true)
-	draw_set_transform(contact - Vector2(0, lift * 8), -lift * 0.08)
-	draw_texture_rect(IRON, Rect2(-extent * Vector2(0.50, 0.93), extent), false, Color(1, 1, 1, alpha))
+		var guide := center + Vector2(0, 14)
+		draw_line(guide + Vector2(-21, 0), guide + Vector2(19, 0), GREEN, 1.5, true)
+		draw_polyline(PackedVector2Array([guide + Vector2(14, -3), guide + Vector2(19, 0), guide + Vector2(14, 3)]), GREEN, 1.5, true)
+	# The sole is behind its toe. The wrinkle flattens under the leading edge.
+	var extent := IRON.get_size() * (61.0 / IRON.get_width())
+	var heel := toe - Vector2(24, 0)
+	heel.x = maxf(heel.x, work_box().position.x + extent.x * 0.56)
+	draw_set_transform(heel + Vector2(0, 2), 0.0, Vector2(1.0, lerpf(0.39, 0.19, contact)))
+	draw_circle(Vector2.ZERO, 27, Color(Color("#76533a"), alpha * lerpf(0.14, 0.35, contact)), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)
-	if progress > 0.05:
-		for puff in range(2):
-			var drift := fposmod(progress * 1.7 + puff * 0.48, 1.0)
-			var place := contact + Vector2(-5 + puff * 9 + drift * 6, -25 - drift * 15)
-			var opacity := sin(PI * drift) * sin(PI * progress) * 0.68
-			draw_arc(place, lerpf(3.0, 6.0, drift), PI * 0.02, PI * 1.23, 15, Color(Color("#7e6451"), opacity * 0.45), 2.4, true)
-			draw_arc(place - Vector2(0, 1), lerpf(3.0, 6.0, drift), PI * 0.02, PI * 1.23, 15, Color(PAPER, opacity), 1.7, true)
+	_draw_steam(center, progress, false)
+	draw_set_transform(heel - Vector2(0, rise), lerpf(0.11, 0.0, approach) - 0.22 * lift)
+	draw_texture_rect(IRON, Rect2(-extent * Vector2(0.52, 0.93), extent), false, Color(1, 1, 1, alpha))
+	draw_set_transform(Vector2.ZERO)
+	_draw_steam(center, progress, true)
 
+func _draw_steam(center: Vector2, progress: float, in_front: bool) -> void:
+	for puff in range(5):
+		if (puff % 2 == 0) != in_front:
+			continue
+		var emitted := 0.22 + 0.115 * puff
+		var age := (progress - emitted) / 0.32
+		if age <= 0.0 or age >= 1.0:
+			continue
+		var vent := center + Vector2(lerpf(-26.0, 26.0, _iron_travel(emitted)) - 3.0, 0)
+		var opacity := sin(PI * age) * (0.83 if in_front else 0.62)
+		var wisp := PackedVector2Array()
+		for point in range(15):
+			var height := point / 14.0
+			var curl := sin(height * TAU + age * 2.4 + puff) * height * (3.0 + 4.0 * age)
+			wisp.append(vent + Vector2(4.0 * age + curl + height * 6.0, -3.0 - age * 28.0 - height * (9.0 + 11.0 * age)))
+		draw_polyline(wisp, Color(Color("#927e6c"), opacity * 0.43), 3.7, true)
+		draw_polyline(wisp, Color(Color("#fff9ef"), opacity), lerpf(2.7, 1.2, age), true)
 
 # The flight uses the actual garment frame, not the wide Control or the entire
 # parcel. The two render frames differ in size and vertical centre.
