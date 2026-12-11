@@ -21,6 +21,8 @@ const MESSAGES := {
 	"Sırayla ilerle.": "Follow the order.",
 	"Paketleniyor…": "Packing…",
 	"Paket hazır": "Parcel ready",
+	"Eşleşti": "Matched",
+	"Yerleşti": "Shelved",
 	"3 parçayı doğru pakete yerleştir.": "Put 3 items in the right parcels.",
 	"Tişörtü paketle.": "Pack the T-shirt.",
 	"Pantolonu paketle.": "Pack the trousers.",

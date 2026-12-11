@@ -6,6 +6,7 @@ signal stroke_finished
 
 var drag_context: Dictionary = {}
 var drag_choice := ""
+var drop_position := Vector2.ZERO
 var drag_art: Callable
 var drop_context: Dictionary = {}
 var stroke_axis := Vector2.ZERO
@@ -30,6 +31,7 @@ func _can_drop_data(_position: Vector2, data: Variant) -> bool:
 
 func _drop_data(position: Vector2, data: Variant) -> void:
 	if _can_drop_data(position, data):
+		drop_position = position
 		dropped.emit(str(data.get("choice", "")))
 
 func _gui_input(event: InputEvent) -> void:

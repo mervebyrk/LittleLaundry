@@ -31,6 +31,8 @@ const DeliveryResultsUi = preload("res://scripts/delivery_results_ui.gd")
 const CustomerSmallJobArt = preload("res://scripts/customer_small_job_art.gd")
 const RecoverySock = preload("res://scripts/recovery_sock.gd")
 const SideJobControl = preload("res://scripts/side_job_control.gd")
+const SideJobSurfaceArt = preload("res://scripts/side_job_surface_art.gd")
+const SideJobFlight = preload("res://scripts/side_job_flight.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
 const RewardQuoteUi = preload("res://scripts/reward_quote_ui.gd")
 const HomeRoom = preload("res://scripts/home_room.gd")
@@ -2724,11 +2726,20 @@ func _render_notebook_practice() -> void:
 
 func _render_care_lesson(lesson: RefCounted, paid: bool) -> void:
 	if lesson == null: return
-	_open_modal((tr("Bakım işi")+" · %d " % game.paid_care_job().gross+tr("altın")) if paid else tr("Ücretsiz pratik"), false, paid)
-	if paid: modal_stack.get_child(0).name = "PaidCareReward"
+	_open_modal(tr("Bakım işi") if paid else tr("Ücretsiz pratik"), false, paid)
 	if paid:
 		paid_sheet_open = true
 		paid_was_running = game.paid_care_running()
+		var caption := modal_stack.get_child(0) as Label
+		modal_stack.remove_child(caption)
+		var header := HBoxContainer.new()
+		header.add_theme_constant_override("separation", 8)
+		modal_stack.add_child(header)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		header.add_child(caption)
+		header.add_child(_side_job_reward(int(game.paid_care_job().gross), get_viewport_rect().size.y < 450, "PaidCareReward"))
 	modal_stack.add_theme_constant_override("separation", 8)
 	var generation := modal_generation
 	var session := lesson
@@ -2749,7 +2760,8 @@ func _render_care_lesson(lesson: RefCounted, paid: bool) -> void:
 	modal_stack.add_child(body)
 	var surface := StainDemo.new()
 	surface.name = "PracticeGarment"
-	surface.custom_minimum_size = Vector2(140 if compact else 0,120 if compact or get_viewport_rect().size.y < 650 else 180)
+	surface.workshop = paid
+	surface.custom_minimum_size = Vector2(140 if compact else 0,(134 if paid else 120) if compact or get_viewport_rect().size.y < 650 else 180)
 	surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	surface.garment_texture = _stain_garment_texture(stain)
 	surface.stain_texture = _stain_overlay_texture(stain.id)
@@ -2827,11 +2839,15 @@ func _render_care_lesson(lesson: RefCounted, paid: bool) -> void:
 			if move.kind == "product":
 				var context := {"kind": "paid_care", "id": session.get_meta("job_id"), "step": session.cursor, "generation": generation}
 				stage.drop_context = context
-				stage.dropped.connect(func(_choice: String) -> void: on_cloth.call())
+				stage.dropped.connect(func(_choice: String) -> void:
+					surface.product_origin = stage.drop_position
+					on_cloth.call())
 				var tool := _job_control()
 				tool.name = "PaidCareTool"
 				tool.focus_mode = Control.FOCUS_NONE
-				tool.custom_minimum_size.y = 53
+				tool.custom_minimum_size.y = 54
+				tool.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				tool.custom_minimum_size.x = 76
 				tool.accessibility_name = tr(GameState.PRODUCTS[move.id].name)
 				tool.mouse_default_cursor_shape = Control.CURSOR_DRAG
 				tool.drag_context = context
@@ -2896,8 +2912,13 @@ func _practice_apply(session: RefCounted, generation: int, cursor: int, source: 
 		return
 	var animation: Tween = surface.create_tween()
 	var begin := cursor * StainDemo.STEP_SECONDS
-	if on_cloth and session.current().kind == "product":
-		begin += StainDemo.STEP_SECONDS * 0.30
+	if paid and session.current().kind == "product":
+		var tool := modal_stack.find_child("PaidCareTool", true, false) as Control
+		if tool != null:
+			if not on_cloth:
+				var to_surface: Transform2D = surface.get_global_transform().affine_inverse()
+				surface.product_origin = to_surface * tool.get_global_rect().get_center()
+			tool.modulate.a = 0.42
 	animation.tween_method(surface.seek, begin, (cursor + 1) * StainDemo.STEP_SECONDS - 0.01, 0.65)
 	animation.tween_callback(_finish_practice_step.bind(session,generation,cursor,paid))
 
@@ -4847,10 +4868,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		customer.name = "CustomerOfferName"
 		customer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		summary.add_child(customer)
-	var reward := _wrapping_label(tr("+%d altın") % amount, 22 if compact else 28, GREEN)
-	reward.add_theme_font_override("font", display_font)
-	reward.name = "CustomerOfferReward"
-	reward.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var reward := _side_job_reward(amount, compact)
 	summary.add_child(reward)
 	if not recovery_was_available:
 		var stopped := tr("Makine bitti. İşin sonraki yıkama için saklandı.") if active else tr("Teklif sonraki yıkama için saklandı.")
@@ -4875,7 +4893,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		var sample := RecoverySock.new(sock_id)
 		sample.name = "SockTargetArt"
 		sample.custom_minimum_size = Vector2(54, 62) if compact else Vector2(68, 78)
-		var pair := _job_surface(SAGE_LIGHT)
+		var pair := _job_surface(SAGE_LIGHT, SideJobSurfaceArt.Finish.CLOTH)
 		target.add_child(pair)
 		var pair_row := HBoxContainer.new()
 		pair_row.add_theme_constant_override("separation", 4)
@@ -4888,8 +4906,8 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		drop.accessibility_name = tr("Çorap yuvası")
 		drop.dropped.connect(func(value: String) -> void:
 			_match_recovery_sock(str(task.id), int(task.step), value, int(context.generation), true))
-		drop.add_theme_stylebox_override("normal", _panel_style(Color(Design.PAPER, 0.54), 12, TILE_EDGE, 1, 0, 0))
-		drop.add_theme_stylebox_override("hover", _panel_style(Color(Design.PAPER, 0.75), 12, GREEN, 2, 0, 0))
+		drop.add_theme_stylebox_override("normal", _panel_style(Color(Color("#f7eedc"), 0.78), 12, Design.SELECTION_EDGE, 1, 0, 0))
+		drop.add_theme_stylebox_override("hover", _panel_style(Color(Design.SELECTION_PAPER, 0.86), 12, Design.SELECTION_EDGE, 2, 0, 0))
 		var slot := RecoverySock.new(sock_id)
 		slot.name = "SockPairSlot"
 		slot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -4905,8 +4923,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 			summary.add_child(progress)
 		else:
 			target_column.add_child(progress)
-		var surface := PanelContainer.new()
-		surface.add_theme_stylebox_override("panel", _panel_style(SAGE_LIGHT, 16, TILE_EDGE, 1, 5, 6))
+		var surface := _job_surface(SAGE_LIGHT, SideJobSurfaceArt.Finish.WOOD)
 		surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		work_parent.add_child(surface)
 		var options := HBoxContainer.new()
@@ -4998,16 +5015,58 @@ func _customer_choice_name(choice: String) -> String:
 
 func _job_control() -> SideJobControl:
 	var button := SideJobControl.new()
-	_style_button(button, CARD, INK, Color.TRANSPARENT, 14, 5)
+	_style_button(button, Design.TILE, INK, Design.BORDER, 16, 5)
 	return button
 
 func _job_drag_context(task: Dictionary, kind: String) -> Dictionary:
 	return {"kind": kind, "id": task.id, "step": task.step, "generation": modal_generation}
 
-func _job_surface(color: Color) -> PanelContainer:
+func _job_surface(color: Color, material: int = -1) -> PanelContainer:
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", _panel_style(color, 14, TILE_EDGE, 1, 6, 4))
+	frame.add_theme_stylebox_override("panel", _panel_style(color, 14, TILE_EDGE, 1, 6, 5))
+	if material >= 0:
+		# Children of a PanelContainer share its padded rectangle.
+		var art := SideJobSurfaceArt.new()
+		art.finish_kind = material
+		frame.add_child(art)
 	return frame
+
+func _side_job_reward(amount: int, compact: bool, label_name := "CustomerOfferReward") -> PanelContainer:
+	var badge := PanelContainer.new()
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge.add_theme_stylebox_override("panel", _panel_style(SAGE_LIGHT, 16, Color("#bbc4a3"), 1, 7, 2))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	badge.add_child(row)
+	row.add_child(UiIcon.new("coin", GOLD, 17 if compact else 20))
+	var label := _small_label(tr("+%d altın") % amount, 16 if compact else 20, GREEN, true)
+	label.add_theme_font_override("font", display_font)
+	label.name = label_name
+	row.add_child(label)
+	return badge
+
+func _job_stamp(layer: Node2D, at: Vector2, title: String) -> Panel:
+	var stamp := Panel.new()
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.size = Vector2(36, 36)
+	stamp.pivot_offset = stamp.size * 0.5
+	stamp.accessibility_name = title
+	stamp.add_theme_stylebox_override("panel", _panel_style(APPLY_GREEN, 18, PAPER, 2, 0, 0))
+	layer.add_child(stamp)
+	stamp.global_position = at - stamp.size * 0.5
+	_center_child(stamp, UiIcon.new("check", PAPER, 18))
+	stamp.modulate.a = 0.0
+	return stamp
+
+func _show_job_stamp(tween: Tween, stamp: Control, still: bool) -> void:
+	if still:
+		stamp.modulate.a = 1.0
+		tween.tween_interval(0.12)
+		return
+	stamp.scale = Vector2.ONE * 0.86
+	tween.tween_property(stamp, "modulate:a", 1.0, 0.09)
+	tween.parallel().tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_SINE)
+	tween.tween_interval(0.09)
 
 func _job_progress(completed: int, total: int) -> HBoxContainer:
 	var progress := HBoxContainer.new()
@@ -5039,7 +5098,7 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 		return
 	var image := CustomerSmallJobArt.new(task)
 	image.name = "SmallJobArt"
-	image.custom_minimum_size = Vector2(120 if compact else 100, 93 if compact else 118)
+	image.custom_minimum_size = Vector2(120 if compact else 100, 108 if compact else 138)
 	var piece: Control = image
 	var context := _job_drag_context(task, str(task.kind))
 	if task.kind == "packing":
@@ -5074,12 +5133,14 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 		choices_parent.add_child(_job_progress(int(task.step), game.SmallJob.total(str(task.kind))))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",6)
-	choices_parent.add_child(row)
+	var tray := _job_surface(SAGE_LIGHT)
+	choices_parent.add_child(tray)
+	tray.add_child(row)
 	for option in game.SmallJob.options(task):
 		var label := _customer_choice_name(str(option))
 		var button := _job_control()
 		button.name = "SmallJobChoice_"+str(option)
-		button.custom_minimum_size = Vector2(0,72 if compact else 90)
+		button.custom_minimum_size = Vector2(0, 76 if compact else 92)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.accessibility_name = label
 		var body := VBoxContainer.new()
@@ -5212,61 +5273,37 @@ func _animate_packing_selection(task: Dictionary, choice: String, generation: in
 	layer.z_index=30
 	layer.set_meta("reduced_motion",settings.reduced_motion)
 	modal_stack.add_child(layer)
-	var check:=_wrapping_label("✓",24,GREEN)
-	check.name="PackingReady"
-	check.size=Vector2(36,36)
-	check.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	check.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-	check.accessibility_name=tr("Paket hazır")
-	layer.add_child(check)
-	check.global_position=finish.get_center()+Vector2(12,-14)
-	check.modulate.a=0.0
-	var tween: Tween=layer.create_tween()
+	var check := _job_stamp(layer, finish.position + Vector2(finish.size.x - 6, 5), tr("Paket hazır"))
+	check.name = "PackingReady"
+	var tween := layer.create_tween()
+	source.piece_visible = false
 	if settings.reduced_motion:
 		parcel.parcel_has_contents = true
-		parcel.packing_progress=1.0
-		check.modulate.a=1.0
-		tween.tween_interval(0.12)
+		parcel.packing_progress = 1.0
 	elif placed:
-		source.modulate.a = 0.0
 		parcel.parcel_has_contents = true
-		tween.tween_property(parcel, "packing_progress", 1.0, 0.19).set_trans(Tween.TRANS_SINE)
-		tween.tween_callback(func() -> void: check.modulate.a = 1.0)
-		tween.tween_interval(0.12)
+		tween.tween_property(parcel, "packing_progress", 1.0, 0.34).set_trans(Tween.TRANS_SINE)
 	else:
-		source.modulate.a=0.0
-		parcel.parcel_has_contents=false
-		var carrier:=Node2D.new()
-		carrier.name="PackingCarrier"
+		var garment := CustomerSmallJobArt.new(task)
+		garment.name = "PackingFlight"
+		garment.garment_only = true
+		var carrier := SideJobFlight.new(garment, Vector2(80, 80))
+		carrier.name = "PackingCarrier"
 		layer.add_child(carrier)
-		var garment:=CustomerSmallJobArt.new(task)
-		garment.name="PackingFlight"
-		garment.garment_only=true
-		garment.size=Vector2(80,80)
-		garment.position=Vector2(-40,-40)
-		carrier.add_child(garment)
-		# Animate a centre-based Node2D, with a fixed child frame. Animating a
-		# Control's global_position and pivot scale together displaced its origin.
-		# Both flight endpoints now match the renderer's real garment frame;
-		# swapping back to the parcel cannot change the garment's centre or size.
-		var transfer: Callable=func(weight: float) -> void:
-			var destination: Rect2=parcel.packing_garment_global_rect()
-			var parent_scale: Vector2=layer.get_global_transform().get_scale().abs()
-			carrier.position=layer.to_local(start.get_center().lerp(destination.get_center(),weight))
-			carrier.scale=start.size.lerp(destination.size,weight)/parent_scale/Vector2(80,80)
+		# The frame moves from the worktop to the sleeve without a change
+		# of position or scale when the visible garment changes owner.
+		var transfer := func(weight: float) -> void:
+			carrier.place(start, parcel.packing_garment_global_rect(), weight, 0.0, 0.0)
 		transfer.call(0.0)
-		layer.set_meta("flight_start_rect",garment.get_global_rect())
-		tween.tween_method(transfer,0.0,1.0,0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tween.chain().tween_callback(func() -> void:
-			layer.set_meta("flight_landing_rect",garment.get_global_rect())
-			layer.set_meta("parcel_landing_rect",parcel.packing_garment_global_rect())
-			garment.hide()
-			parcel.parcel_has_contents=true)
-		tween.chain().tween_property(parcel,"packing_progress",1.0,0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		tween.chain().tween_callback(func() -> void:check.modulate.a=1.0)
-		parcel.pivot_offset=parcel.size*0.5
-		tween.chain().tween_property(parcel,"scale",Vector2.ONE*1.04,0.06)
-		tween.chain().tween_property(parcel,"scale",Vector2.ONE,0.08)
+		layer.set_meta("flight_start_rect", garment.get_global_rect())
+		tween.tween_method(transfer, 0.0, 1.0, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_callback(func() -> void:
+			layer.set_meta("flight_landing_rect", garment.get_global_rect())
+			layer.set_meta("parcel_landing_rect", parcel.packing_garment_global_rect())
+			carrier.hide()
+			parcel.parcel_has_contents = true)
+		tween.tween_property(parcel, "packing_progress", 1.0, 0.34).set_trans(Tween.TRANS_SINE)
+	_show_job_stamp(tween, check, settings.reduced_motion)
 	tween.chain().tween_callback(func() -> void:
 		if _modal_action_live(generation) and small_job_motion_generation==generation:_open_recovery_job()
 		if is_instance_valid(layer):layer.queue_free())
@@ -5302,38 +5339,28 @@ func _match_recovery_sock(job_id: String, step: int, sock_id: String, generation
 	layer.set_meta("kind","socks")
 	layer.set_meta("reduced_motion",settings.reduced_motion)
 	modal_stack.add_child(layer)
-	var tween: Tween=layer.create_tween()
-	if settings.reduced_motion:
-		slot.modulate.a=1.0
-		tween.tween_interval(0.12)
-	elif placed:
-		source.modulate.a = 0.0
+	var stamp := _job_stamp(layer, slot.get_global_rect().position + Vector2(slot.size.x - 4, 4), tr("Eşleşti"))
+	var tween := layer.create_tween()
+	source.modulate.a = 0.0
+	if settings.reduced_motion or placed:
 		slot.modulate.a = 1.0
-		tween.tween_interval(0.22)
 	else:
-		var start: Rect2=source.rendered_frame_global_rect()
-		source.modulate.a=0.0
-		var carrier:=Node2D.new()
+		var start: Rect2 = source.rendered_frame_global_rect()
+		var moving := RecoverySock.new(sock_id)
+		moving.name = "SmallJobFlight"
+		var carrier := SideJobFlight.new(moving, Vector2(64, 76))
 		layer.add_child(carrier)
-		var moving:=RecoverySock.new(sock_id)
-		moving.name="SmallJobFlight"
-		moving.size=Vector2(64,76)
-		moving.position=Vector2(-32,-38)
-		carrier.add_child(moving)
-		var transfer: Callable=func(weight: float) -> void:
-			var end: Rect2=slot.rendered_frame_global_rect()
-			var center := start.get_center().lerp(end.get_center(), weight) - Vector2(0, sin(PI * weight) * 14)
-			carrier.position = layer.to_local(center)
-			carrier.scale=start.size.lerp(end.size,weight)/layer.get_global_transform().get_scale().abs()/Vector2(64,76)
+		var transfer := func(weight: float) -> void:
+			carrier.place(start, slot.rendered_frame_global_rect(), weight, 13.0, 0.13)
 		transfer.call(0.0)
-		layer.set_meta("flight_start_rect",moving.get_global_rect())
-		tween.tween_method(transfer,0.0,1.0,0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		layer.set_meta("flight_start_rect", moving.get_global_rect())
+		tween.tween_method(transfer, 0.0, 1.0, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		tween.tween_callback(func() -> void:
-			layer.set_meta("flight_landing_rect",moving.get_global_rect())
-			layer.set_meta("target_landing_rect",slot.rendered_frame_global_rect())
-			moving.hide()
-			slot.modulate.a=1.0)
-		tween.tween_interval(0.12)
+			layer.set_meta("flight_landing_rect", moving.get_global_rect())
+			layer.set_meta("target_landing_rect", slot.rendered_frame_global_rect())
+			carrier.hide()
+			slot.modulate.a = 1.0)
+	_show_job_stamp(tween, stamp, settings.reduced_motion)
 	tween.tween_callback(func() -> void:
 		if _modal_action_live(generation) and small_job_motion_generation==generation:_open_recovery_job()
 		if is_instance_valid(layer):layer.queue_free())
@@ -5353,9 +5380,10 @@ func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> v
 	var job: Dictionary = game.supply_sort_job()
 	var active: bool = job.get("status") == "active"
 	var completed: bool = job.get("status") == "completed"
-	var reward := _small_label(tr("+%d altın") % _small_reward_amount("supply_sort"), 19 if compact else 24, GREEN, true)
-	reward.add_theme_font_override("font", display_font)
-	modal_stack.add_child(reward)
+	var reward_row := HBoxContainer.new()
+	reward_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	reward_row.add_child(_side_job_reward(_small_reward_amount("supply_sort"), compact))
+	modal_stack.add_child(reward_row)
 	if active and game.supply_sort_available():
 		var item: String = game.supply_sort_item()
 		var context := _job_drag_context(job, "shelf")
@@ -5374,13 +5402,16 @@ func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> v
 		source.drag_art = func() -> Control: return SupplySortArt.new(item)
 		source.accessibility_name = _customer_choice_name(item)
 		source.mouse_default_cursor_shape = Control.CURSOR_DRAG
-		source.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		source.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if compact else Control.SIZE_EXPAND_FILL
 		var image := SupplySortArt.new(item)
 		image.name = "ShelfSourceArt"
+		var worktop := SideJobSurfaceArt.new()
+		source.add_child(worktop)
+		worktop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		source.add_child(image)
 		image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		work.add_child(source)
-		var deck := _job_surface(SAGE_LIGHT)
+		var deck := _job_surface(SAGE_LIGHT, SideJobSurfaceArt.Finish.WOOD)
 		deck.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		work.add_child(deck)
 		var shelves := HBoxContainer.new()
@@ -5441,37 +5472,39 @@ func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, r
 	if not game.shelve_supply_item(job_id, step, shelf):
 		_open_supply_sort(true, return_paid_id)
 		return
-	var source := modal_stack.find_child("ShelfSourceArt", true, false) as Control
+	var source := modal_stack.find_child("ShelfSourceArt", true, false) as SupplySortArt
 	var choice := modal_stack.find_child("SupplySortChoice_" + shelf, true, false) as Button
-	var target := choice.find_child("ShelfTargetArt", true, false) as Control if choice != null else null
-	if source == null or target == null or settings.reduced_motion:
+	var target := choice.find_child("ShelfTargetArt", true, false) as SupplySortArt if choice != null else null
+	if source == null or target == null:
 		_open_supply_sort(false, return_paid_id)
 		return
 	small_job_motion_generation = generation
 	for button in modal_stack.find_children("SupplySortChoice_*", "Button", true, false):
 		button.disabled = true
+	(source.get_parent() as Button).disabled = true
 	var layer := Node2D.new()
 	layer.name = "SmallJobMotion"
 	layer.z_index = 3
 	modal_stack.add_child(layer)
-	var garment := SupplySortArt.new(shelf)
-	garment.size = Vector2(70, 72)
-	garment.position = -garment.size * 0.5
-	var carrier := Node2D.new()
-	layer.add_child(carrier)
-	carrier.add_child(garment)
-	var finish := target.get_global_rect().get_center()
-	var start := finish if placed else source.get_global_rect().get_center()
-	(source.get_parent() as Button).disabled = true
-	source.hide()
+	var finish: Rect2 = target.garment_global_rect()
+	var stamp := _job_stamp(layer, finish.position + Vector2(finish.size.x, 5), tr("Yerleşti"))
+	var start: Rect2 = source.garment_global_rect()
+	source.piece_visible = false
 	var tween := layer.create_tween()
-	tween.tween_method(func(weight: float) -> void:
-		var center := start.lerp(finish, weight)
-		if not placed:
-			center.y -= sin(PI * weight) * 10
-		carrier.position = layer.to_local(center)
-		carrier.scale = Vector2.ONE * lerpf(0.72 if placed else 1.0, 0.62, weight),
-		0.0, 1.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if placed or settings.reduced_motion:
+		target.occupied = true
+	else:
+		var garment := _texture_rect(SupplySortArt.texture_for(shelf), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		var carrier := SideJobFlight.new(garment, Vector2(70, 72))
+		layer.add_child(carrier)
+		var transfer := func(weight: float) -> void:
+			carrier.place(start, finish, weight, 12.0, 0.10)
+		transfer.call(0.0)
+		tween.tween_method(transfer, 0.0, 1.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_callback(func() -> void:
+			carrier.hide()
+			target.occupied = true)
+	_show_job_stamp(tween, stamp, settings.reduced_motion)
 
 	tween.tween_callback(func() -> void:
 		if _modal_action_live(generation) and small_job_motion_generation == generation:
