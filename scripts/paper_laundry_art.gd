@@ -55,19 +55,31 @@ const STAINS: Dictionary[String, Texture2D] = {
 	"rust": preload("res://assets/art/paper_laundry/stain_rust.webp"),
 }
 
+# Coordinates point to the printed surface of the illustrated garment.
+# The third value sets the stain box as a fraction of the shorter cloth edge.
+const STAIN_PLACEMENTS := {
+	SHIRT: {
+		"coffee": Vector3(0.6375, 0.3425, 0.245),
+		"wine": Vector3(0.66, 0.55, 0.29),
+		"ink": Vector3(0.36, 0.345, 0.235),
+		"sweat": Vector3(0.34, 0.35, 0.26),
+		"rust": Vector3(0.70, 0.70, 0.225),
+	},
+	JEANS: {
+		"grass": Vector3(0.64, 0.58, 0.28),
+		"mud": Vector3(0.345, 0.73, 0.30),
+	},
+	TSHIRT: {"oil": Vector3(0.385, 0.54, 0.29)},
+	WOOL: {"oil": Vector3(0.62, 0.49, 0.29)},
+	SILK: {"ink": Vector3(0.64, 0.39, 0.235)},
+}
+
 static func stain_rect(garment: Rect2, garment_texture: Texture2D, stain: Texture2D) -> Rect2:
-	# Coffee matches the reference shirt and its separate painted droplets.
-	if stain == COFFEE:
-		return Rect2(garment.position + garment.size * Vector2(0.515, 0.22), garment.size * 0.245)
-	var at := Vector2(0.52, 0.56)
-	var extent := garment.size * 0.32
-	if garment_texture == JEANS:
-		# Position the stain on one leg so its edges never cross the inner seam.
-		at = Vector2(0.38, 0.53) if stain == STAINS["mud"] else Vector2(0.62, 0.47)
-		extent = garment.size * 0.28
-	elif stain == STAINS["sweat"]:
-		at = Vector2(0.43, 0.38)
-	return Rect2(garment.position + garment.size * at - extent * 0.5, extent)
+	var placements: Dictionary = STAIN_PLACEMENTS.get(garment_texture, {})
+	var placement: Vector3 = placements.get(STAINS.find_key(stain), Vector3(0.42, 0.56, 0.27))
+	var center := garment.position + garment.size * Vector2(placement.x, placement.y)
+	var extent := Vector2.ONE * minf(garment.size.x, garment.size.y) * placement.z
+	return Rect2(center - extent * 0.5, extent)
 
 static func brush_rect(contact: Vector2, width: float) -> Rect2:
 	var extent := BRUSH.get_size() * (width / BRUSH.get_width())
