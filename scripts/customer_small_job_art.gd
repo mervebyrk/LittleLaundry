@@ -12,7 +12,7 @@ var packing_progress := 0.0:
 	set(value):
 		packing_progress=clampf(value,0.0,1.0)
 		queue_redraw()
-var parcel_has_contents := true:
+var parcel_has_contents := false:
 	set(value):
 		parcel_has_contents=value
 		queue_redraw()
@@ -85,7 +85,7 @@ func sewing_hole(column: int, row: int) -> Vector2:
 
 func work_point(index: int) -> Vector2:
 	var box := work_box()
-	if task.kind=="ironing":return box.position+Vector2(box.size.x*0.5+(index-1)*maxf(50.0,box.size.x*0.2),box.size.y*0.62)
+	if task.kind=="ironing":return box.position + Vector2(box.size.x * 0.5 + (index - 1) * clampf(box.size.x * 0.22, 50, 63), box.size.y * 0.64)
 	return sewing_center()+[Vector2(-30,0),Vector2(30,0),Vector2(0,sewing_radius()+18)][index]
 
 func _draw_work() -> void:
@@ -98,12 +98,12 @@ func _draw_sewing() -> void:
 	var box:=work_box()
 	# Folded fabric, woven texture, stitched placket: a stable surface for the needle.
 	var fabric:=Rect2(box.position+Vector2(8,0),box.size-Vector2(16,0))
-	draw_style_box(_panel(Color("dce7db")),fabric)
+	draw_style_box(_panel(Color("e2e8d9")),fabric)
 	for x in range(int(fabric.position.x)+7,int(fabric.end.x),9):
 		draw_line(Vector2(x,fabric.position.y+3),Vector2(x,fabric.end.y-3),Color(INK,0.018),1,true)
 	for y in range(int(fabric.position.y)+7,int(fabric.end.y),9):
 		draw_line(Vector2(fabric.position.x+3,y),Vector2(fabric.end.x-3,y),Color(INK,0.012),1,true)
-	var seam_x:=box.get_center().x-sewing_radius()-19
+	var seam_x := box.get_center().x - sewing_radius() - 24
 	draw_line(Vector2(seam_x,box.position.y),Vector2(seam_x,box.end.y),Color("b9ccbb"),2,true)
 	for y in range(int(box.position.y)+5,int(box.end.y)-5,10):
 		draw_line(Vector2(seam_x-5,y),Vector2(seam_x-5,y+4),Color("8fa990"),1,true)
@@ -195,34 +195,51 @@ func _needle(tip: Vector2, direction: Vector2, visibility: float) -> void:
 	draw_arc(tail+direction*4,1.5,0,TAU,12,INK,0.8,true)
 
 func _draw_ironing() -> void:
-	var box:=work_box()
-	draw_texture_rect(PaperArt.SHIRT, Cloth.fit_rect(PaperArt.SHIRT.get_size(), box.grow(-4)), false)
+	var box := work_box()
+	# A close view keeps all three creases on the cloth on short screens.
+	var source := Rect2(PaperArt.SHIRT.get_size() * Vector2(0.10, 0.30), PaperArt.SHIRT.get_size() * Vector2(0.80, 0.52))
+	var fabric := Cloth.fit_rect(source.size, box.grow(-4))
+	draw_texture_rect_region(PaperArt.SHIRT, fabric, source)
 	for index in range(3):
-		if index<int(task.step):continue
-		var center:=work_point(index)
-		var progress:=work_progress if index==int(task.step) else 0.0
-		# The crease disappears behind the sole, not all at once by alpha.
-		var sweep:=lerpf(-25,25,smoothstep(0.08,0.84,progress))
-		var wrinkle:=PackedVector2Array([center+Vector2(-22,2),center+Vector2(-12,-5),center+Vector2(-2,3),center+Vector2(8,-4),center+Vector2(21,1)])
-		for segment in range(wrinkle.size()-1):
-			var first:=wrinkle[segment]
-			var last:=wrinkle[segment+1]
-			if progress>0:
-				if last.x<=center.x+sweep:continue
-				if first.x<center.x+sweep:first=first.lerp(last,(center.x+sweep-first.x)/(last.x-first.x))
-			draw_line(first,last,Color(INK,0.65),1.8,true)
-		if progress>0 and progress<0.999:
-			var iron:=center+Vector2(sweep,-10-5*sin(PI*progress))
-			var alpha:=minf(1.0,(1-progress)*8)
-			draw_arc(iron+Vector2(-6,-25),4,PI*0.1,PI*1.2,12,Color(PAPER,alpha*0.75),1.8,true)
-			draw_arc(iron+Vector2(5,-29),4,PI*0.1,PI*1.2,12,Color(PAPER,alpha*0.65),1.8,true)
-			draw_set_transform(center + Vector2(sweep, 3), 0.0, Vector2(1.0, 0.24))
-			draw_circle(Vector2.ZERO, 24, Color(INK, alpha * 0.17), true, -1.0, true)
-			draw_set_transform(Vector2.ZERO)
-			# Keep the sole on the moving crease as the illustration crosses it.
-			var extent := IRON.get_size() * (57.0 / IRON.get_width())
-			var sole := center + Vector2(sweep, 3)
-			draw_texture_rect(IRON, Rect2(sole - extent * Vector2(0.50, 0.93), extent), false, Color(1, 1, 1, alpha))
+		if index < int(task.step):
+			continue
+		var current := index == int(task.step)
+		var center := work_point(index)
+		var progress := work_progress if current else 0.0
+		# The sole covers the next part of the crease while the fabric behind it stays flat.
+		var sweep := lerpf(-25, 25, smoothstep(0.04, 0.90, progress))
+		var wrinkle := PackedVector2Array([center + Vector2(-22, 2), center + Vector2(-12, -5), center + Vector2(-2, 3), center + Vector2(8, -4), center + Vector2(21, 1)])
+		for segment in range(wrinkle.size() - 1):
+			var first := wrinkle[segment]
+			var last := wrinkle[segment + 1]
+			if progress > 0:
+				if last.x <= center.x + sweep:
+					continue
+				if first.x < center.x + sweep:
+					first = first.lerp(last, (center.x + sweep - first.x) / (last.x - first.x))
+			draw_line(first, last, Color(INK, 0.70 if current else 0.42), 1.7, true)
+		if current:
+			_draw_iron(center, sweep, progress)
+
+func _draw_iron(center: Vector2, sweep: float, progress: float) -> void:
+	if progress >= 0.999:
+		return
+	if progress <= 0.001:
+		var marker := center + Vector2(0, 9)
+		draw_line(marker + Vector2(-21, 0), marker + Vector2(19, 0), GREEN, 1.5, true)
+		draw_polyline(PackedVector2Array([marker + Vector2(14, -3), marker + Vector2(19, 0), marker + Vector2(14, 3)]), GREEN, 1.5, true)
+	var alpha := minf(1.0, (1.0 - progress) * 8.0)
+	var sole := center + Vector2(sweep, 3)
+	var extent := IRON.get_size() * (55.0 / IRON.get_width())
+	draw_set_transform(sole, 0.0, Vector2(1.0, 0.24))
+	draw_circle(Vector2.ZERO, 23, Color(INK, alpha * 0.17), true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect(IRON, Rect2(sole - extent * Vector2(0.50, 0.93), extent), false, Color(1, 1, 1, alpha))
+	if progress > 0.05:
+		var steam := sole + Vector2(2, -29 - progress * 8)
+		var opacity := sin(PI * progress) * 0.7
+		draw_arc(steam, 4, PI * 0.1, PI * 1.2, 12, Color(PAPER, opacity), 1.6, true)
+		draw_arc(steam + Vector2(9, -5), 4, PI * 0.1, PI * 1.2, 12, Color(PAPER, opacity), 1.6, true)
 
 
 # The flight uses the actual garment frame, not the wide Control or the entire
@@ -241,21 +258,28 @@ func _packing_art(garment: String) -> void:
 		# The order shows the actual garment, not an arbitrary matching token.
 		_garment(garment,Rect2(5,0,90,88))
 		return
-	# Open laundry parcels expose different silhouettes above the paper sleeve.
-	draw_style_box(_panel(Color(Design.INK,0.12)),Rect2(12,81,76,5))
-	draw_style_box(_panel(Color("d9b38c")),Rect2(8,45,84,36))
-	if parcel_has_contents: _garment(garment,Rect2(10,packing_progress*42,80,70-packing_progress*28))
-	var top := lerpf(58.0,29.0,packing_progress)
-	var sleeve := PackedVector2Array([Vector2(8,top),Vector2(50,top+6),Vector2(92,top),Vector2(92,81),Vector2(8,81),Vector2(8,top)])
-	draw_colored_polygon(sleeve,Color("e4c7a5"))
-	draw_polyline(sleeve,Color("98765d"),1.4,true)
-	draw_line(Vector2(10,78),Vector2(90,78),Color("c7a47f"),1,true)
-	draw_rect(Rect2(44,lerpf(62.0,30.0,packing_progress),8,lerpf(19.0,51.0,packing_progress)),Design.GREEN)
-	draw_rect(Rect2(9,lerpf(69.0,54.0,packing_progress),82,6),Design.GREEN)
-	var bow := PackedVector2Array([Vector2(48,72),Vector2(35,65),Vector2(30,68),Vector2(35,73),Vector2(48,72),Vector2(61,65),Vector2(66,68),Vector2(61,73),Vector2(48,72)])
-	for index in range(bow.size()):bow[index]+=Vector2(0,-packing_progress*15.0)
-	draw_polyline(bow,Design.GREEN_DARK,2,true)
-	draw_circle(Vector2(48,72-packing_progress*15),2.5,Design.GREEN_DARK)
+	# The small picture is a paper tag on an empty parcel. Only a landed
+	# garment occupies the sleeve so the action is visible as a placement.
+	draw_style_box(_panel(Color(Design.INK, 0.12)), Rect2(12, 81, 76, 5))
+	draw_style_box(_panel(Color("#d9b38c")), Rect2(8, 40, 84, 41))
+	draw_style_box(_panel(Color("#a8795b")), Rect2(15, 46, 70, 20))
+	if parcel_has_contents:
+		_garment(garment, Rect2(10, packing_progress * 42, 80, 70 - packing_progress * 28))
+	var top := lerpf(52, 29, packing_progress)
+	var sleeve := PackedVector2Array([Vector2(8, top), Vector2(50, top + 6), Vector2(92, top), Vector2(92, 81), Vector2(8, 81), Vector2(8, top)])
+	draw_colored_polygon(sleeve, Color("#e4c7a5"))
+	draw_polyline(sleeve, Color("#98765d"), 1.4, true)
+	draw_line(Vector2(10, 78), Vector2(90, 78), Color("#c7a47f"), 1, true)
+	if packing_progress < 0.42:
+		var tag := Rect2(30, top + 7, 40, 23)
+		draw_style_box(_panel(Color("#fff2d7")), tag)
+		_garment(garment, tag.grow(2))
+	if packing_progress > 0:
+		var ribbon_top := lerpf(62, 30, packing_progress)
+		draw_rect(Rect2(46, ribbon_top, 5, 81 - ribbon_top), Design.GREEN)
+		draw_rect(Rect2(9, lerpf(69, 54, packing_progress), 82, 4), Design.GREEN)
+		var knot := Vector2(48, lerpf(69, 57, packing_progress))
+		draw_polyline(PackedVector2Array([knot, knot + Vector2(-10, -5), knot + Vector2(-14, 0), knot, knot + Vector2(10, -5), knot + Vector2(14, 0), knot]), Design.GREEN_DARK, 1.8, true)
 
 func _garment(kind: String, box: Rect2) -> void:
 	var textures := {"shirt": PaperArt.TSHIRT, "trousers": PaperArt.JEANS, "towel": PaperArt.TOWEL}
