@@ -2640,6 +2640,12 @@ func _receipt_row(left: String, right: String, right_color: Color) -> HBoxContai
 
 # The stain book has three tabs: stain pages, the care notebook and the traps.
 func _render_atlas() -> void:
+	if not selected_book_stain.is_empty():
+		_render_stain_pages()
+		return
+	if not selected_care_card.is_empty():
+		_render_care_cards()
+		return
 	var tabs := HFlowContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
 	content.add_child(tabs)
@@ -2701,22 +2707,16 @@ func _render_stain_pages() -> void:
 			resume.pressed.connect(_set_active_view.bind("game"))
 			content.add_child(resume)
 		return
-	content.add_child(_small_label(tr("Tarifler ücretsiz."),13,MUTED,false))
 	var progress: Dictionary = game.chapter_summary(settings.language)
-	content.add_child(_wrapping_label(tr("Bölüm %d · %d/%d hedef") % [progress.index+1,progress.completed,progress.total],13,INK))
 	var definitions: Array = game.ChapterProgression.CHAPTERS[progress.index].objectives
 	for index in range(progress.objectives.size()):
 		var objective: Dictionary = progress.objectives[index]
-		if objective.completed >= objective.required: continue
-		content.add_child(_wrapping_label(str(objective.text), 13, INK))
 		var key: String = definitions[index].get("recipe", "")
-		if not key.is_empty():
-			var goal := _button(tr("Hedefin tarifini aç"), CARD)
+		if objective.completed < objective.required and not key.is_empty() and _recipe_access(key):
+			var goal := _choice_card(tr("Hedefin tarifini aç"), str(objective.text), PAPER, false)
 			goal.pressed.connect(_select_book_stain.bind(key))
 			content.add_child(goal)
-	if progress.index + 1 < game.ChapterProgression.CHAPTERS.size():
-		var next: Dictionary = game.ChapterProgression.CHAPTERS[progress.index + 1]
-		content.add_child(_wrapping_label(tr("Sıradaki bölüm: %s · %d yeni tarif") % [next.get(settings.language, next.tr), next.recipes.size()], 13, INK))
+			break
 	var filters := HBoxContainer.new()
 	content.add_child(filters)
 	for id in ["all", "open", "new"]:
@@ -2744,17 +2744,22 @@ func _render_stain_pages() -> void:
 			if book_filter == "open" and not _recipe_access(key): continue
 			if book_filter == "new" and (not _recipe_access(key) or game.seen_stains.has(key)): continue
 			var title := "%s · %s" % [tr(entry.name), tr(recipe.variant_label)]
+			var accessible := _recipe_access(key)
 			var note := _recipe_status(key) + " · " + tr(recipe.garment)
-			var page := _choice_card(title, note, PAPER, false)
+			if not accessible:
+				var chapter := _recipe_chapter(key)
+				note = tr("Henüz yayınlanmadı") if chapter < 0 else tr("Bölüm %d ile açılır") % (chapter + 1)
+			var icon := UiIcon.new("book" if accessible else "lock", TITLE_BG if accessible else MUTED, 24)
+			var page := _choice_card(title, note, PAPER, false, icon)
 			page.name = "Recipe_" + key.replace(":", "_")
-			if _recipe_access(key):
+			if accessible:
 				page.pressed.connect(_select_book_stain.bind(key))
 			else:
 				var index := _recipe_chapter(key)
 				page.disabled = true
 				var reason := tr("Henüz yayınlanmadı") if index < 0 else tr("Bölüm %d ile açılır") % (index + 1)
 				page.tooltip_text = reason
-				content.add_child(_wrapping_label(title + " · " + reason, 13, MUTED))
+				page.accessibility_name = title + " · " + reason
 			content.add_child(page)
 
 func _select_book_stain(stain_id: String) -> void:
@@ -2768,17 +2773,26 @@ func _select_book_stain(stain_id: String) -> void:
 func _book_page(stain_id: String, only_variant: String, brief := false) -> PanelContainer:
 	var base: Dictionary = StainCatalog.stain(stain_id)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _panel_style(PAPER, 16, TILE_EDGE, 2, 14, 12))
+	card.add_theme_stylebox_override("panel", _paper_panel_style(14, 12))
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 8)
 	card.add_child(stack)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
 	stack.add_child(header)
-	var name_label := _small_label(tr(base.name), 17, INK, true)
+	var name_label := _wrapping_label(tr(base.name), 23, INK)
+	name_label.add_theme_font_override("font", display_font)
+	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(name_label)
+	if not only_variant.is_empty():
+		var preview := StainCatalog.variant(stain_id, only_variant)
+		if not preview.is_empty():
+			var cloth := _art_layer(_stain_garment_texture(preview), 64, _stain_overlay_texture(stain_id))
+			cloth.custom_minimum_size.x = 72
+			cloth.name = "RecipeGarment"
+			header.add_child(cloth)
 	for option in base.variants:
 		var key := StainCatalog.variant_key(stain_id, option.id)
 		if (not only_variant.is_empty() and option.id != only_variant) or (only_variant.is_empty() and not _recipe_access(key)):
@@ -2794,8 +2808,12 @@ func _book_page(stain_id: String, only_variant: String, brief := false) -> Panel
 		for product_id in [stain.product_one, stain.product_two]:
 			if product_id.is_empty(): continue
 			var product: Dictionary = GameState.PRODUCTS[product_id]
-			var link := _button(tr("Ürün: %s · %d doz · %d altın") % [tr(product.name), game.stock[product_id], product.price], CARD)
+			var link := _button(tr("Ürün: %s · %d doz · %d altın") % [tr(product.name), game.stock[product_id], product.price], SAGE_LIGHT)
+			link.icon = _product_icon(product_id)
+			link.expand_icon = true
+			link.add_theme_constant_override("icon_max_width", 27)
 			link.name = "RecipeProduct_" + product_id
+			link.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			link.pressed.connect(_open_recipe_product.bind(product_id))
 			stack.add_child(link)
 		var caution := HBoxContainer.new()
@@ -2808,7 +2826,7 @@ func _book_page(stain_id: String, only_variant: String, brief := false) -> Panel
 		watch.pressed.connect(_open_demo.bind(stain, false))
 		stack.add_child(watch)
 		if _recipe_access(key):
-			var practice := _button(tr("Ücretsiz dene"), CARD)
+			var practice := _button(tr("Ücretsiz dene"), APPLY_GREEN, Color.WHITE)
 			practice.name = "PracticeRecipe_" + key.replace(":", "_")
 			practice.pressed.connect(_start_notebook_practice.bind(key))
 			stack.add_child(practice)
@@ -2838,6 +2856,7 @@ func _render_care_lesson(lesson: RefCounted, paid: bool) -> void:
 	heading.add_theme_constant_override("separation",8)
 	var title := _wrapping_label(tr(stain.name) + " · " + tr(stain.variant_label), 16, INK)
 	title.name = "PracticeTitle"
+	title.add_theme_font_override("font", display_font)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 	var count := _small_label("%d/%d" % [mini(session.cursor+1,session.moves.size()),session.moves.size()],13,MUTED,true)
@@ -3710,8 +3729,6 @@ func _render_equipment() -> void:
 		row.add_child(buy)
 
 func _render_care_cards() -> void:
-	_lead(tr("Açık giysilerin bakım bilgisi ücretsiz. Kusursuz teslim bakım kartı başarısını ayrıca kazandırır."))
-	content.add_child(_small_label(tr("%d / %d kart açık") % [game.care_cards.size(), StainCatalog.CARE_CARDS.size()], 13, MUTED, false))
 	if not selected_care_card.is_empty():
 		var back := _button(tr("Tüm kartlar"), CARD)
 		back.pressed.connect(_select_care_card.bind(""))
@@ -3724,6 +3741,7 @@ func _render_care_cards() -> void:
 			var thumbnail := _texture_rect(_garment_texture(garment.name), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 			thumbnail.custom_minimum_size = Vector2(48, 56)
 			var open := _choice_card(tr(garment.name), tr("Bakım kartını aç"), PAPER, false, thumbnail)
+			open.name = "CareCard_" + garment.id
 			open.pressed.connect(_select_care_card.bind(garment.id))
 			content.add_child(open)
 			continue
@@ -3735,9 +3753,9 @@ func _render_care_cards() -> void:
 			closed.add_theme_constant_override("separation", 10)
 			card.add_child(closed)
 			closed.add_child(UiIcon.new("lock", MUTED, 20))
-			closed.add_child(_wrapping_label(tr("Bakım bilgisi ilgili bölümle açılır."), 13, MUTED))
+			closed.add_child(_wrapping_label(tr(garment.name) + " · " + tr("Bakım bilgisi ilgili bölümle açılır."), 13, MUTED))
 			continue
-		card.add_theme_stylebox_override("panel", _panel_style(PAPER, 16, TILE_EDGE, 2, 14, 12))
+		card.add_theme_stylebox_override("panel", _paper_panel_style(14, 12))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		card.add_child(row)
@@ -3764,7 +3782,12 @@ func _select_care_card(garment_id: String) -> void:
 	_queue_render()
 
 func _render_traps() -> void:
-	_lead(tr("Bunlardan uzak dur! Her biri ücretinden götürür; kıyafeti bozanlar can da alır. Bir siparişte en fazla %d can gider.") % EconomyRules.MAX_LIVES_LOST_PER_ORDER)
+	var alert := _paper_section(content)
+	var lead := HBoxContainer.new()
+	lead.add_theme_constant_override("separation", 8)
+	alert.add_child(lead)
+	lead.add_child(UiIcon.new("heart", RED, 23))
+	lead.add_child(_wrapping_label(tr("Hatalar ücreti azaltır. Hasar, sipariş başına en fazla %d can götürür.") % EconomyRules.MAX_LIVES_LOST_PER_ORDER, 14, INK))
 	var penalties := {
 		"fabric_guess": EconomyRules.PENALTY_WRONG_FABRIC,
 		"delivery": EconomyRules.MIN_PAID_ORDER_PERCENT,
@@ -3776,17 +3799,27 @@ func _render_traps() -> void:
 		"drying": EconomyRules.PENALTY_WRONG_DRYING,
 		"product": EconomyRules.PENALTY_WRONG_PRODUCT,
 	}
+	var symbols := {
+		"fabric": "bottle", "hot_water": "drop", "product": "bottle",
+		"move": "rub", "wash_order": "washer", "program": "washer",
+		"drying": "hang", "fabric_guess": "touch", "delivery": "coin",
+	}
 	for trap in StainCatalog.TRAPS:
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _panel_style(PAPER, 16, TILE_EDGE, 2, 14, 12))
-		content.add_child(card)
-		var stack := VBoxContainer.new()
-		stack.add_theme_constant_override("separation", 3)
-		card.add_child(stack)
-		var title := _wrapping_label(tr(trap.title), 15, INK)
-		title.add_theme_font_override("font", bold_font)
-		stack.add_child(title)
-		stack.add_child(_wrapping_label(tr(trap.result) % penalties[trap.penalty], 13, RED))
+		var stack := _paper_section(content)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		stack.add_child(row)
+		var marker := PanelContainer.new()
+		marker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		marker.add_theme_stylebox_override("panel", _panel_style(ERROR_LIGHT, 14, Color.TRANSPARENT, 0, 7, 7))
+		marker.add_child(UiIcon.new(symbols[trap.penalty], TITLE_BG, 22))
+		row.add_child(marker)
+		var copy := VBoxContainer.new()
+		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		copy.add_theme_constant_override("separation", 4)
+		row.add_child(copy)
+		copy.add_child(_paper_heading(tr(trap.title), 16))
+		copy.add_child(_wrapping_label(tr(trap.result) % penalties[trap.penalty], 13, MUTED))
 
 # --- Store ---------------------------------------------------------------------
 

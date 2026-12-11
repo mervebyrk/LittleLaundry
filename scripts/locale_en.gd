@@ -749,7 +749,7 @@ const MESSAGES := {
 	"Sık: pamuk ve ipek ince, yün ve kot kalın.\nSu damlat: pamuk ve kot emer; ipek ve yünde boncuklanır.\nAvuçla: ipek serin, yün sıcak, pamuk ve kot ılık.\nIşığa tut: yalnız ipek parlar.": "Pinch: cotton and silk are thin, wool and denim thick.\nDrop water: cotton and denim soak it in; on silk and wool it beads up.\nPalm it: silk feels cool, wool warm, cotton and denim mild.\nLight: only silk shines.",
 	"Her yeni kumaşta 2 test hakkın var; hangilerini seçeceğin sana kalmış. Doğru bildiğin kumaş bir daha sorulmaz, yanlış tahmin 1 can götürür.": "You get 2 tests for each new fabric, and you choose which. A fabric you name correctly isn't asked again; a wrong guess costs 1 life.",
 	"Kumaşı bilmek önemli: ipekte ve yünde alkol ya da limon kullanma.": "Knowing the fabric matters: never use alcohol or lemon on silk or wool.",
-	"Bunlardan uzak dur! Her biri ücretinden götürür; kıyafeti bozanlar can da alır. Bir siparişte en fazla %d can gider.": "Stay away from these! Each one costs you pay; the ones that ruin a garment cost a life too. An order can cost at most %d lives.",
+	"Hatalar ücreti azaltır. Hasar, sipariş başına en fazla %d can götürür.": "Mistakes reduce pay. Damage costs up to %d lives per order.",
 	"Tekrar izle": "Watch again",
 	"YENİ LEKE · ÖNCE BİR İZLE": "NEW STAIN · WATCH FIRST",
 	"TARİFİ İZLE": "WATCH THE RECIPE",
