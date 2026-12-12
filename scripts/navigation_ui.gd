@@ -5,7 +5,7 @@ static func section(view: String) -> String:
 static func render(ui) -> void:
 	var extent: Vector2 = ui.get_viewport_rect().size
 	var short_wide: bool = ui.page_layout.short_wide
-	ui.nav_dock.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if short_wide else Control.SIZE_FILL
+	ui.nav_dock.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if ui.page_layout.wide else Control.SIZE_FILL
 	var art := {"home":ui.HOME_NAV_ROOM,"workshop":ui.HOME_NAV_CABINET,"atlas":ui.HOME_NAV_BOOK}
 	var names := {"home":"İşler","workshop":"Atölye","atlas":"Kitap"}
 	for id in ui.nav_buttons:
@@ -31,7 +31,7 @@ static func render(ui) -> void:
 		button.add_child(stack)
 		var image := TextureRect.new()
 		image.texture = art[id]
-		image.custom_minimum_size = Vector2(0, 21 if short_wide else (26 if extent.y < 640 else 31))
+		image.custom_minimum_size = Vector2(0, ui._ui_size(21 if short_wide else (25 if extent.y < 640 else 28)))
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		stack.add_child(image)

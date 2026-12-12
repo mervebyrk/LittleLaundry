@@ -29,6 +29,7 @@ static func metrics(viewport_size: Vector2, safe_insets: Dictionary = {}) -> Dic
 	var content_height := maxf(1.0, height - vertical_insets - vertical_gutter * 2.0)
 	var max_width := MAX_WIDE_CONTENT_WIDTH if wide else MAX_PORTRAIT_CONTENT_WIDTH
 	var content_width := minf(available_width, max_width)
+	var content_short_side := minf(content_width, content_height)
 	var size_class := "compact"
 	if available_width >= 840.0:
 		size_class = "expanded"
@@ -54,9 +55,9 @@ static func metrics(viewport_size: Vector2, safe_insets: Dictionary = {}) -> Dic
 		"task_dock_width": task_dock_width,
 		"work_gap": clampf(roundf(content_width * 0.017), 8.0, 16.0),
 		"home_room_height": clampf(roundf(content_height * 0.23), 72.0, 180.0),
-		"tab_width": clampf(floorf((content_width - 26.0) * 0.21), 48.0, 170.0) if short_wide else 0.0,
+		"tab_width": clampf(roundf(content_width * 0.20), 48.0, 156.0) if wide else 0.0,
 		"tab_height": clampf(roundf(content_height * 0.125), 50.0, 54.0) if short_wide else clampf(roundf(content_height * 0.082), 58.0, 68.0),
-		"ui_scale": clampf(minf(width / 390.0, height / 844.0), 0.88, 1.16),
+		"ui_scale": 1.0 + clampf((content_short_side - 352.0) / 2200.0, 0.0, 0.16),
 	}
 
 static func mobile_safe_insets(viewport_size: Vector2) -> Dictionary:
