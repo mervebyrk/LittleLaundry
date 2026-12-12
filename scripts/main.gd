@@ -5107,7 +5107,11 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		summary.add_child(customer)
 	var reward := _side_job_reward(amount, compact)
 	summary.add_child(reward)
-	if not recovery_was_available:
+	if compact and kind == "buttons" and (active or completed):
+		summary.add_child(_job_progress(int(task.step), game.SmallJob.total(kind)))
+	if completed and kind == "buttons":
+		_render_sewing_finish(task, offer, compact)
+	elif not recovery_was_available:
 		var stopped := tr("Makine bitti. İşin sonraki yıkama için saklandı.") if active else tr("Teklif sonraki yıkama için saklandı.")
 		if completed: stopped = tr("İş tamamlandı. Altının eklendi.")
 		elif declined: stopped = tr("Teklif reddedildi.")
@@ -5324,16 +5328,35 @@ func _job_progress(completed: int, total: int) -> HBoxContainer:
 
 func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 	var compact: bool = get_viewport_rect().size.y < 450
+	var sewing: bool = task.kind == "buttons"
 	var instruction := tr("Ütüyü kırışığın üzerinde kaydır.") if task.kind=="ironing" else _customer_job_instruction(str(task.kind))
 	if task.kind == "packing":
 		instruction = tr("Giysiyi paketine taşı.")
-	if task.kind == "buttons": instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else (tr("İpi çekip düğümü sık.") if int(task.step)==3 else tr("İpi işaretli deliklerden geçir."))
-	var tip := _wrapping_label(instruction,16,INK)
+	if sewing:
+		instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else (tr("İpi çekip düğümü sık.") if int(task.step) == 3 else tr("İpi işaretli deliklerden geçir."))
+	var tip := _wrapping_label(instruction, 14 if sewing and compact else 16, INK)
 	tip.name = "SmallJobInstruction"
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	modal_stack.add_child(tip)
-	if task.kind=="ironing" or (task.kind=="buttons" and int(task.step)>0):
-		_render_direct_small_work(task,mismatch,compact)
+	if not sewing or not compact:
+		modal_stack.add_child(tip)
+	if sewing and int(task.step) > 0:
+		if compact:
+			var deck := HBoxContainer.new()
+			deck.add_theme_constant_override("separation", 8)
+			modal_stack.add_child(deck)
+			_render_direct_small_work(task, false, true, deck)
+			var notes := VBoxContainer.new()
+			notes.custom_minimum_size.x = 100
+			notes.alignment = BoxContainer.ALIGNMENT_CENTER
+			deck.add_child(notes)
+			notes.add_child(tip)
+			if mismatch:
+				notes.add_child(_wrapping_label(tr("Sırayla ilerle."), 12, RED))
+		else:
+			_render_direct_small_work(task, mismatch, false, modal_stack)
+		return
+	if task.kind == "ironing":
+		_render_direct_small_work(task, mismatch, compact, modal_stack)
 		return
 	var image := CustomerSmallJobArt.new(task)
 	image.name = "SmallJobArt"
@@ -5366,6 +5389,9 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 		choices_parent = VBoxContainer.new()
 		choices_parent.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		deck.add_child(choices_parent)
+		if sewing:
+			choices_parent.alignment = BoxContainer.ALIGNMENT_CENTER
+			choices_parent.add_child(tip)
 	else:
 		modal_stack.add_child(piece)
 	if task.kind == "packing":
@@ -5406,6 +5432,8 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 			button.dropped.connect(func(_choice: String) -> void:
 				_customer_small_job_action(str(task.id), int(task.step), str(option), int(context.generation), true))
 		row.add_child(button)
+	if sewing and not compact:
+		modal_stack.add_child(_job_progress(0, game.SmallJob.total("buttons")))
 	if mismatch: modal_stack.add_child(_wrapping_label(tr("Giysiyi karşılaştır, yeniden dene.") if task.kind == "packing" else tr("İşareti karşılaştır, yeniden dene."),13,RED))
 
 func _customer_small_job_action(job_id: String, step: int, choice: String, generation: int, placed := false) -> void:
@@ -5418,11 +5446,14 @@ func _customer_small_job_action(job_id: String, step: int, choice: String, gener
 		else:_animate_small_work(before,generation)
 	else:_open_recovery_job(true)
 
-func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) -> void:
+func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool, parent: Container) -> void:
 	var surface:=Control.new()
 	surface.name="SmallJobSurface"
-	surface.custom_minimum_size = Vector2(0, _ui_size((128 if task.kind == "buttons" else 120) if compact else 210))
-	modal_stack.add_child(surface)
+	var sewing: bool = task.kind == "buttons"
+	var height := 120 if get_viewport_rect().size.y <= 340.0 or not sewing else 128
+	surface.custom_minimum_size = Vector2(0, _ui_size(height if compact else (232 if sewing else 210)))
+	surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(surface)
 	var art:=CustomerSmallJobArt.new(task)
 	art.name="SmallJobArt"
 	surface.add_child(art)
@@ -5463,10 +5494,37 @@ func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) 
 			var live_target := target_ref.get_ref() as SideJobControl
 			if live_target != null and not live_target.suppress_tap:
 				commit.call())
-	var completed_steps := maxi(0, int(task.step) - 1) if task.kind == "buttons" else int(task.step)
-	modal_stack.add_child(_job_progress(completed_steps, 3))
+	if not sewing:
+		modal_stack.add_child(_job_progress(int(task.step), 3))
+	elif not compact:
+		modal_stack.add_child(_job_progress(int(task.step), game.SmallJob.total("buttons")))
 	if mismatch:
 		modal_stack.add_child(_wrapping_label(tr("Sırayla ilerle."), 13, RED))
+
+func _render_sewing_finish(task: Dictionary, offer: Dictionary, compact: bool) -> void:
+	var work := BoxContainer.new()
+	work.vertical = not compact
+	work.add_theme_constant_override("separation", 8)
+	modal_stack.add_child(work)
+	var art := CustomerSmallJobArt.new(task)
+	art.name = "SmallJobArt"
+	art.custom_minimum_size = Vector2(0, _ui_size(106 if compact else 188))
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	work.add_child(art)
+	var notes := VBoxContainer.new()
+	notes.custom_minimum_size.x = 118 if compact else 0
+	notes.alignment = BoxContainer.ALIGNMENT_CENTER
+	work.add_child(notes)
+	var caption := _paper_heading(tr("Düğme sağlam."), 16, HORIZONTAL_ALIGNMENT_CENTER)
+	notes.add_child(caption)
+	if not compact:
+		notes.add_child(_job_progress(int(task.step), game.SmallJob.total("buttons")))
+	if recovery_was_available:
+		var next := _paper_action(tr("Yeni teklif"))
+		next.name = "RecoveryNext"
+		next.disabled = game.save_blocked or game.paid_care_job().get("status") == "accepted"
+		next.pressed.connect(_customer_offer_action.bind(str(offer.id), "next", modal_generation))
+		notes.add_child(next)
 
 func _lock_small_job_choices(task: Dictionary) -> void:
 	for option in game.SmallJob.options(task):
@@ -5489,7 +5547,7 @@ func _animate_small_work(task: Dictionary, generation: int) -> void:
 		art.work_progress=1.0
 		tween.tween_interval(0.12)
 	else:
-		var duration := 0.82 if task.kind == "buttons" else 0.98
+		var duration := (0.43 if int(task.step) == 0 else 0.74) if task.kind == "buttons" else 0.98
 		tween.tween_property(art, "work_progress", 1.0, duration * (1.0 - art.work_progress)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tween.tween_interval(0.12)
 	tween.tween_callback(func() -> void:
@@ -5614,7 +5672,7 @@ func _supply_sort_entry() -> Button:
 	entry.pressed.connect(_open_supply_sort)
 	return entry
 
-func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> void:
+func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "", missed_shelf := "") -> void:
 	if app_input_suspended: return
 	if game.paid_care_job().get("id") != return_paid_id or game.paid_care_job().get("status") not in ["offered","accepted"]: return_paid_id = ""
 	_open_modal(tr("RAF DÜZENLE"), false, true)
@@ -5623,29 +5681,37 @@ func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> v
 	var job: Dictionary = game.supply_sort_job()
 	var active: bool = job.get("status") == "active"
 	var completed: bool = job.get("status") == "completed"
+	var footer: Container = modal_stack
 	var reward_row := HBoxContainer.new()
 	reward_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	reward_row.add_child(_side_job_reward(_small_reward_amount("supply_sort"), compact))
+	reward_row.add_theme_constant_override("separation", 12)
+	var amount: int = job.reward if completed else _small_reward_amount("supply_sort")
+	reward_row.add_child(_side_job_reward(amount, compact))
+	if active or completed:
+		reward_row.add_child(_job_progress(int(job.step), 3))
+	if completed and compact:
+		reward_row.add_child(_small_label(tr("Üç parça da yerinde."), 13, INK, true))
 	modal_stack.add_child(reward_row)
 	if active and game.supply_sort_available():
 		var item: String = game.supply_sort_item()
 		var context := _job_drag_context(job, "shelf")
-		var tip := _wrapping_label(tr("Parçayı doğru rafa taşı."), 15, INK)
+		var tip := _wrapping_label(tr("Şekle bak, yeniden dene.") if mismatch else tr("Parçayı sürükle veya rafa dokun."), 14, RED if mismatch else INK)
 		tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		modal_stack.add_child(tip)
 		var work := BoxContainer.new()
-		work.vertical = not compact
-		work.add_theme_constant_override("separation", 8)
+		work.vertical = not page_layout.wide
+		work.add_theme_constant_override("separation", 10)
 		modal_stack.add_child(work)
 		var source := _job_control()
 		source.name = "ShelfDrag"
 		source.focus_mode = Control.FOCUS_NONE
-		source.custom_minimum_size = Vector2(94, 76 if compact else 94)
+		source.custom_minimum_size = Vector2(_ui_size(116 if compact else 142), _ui_size(84 if compact else 114))
 		source.drag_context = context
 		source.drag_art = func() -> Control: return SupplySortArt.new(item)
 		source.accessibility_name = _customer_choice_name(item)
 		source.mouse_default_cursor_shape = Control.CURSOR_DRAG
-		source.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if compact else Control.SIZE_EXPAND_FILL
+		source.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		source.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var image := SupplySortArt.new(item)
 		image.name = "ShelfSourceArt"
 		var worktop := SideJobSurfaceArt.new()
@@ -5654,47 +5720,19 @@ func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> v
 		source.add_child(image)
 		image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		work.add_child(source)
-		var deck := _job_surface(SAGE_LIGHT, SideJobSurfaceArt.Finish.WOOD)
-		deck.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		work.add_child(deck)
-		var shelves := HBoxContainer.new()
-		shelves.add_theme_constant_override("separation", 5)
-		deck.add_child(shelves)
-		for kind in ["shirt", "towel", "trousers"]:
-			var label: String = {"shirt":"Üstler", "towel":"Havlular", "trousers":"Pantolonlar"}[kind]
-			var choice := _job_control()
-			choice.name = "SupplySortChoice_" + kind
-			choice.accessibility_name = tr(label)
-			choice.custom_minimum_size = Vector2(0, 82 if compact else 90)
-			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			choice.drop_context = context
-			var body := VBoxContainer.new()
-			body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			body.offset_left = 3
-			body.offset_right = -3
-			body.offset_top = 3
-			body.offset_bottom = -3
-			var art := SupplySortArt.new(kind)
-			art.name = "ShelfTargetArt"
-			art.on_shelf = true
-			art.custom_minimum_size = Vector2(0, 34)
-			art.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			body.add_child(art)
-			var caption := _wrapping_label(tr(label), 11, INK)
-			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			body.add_child(caption)
-			choice.add_child(body)
-			_ignore_mouse(body)
-			var commit := _shelve_supply.bind(str(job.id), int(job.step), kind, modal_generation, return_paid_id)
-			choice.pressed.connect(commit)
-			choice.dropped.connect(func(_choice: String) -> void:
-				_shelve_supply(str(job.id), int(job.step), kind, int(context.generation), return_paid_id, true))
-			shelves.add_child(choice)
-		modal_stack.add_child(_job_progress(int(job.step), 3))
-		if mismatch:
-			modal_stack.add_child(_wrapping_label(tr("Şekle bak, yeniden dene."), 13, RED))
+		_render_supply_rack(work, job, context, return_paid_id, missed_shelf)
 	else:
-		modal_stack.add_child(_wrapping_label(tr("İş tamamlandı. Altının eklendi.") if completed else tr("3 temiz parçayı ayır. Malzeme ve can harcanmaz."),15,INK))
+		if completed:
+			_render_supply_rack(modal_stack, job, {}, return_paid_id)
+		if not completed or not compact:
+			var note := _wrapping_label(tr("Üç parça da yerinde.") if completed else tr("3 temiz parçayı ayır. Malzeme ve can harcanmaz."), 15, INK)
+			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			modal_stack.add_child(note)
+		if completed and compact:
+			var actions := HBoxContainer.new()
+			actions.add_theme_constant_override("separation", 8)
+			modal_stack.add_child(actions)
+			footer = actions
 		if game.supply_sort_available():
 			var start := _button(tr("Yeni küçük iş") if completed else tr("Başla"),APPLY_GREEN,Color.WHITE)
 			start.name = "SupplySortStart"
@@ -5703,19 +5741,72 @@ func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> v
 				if not _modal_action_live(generation): return
 				game.start_supply_sort()
 				_open_supply_sort(false,return_paid_id))
-			modal_stack.add_child(start)
+			start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			footer.add_child(start)
 	var back := _button(tr("Bakım işine dön") if not return_paid_id.is_empty() else tr("Malzemelere dön"), CARD)
 	back.name = "SupplySortBack"
 	if page_layout.wide:
 		back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(_return_from_supply_sort.bind(return_paid_id,modal_generation))
-	modal_stack.add_child(back)
+	footer.add_child(back)
+
+func _render_supply_rack(parent: Container, job: Dictionary, context: Dictionary, return_paid_id: String, missed_shelf := "") -> void:
+	var placed: Array[String] = game.supply_sort_placed_items()
+	var compact := get_viewport_rect().size.y < 450
+	var deck := _job_surface(Color("#c89e79"), SideJobSurfaceArt.Finish.WOOD)
+	deck.name = "SupplyRack"
+	deck.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(deck)
+	var shelves := HBoxContainer.new()
+	shelves.add_theme_constant_override("separation", 3)
+	deck.add_child(shelves)
+	var names := {"shirt": "Üstler", "towel": "Havlular", "trousers": "Pantolonlar"}
+	for kind: String in names:
+		var filled := placed.has(kind)
+		var choice := _job_control()
+		choice.name = "SupplySortChoice_" + kind
+		choice.accessibility_name = tr(names[kind])
+		if filled:
+			choice.accessibility_description = tr("Yerleşti")
+		choice.custom_minimum_size = Vector2(Design.TOUCH_MIN, _ui_size(84 if compact else 103))
+		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var surface := SAGE_LIGHT if filled else (ERROR_LIGHT if kind == missed_shelf else PAPER)
+		_style_button(choice, surface, INK, Design.BORDER, 10, 4)
+		choice.add_theme_stylebox_override("disabled", choice.get_theme_stylebox("normal"))
+		var body := VBoxContainer.new()
+		body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		body.offset_left = 3
+		body.offset_right = -3
+		body.offset_top = 3
+		body.offset_bottom = -3
+		body.add_theme_constant_override("separation", 3)
+		var art := SupplySortArt.new(kind)
+		art.name = "ShelfTargetArt"
+		art.on_shelf = true
+		art.occupied = filled
+		art.custom_minimum_size = Vector2(0, 38)
+		art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(art)
+		var caption := _wrapping_label(tr(names[kind]), 11, INK)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.add_theme_font_override("font", bold_font)
+		body.add_child(caption)
+		choice.add_child(body)
+		_ignore_mouse(body)
+		_fit_button_height(choice, body, choice.custom_minimum_size.y, 6)
+		choice.disabled = filled or context.is_empty()
+		if not choice.disabled:
+			choice.drop_context = context
+			choice.pressed.connect(_shelve_supply.bind(str(job.id), int(job.step), kind, modal_generation, return_paid_id))
+			choice.dropped.connect(func(_choice: String) -> void:
+				_shelve_supply(str(job.id), int(job.step), kind, int(context.generation), return_paid_id, true))
+		shelves.add_child(choice)
 
 func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, return_paid_id: String = "", placed := false) -> void:
 	if not _modal_action_live(generation) or small_job_motion_generation == generation:
 		return
 	if not game.shelve_supply_item(job_id, step, shelf):
-		_open_supply_sort(true, return_paid_id)
+		_open_supply_sort(true, return_paid_id, shelf)
 		return
 	var source := modal_stack.find_child("ShelfSourceArt", true, false) as SupplySortArt
 	var choice := modal_stack.find_child("SupplySortChoice_" + shelf, true, false) as Button
@@ -5727,6 +5818,7 @@ func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, r
 	for button in modal_stack.find_children("SupplySortChoice_*", "Button", true, false):
 		button.disabled = true
 	(source.get_parent() as Button).disabled = true
+	choice.accessibility_description = tr("Yerleşti")
 	var layer := Node2D.new()
 	layer.name = "SmallJobMotion"
 	layer.z_index = 3
@@ -5736,19 +5828,20 @@ func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, r
 	var start: Rect2 = source.garment_global_rect()
 	source.piece_visible = false
 	var tween := layer.create_tween()
-	if placed or settings.reduced_motion:
+	if settings.reduced_motion:
 		target.occupied = true
-	else:
+	elif not placed:
 		var garment := _texture_rect(SupplySortArt.texture_for(shelf), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		var carrier := SideJobFlight.new(garment, Vector2(70, 72))
 		layer.add_child(carrier)
 		var transfer := func(weight: float) -> void:
 			carrier.place(start, finish, weight, 12.0, 0.10)
 		transfer.call(0.0)
-		tween.tween_method(transfer, 0.0, 1.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tween.tween_callback(func() -> void:
-			carrier.hide()
-			target.occupied = true)
+		tween.tween_method(transfer, 0.0, 1.0, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_callback(carrier.hide)
+	if not settings.reduced_motion:
+		tween.tween_callback(func() -> void: target.occupied = true)
+		tween.tween_property(target, "settle", 1.0, 0.22).from(0.0)
 	_show_job_stamp(tween, stamp, settings.reduced_motion)
 
 	tween.tween_callback(func() -> void:

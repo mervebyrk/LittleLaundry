@@ -28,7 +28,7 @@ const Cloth = preload("res://scripts/fold_cloth.gd")
 const INK := Design.INK
 const PAPER := Design.PAPER
 const GREEN := Design.GREEN_DARK
-const THREAD := Color("#80516e")
+const THREAD := Color("#78485f")
 
 func _init(work: Dictionary = {}, option: String = "") -> void:
 	task = work.duplicate(true)
@@ -50,37 +50,36 @@ func _draw() -> void:
 
 	elif task.kind == "buttons" and (not choice.is_empty() and not choice.begins_with("point_")):
 		var center := box.get_center()
-		var radius := minf(box.size.x,box.size.y)*0.36
-		draw_circle(center,radius,Color("dfbd78"))
-		draw_arc(center,radius,0,TAU,40,INK,2,true)
-		if choice == "shank": draw_arc(center,radius*0.4,0,TAU,24,INK,4,true)
-		else:
-			for index in range(4 if choice == "four_holes" else 2):
-				var offset := Vector2(-1 if index%2 == 0 else 1,-1 if index<2 else 1)*radius*0.3
-				draw_circle(center+offset,3,INK)
+		_draw_button(center, minf(box.size.x, box.size.y) * 0.43, choice)
 	else:
 		_draw_work()
 
 func work_box() -> Rect2:
-	var width := minf(size.x-8,320.0)
+	var width := minf(size.x - 8, 440.0 if task.get("kind") == "buttons" else 320.0)
 	return Rect2(Vector2((size.x-width)*0.5,4),Vector2(width,size.y-8))
 
 # Sewing is a close-up of a shirt placket, not a button covering a shirt icon.
 # Coordinates are shared with the accessible 48px touch targets.
 func sewing_center() -> Vector2:
-	var box:=work_box()
-	return box.position+Vector2(box.size.x*0.5,clampf(box.size.y*0.42,sewing_radius()+8,box.size.y-sewing_radius()-44))
+	var box := work_box()
+	var radius := sewing_radius()
+	return box.position + Vector2(box.size.x * 0.5, clampf(box.size.y * 0.43, radius + 5, maxf(radius + 5, box.size.y - radius - 43)))
 
 func sewing_radius() -> float:
-	return minf(60.0,(work_box().size.y-60)*0.55)
+	return clampf((work_box().size.y - 53.0) * 0.48, 22.0, 54.0)
 
 func sewing_hole(column: int, row: int) -> Vector2:
-	return sewing_center()+Vector2(-1 if column==0 else 1,-0.66 if row==0 else 0.66)*sewing_radius()*0.42
+	return _button_hole(sewing_center(), sewing_radius(), column, row)
+
+func _button_hole(center: Vector2, radius: float, column: int, row: int) -> Vector2:
+	return center + Vector2(-1 if column == 0 else 1, -0.74 if row == 0 else 0.74) * radius * 0.44
 
 func work_point(index: int) -> Vector2:
 	var box := work_box()
 	if task.kind=="ironing":return box.position + Vector2(box.size.x * 0.5 + (index - 1) * clampf(box.size.x * 0.22, 50, 63), box.size.y * 0.64)
-	return sewing_center()+[Vector2(-30,0),Vector2(30,0),Vector2(0,sewing_radius()+18)][index]
+	var span := clampf(sewing_radius() * 0.67, 29.0, 42.0)
+	var knot_offset := maxf(49.0, sewing_radius() + 15.0)
+	return sewing_center() + [Vector2(-span, 0), Vector2(span, 0), Vector2(0, knot_offset)][index]
 
 func _draw_work() -> void:
 	if task.kind=="buttons":
@@ -89,50 +88,50 @@ func _draw_work() -> void:
 	_draw_ironing()
 
 func _draw_sewing() -> void:
-	var box:=work_box()
-	# Draw the seam over the illustrated weave so the cloth stays fixed
-	# as the button, thread and needle move independently.
-	var fabric := box.grow(-9)
-	SurfaceArt.draw_linen(self, fabric, 10.0)
-	var seam_margin := maxf(36.0, sewing_radius() + 11.0)
-	var placket := Rect2(fabric.get_center().x - seam_margin, fabric.position.y + 1.0, 2 * seam_margin, fabric.size.y - 2.0)
-	draw_rect(placket, Color(Color("#d4aa7f"), 0.16))
-	for x in [placket.position.x + 4.0, placket.end.x - 4.0]:
-		draw_line(Vector2(x, placket.position.y + 3), Vector2(x, placket.end.y - 3), Color(Color("#9b7258"), 0.58), 1.2, true)
-		for y in range(int(placket.position.y) + 7, int(placket.end.y) - 5, 8):
-			draw_line(Vector2(x + 3, y), Vector2(x + 3, y + 3), Color("#a98a6f"), 1.0, true)
-	var center:=sewing_center()
-	var radius:=sewing_radius()
-	var present: bool=int(task.step)>0
-	if not present and work_progress==0:
-		draw_arc(center,radius,0,TAU,64,Color(GREEN,0.35),2,true)
+	var box := work_box()
+	var fabric := box.grow(-10)
+	var edge := minf(18.0, fabric.size.x * 0.08)
+	fabric.position.x += edge
+	fabric.size.x -= edge * 2.0
+	SurfaceArt.draw_linen(self, fabric.grow(1), 8, Color("#d2baa7"))
+	var fabric_uv_height := minf(0.56, 0.46 / fabric.size.aspect())
+	var shirt_region := Rect2(0.27, 0.52 - fabric_uv_height * 0.5, 0.46, fabric_uv_height)
+	SurfaceArt.paint(self, fabric, SurfaceArt._rounded_rect(fabric, 8), PaperArt.SHIRT, Color.WHITE, shirt_region)
+	var center := sewing_center()
+	var radius := sewing_radius()
+	var seam_width := maxf(38.0, radius * 1.28)
+	var placket := Rect2(center.x - seam_width * 0.5, fabric.position.y + 2, seam_width, fabric.size.y - 4)
+	SurfaceArt.draw_linen(self, placket, 5, Color("#f6e5ce"))
+	for x in [placket.position.x + 5, placket.end.x - 5]:
+		for y in range(int(placket.position.y) + 6, int(placket.end.y) - 4, 7):
+			draw_line(Vector2(x, y), Vector2(x, y + 3), Color("#a38872"), 1.0, true)
+	var spool_size := Vector2(minf(77, box.size.x * 0.25), minf(81, box.size.y * 0.41))
+	var spool := Rect2(box.end - spool_size - Vector2(8, 9), spool_size)
+	draw_texture_rect(PaperArt.SEWING_SPOOL, Cloth.fit_rect(PaperArt.SEWING_SPOOL.get_size(), spool), false)
+	var present := int(task.step) > 0
+	if not present and is_zero_approx(work_progress):
+		for segment in range(12):
+			var angle := TAU * segment / 12.0
+			draw_arc(center, radius, angle, angle + 0.23, 5, Color(GREEN, 0.57), 1.5, true)
+		_needle(center + Vector2(-radius - 6, radius * 0.53), Vector2(0.82, -0.57), 1.0)
 		return
-	# The selected button settles onto the fabric; it does not simply appear.
-	var settle:=1.0 if present else smoothstep(0.0,1.0,work_progress)
-	var button_center:=center+Vector2(0,-12*(1-settle))
-	draw_set_transform(button_center + Vector2(2, 5), 0.0, Vector2(1, 0.90))
-	draw_circle(Vector2.ZERO, radius, Color(INK, 0.19 * settle), true, -1, true)
-	draw_set_transform(Vector2.ZERO)
-	draw_circle(button_center,radius,Color("ecd4aa"))
-	draw_arc(button_center,radius,0,TAU,64,Color("ae8b58"),1.6,true)
-	draw_circle(button_center,radius-6,Color("dfbe87"))
-	draw_arc(button_center,radius-9,PI*1.05,TAU*0.93,48,Color("fae8c7"),2,true)
-	for column in range(2):
-		for row in range(2):
-			var hole:=sewing_hole(column,row)+button_center-center
-			draw_circle(hole+Vector2(0,1),6.0,Color("b08b5d"))
-			draw_circle(hole,4.4,Color("574b4a"))
-	if not present:return
+	var settle := 1.0 if present else smoothstep(0.0, 1.0, work_progress)
+	_draw_button(center + Vector2(0, -13 * (1 - settle)), radius, "four_holes")
+	if not present:
+		return
 	var completed:=clampi(int(task.step)-1,0,3)
 	if work_progress==0 and completed<2:
 		# Only the next pair is marked; no numbered cards obscure the sewing.
 		var from:=sewing_hole(completed,0)
 		var to:=sewing_hole(completed,1)
-		for point in [from,to]:draw_arc(point,9,0,TAU,32,GREEN,2,true)
+		for point in [from, to]:
+			draw_arc(point, radius * 0.23, 0, TAU, 32, PAPER, 3.1, true)
+			draw_arc(point, radius * 0.23, 0, TAU, 32, GREEN, 1.6, true)
 		for dash in range(3):
 			var weight: float=(dash+1)/4.0
 			var point:=from.lerp(to,weight)
 			draw_line(point+Vector2(0,-1),point+Vector2(0,1),Color(GREEN,0.6),1.5,true)
+		_needle(from + Vector2(-3, -3), Vector2(0.68, 0.73), 0.9)
 	elif work_progress==0 and completed==2:
 		var knot:=work_point(2)
 		draw_arc(knot,12,0,TAU,32,GREEN,2,true)
@@ -154,7 +153,34 @@ func _draw_sewing() -> void:
 		draw_line(center+Vector2(0,radius-4),knot,THREAD,2,true)
 		if work_progress<0.85:_needle(knot+Vector2(lerpf(-22,20,work_progress),-8),Vector2(0.88,0.46),1.0)
 	if completed>=3 or (completed==2 and work_progress>=0.999):
-		draw_circle(work_point(2),3,THREAD)
+		var tail := work_point(2)
+		draw_polyline(PackedVector2Array([center + Vector2(0, radius - 4), tail + Vector2(-3, -4), tail, tail + Vector2(7, 2)]), THREAD, 2.2, true)
+		draw_circle(tail, 3, THREAD, true, -1.0, true)
+
+func _draw_button(center: Vector2, radius: float, kind: String) -> void:
+	var tone := Color("#d9ab74")
+	if kind == "two_holes":
+		tone = Color("#c18d80")
+	elif kind == "shank":
+		tone = Color("#9ca386")
+	draw_set_transform(center + Vector2(radius * 0.06, radius * 0.16), 0.0, Vector2(1.0, 0.78))
+	draw_circle(Vector2.ZERO, radius, Color(INK, 0.22), true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+	draw_circle(center, radius, tone.darkened(0.32), true, -1.0, true)
+	draw_circle(center - Vector2(0, radius * 0.06), radius * 0.94, tone, true, -1.0, true)
+	draw_circle(center, radius * 0.76, tone.lightened(0.17), true, -1.0, true)
+	draw_arc(center, radius * 0.79, PI, TAU * 0.96, 45, Color(PAPER, 0.73), 1.6, true)
+	draw_arc(center, radius * 0.90, 0.13, PI * 0.84, 28, tone.darkened(0.14), 1.4, true)
+	if kind == "shank":
+		draw_arc(center, radius * 0.29, PI, TAU, 26, tone.darkened(0.48), radius * 0.17, true)
+		draw_arc(center, radius * 0.31, PI * 1.06, TAU * 0.98, 26, tone.lightened(0.44), 1.2, true)
+		return
+	for column in range(2):
+		var rows := 2 if kind == "four_holes" else 1
+		for row in range(rows):
+			var hole := _button_hole(center, radius, column, row) if rows == 2 else center + Vector2((column * 2 - 1) * radius * 0.38, 0)
+			draw_circle(hole + Vector2(0, 1), radius * 0.13, tone.darkened(0.22), true, -1.0, true)
+			draw_circle(hole, radius * 0.095, Color("#60463e"), true, -1.0, true)
 
 func _sewn_bar(from: Vector2, to: Vector2, amount: float) -> void:
 	var end := from.lerp(to, amount)
