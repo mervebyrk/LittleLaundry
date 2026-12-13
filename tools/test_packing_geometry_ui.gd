@@ -51,8 +51,8 @@ func _run() -> void:
 					previous=weight
 					samples.append(data(actual))
 					if cases==1 and step==0 and weight>0.3 and weight<0.8:
-						await RenderingServer.frame_post_draw
-						root.get_texture().get_image().save_png(output+"/aligned-flight.png")
+						var picture := rendered_frame()
+						require(picture != null and not picture.is_empty() and picture.save_png(output.path_join("aligned-flight.png")) == OK, "Aligned flight frame saved")
 					await process_frame
 				require(samples.size()>=2,"Multiple actual frames were measured")
 				require(layer.has_meta("flight_landing_rect"),"Flight reaches parcel before closing")

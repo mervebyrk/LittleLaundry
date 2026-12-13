@@ -246,8 +246,9 @@ func _capture_screen(preview: String, capture_size: Vector2i, output_path: Strin
 	var home_room: Control = main.content.get_node_or_null("HomeRoom")
 	if home_room != null:
 		print("Home bounds: room=", home_room.get_global_rect(), " scroll=", main.content.get_parent().get_global_rect())
+	RenderingServer.force_draw(false)
 	var image := viewport.get_texture().get_image()
-	if image == null:
+	if image == null or image.is_empty():
 		push_error("UI capture needs a display-backed renderer; do not run this tool with --headless")
 		viewport.queue_free()
 		return false

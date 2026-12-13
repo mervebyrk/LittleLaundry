@@ -11,8 +11,7 @@ func named(name: String) -> Control:
 		if node is Control and node.name == name and node.is_visible_in_tree(): return node
 	return null
 func tap(name: String) -> void:
-	# Resolve the control after native focus has settled; foregrounding can
-	# rebuild the view and correctly invalidate an earlier button generation.
+	# Resolve the current button after layout and any requested foreground change.
 	await _focus_native_window()
 	var node := named(name)
 	require(node != null, "Visible pointer target: " + name)

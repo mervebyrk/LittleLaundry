@@ -90,7 +90,8 @@ func capture(name: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		print("SKIP render: ", name)
 		return
-	await RenderingServer.frame_post_draw
+	await process_frame
+	RenderingServer.force_draw(false)
 	var picture := root.get_texture().get_image()
 	require(picture != null and not picture.is_empty(), "Rendered viewport: " + name)
 	require(picture.save_png(output + "/" + name + ".png") == OK, "Screenshot saved: " + name)
