@@ -1921,29 +1921,59 @@ func _add_dose_gesture(apply: Button) -> void:
 
 func _illustrate_product_tile(tile: Button, product_id: String, stock: int) -> void:
 	var icon := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	icon.name = "ProductPackageArt"
 	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	icon.offset_top = 2
-	icon.offset_bottom = -2
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.offset_bottom = -18 if stock <= 1 else -2
 	if stock <= 0:
-		icon.modulate.a = 0.4
+		icon.self_modulate.a = 0.4
 	tile.add_child(icon)
-	var caption := _small_label(tile.accessibility_name, clampi(roundi(get_viewport_rect().size.x * 0.04), 11, 22), INK, true)
+
+	var soap := product_id == "liquid_soap"
+	var paper: Panel
+	if soap:
+		paper = Panel.new()
+		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		paper.add_theme_stylebox_override("panel", _panel_style(Color(PAPER, 0.93), 5, TILE_EDGE, 1, 0, 0))
+		icon.add_child(paper)
+	var caption := _paper_heading(tile.accessibility_name, 12, HORIZONTAL_ALIGNMENT_CENTER)
 	caption.name = "ProductTileCaption"
-	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption.add_theme_font_override("font", display_font)
-	caption.visible = product_id == "glycerin" or game.selected_product == product_id
-	tile.add_child(caption)
-	var position_caption := func() -> void:
-		var label_height := float(caption.get_theme_font_size("font_size")) + 4.0
-		caption.offset_top = tile.size.y * (0.59 if product_id == "glycerin" else 0.70) - label_height * 0.5
-		caption.offset_bottom = caption.offset_top + label_height - tile.size.y
-	tile.resized.connect(position_caption)
-	position_caption.call_deferred()
+	caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+	caption.clip_text = true
+	caption.add_theme_constant_override("line_spacing", 0)
+	icon.add_child(caption)
+	var product_name := tile.accessibility_name
+	var place := func() -> void:
+		var bottle := FoldCloth.fit_rect(icon.texture.get_size(), Rect2(Vector2.ZERO, icon.size))
+		if bottle.size.y <= 0.0:
+			return
+		# These boxes are measured on the transparent bottle illustrations.
+		var field := Rect2(0.215, 0.61, 0.57, 0.26) if soap else Rect2(0.205, 0.514, 0.59, 0.15)
+		var label_area := Rect2(bottle.position + bottle.size * field.position, bottle.size * field.size)
+		if soap:
+			paper.position = label_area.position
+			paper.size = label_area.size
+		var text_area := label_area.grow(-1.5)
+		var font_size := clampi(roundi(bottle.size.y * 0.125), 9, 18)
+		var text := product_name
+		var split := text.rfind(" ")
+		if soap and split > 0 and display_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x > text_area.size.x:
+			text = text.substr(0, split) + "\n" + text.substr(split + 1)
+		while font_size > 8 and not Rect2(Vector2.ZERO, text_area.size).encloses(
+			Rect2(Vector2.ZERO, display_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size))
+		):
+			font_size -= 1
+		caption.text = text
+		caption.add_theme_font_size_override("font_size", font_size)
+		caption.position = text_area.position
+		caption.size = text_area.size
+	icon.resized.connect(place)
+	place.call_deferred()
 	if stock <= 1:
 		var dose := _small_label(tile.accessibility_description, 11, RED if stock <= 0 else INK, true)
+		dose.name = "ProductTileStock"
 		dose.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		dose.offset_top = -18
 		dose.offset_bottom = -2
@@ -1968,11 +1998,13 @@ func _set_product_page(page: int) -> void:
 func _product_tile(product_id: String, selected: bool, recommended: bool, apply_directly := Callable()) -> Button:
 	var product: Dictionary = GameState.PRODUCTS[product_id]
 	var stock: int = game.stock[product_id]
+	var product_name := tr(product.name)
+	var remaining := tr("1 doz") if stock == 1 else tr("%d doz") % stock
 	var tile := Button.new()
 	tile.name = "ProductTile_" + product_id
 	tile.custom_minimum_size = Vector2(0, 102)
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tile.tooltip_text = "%s · %s\n%s" % [tr(product.name), tr("%d doz") % stock, tr(CareHints.PRODUCT_NOTES.get(product_id, ""))]
+	tile.tooltip_text = "%s · %s\n%s" % [product_name, remaining, tr(CareHints.PRODUCT_NOTES.get(product_id, ""))]
 	var border := TILE_EDGE
 	var border_width := 1
 	if selected:
@@ -1999,29 +2031,28 @@ func _product_tile(product_id: String, selected: bool, recommended: bool, apply_
 		_center_child(mark, UiIcon.new("check", PAPER, 20))
 		_ignore_mouse(mark)
 		tile.add_child(mark)
-	var product_name := tr(product.name)
 	tile.accessibility_name = product_name
-	tile.accessibility_description = tr("BİTTİ") if stock <= 0 else tr("%d doz") % stock
+	tile.accessibility_description = tr("BİTTİ") if stock <= 0 else remaining
 	if not apply_directly.is_valid() and portrait_product_tray and product_id in ["glycerin", "liquid_soap"]:
 		_illustrate_product_tile(tile, product_id, stock)
 	else:
 		var body := BoxContainer.new()
 		body.vertical = not page_layout.tight_landscape
 		body.alignment = BoxContainer.ALIGNMENT_CENTER
-		body.add_theme_constant_override("separation", 1 if body.vertical else 6)
+		body.add_theme_constant_override("separation", 1 if body.vertical else 4)
 		body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		body.offset_left = 5
 		body.offset_right = -5
-		body.offset_top = 5
+		body.offset_top = 5 if body.vertical else 12
 		body.offset_bottom = -5
 		tile.add_child(body)
 		var icon := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		var copy: BoxContainer = body
 		if body.vertical:
-			icon.custom_minimum_size.y = 24 if page_layout.compact_work or apply_directly.is_valid() else 52
+			icon.custom_minimum_size.y = 24 if page_layout.compact_work or apply_directly.is_valid() else 36
 			icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		else:
-			icon.custom_minimum_size = Vector2(40, 44)
+			icon.custom_minimum_size = Vector2(29, 44)
 			copy = VBoxContainer.new()
 			copy.alignment = BoxContainer.ALIGNMENT_CENTER
 			copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2031,20 +2062,16 @@ func _product_tile(product_id: String, selected: bool, recommended: bool, apply_
 		body.add_child(icon)
 		if copy != body:
 			body.add_child(copy)
-		var name_label := _small_label(product_name, 12, INK, true)
+		var name_size := 13 if page_layout.compact_work or apply_directly.is_valid() else 14
+		var name_label := _paper_heading(product_name, name_size, HORIZONTAL_ALIGNMENT_CENTER)
 		name_label.name = "ProductTileCaption"
-		if page_layout.compact_work or apply_directly.is_valid():
-			name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		else:
-			name_label.clip_text = true
-			name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		if not body.vertical:
+			name_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 		copy.add_child(name_label)
-		var dose_color := GREEN
-		if stock <= 0:
-			dose_color = RED
-		elif stock == 1:
-			dose_color = Color("#c77d2e")
-		copy.add_child(_small_label(tile.accessibility_description, 11, dose_color, false))
+		var dose_color := RED if stock <= 0 else (INK if stock == 1 else Design.GREEN_DARK)
+		var dose := _small_label(tile.accessibility_description, 11, dose_color, false)
+		dose.name = "ProductTileStock"
+		copy.add_child(dose)
 		_ignore_mouse(body)
 	if apply_directly.is_valid():
 		tile.pressed.connect(apply_directly)
@@ -3395,13 +3422,11 @@ func _render_closet() -> void:
 		var icon := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		icon.custom_minimum_size = Vector2(0, 64)
 		stack.add_child(icon)
-		var name_label := _wrapping_label(tr(product.name), 14, INK)
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_label.add_theme_font_override("font", bold_font)
+		var name_label := _paper_heading(tr(product.name), 15, HORIZONTAL_ALIGNMENT_CENTER)
 		stack.add_child(name_label)
 		var max_doses: int = game.shelf_capacity(product_id)
 		var stock: int = game.stock[product_id]
-		stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 12, RED if stock <= 0 else GREEN, false))
+		stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 12, RED if stock <= 0 else Design.GREEN_DARK, false))
 		var inspect := _button(tr("İncele"), CARD)
 		inspect.accessibility_name = tr(product.name) + " · " + tr("İncele")
 		inspect.name = "ClosetInspect_" + product_id
@@ -3437,7 +3462,7 @@ func _render_product_detail(product_id: String) -> void:
 	stack.add_theme_constant_override("separation", 8)
 	card.add_child(stack)
 	var heading := HBoxContainer.new()
-	var title := _wrapping_label(tr(product.name),20,INK)
+	var title := _paper_heading(tr(product.name), 20)
 	title.name = "ProductTitle_" + product_id
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
@@ -3448,7 +3473,7 @@ func _render_product_detail(product_id: String) -> void:
 	info.pressed.connect(_open_product_information.bind(product_id, weakref(info)))
 	heading.add_child(info)
 	stack.add_child(heading)
-	stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 13, RED if stock <= 0 else GREEN, true))
+	stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 13, RED if stock <= 0 else Design.GREEN_DARK, true))
 	if product_id in StainCatalog.HARSH_PRODUCTS:
 		var warning := _wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED)
 		warning.name = "ProductWarning_" + product_id
@@ -3457,9 +3482,9 @@ func _render_product_detail(product_id: String) -> void:
 	buy.accessibility_name = tr("%d doz al · %d altın") % [product.doses, product.price]
 	var price := HBoxContainer.new()
 	price.add_theme_constant_override("separation",8)
-	price.add_child(UiIcon.new("bottle",Color.WHITE,20))
-	price.add_child(_small_label(tr("%d doz") % product.doses,16,Color.WHITE,true))
-	price.add_child(UiIcon.new("coin",GOLD,20))
+	price.add_child(UiIcon.new("bottle", Color.WHITE, 17))
+	price.add_child(_small_label(tr("%d doz") % product.doses, 14, Color.WHITE, true))
+	price.add_child(UiIcon.new("coin", GOLD, 17))
 	price.add_child(_small_label(str(product.price),16,Color.WHITE,true))
 	_ignore_mouse(price)
 	_center_child(buy,price)
