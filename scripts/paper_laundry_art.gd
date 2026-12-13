@@ -21,6 +21,12 @@ const GESTURE: Texture2D = preload("res://assets/art/paper_laundry/gesture.webp"
 
 const GOLD_COIN: Texture2D = preload("res://assets/art/paper_laundry/gold_coin.webp")
 
+const WORKSHOP_DECOR: Dictionary[String, Texture2D] = {
+	"lavender_vase": preload("res://assets/art/paper_laundry/decor_lavender_vase.webp"),
+	"gingham_linen": preload("res://assets/art/paper_laundry/decor_gingham_linen.webp"),
+	"notions_basket": preload("res://assets/art/paper_laundry/decor_notions_basket.webp"),
+}
+
 const POWDERS: Array[String] = ["salt", "talc", "baking_soda", "oxygen_bleach"]
 const BRUSH: Texture2D = preload("res://assets/art/paper_laundry/cloth_brush.webp")
 

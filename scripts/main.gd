@@ -28,6 +28,7 @@ const StainCatalog = preload("res://scripts/stain_catalog.gd")
 const UiIcon = preload("res://scripts/ui_icon.gd")
 const SupplySortArt = preload("res://scripts/supply_sort_art.gd")
 const DeliveryResultsUi = preload("res://scripts/delivery_results_ui.gd")
+const WorkshopDecorUi = preload("res://scripts/workshop_decor_ui.gd")
 const CustomerSmallJobArt = preload("res://scripts/customer_small_job_art.gd")
 const RecoverySock = preload("res://scripts/recovery_sock.gd")
 const SideJobControl = preload("res://scripts/side_job_control.gd")
@@ -102,7 +103,7 @@ const PHASE_TITLES := {
 }
 const ChapterMapUi = preload("res://scripts/chapter_map_ui.gd")
 const NavigationUi = preload("res://scripts/navigation_ui.gd")
-const VIEW_TITLES := {"workshop":"Atölye","chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Ürünler", "room": "Çamaşır Odası", "store": "Altın al", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
+const VIEW_TITLES := {"workshop":"Atölye","chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Ürünler", "room": "Çamaşır Odası", "decor": "Dekor", "store": "Altın al", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
 const NAV_ORDER: Array[String] = ["home", "workshop", "atlas", "game", "closet", "room", "store"]
 # Shell labels keep their Turkish source text; Godot's auto-translation swaps them live.
 const NAV_LABELS := {"workshop":"Atölye", "home": "İşler", "game": "Sipariş", "atlas": "Kitap", "closet": "Dolap", "room": "Oda", "store": "Altın al"}
@@ -956,6 +957,8 @@ func _render() -> void:
 				_render_closet()
 			"room":
 				_render_room()
+			"decor":
+				WorkshopDecorUi.render(self)
 			"store":
 				_render_store()
 			"settings":
@@ -1064,7 +1067,7 @@ func _navigate_back() -> void:
 	elif active_view == "settings": _set_active_view(settings_origin)
 	elif active_view == "atlas": _set_active_view(book_origin)
 	elif active_view == "store": _set_active_view(store_origin)
-	elif active_view in ["closet","room"]: _set_active_view("workshop")
+	elif active_view in ["closet","room","decor"]: _set_active_view("workshop")
 	else: _set_active_view("home")
 
 func _finish_view_swap(view_id: String) -> void:
@@ -1095,7 +1098,7 @@ func _finish_view_swap(view_id: String) -> void:
 	fade_in.tween_callback(func() -> void: view_transitioning = false)
 
 func _view_unlocked(view_id: String) -> bool:
-	if view_id in ["home","workshop","atlas","chapters","closet","store"]:
+	if view_id in ["home","workshop","atlas","chapters","closet","decor","store"]:
 		return true
 	if view_id == "dev":
 		return dev_tools_enabled
@@ -1268,6 +1271,7 @@ func _render_home() -> void:
 	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	room.washing = game.phase == GameState.PHASE_WASH and not game.wash_queue.jobs_for_order(game.completed_orders).is_empty()
 	room.cat_cushion = game.has_equipment("cat_cushion")
+	room.decor_id = game.workshop_decor().placed
 	room.motion_enabled = not settings.reduced_motion
 	content.add_child(room)
 	var title_card := PanelContainer.new()
