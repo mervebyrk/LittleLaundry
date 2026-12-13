@@ -232,7 +232,7 @@ func apply_formula() -> bool:
 		feedback = tr("%s lekede. Son bir hareket kaldı!") % tr(PRODUCTS[expected].name)
 	selected_product = ""
 	changed.emit()
-	feedback_event.emit(true, "light")
+	feedback_event.emit(true, "apply")
 	return true
 
 func perform_stain_action(action_id: String) -> bool:
@@ -858,7 +858,7 @@ func apply_side_product(product_id: String, now: int = -1) -> bool:
 	side_task_step = STAIN_ACTION_ONE if side_task_step == STAIN_PRODUCT_ONE else STAIN_ACTION_TWO
 	feedback = tr("%s doğru! Şimdi hareketi seç.") % tr(PRODUCTS[product_id].name)
 	changed.emit()
-	feedback_event.emit(true, "light")
+	feedback_event.emit(true, "apply")
 	return true
 
 func perform_side_action(action_id: String, now: int = -1) -> bool:

@@ -3,29 +3,63 @@ extends Node
 
 const Design = preload("res://scripts/design_tokens.gd")
 const SAMPLE_RATE := 22050
+const OUTPUT_GAP_MS := 140
+# Each tone gives its frequency, duration in seconds and amplitude.
+const CUES := {
+	"light": {"tone": Vector3(660.0, 0.10, 0.22), "haptic_ms": 22},
+	"apply": {"tone": Vector3(455.0, 0.09, 0.24), "haptic_ms": 14},
+	"complete": {"tone": Vector3(784.0, 0.14, 0.23), "haptic_ms": 30},
+	"celebrate": {"tone": Vector3(990.0, 0.20, 0.24), "haptic_ms": 42},
+	"error": {"tone": Vector3(190.0, 0.16, 0.20), "haptic_ms": 65},
+}
 
-var sound_enabled := true
+var sound_enabled := true:
+	set(enabled):
+		sound_enabled = enabled
+		if not enabled and is_instance_valid(_player):
+			_player.stop()
 var haptics_enabled := true
+var reduced_motion := false
 var _player: AudioStreamPlayer
-var _success_tone: AudioStreamWAV
-var _error_tone: AudioStreamWAV
+var _streams: Dictionary[String, AudioStreamWAV] = {}
+var _last_output_ms := -OUTPUT_GAP_MS
 
 func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.volume_db = -12.0
 	add_child(_player)
-	_success_tone = build_tone(660.0, 0.10, 0.22)
-	_error_tone = build_tone(190.0, 0.16, 0.20)
+	for cue in CUES:
+		var tone: Vector3 = CUES[cue].tone
+		_streams[cue] = build_tone(tone.x, tone.y, tone.z)
 
 func play(success: bool, intensity: String, target: Control, host: Control) -> void:
-	if sound_enabled and _player != null:
-		_player.stream = _success_tone if success else _error_tone
+	var cue := intensity if success else "error"
+	if not CUES.has(cue):
+		cue = "light"
+	if not reduced_motion:
+		_animate_target(target, success)
+		if cue == "celebrate":
+			_spawn_confetti(host)
+
+	# Only the sensory output is coalesced. The caller still publishes the
+	# latest icon, explanation and model result for every accepted action.
+	var audible := sound_enabled and is_instance_valid(_player)
+	var tactile := haptics_enabled and _haptics_available()
+	var now := Time.get_ticks_msec()
+	if (not audible and not tactile) or now - _last_output_ms < OUTPUT_GAP_MS:
+		return
+	_last_output_ms = now
+	if audible:
+		_player.stream = _streams[cue]
 		_player.play()
-	if haptics_enabled and OS.has_feature("mobile"):
-		Input.vibrate_handheld(22 if success else 65)
-	_animate_target(target, success)
-	if intensity == "celebrate":
-		_spawn_confetti(host)
+	if tactile:
+		_vibrate(CUES[cue].haptic_ms)
+
+func _haptics_available() -> bool:
+	return OS.has_feature("mobile")
+
+func _vibrate(milliseconds: int) -> void:
+	Input.vibrate_handheld(milliseconds)
 
 func _animate_target(target: Control, success: bool) -> void:
 	if not is_instance_valid(target):
