@@ -2,6 +2,7 @@ class_name LaundryGameState
 extends RefCounted
 
 const RewardRules = preload("res://scripts/reward_rules.gd")
+const OrderGoalRules = preload("res://scripts/order_goal_rules.gd")
 const PaidCare = preload("res://scripts/paid_care_rules.gd")
 const PracticeLesson = preload("res://scripts/notebook_practice.gd")
 const EconomyRules = preload("res://scripts/economy_rules.gd")
@@ -421,6 +422,7 @@ func active_garments() -> Array[Dictionary]:
 # Replaces the order with the given basket (tests, dev tools, old saves).
 func set_order(garment_ids: Array, stains: Array) -> void:
 	order_job_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	save_extensions.erase(OrderGoalRules.SAVE_KEY)
 	save_extensions["order_economy_v1"] = {"version":1,"job_id":order_job_id,"known":true,"cost":0.0,"consumed":{},"receipt":{}}
 	order_care = {"programs": {}, "drying": {}, "cleaned": []}
 	last_chapter_change = {}
@@ -971,7 +973,7 @@ func fold_current(direction: String) -> bool:
 		last_payment = calculate_payment()
 		_freeze_order_economy()
 		last_delivery_accepted = true
-		coins += last_payment
+		coins += last_payment + _settle_order_goal()
 		delivered_order_ids.append(order_job_id)
 		_record_chapter_delivery()
 		completed_orders += 1
@@ -1023,6 +1025,41 @@ func order_reward_quote() -> Dictionary:
 
 func ensure_order_reward_quote() -> void:
 	save_extensions["reward_quote_v1"] = order_reward_quote()
+
+func order_goal() -> Dictionary:
+	return OrderGoalRules.read(save_extensions.get(OrderGoalRules.SAVE_KEY),
+		order_job_id, order_chapter_id, order_objective_id, delivered_order_ids.has(order_job_id))
+
+func pending_order_goal() -> Dictionary:
+	if phase not in [PHASE_FEEL, PHASE_FORMULA] or stain_index != 0 or stain_progress != 0 or save_blocked:
+		return {}
+	var goal := order_goal()
+	return goal if goal.get("status") == "offered" else {}
+
+func choose_order_goal(expected_job_id: String, accept: bool) -> bool:
+	var goal := pending_order_goal()
+	if goal.is_empty() or goal.job_id != expected_job_id:
+		return false
+	goal.status = "active" if accept else "declined"
+	save_extensions[OrderGoalRules.SAVE_KEY] = goal
+	changed.emit()
+	save_requested.emit()
+	return true
+
+func order_goal_result() -> Dictionary:
+	var goal := order_goal()
+	return goal if phase == PHASE_DELIVERY and goal.get("status") in ["met", "missed"] else {}
+
+func _settle_order_goal() -> int:
+	var goal := order_goal()
+	if goal.get("status") == "active":
+		goal = OrderGoalRules.settle(goal, order_percent())
+		save_extensions[OrderGoalRules.SAVE_KEY] = goal
+		return int(goal.paid_bonus)
+	if goal.get("status") == "offered":
+		goal.status = "declined"
+		save_extensions[OrderGoalRules.SAVE_KEY] = goal
+	return 0
 
 func order_reward_result() -> Dictionary:
 	if phase != PHASE_DELIVERY: return {}
@@ -1374,6 +1411,9 @@ func _start_order(seed: int) -> void:
 	set_order(order.garments, order.stains)
 	order_objective_id = order.objective_id
 	order_chapter_id = order.chapter_id
+	var goal := OrderGoalRules.offer(order_job_id, order_chapter_id, order_objective_id)
+	if not goal.is_empty():
+		save_extensions[OrderGoalRules.SAVE_KEY] = goal
 	order_customer = StainCatalog.CUSTOMERS[absi(seed) % StainCatalog.CUSTOMERS.size()]
 
 # A garment type whose piece was delivered spotless opens its care card.

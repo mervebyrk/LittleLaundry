@@ -4,6 +4,14 @@ extends RefCounted
 # Format specifiers (%s, %d) must stay in the same order as the source.
 
 const MESSAGES := {
+	"Bonus · %s · +%d altın": "Bonus · %s · +%d gold",
+	"En az %s temizlik": "At least %s cleanliness",
+	"Bonus hedef": "Bonus goal",
+	"Hedefi atla": "Skip goal",
+	"Hedefi al": "Accept goal",
+	"Bonus kazanıldı": "Bonus earned",
+	"Hedef tutmadı": "Goal missed",
+	"Temel ödeme": "Base payment",
 	"Çorap yuvası": "Sock slot",
 	"Giyside çalış": "Work on the garment",
 	"Eşini sürükle veya dokun.": "Drag or tap its match.",
