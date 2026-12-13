@@ -5,7 +5,7 @@ func _run() -> void:
 	output="/tmp/ll-sewing-storyboard-ui"
 	DirAccess.make_dir_recursive_absolute(output)
 	root.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_IGNORE
-	for config in [[Vector2i(320,568),"tr"],[Vector2i(844,390),"tr"],[Vector2i(390,844),"en"]]:
+	for config in [[Vector2i(320,568),"tr"],[Vector2i(568,320),"en"],[Vector2i(844,390),"tr"],[Vector2i(390,844),"en"]]:
 		var extent: Vector2i=config[0]
 		var language: String=config[1]
 		cases+=1
@@ -52,6 +52,9 @@ func _run() -> void:
 			for tween in tweens:tween.play()
 			await finish_motion()
 		require(main.game.coins==17,"All sewing phases finish with one five-gold payment")
+		var finished_art := named("SmallJobArt")
+		require(finished_art != null and main.game.customer_small_job().status == "completed", "Finished shirt and secured button remain visible")
+		await capture("%d-sewing-finished" % extent.x)
 		main.queue_free()
 		await process_frame
 	print("Sewing storyboard UI: %d checks, %d failures, %d cases"%[checks,failures,cases])

@@ -1978,7 +1978,17 @@ func start_supply_sort(now: int = -1) -> bool:
 func supply_sort_item() -> String:
 	var job := supply_sort_job()
 	if job.get("status") != "active": return ""
-	return ["shirt", "towel", "trousers"][(str(job.id).hash() + int(job.step)) % 3]
+	return _supply_sort_item_at(job.id, job.step)
+
+func supply_sort_placed_items() -> Array[String]:
+	var job := supply_sort_job()
+	var items: Array[String] = []
+	for step in range(int(job.get("step", 0))):
+		items.append(_supply_sort_item_at(job.id, step))
+	return items
+
+func _supply_sort_item_at(job_id: String, step: int) -> String:
+	return ["shirt", "towel", "trousers"][(job_id.hash() + step) % 3]
 
 func shelve_supply_item(job_id: String, expected_step: int, shelf: String, now: int = -1) -> bool:
 	var job := supply_sort_job()
