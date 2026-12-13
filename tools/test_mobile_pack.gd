@@ -13,7 +13,8 @@ func settle() -> void:
 	await create_timer(0.4).timeout
 	for _i in range(4): await process_frame
 func capture(name: String) -> void:
-	await RenderingServer.frame_post_draw
+	await process_frame
+	RenderingServer.force_draw(false)
 	var result := root.get_texture().get_image().save_png("/tmp/ll-mobile-pack-"+name+".png")
 	require(result == OK,"Packed viewport screenshot: "+name)
 func _run() -> void:
