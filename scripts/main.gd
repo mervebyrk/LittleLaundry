@@ -5539,6 +5539,7 @@ func _animate_small_work(task: Dictionary, generation: int) -> void:
 	_lock_small_job_choices(task)
 	var layer:=Node2D.new()
 	layer.name="SmallJobMotion"
+	layer.z_index = 10
 	layer.set_meta("kind",str(task.kind))
 	layer.set_meta("reduced_motion",settings.reduced_motion)
 	modal_stack.add_child(layer)
@@ -5546,13 +5547,41 @@ func _animate_small_work(task: Dictionary, generation: int) -> void:
 	if settings.reduced_motion:
 		art.work_progress=1.0
 		tween.tween_interval(0.12)
+	elif task.kind == "buttons" and int(task.step) == 0:
+		_move_button_to_fabric(task, art, layer, tween)
 	else:
-		var duration := (0.43 if int(task.step) == 0 else 0.74) if task.kind == "buttons" else 0.98
-		tween.tween_property(art, "work_progress", 1.0, duration * (1.0 - art.work_progress)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		var sewing: bool = task.kind == "buttons"
+		var duration := (0.82 if int(task.step) == 3 else 0.76) if sewing else 0.98
+		var curve := Tween.TRANS_LINEAR if sewing else Tween.TRANS_SINE
+		tween.tween_property(art, "work_progress", 1.0, duration * (1.0 - art.work_progress)).set_trans(curve).set_ease(Tween.EASE_IN_OUT)
 		tween.tween_interval(0.12)
 	tween.tween_callback(func() -> void:
 		if _modal_action_live(generation) and small_job_motion_generation==generation:_open_recovery_job()
 		if is_instance_valid(layer):layer.queue_free())
+
+func _move_button_to_fabric(task: Dictionary, fabric: Control, layer: Node2D, tween: Tween) -> void:
+	var choice := modal_stack.find_child("SmallJobChoice_four_holes", true, false)
+	var source := choice.find_child("SmallJobParcelArt", true, false) as Control if choice != null else null
+	if source == null:
+		fabric.work_progress = 1.0
+		tween.tween_interval(0.12)
+		return
+	var start: Rect2 = source.sewing_button_global_rect()
+	var button := CustomerSmallJobArt.new(task, "four_holes")
+	button.button_only = true
+	var carrier := SideJobFlight.new(button, Vector2.ONE * 72.0)
+	carrier.name = "SewingButtonFlight"
+	layer.add_child(carrier)
+	source.piece_visible = false
+	var fly := func(progress: float) -> void:
+		carrier.place(start, fabric.sewing_button_global_rect(), progress, 17.0, 0.20)
+	fly.call(0.0)
+	tween.tween_method(fly, 0.0, 1.0, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(func() -> void:
+		fly.call(1.0)
+		carrier.hide()
+		fabric.work_progress = 1.0)
+	tween.tween_interval(0.10)
 
 func _animate_packing_selection(task: Dictionary, choice: String, generation: int, placed := false) -> void:
 	var source = modal_stack.find_child("SmallJobArt",true,false)
@@ -5799,10 +5828,10 @@ func _render_supply_rack(parent: Container, job: Dictionary, context: Dictionary
 			choice.drop_context = context
 			choice.pressed.connect(_shelve_supply.bind(str(job.id), int(job.step), kind, modal_generation, return_paid_id))
 			choice.dropped.connect(func(_choice: String) -> void:
-				_shelve_supply(str(job.id), int(job.step), kind, int(context.generation), return_paid_id, true))
+				_shelve_supply(str(job.id), int(job.step), kind, int(context.generation), return_paid_id, choice.drop_global_position))
 		shelves.add_child(choice)
 
-func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, return_paid_id: String = "", placed := false) -> void:
+func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, return_paid_id: String = "", release_at: Variant = null) -> void:
 	if not _modal_action_live(generation) or small_job_motion_generation == generation:
 		return
 	if not game.shelve_supply_item(job_id, step, shelf):
@@ -5821,32 +5850,40 @@ func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, r
 	choice.accessibility_description = tr("Yerleşti")
 	var layer := Node2D.new()
 	layer.name = "SmallJobMotion"
-	layer.z_index = 3
+	layer.z_index = 10
 	modal_stack.add_child(layer)
-	var finish: Rect2 = target.garment_global_rect()
-	var stamp := _job_stamp(layer, finish.position + Vector2(finish.size.x, 5), tr("Yerleşti"))
-	var start: Rect2 = source.garment_global_rect()
 	source.piece_visible = false
 	var tween := layer.create_tween()
 	if settings.reduced_motion:
 		target.occupied = true
-	elif not placed:
-		var garment := _texture_rect(SupplySortArt.texture_for(shelf), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-		var carrier := SideJobFlight.new(garment, Vector2(70, 72))
+		tween.tween_interval(0.12)
+	else:
+		var released := release_at is Vector2
+		var start := SupplySortArt.drag_piece_rect(shelf, release_at) if released else source.garment_global_rect()
+		var texture := SupplySortArt.texture_for(shelf)
+		var garment := _texture_rect(texture, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		var carrier := SideJobFlight.new(garment, texture.get_size())
+		carrier.name = "ShelfFlight"
 		layer.add_child(carrier)
 		var transfer := func(weight: float) -> void:
-			carrier.place(start, finish, weight, 12.0, 0.10)
+			carrier.place(start, target.garment_global_rect(), weight, 4.0 if released else 17.0, 0.05 if released else 0.11)
 		transfer.call(0.0)
-		tween.tween_method(transfer, 0.0, 1.0, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tween.tween_callback(carrier.hide)
-	if not settings.reduced_motion:
-		tween.tween_callback(func() -> void: target.occupied = true)
-		tween.tween_property(target, "settle", 1.0, 0.22).from(0.0)
-	_show_job_stamp(tween, stamp, settings.reduced_motion)
+		tween.tween_method(transfer, 0.0, 1.0, 0.18 if released else 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT if released else Tween.EASE_IN_OUT)
+		tween.tween_callback(func() -> void:
+			transfer.call(1.0)
+			carrier.hide()
+			target.settle = 0.0
+			target.occupied = true)
+		tween.tween_property(target, "settle", 1.0, 0.20).set_trans(Tween.TRANS_SINE)
+		tween.tween_interval(0.10)
 
 	tween.tween_callback(func() -> void:
 		if _modal_action_live(generation) and small_job_motion_generation == generation:
 			_open_supply_sort(false, return_paid_id)
+			var next := modal_stack.find_child("ShelfSourceArt", true, false) as Control
+			if next != null and not settings.reduced_motion:
+				next.modulate.a = 0.45
+				next.create_tween().tween_property(next, "modulate:a", 1.0, 0.18)
 		if is_instance_valid(layer):
 			layer.queue_free())
 

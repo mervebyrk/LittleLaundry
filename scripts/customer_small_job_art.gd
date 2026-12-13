@@ -4,6 +4,7 @@ extends Control
 var task: Dictionary = {}
 var choice := ""
 var garment_only := false
+var button_only := false
 var piece_visible := true:
 	set(value):
 		piece_visible = value
@@ -41,16 +42,15 @@ func _draw() -> void:
 	if garment_only:
 		_garment(preload("res://scripts/customer_small_job.gd").target(task),Rect2(Vector2.ZERO,size))
 		return
-	var extent := Vector2(minf(size.x-10,(size.y-10)*1.35),size.y-10)
-	var box := Rect2((size-extent)*0.5,extent)
 	if choice.is_empty():
 		SurfaceArt.draw_worktop(self, work_box())
 	if task.kind == "packing":
 		_packing_art(choice if not choice.is_empty() else preload("res://scripts/customer_small_job.gd").target(task))
 
 	elif task.kind == "buttons" and (not choice.is_empty() and not choice.begins_with("point_")):
-		var center := box.get_center()
-		_draw_button(center, minf(box.size.x, box.size.y) * 0.43, choice)
+		if piece_visible:
+			var button := _button_rect()
+			_draw_button(button.get_center(), button.size.x * 0.5, choice)
 	else:
 		_draw_work()
 
@@ -67,6 +67,17 @@ func sewing_center() -> Vector2:
 
 func sewing_radius() -> float:
 	return clampf((work_box().size.y - 53.0) * 0.48, 22.0, 54.0)
+
+func _button_rect() -> Rect2:
+	if choice.is_empty():
+		var extent := Vector2.ONE * sewing_radius() * 2.0
+		return Rect2(sewing_center() - extent * 0.5, extent)
+	var diameter := minf(size.x, size.y) if button_only else maxf(0.0, minf(size.x, size.y) - 10.0) * 0.86
+	var extent := Vector2.ONE * diameter
+	return Rect2((size - extent) * 0.5, extent)
+
+func sewing_button_global_rect() -> Rect2:
+	return get_global_transform() * _button_rect()
 
 func sewing_hole(column: int, row: int) -> Vector2:
 	return _button_hole(sewing_center(), sewing_radius(), column, row)
@@ -115,8 +126,7 @@ func _draw_sewing() -> void:
 			draw_arc(center, radius, angle, angle + 0.23, 5, Color(GREEN, 0.57), 1.5, true)
 		_needle(center + Vector2(-radius - 6, radius * 0.53), Vector2(0.82, -0.57), 1.0)
 		return
-	var settle := 1.0 if present else smoothstep(0.0, 1.0, work_progress)
-	_draw_button(center + Vector2(0, -13 * (1 - settle)), radius, "four_holes")
+	_draw_button(center, radius, "four_holes")
 	if not present:
 		return
 	var completed:=clampi(int(task.step)-1,0,3)
@@ -131,7 +141,7 @@ func _draw_sewing() -> void:
 			var weight: float=(dash+1)/4.0
 			var point:=from.lerp(to,weight)
 			draw_line(point+Vector2(0,-1),point+Vector2(0,1),Color(GREEN,0.6),1.5,true)
-		_needle(from + Vector2(-3, -3), Vector2(0.68, 0.73), 0.9)
+		_needle(from + Vector2(-3, -3), Vector2(0.68, 0.73).normalized(), 0.9)
 	elif work_progress==0 and completed==2:
 		var knot:=work_point(2)
 		draw_arc(knot,12,0,TAU,32,GREEN,2,true)
@@ -140,22 +150,8 @@ func _draw_sewing() -> void:
 		if column<completed:_sewn_bar(sewing_hole(column,0),sewing_hole(column,1),1.0)
 	if completed<2 and work_progress>0:
 		_needle_pass(sewing_hole(completed,0),sewing_hole(completed,1),work_progress)
-	elif completed==2 and work_progress>0:
-		# A visible securing loop is simplified on the front for the game;
-		# real final locking stitches are made behind the cloth.
-		var knot:=work_point(2)
-		var loop:=PackedVector2Array()
-		var loop_radius:=lerpf(15.0,2.5,smoothstep(0.35,1.0,work_progress))
-		for index in range(33):
-			var angle:=TAU*index/32.0
-			loop.append(knot+Vector2(cos(angle)*loop_radius,sin(angle)*loop_radius*0.55))
-		draw_polyline(loop,THREAD,2.2,true)
-		draw_line(center+Vector2(0,radius-4),knot,THREAD,2,true)
-		if work_progress<0.85:_needle(knot+Vector2(lerpf(-22,20,work_progress),-8),Vector2(0.88,0.46),1.0)
-	if completed>=3 or (completed==2 and work_progress>=0.999):
-		var tail := work_point(2)
-		draw_polyline(PackedVector2Array([center + Vector2(0, radius - 4), tail + Vector2(-3, -4), tail, tail + Vector2(7, 2)]), THREAD, 2.2, true)
-		draw_circle(tail, 3, THREAD, true, -1.0, true)
+	elif completed >= 2:
+		_draw_knot(1.0 if completed == 3 else work_progress)
 
 func _draw_button(center: Vector2, radius: float, kind: String) -> void:
 	var tone := Color("#d9ab74")
@@ -189,31 +185,72 @@ func _sewn_bar(from: Vector2, to: Vector2, amount: float) -> void:
 	draw_line(from + Vector2(-0.8, 0), end + Vector2(-0.8, 0), Color("#b186a7"), 1.0, true)
 
 func _needle_pass(from: Vector2, to: Vector2, progress: float) -> void:
-	# The tip rises from one hole, turns with the curve and disappears
-	# into the next hole while the slack tightens behind it.
-	var travel := smoothstep(0.15, 0.60, progress)
-	var lift := sin(PI * travel)
-	var tip := from.lerp(to, travel) + Vector2(19, -7) * lift
-	var visible := smoothstep(0.0, 0.16, progress) * (1.0 - smoothstep(0.57, 0.76, progress))
-	var endpoint := tip if progress < 0.60 else to
-	var slack := sewing_thread_slack(progress)
-	var thread := PackedVector2Array()
-	for index in range(25):
-		var weight := index / 24.0
-		thread.append(from.lerp(endpoint, weight) + Vector2(-slack * 0.72, slack * 0.30) * sin(PI * weight))
-	draw_polyline(thread, THREAD, 2.4, true)
-	if progress > 0.62:
-		_sewn_bar(from, to, smoothstep(0.62, 1.0, progress))
+	if progress >= 0.97:
+		_sewn_bar(from, to, 1.0)
+		return
+	var pose := _stitch_needle_pose(from, to, progress)
+	var tip: Vector2 = pose.tip
+	var direction: Vector2 = pose.direction
+	var visible: float = pose.visible
+	if progress > 0.18:
+		var eye := tip - direction * maxf(0.0, _needle_length() * visible - 4.0)
+		var endpoint := eye.lerp(to, smoothstep(0.60, 0.82, progress))
+		var slack := sewing_thread_slack(progress)
+		var thread := PackedVector2Array()
+		for index in range(25):
+			var weight := index / 24.0
+			thread.append(from.lerp(endpoint, weight) + Vector2(-slack, slack * 0.42) * sin(PI * weight))
+		draw_polyline(thread, Color(THREAD, smoothstep(0.18, 0.29, progress)), 2.5, true)
 	if visible > 0.01:
-		var tangent := (to - from + Vector2(19, -7) * PI * cos(PI * travel)).normalized()
-		_needle(tip, tangent, visible)
+		_needle(tip, direction, visible)
+
+func _stitch_needle_pose(from: Vector2, to: Vector2, progress: float) -> Dictionary:
+	# Both contact frames use the same hole centres as the static button.
+	var travel := smoothstep(0.18, 0.62, progress)
+	var arc := Vector2(0.45, -0.16) * sewing_radius()
+	var tip := from.lerp(to, travel) + arc * sin(PI * travel)
+	tip += Vector2(-3, -3) * (1.0 - smoothstep(0.0, 0.18, progress))
+	var tangent := (to - from + arc * PI * cos(PI * travel)).normalized()
+	var ready := Vector2(0.68, 0.73).normalized()
+	var direction := ready.slerp(tangent, smoothstep(0.18, 0.43, progress))
+	var visible := (0.9 + 0.1 * smoothstep(0.18, 0.42, progress)) * (1.0 - smoothstep(0.62, 0.79, progress))
+	return {"tip": tip, "direction": direction, "visible": visible}
 
 func sewing_thread_slack(progress: float) -> float:
-	# Both sides meet at 28px: no loop-size jump when tightening starts.
-	return 28*sin(PI*0.5*smoothstep(0.18,0.58,progress)) if progress<0.60 else 28*(1-smoothstep(0.60,1.0,progress))
+	return minf(29.0, sewing_radius() * 0.58) * smoothstep(0.18, 0.56, progress) * (1.0 - smoothstep(0.60, 0.97, progress))
+
+func _draw_knot(progress: float) -> void:
+	var anchor := sewing_center() + Vector2(0, sewing_radius() - 4)
+	var knot := work_point(2)
+	if progress >= 0.97:
+		draw_polyline(PackedVector2Array([anchor, knot + Vector2(-3, -4), knot, knot + Vector2(7, 2)]), THREAD, 2.2, true)
+		draw_circle(knot, 3, THREAD, true, -1.0, true)
+		return
+	if is_zero_approx(progress):
+		_needle(knot + Vector2(-10, -4), Vector2(0.93, 0.37).normalized(), 0.85)
+		return
+	var feed := smoothstep(0.06, 0.42, progress)
+	var tighten := smoothstep(0.46, 0.92, progress)
+	var loop_radius := lerpf(2.0, minf(17.0, sewing_radius() * 0.43), feed) * (1.0 - tighten)
+	var thread := PackedVector2Array([anchor, knot + Vector2(-loop_radius, 0)])
+	for index in range(1, 33):
+		var angle := PI + TAU * index / 32.0 * feed
+		thread.append(knot + Vector2(cos(angle), sin(angle) * 0.61) * loop_radius)
+	var direction := Vector2(0.93, 0.37).normalized()
+	var visible := 1.0 - smoothstep(0.64, 0.92, progress)
+	var tip := knot + Vector2(lerpf(-10.0, 5.0, feed) + 18.0 * tighten, lerpf(-4.0, 1.0, tighten))
+	if visible > 0.0:
+		thread.append((tip - direction * maxf(0.0, _needle_length() * visible - 4.0)).lerp(knot + Vector2(7, 2), tighten))
+		_needle(tip, direction, visible)
+	else:
+		thread.append(knot + Vector2(7, 2))
+	draw_polyline(thread, THREAD, 2.2, true)
+
+func _needle_length() -> float:
+	return minf(30.0, sewing_radius() * 0.65)
 
 func _needle(tip: Vector2, direction: Vector2, visibility: float) -> void:
-	var tail:=tip-direction*minf(28,sewing_radius()*0.6)*visibility
+	var tail := tip - direction * _needle_length() * visibility
 	draw_line(tail+Vector2(1,1),tip+Vector2(1,1),Color(INK,0.18),3,true)
 	draw_line(tail,tip,Color("77828d"),2.6,true)
 	draw_line(tail+Vector2(-0.6,0),tip,Color("f4f2e9"),0.9,true)

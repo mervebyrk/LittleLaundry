@@ -4,9 +4,11 @@ signal dropped(choice: String)
 signal stroke_preview(amount: float)
 signal stroke_finished
 
+const DRAG_PREVIEW_SIZE := Vector2(72, 76)
+
 var drag_context: Dictionary = {}
 var drag_choice := ""
-var drop_position := Vector2.ZERO
+var drop_global_position := Vector2.ZERO
 var drag_art: Callable
 var drop_context: Dictionary = {}
 var stroke_axis := Vector2.ZERO
@@ -14,13 +16,14 @@ var suppress_tap := false
 var _stroke_start := Vector2.ZERO
 var _stroke_active := false
 var _stroke_committed := false
+var _release_position := Vector2.INF
 
 func _get_drag_data(_position: Vector2) -> Variant:
 	if disabled or drag_context.is_empty() or not drag_art.is_valid():
 		return null
 	var preview := Control.new()
 	var art: Control = drag_art.call()
-	art.size = Vector2(72, 76)
+	art.size = DRAG_PREVIEW_SIZE
 	art.position = -art.size * 0.5
 	preview.add_child(art)
 	set_drag_preview(preview)
@@ -31,8 +34,16 @@ func _can_drop_data(_position: Vector2, data: Variant) -> bool:
 
 func _drop_data(position: Vector2, data: Variant) -> void:
 	if _can_drop_data(position, data):
-		drop_position = position
+		drop_global_position = _release_position if _release_position.is_finite() else get_global_transform() * position
 		dropped.emit(str(data.get("choice", "")))
+
+func _input(event: InputEvent) -> void:
+	if drop_context.is_empty() or not get_viewport().gui_is_dragging():
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		# Keep the release event's coordinates even when the window cursor has moved.
+		_release_position = get_canvas_transform().affine_inverse() * event.position
+		set_deferred("_release_position", Vector2.INF)
 
 func _gui_input(event: InputEvent) -> void:
 	if stroke_axis == Vector2.ZERO or disabled:
