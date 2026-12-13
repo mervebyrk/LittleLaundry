@@ -49,6 +49,11 @@ const EQUIPMENT := {
 	"magnifier_lamp": {"price": 220},
 	"cat_cushion": {"price": 70},
 }
+const WORKSHOP_DECOR := {
+	"lavender_vase": {"name": "Lavanta vazosu", "price": 18},
+	"gingham_linen": {"name": "Kareli örtü", "price": 28},
+	"notions_basket": {"name": "Dikiş sepeti", "price": 42},
+}
 const SHELF_PACKS := 2
 const SHELF_PACKS_WITH_DRAWER := 3
 

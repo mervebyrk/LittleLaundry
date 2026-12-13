@@ -409,6 +409,46 @@ func buy_equipment(equipment_id: String) -> bool:
 	feedback_event.emit(true, "complete")
 	return true
 
+func workshop_decor() -> Dictionary:
+	var raw: Variant = save_extensions.get("workshop_decor_v1", {})
+	var state: Dictionary = raw.duplicate(true) if raw is Dictionary else {}
+	var owned: Array[String] = []
+	var raw_owned: Variant = state.get("owned", [])
+	if raw_owned is Array:
+		for id in raw_owned:
+			if id is String and not id.is_empty() and not owned.has(id):
+				owned.append(id)
+	var placed: Variant = state.get("placed", "")
+	state["owned"] = owned
+	state["placed"] = placed if placed is String and owned.has(placed) else ""
+	return state
+
+func buy_workshop_decor(id: String) -> bool:
+	if save_blocked or not EconomyRules.WORKSHOP_DECOR.has(id):
+		return false
+	var state := workshop_decor()
+	var price := int(EconomyRules.WORKSHOP_DECOR[id].price)
+	if coins < price or state.owned.has(id):
+		return false
+	coins -= price
+	state.owned.append(id)
+	save_extensions["workshop_decor_v1"] = state
+	changed.emit()
+	save_requested.emit()
+	return true
+
+func place_workshop_decor(id: String) -> bool:
+	var state := workshop_decor()
+	if save_blocked or id == state.placed:
+		return false
+	if not id.is_empty() and (not EconomyRules.WORKSHOP_DECOR.has(id) or not state.owned.has(id)):
+		return false
+	state["placed"] = id
+	save_extensions["workshop_decor_v1"] = state
+	changed.emit()
+	save_requested.emit()
+	return true
+
 func active_garments() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for index in range(order_garments.size()):
