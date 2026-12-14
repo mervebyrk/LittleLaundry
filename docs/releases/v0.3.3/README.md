@@ -44,8 +44,13 @@ Godot 4.7.2 macOS/OpenGL, `release/v0.3.3` aynı kod commit’i.
   ve ürün/can politikası 31 kontrolü geçti. Başlangıç ekonomisi 10
   siparişte 192 altın paket harcaması ve 490 bakiye ile tamamlandı.
 
-Altı bölümlük gerçek UI oynanışı sürüyor. Bu koşunun sonucu tamamlandığında
-aynı manifestte kaydedilir.
+- `tools/run_game.sh --script tools/test_final_chapter_chain_ui.gd`
+  bütün altı bölümü gerçek girdilerle tamamladı. 1.440 kontrol,
+  0 hata, 10 sipariş ve 16 kayıt sonrası yeniden açılış. Bölüm 6
+  başında bonus hedefi atlanarak sipariş ve bölüm hedefi normal işlendi.
+
+GitHub’da 12 PR bu dala birleşti. 11 madde kabul kapsamıyla kapandı.
+#84’ün yerel model ve JSON test paketi sürüme alındı ve model maddesi açık.
 
 Görsel test dosyaları `/tmp/littlelaundry-rollup.3vRMBp/evidence/` ve
 `/tmp/ll-final-chapter-chain-ui/` konumlarında. Testler otomatik Godot girdileridir.
