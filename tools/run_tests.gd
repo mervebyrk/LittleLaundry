@@ -129,7 +129,7 @@ func _test_live_stations() -> void:
 				await _settle_ui()
 				_expect(SaveData.to_dictionary(main.game) == before, "Showing stations must not change progress or currency")
 				var bounds: Rect2 = main.root_layout.get_global_rect()
-				_expect(bounds.end.x <= dimensions.x + 1 and bounds.end.y <= dimensions.y + 1, "Station layout must fit %s" % dimensions)
+				_expect(bounds.end.x <= dimensions.x + 1 and bounds.end.y <= dimensions.y + 1, "Station layout must fit %s at %s (upgraded: %s, bounds: %s)" % [phase, dimensions, upgraded, bounds])
 				if phase == GameState.PHASE_WASH:
 					var machines: Node = main.content.find_child("MachineArea", true, false)
 					_expect(machines != null and machines.get_child_count() == main.game.machine_count(), "Only owned and rented machines should be visible")
@@ -479,9 +479,9 @@ func _test_focused_care_flow() -> void:
 	(baskets.get_child(0) as Button).pressed.emit()
 	await _settle_ui()
 	_expect(main.game.phase == GameState.PHASE_WASH, "The first basket must sort the guided white shirt")
-	(main.task_actions.get_child(-1).get_child(0) as Button).pressed.emit()
+	(main.content.find_child("WashBasket_white", true, false) as Button).pressed.emit()
 	await _settle_ui()
-	(main.task_actions.get_child(-1).get_child(0) as Button).pressed.emit()
+	(main.content.find_child("WashProgram_normal", true, false) as Button).pressed.emit()
 	await _settle_ui()
 	_expect(main.game.wash_index == 1 and main.game.phase == GameState.PHASE_WASH, "Program controls must start a real timed wash")
 	var waiting_button: Button = main.task_actions.get_child(-1)
@@ -490,10 +490,9 @@ func _test_focused_care_flow() -> void:
 	_expect(is_instance_valid(waiting_button) and waiting_button == main.task_actions.get_child(-1), "Countdown ticks must not rebuild a control beneath a player's finger")
 	main.game.refresh_time(int(Time.get_unix_time_from_system()) + EconomyRules.WASH_DURATION_SECONDS + 1)
 	await _settle_ui()
-	if main.modal_overlay.visible:
-		(_find_any_button(main.modal_stack, "Anladım") as Button).pressed.emit()
-		await _settle_ui()
-	(main.task_actions.get_child(-1).get_child(0) as Button).pressed.emit()
+	_expect(not main.modal_overlay.visible and main.task_actions.find_child("DryRisk", true, false) != null,
+		"Drying should explain the risk inline and leave the choices usable")
+	(main.task_actions.find_child("WorkDry_sun", true, false) as Button).pressed.emit()
 	await _settle_ui()
 	for _fold in range(3):
 		(main.task_actions.get_child(-1) as Button).pressed.emit()
@@ -512,12 +511,14 @@ func _test_focused_care_flow() -> void:
 			main.game.fold_step = 0
 			main._render()
 			await _settle_ui()
-			var dock: Rect2 = main.task_dock.get_global_rect()
-			_expect(dock.end.y <= dimensions.y + 1 and dock.end.x <= dimensions.x + 1, "%s controls must stay on-screen at %s (bounds: %s)" % [phase, dimensions, dock])
+			var station := main.content.find_child("WashStationChoices", true, false) as Control
+			var actions: Control = station if station != null else main.task_actions
+			var bounds: Rect2 = actions.get_global_rect()
+			_expect(bounds.end.y <= dimensions.y + 1 and bounds.end.x <= dimensions.x + 1, "%s controls must stay on-screen at %s (bounds: %s)" % [phase, dimensions, bounds])
 			if phase == "delivery":
 				_expect(main.task_actions.get_child_count() == 1 and main.find_child("ReceiptEconomy",true,false) != null, "Delivery keeps one primary dock action and a separate compact receipt entry")
 			else:
-				_expect(main.task_actions.get_child_count() >= 2, "%s must show its next instruction and tools" % phase)
+				_expect(actions.get_child_count() >= 2, "%s must show its next instruction and tools" % phase)
 		for view_id in ["home", "closet", "room", "atlas"]:
 			main.game.completed_orders = 3
 			main.active_view = view_id

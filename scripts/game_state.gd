@@ -661,6 +661,9 @@ func select_wash_group(group: String, now: int = -1) -> bool:
 	feedback_event.emit(true, "light")
 	return true
 
+func wash_duration_seconds() -> int:
+	return dev_wash_seconds if dev_wash_seconds > 0 else ProgressionRules.wash_duration_seconds(completed_orders)
+
 func run_wash_program(program: String, now: int = -1) -> bool:
 	if phase != PHASE_WASH or selected_wash_group.is_empty():
 		return false
@@ -679,7 +682,7 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 		changed.emit()
 		feedback_event.emit(false, "error")
 		return false
-	var duration := dev_wash_seconds if dev_wash_seconds > 0 else ProgressionRules.wash_duration_seconds(completed_orders)
+	var duration := wash_duration_seconds()
 	var job := wash_queue.start_job(completed_orders, selected_wash_group, program, current_time, duration)
 	if job.is_empty():
 		feedback = tr("Boş makine yok. Çalışan yükün süresini odadan takip edebilirsin.")
@@ -1678,8 +1681,7 @@ func _lose_life(now: int) -> bool:
 	life_lost.emit()
 	return true
 
-# Records that the player has been told a life rule (the care screen shows a
-# card the first time they reach that choice).
+# Remembers the order in which the matching life rule was introduced.
 func announce_rule(rule: String) -> void:
 	if rule in TOLD_LIFE_RULES and not announced_rules.has(rule):
 		announced_rules[rule] = completed_orders
