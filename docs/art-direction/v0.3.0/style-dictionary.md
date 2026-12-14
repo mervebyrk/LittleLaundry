@@ -1,5 +1,7 @@
 # Kullanıcının seçtiği çizim dili — #67 çalışma paketi
 
+**Güncel üretim sözlüğü** [Taslak A](../v0.3.1/taslak-a/style-dictionary.md). Bu dosya v0.3.0 öncesindeki başvuru ve karar kaydını tutar.
+
 **Onaylı:** kullanıcı eklediği görseli esas referans olarak doğruladı. Önceki S1/S2 etiket eşleştirmesi hatalıydı; seçilmiş görsel etiketten üstündür.
 **Onay bekleyen:** kamera, hareket sunumu ve bileşen örnekleri. Bunlar üretime
 alınmadı; #67/PR #113 açık kalır. Bu belge #68/#89 uygulamasının girdisidir.

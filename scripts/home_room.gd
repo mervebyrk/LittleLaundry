@@ -3,7 +3,7 @@ extends Control
 const Design = preload("res://scripts/design_tokens.gd")
 const Backdrop = preload("res://scripts/room_backdrop.gd")
 const WASHER_TEXTURE := preload("res://scripts/paper_laundry_art.gd").WASHER
-const TABLE_TEXTURE: Texture2D = preload("res://assets/art/storybook/table_v01.svg")
+const WorkshopTable = preload("res://scripts/workshop_table.gd")
 const PLANT_TEXTURE: Texture2D = preload("res://assets/art/storybook/plant_v01.svg")
 const CAT_CUSHION_TEXTURE: Texture2D = preload("res://assets/art/home/cat_cushion_v01.png")
 const WASHER_FEET := Vector2(0.50, 0.92)
@@ -15,6 +15,7 @@ const CUSHION_FEET := Vector2(0.50, 0.91)
 # while the plant and washer effects can move without warping the UI or text.
 var washing := false
 var cat_cushion := false
+var decor_id := ""
 var motion_enabled := true
 var _ambient_time := 0.0
 
@@ -56,7 +57,7 @@ func prop_layout() -> Dictionary:
 	# Scale the other props against the actual washer height, after fitting it.
 	# This keeps their proportions stable when the viewport gets shallower.
 	unit = washer.size.y
-	var table := _sprite_rect(TABLE_TEXTURE, Vector2(size.x * 0.23, floor_y + floor_depth * 0.66), unit * 0.68, size.x * 0.36, top, TABLE_FEET)
+	var table := _sprite_rect(WorkshopTable.TEXTURE, Vector2(size.x * 0.23, floor_y + floor_depth * 0.66), unit * 0.68, size.x * 0.36, top, TABLE_FEET)
 	var plant := _sprite_rect(PLANT_TEXTURE, Vector2(size.x * 0.49, floor_y + floor_depth * 0.26), unit * 0.51, size.x * 0.15, top, POT_FEET)
 	var cushion := _sprite_rect(CAT_CUSHION_TEXTURE, Vector2(size.x * 0.48, floor_y + floor_depth * 0.90), unit * 0.25, size.x * 0.16, top, CUSHION_FEET)
 
@@ -94,7 +95,7 @@ func _draw() -> void:
 
 	var table_rect: Rect2 = props.table
 	_draw_contact_shadow(table_rect, TABLE_FEET, 0.43)
-	draw_texture_rect(TABLE_TEXTURE, table_rect, false)
+	WorkshopTable.draw_at(self, table_rect, decor_id)
 
 	var washer_rect: Rect2 = props.washer
 	_draw_contact_shadow(washer_rect, WASHER_FEET, 0.46)

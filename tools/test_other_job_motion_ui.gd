@@ -80,8 +80,8 @@ func _run() -> void:
 				await wait_ui(0.1)
 				var art=main.modal_stack.find_child("SmallJobArt",true,false)
 				require(art.work_progress>0 and art.work_progress<1,"Needle or iron progresses in the actual garment renderer")
-			await RenderingServer.frame_post_draw
-			require(root.get_texture().get_image().save_png(output+"/"+kind+"-moving.png")==OK,"Actual work frame captured")
+			var picture := rendered_frame()
+			require(picture != null and not picture.is_empty() and picture.save_png(output.path_join(kind + "-moving.png")) == OK, "Actual work frame captured")
 			if kind=="socks":
 				var deadline := Time.get_ticks_msec() + 1500
 				while is_instance_valid(layer) and not layer.has_meta("flight_landing_rect") and Time.get_ticks_msec() < deadline:

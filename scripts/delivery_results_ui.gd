@@ -3,7 +3,9 @@ extends RefCounted
 static func render(ui) -> void:
 	var notice: Dictionary = ui.game.pending_chapter_notice()
 	var result: Dictionary = ui.game.order_reward_result()
+	var goal: Dictionary = ui.game.order_goal_result()
 	var payment: int = int(result.gross) if not result.is_empty() else ui.game.last_payment
+	payment += int(goal.get("paid_bonus", 0))
 	var paid: bool = payment > 0
 	var compact: bool = ui.get_viewport_rect().size.y < 640
 	var tight: bool = ui.page_layout.tight_landscape
@@ -43,6 +45,7 @@ static func render(ui) -> void:
 	gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reward.add_child(gold)
 	stack.add_child(reward)
+	ui.OrderGoalUi.add_result(ui, stack, goal)
 	var progress: Dictionary = ui.game.chapter_summary(ui.settings.language)
 	var chapter_text: String = ui.tr("Bölüm %d · %s") % [progress.index+1,progress.title]
 	if not notice.is_empty() and notice.finished:
@@ -53,6 +56,12 @@ static func render(ui) -> void:
 	chapter.name = "DeliveryResultChapter"
 	chapter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(chapter)
+	if ui.game.delivery_credit_for_mastery():
+		var count: int = ui.game.recipe_delivery_count(ui.GameState.MASTERY_RECIPE)
+		var target: int = ui.GameState.MASTERY_DELIVERIES
+		var row: HBoxContainer = ui._receipt_row(ui.tr("Kahve tarifi"), ui.tr("Teslim ustalığı") if count == target else ui.tr("%d/%d teslim") % [count, target], ui.GREEN)
+		row.name = "DeliveryRecipeMastery"
+		stack.add_child(row)
 	if not notice.is_empty() and not notice.finished:
 		if ui.game.legacy_free_play:
 			_preview(ui, stack, int(notice.index), compact, ui.tr("Bu bölümde açılanlar"))

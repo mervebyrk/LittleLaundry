@@ -92,6 +92,8 @@ Her adım ilk HTML tasarımındaki kalıbı izler: küçük üst gösterge, büy
 
 ## Çalıştırma
 
+Yerel geliştirme ve test için Godot 4.7.2 stable kullanılır.
+
 Proje OpenGL 3 uyumluluk işleyicisiyle (`gl_compatibility`) çalışır; Metal/Vulkan desteği olmayan eski Mac'lerde de açılır.
 
 Editörde açmak için:
@@ -100,11 +102,7 @@ Editörde açmak için:
 tools/open_editor.sh
 ```
 
-Bu betik şu komutu proje klasörüyle çalıştırır:
-
-```sh
-/Applications/Godot.app/Contents/MacOS/Godot --editor --path /Users/mervebayrak/Documents/GitHub/LittleLaundry --rendering-driver opengl3 --rendering-method gl_compatibility
-```
+macOS başlatma betikleri önce `.local-recovery/mobile-toolchain/godot-4.7.2/` içindeki taşınabilir Godot kurulumunu arar. Ardından `/Applications/Godot.app` kurulumunu dener.
 
 Oyunu editörsüz doğrudan başlatmak için:
 
@@ -117,15 +115,15 @@ Godot farklı bir konumdaysa `GODOT=/yol/Godot tools/open_editor.sh` şeklinde b
 ## Test
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tools/run_tests.gd
+tools/run_game.sh --headless --script tools/run_tests.gd
 ```
 
 Gerçek render sürücüsüyle kayıt dosyasını değiştirmeden 390×844 ekran önizlemeleri almak için (`--lang=en` İngilizce ekranları verir):
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --size=390x844 --screen=home,formula,prepare,sort,program,waiting,dry,fold,delivery
-/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --lang=en --screen=restock,exhausted,ad,store,purchase,settings
-/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --screen=newstain,demo@3.9,book-new,rule-product,rule-dry,life-lost
+tools/run_game.sh --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --size=390x844 --screen=home,formula,prepare,sort,program,waiting,dry,fold,delivery
+tools/run_game.sh --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --lang=en --screen=restock,exhausted,ad,store,purchase,settings
+tools/run_game.sh --script tools/capture_ui.gd -- --output=/tmp/little-laundry.png --screen=newstain,demo@3.9,book-new,rule-product,rule-dry,life-lost
 ```
 
 `demo@<saniye>` tarif canlandırmasının o anını, `demo=ink:silk@6` belirli bir leke türünü gösterir. Galerideki bütün ekranları yeniden üretme komutu `docs/screen-gallery.md` belgesindedir.
@@ -143,7 +141,7 @@ Animasyonlar mevcut kıyafet dokularından Godot içinde üretilir. `scripts/fol
 Gerçek oyun animasyonunun karelerini ve macOS'ta GIF önizlemesini üretmek için:
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --path . --script tools/capture_motion.gd -- --motion=fold --output=/tmp/laundry-fold-frames
+tools/run_game.sh --script tools/capture_motion.gd -- --motion=fold --output=/tmp/laundry-fold-frames
 swift tools/make_motion_gif.swift /tmp/laundry-fold-frames /tmp/laundry-fold.gif
 ```
 

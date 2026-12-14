@@ -8,6 +8,8 @@ var checks := 0
 var output := "/tmp/ll-chapter-playthrough"
 
 func _initialize() -> void:
+	if DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has("--foreground-ui"):
+		root.set_flag(Window.FLAG_NO_FOCUS, true)
 	_run.call_deferred()
 
 func require(value: bool, message: String) -> void:
@@ -88,22 +90,26 @@ func click(text: String) -> void:
 	await press(button)
 
 func _focus_native_window() -> void:
-	if OS.get_name()=="macOS":
-		# Moving the window alone does not activate an occluded macOS application.
-		OS.execute("/usr/bin/osascript",PackedStringArray(["-e",'tell application id "org.godotengine.godot" to activate']))
-	root.move_to_foreground()
+	if OS.get_cmdline_user_args().has("--foreground-ui") and DisplayServer.get_name() != "headless":
+		if OS.get_name() == "macOS":
+			OS.execute("/usr/bin/osascript", PackedStringArray(["-e", 'tell application id "org.godotengine.godot" to activate']))
+		root.move_to_foreground()
 	await wait_ui(0.2)
+
+func rendered_frame() -> Image:
+	# An occluded window may stop scheduling frames on macOS.
+	RenderingServer.force_draw(false)
+	return root.get_texture().get_image()
 
 func capture(name: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		print("SKIP render: ", name)
 		return
-	# macOS can stop drawing an occluded window; request the real test frame.
-	await _focus_native_window()
-	await RenderingServer.frame_post_draw
-	var picture := root.get_texture().get_image()
+	await process_frame
+	var picture := rendered_frame()
 	require(picture != null and not picture.is_empty(), "Rendered viewport: " + name)
-	require(picture.save_png(output + "/" + name + ".png") == OK, "Screenshot saved: " + name)
+	if picture != null and not picture.is_empty():
+		require(picture.save_png(output.path_join(name + ".png")) == OK, "Screenshot saved: " + name)
 
 func resume_saved_session() -> void:
 	var expected_phase: String = main.game.phase

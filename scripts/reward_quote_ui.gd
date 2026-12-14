@@ -44,6 +44,7 @@ static func open(ui, expected_job_id: String, source: WeakRef) -> void:
 	var amount: Label = ui._paper_heading(pattern % int(quote.maximum_gross), 25, HORIZONTAL_ALIGNMENT_CENTER)
 	amount.name = "RewardQuoteMaximum"
 	summary_card.add_child(amount)
+	ui.OrderGoalUi.add_summary(ui, summary_card)
 	var icon: Control = ui.UiIcon.new("coin", ui.GOLD, 26)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	summary_card.add_child(icon)

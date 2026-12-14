@@ -67,7 +67,8 @@ func run() -> void:
 		check(button != null, "Machine screen must offer explicit continuation when washing finishes")
 		if OS.get_cmdline_user_args().has("--capture"):
 			view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-			await RenderingServer.frame_post_draw
+			await process_frame
+			RenderingServer.force_draw(false)
 			view.get_texture().get_image().save_png("/tmp/ll-wash-ready-%s.png" % str(side_open))
 		var coins: int = main.game.coins
 		var stock: Dictionary = main.game.stock.duplicate(true)

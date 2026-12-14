@@ -34,14 +34,19 @@ func _init() -> void:
 		check(id != previous_id and not game.start_supply_sort(), "Identity is fresh and pending work cannot be replaced")
 		if not previous_id.is_empty(): check(not game.shelve_supply_item(previous_id,0,game.supply_sort_item()), "Old job cannot advance new work")
 		var target: String = game.supply_sort_item()
+		var placed: Array[String] = []
+		check(game.supply_sort_placed_items() == placed, "A new rack starts empty")
 		var wrong := "towel" if target != "towel" else "shirt"
 		check(not game.shelve_supply_item(id,0,wrong) and game.coins == round_index*5, "Wrong shelf has no reward, cost or progress")
 		for step in range(3):
 			target = game.supply_sort_item()
 			check(game.shelve_supply_item(id,step,target), "Correct shelf advances one piece")
+			placed.append(target)
+			check(game.supply_sort_placed_items() == placed, "Rack displays exactly the items accepted so far")
 			check(not game.shelve_supply_item(id,step,target), "Double tap cannot advance twice or repay")
 			var restored = Game.new()
 			check(Save.apply_dictionary(restored,JSON.parse_string(JSON.stringify(Save.to_dictionary(game)))) and restored.supply_sort_job() == game.supply_sort_job(), "Job and reward survive JSON reload")
+			check(restored.supply_sort_placed_items() == placed, "Reload reconstructs the same filled compartments")
 			game = restored
 		check(game.coins == (round_index+1)*5 and game.supply_sort_job().status == "completed", "Only third correct piece pays five")
 		check(snapshot(game) == original, "Main basket, stock, quality, hearts and chapter untouched")

@@ -28,6 +28,7 @@ const StainCatalog = preload("res://scripts/stain_catalog.gd")
 const UiIcon = preload("res://scripts/ui_icon.gd")
 const SupplySortArt = preload("res://scripts/supply_sort_art.gd")
 const DeliveryResultsUi = preload("res://scripts/delivery_results_ui.gd")
+const WorkshopDecorUi = preload("res://scripts/workshop_decor_ui.gd")
 const CustomerSmallJobArt = preload("res://scripts/customer_small_job_art.gd")
 const RecoverySock = preload("res://scripts/recovery_sock.gd")
 const SideJobControl = preload("res://scripts/side_job_control.gd")
@@ -35,6 +36,7 @@ const SideJobSurfaceArt = preload("res://scripts/side_job_surface_art.gd")
 const SideJobFlight = preload("res://scripts/side_job_flight.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
 const RewardQuoteUi = preload("res://scripts/reward_quote_ui.gd")
+const OrderGoalUi = preload("res://scripts/order_goal_ui.gd")
 const HomeRoom = preload("res://scripts/home_room.gd")
 const StationArea = preload("res://scripts/station_area.gd")
 const CareMotion = preload("res://scripts/care_motion.gd")
@@ -102,7 +104,7 @@ const PHASE_TITLES := {
 }
 const ChapterMapUi = preload("res://scripts/chapter_map_ui.gd")
 const NavigationUi = preload("res://scripts/navigation_ui.gd")
-const VIEW_TITLES := {"workshop":"Atölye","chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Ürünler", "room": "Çamaşır Odası", "store": "Altın al", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
+const VIEW_TITLES := {"workshop":"Atölye","chapters": "Bölümler", "home": "Little Laundry", "atlas": "Leke Kitabı", "closet": "Ürünler", "room": "Çamaşır Odası", "decor": "Dekor", "store": "Altın al", "settings": "Ayarlar", "dev": "Geliştirici alanı"}
 const NAV_ORDER: Array[String] = ["home", "workshop", "atlas", "game", "closet", "room", "store"]
 # Shell labels keep their Turkish source text; Godot's auto-translation swaps them live.
 const NAV_LABELS := {"workshop":"Atölye", "home": "İşler", "game": "Sipariş", "atlas": "Kitap", "closet": "Dolap", "room": "Oda", "store": "Altın al"}
@@ -208,6 +210,7 @@ var demo_origin := ""
 var demo_auto_key := ""
 @export var auto_demo := true
 var pending_ad_placement := ""
+var pending_ad_id := ""
 var mock_ad_ready_at := 0
 var mock_ad_label: Label
 var mock_ad_claim: Button
@@ -285,6 +288,8 @@ func _ready() -> void:
 	care_motion.finished.connect(_queue_render)
 	add_child(care_motion)
 	monetization = MonetizationService.new()
+	if dev_tools_enabled or preview_mode:
+		monetization.enable_debug_mock()
 	monetization.service_unavailable.connect(_on_monetization_unavailable)
 	monetization.purchase_requested.connect(_on_purchase_requested)
 	monetization.rewarded_ad_requested.connect(_on_rewarded_ad_requested)
@@ -569,13 +574,14 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	task_actions.add_child(row)
-	var heading_size := 15 if page_layout.tight_landscape else (18 if get_viewport_rect().size.y < 700 else 22)
+	var heading_size := 15 if page_layout.short_wide else (18 if get_viewport_rect().size.y < 700 else 20)
 	var heading := _wrapping_label(title, heading_size, INK)
 	heading.add_theme_font_override("font", display_font)
 	heading.name = "WorkTaskTitle"
 	row.add_child(heading)
 	help_button = _button("?", CARD)
-	help_button.custom_minimum_size = Vector2.ONE * Design.TOUCH_MIN
+	help_button.custom_minimum_size = Vector2.ONE * _ui_size(Design.TOUCH_MIN)
+	help_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	help_button.tooltip_text = tr("Bu adım nasıl yapılır?")
 	help_button.pressed.connect(_show_help)
 	row.add_child(help_button)
@@ -620,7 +626,7 @@ func _paper_action(caption: String) -> Button:
 	var button := _button(caption, APPLY_GREEN, PAPER)
 	_style_button(button, APPLY_GREEN, PAPER, Design.SAGE_EDGE, 28, 12)
 	button.add_theme_font_override("font", display_font)
-	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_font_size_override("font_size", _ui_size(16))
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return button
 
@@ -629,8 +635,9 @@ func _primary(label: String, action: Callable) -> Button:
 	button.name = "WorkPrimary"
 	_style_button(button, Design.SAGE_BUTTON if portrait_product_tray else APPLY_GREEN, PAPER, Design.SAGE_EDGE, 32)
 	button.add_theme_font_override("font", display_font)
-	button.custom_minimum_size.y = Design.TOUCH_MIN if get_viewport_rect().size.y < 700 else 52
-	button.add_theme_font_size_override("font_size", 16)
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.custom_minimum_size.y = _ui_size(48 if page_layout.compact_height else 52)
+	button.add_theme_font_size_override("font_size", _ui_size(16))
 	button.pressed.connect(action)
 	task_actions.add_child(button)
 	return button
@@ -724,7 +731,8 @@ func _apply_responsive_layout() -> void:
 	var viewport_size := get_viewport_rect().size
 	var safe: Dictionary = Responsive.mobile_safe_insets(viewport_size)
 	page_layout = Responsive.metrics(viewport_size, safe)
-	title_label.add_theme_font_size_override("font_size", 15 if viewport_size.x < 360.0 else 18)
+	theme.default_font_size = _ui_size(15)
+	title_label.add_theme_font_size_override("font_size", _ui_size(15 if viewport_size.x < 360.0 else 18))
 	_layout_shell()
 	work_area.vertical = not page_layout.wide
 	_layout_task_dock()
@@ -831,7 +839,7 @@ func _render() -> void:
 	compact_scene = null
 	content.add_theme_constant_override("separation", 4 if active_view == "game" and page_layout.compact_work else 12)
 	task_actions.alignment = BoxContainer.ALIGNMENT_BEGIN
-	task_actions.add_theme_constant_override("separation", 4 if get_viewport_rect().size.y < 450 else 10)
+	task_actions.add_theme_constant_override("separation", _ui_size(5 if page_layout.short_wide else (4 if get_viewport_rect().size.y < 450 else 9)))
 	current_art = null
 	current_texture = null
 	active_station = null
@@ -885,12 +893,15 @@ func _render() -> void:
 		chapter_button.reparent(chapter_parent, false)
 		if chapter_parent == root_layout:
 			root_layout.move_child(chapter_button, 2)
-	chapter_button.custom_minimum_size.x = 64 if compact_header else (76 if care_workspace else (120 if wide_header else 0))
-	chapter_button.autowrap_mode = TextServer.AUTOWRAP_OFF if compact_header else TextServer.AUTOWRAP_WORD_SMART
-	for state in ["normal", "hover", "pressed"]:
+	chapter_button.size_flags_horizontal = Control.SIZE_FILL if wide_header else Control.SIZE_EXPAND_FILL
+	chapter_button.custom_minimum_size.x = 64 if compact_header else (_ui_size(76) if care_workspace or wide_header else 0)
+	chapter_button.autowrap_mode = TextServer.AUTOWRAP_OFF if compact_header or wide_header else TextServer.AUTOWRAP_WORD_SMART
+	chapter_button.add_theme_font_size_override("font_size", _ui_size(12))
+	for state in ["normal", "hover", "pressed", "disabled"]:
 		var chapter_style := chapter_button.get_theme_stylebox(state)
-		chapter_style.content_margin_left = 4 if compact_header else 14
-		chapter_style.content_margin_right = 4 if compact_header else 14
+		var inset := _ui_size(4 if compact_header else (10 if wide_header else 14))
+		chapter_style.content_margin_left = inset
+		chapter_style.content_margin_right = inset
 	var portrait_home := active_view == "home" and not wide_header
 	_clear(home_brand_slot)
 	home_brand_slot.visible = active_view == "home" and wide_header
@@ -898,8 +909,11 @@ func _render() -> void:
 	product_help_button.visible = portrait_product_tray
 	product_help_button.tooltip_text = tr("Bu adım nasıl yapılır?")
 	product_help_button.accessibility_name = product_help_button.tooltip_text
-	var side := maxi(48, roundi(get_viewport_rect().size.x * 0.119)) if portrait_product_tray else 48
+	var side := maxi(48, roundi(get_viewport_rect().size.x * 0.119)) if portrait_product_tray else _ui_size(48)
 	back_button.custom_minimum_size = Vector2(side, maxi(48, side - 4))
+	if wide_header:
+		back_button.custom_minimum_size.y = side
+	settings_button.custom_minimum_size = Vector2.ONE * _ui_size(48)
 	product_help_button.custom_minimum_size = back_button.custom_minimum_size
 	hearts_pill.visible = not portrait_product_tray
 	coins_label.get_parent().get_parent().visible = not portrait_product_tray
@@ -947,6 +961,8 @@ func _render() -> void:
 				_render_closet()
 			"room":
 				_render_room()
+			"decor":
+				WorkshopDecorUi.render(self)
 			"store":
 				_render_store()
 			"settings":
@@ -977,6 +993,7 @@ func _render() -> void:
 	_style_scene_text(content)
 	_style_scene_text(journey_row)
 	_schedule_compact_scene_fit()
+	OrderGoalUi.show_offer(self)
 
 func _clear(container: Node) -> void:
 	for child in container.get_children():
@@ -1055,7 +1072,7 @@ func _navigate_back() -> void:
 	elif active_view == "settings": _set_active_view(settings_origin)
 	elif active_view == "atlas": _set_active_view(book_origin)
 	elif active_view == "store": _set_active_view(store_origin)
-	elif active_view in ["closet","room"]: _set_active_view("workshop")
+	elif active_view in ["closet","room","decor"]: _set_active_view("workshop")
 	else: _set_active_view("home")
 
 func _finish_view_swap(view_id: String) -> void:
@@ -1086,7 +1103,7 @@ func _finish_view_swap(view_id: String) -> void:
 	fade_in.tween_callback(func() -> void: view_transitioning = false)
 
 func _view_unlocked(view_id: String) -> bool:
-	if view_id in ["home","workshop","atlas","chapters","closet","store"]:
+	if view_id in ["home","workshop","atlas","chapters","closet","decor","store"]:
 		return true
 	if view_id == "dev":
 		return dev_tools_enabled
@@ -1116,11 +1133,17 @@ func _on_feedback_event(success: bool, intensity: String) -> void:
 		care_motion.finished.connect(func() -> void:
 			if active_view != "game" or app_input_suspended:
 				return
-			feedback_fx.play(success, "complete" if settings.reduced_motion else intensity, feedback_panel, self)
+			_play_feedback(success, intensity, feedback_panel)
 		, CONNECT_ONE_SHOT)
 	else:
-		feedback_fx.play(success, intensity, feedback_panel, self)
+		_play_feedback(success, intensity, feedback_panel)
 	_queue_render()
+
+func _play_feedback(success: bool, intensity: String, target: Control = null) -> void:
+	if app_input_suspended:
+		return
+	feedback_fx.reduced_motion = settings.reduced_motion
+	feedback_fx.play(success, intensity, target, self)
 
 # Losing a life should be felt: the heart counter flashes and shakes, and a
 # small "-1" drops from it.
@@ -1128,6 +1151,8 @@ func _on_life_lost() -> void:
 	if not is_instance_valid(hearts_pill) or not hearts_pill.is_inside_tree():
 		return
 	hearts_label.text = str(game.hearts)
+	if settings.reduced_motion:
+		return
 	hearts_pill.pivot_offset = hearts_pill.size * 0.5
 	hearts_pill.modulate = Color(1.0, 0.62, 0.56)
 	var shake := create_tween()
@@ -1229,6 +1254,10 @@ func _on_runtime_tick() -> void:
 			entry.label.text = entry.prefix + _format_duration(maxi(0, entry.ends_at - now))
 	if Time.get_ticks_msec() >= feedback_until:
 		feedback_panel.hide()
+	if active_view == "store":
+		var ad := content.find_child("GoldAdOffer", true, false) as Button
+		if ad != null:
+			ad.disabled = not game.can_claim_rewarded_ad("gold_reward")
 	_update_mock_ad()
 
 func _on_monetization_unavailable(message: String) -> void:
@@ -1251,6 +1280,7 @@ func _render_home() -> void:
 	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	room.washing = game.phase == GameState.PHASE_WASH and not game.wash_queue.jobs_for_order(game.completed_orders).is_empty()
 	room.cat_cushion = game.has_equipment("cat_cushion")
+	room.decor_id = game.workshop_decor().placed
 	room.motion_enabled = not settings.reduced_motion
 	content.add_child(room)
 	var title_card := PanelContainer.new()
@@ -1306,6 +1336,7 @@ func _render_home() -> void:
 	var status := _wrapping_label(note, 10 if layout.tight_landscape else (11 if layout.short_wide else 12), MUTED)
 	status.name = "HomeResumeStatus"
 	summary_parent.add_child(status)
+	OrderGoalUi.add_summary(self, summary_parent)
 	var start_label := tr("Can bekleniyor") if waiting else (tr("Oynamaya başla") if first else (tr("Kaldığın yerden devam et") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et")))
 	var start := _primary(start_label, _resume_from_home.bind(game.order_job_id,action_generation))
 	start.disabled = waiting or game.save_blocked
@@ -1319,7 +1350,7 @@ func _render_home() -> void:
 	var chapter_cta := _button("", SAGE_LIGHT)
 	chapter_cta.name = "HomeChapterCTA"
 	chapter_cta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var shortcut_height := Design.TOUCH_MIN if layout.short_wide else 60.0
+	var shortcut_height := _ui_size(48 if layout.short_wide else 60)
 	chapter_cta.custom_minimum_size.y = shortcut_height
 	_style_button(chapter_cta, SAGE_LIGHT, INK, Design.GREEN, 12)
 	chapter_cta.tooltip_text = tr("Bütün bölümleri ve hedefleri gör")
@@ -1346,13 +1377,18 @@ func _render_home() -> void:
 	_ignore_mouse(chapter_row)
 	chapter_row.minimum_size_changed.connect(func() -> void:
 		var chapter_word_width := chapter_title.get_theme_font("font").get_string_size(chapter_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,chapter_title.get_theme_font_size("font_size")).x
-		chapter_cta.custom_minimum_size = Vector2(maxf(chapter_row.get_combined_minimum_size().x + 20,chapter_word_width + 48), maxf(shortcut_height, chapter_row.get_combined_minimum_size().y + 12)))
+		chapter_cta.custom_minimum_size = Vector2(maxf(chapter_row.get_combined_minimum_size().x + 20,chapter_word_width + 48), maxf(shortcut_height, chapter_row.get_combined_minimum_size().y + 12))
+		if layout.wide:
+			chapter_cta.size_flags_stretch_ratio = chapter_cta.custom_minimum_size.x)
 	if not game.order_material_quote().items.is_empty() or not game.upcoming_chapter_material_quote().is_empty():
 		var materials := _button(tr("Stok"), PAPER)
 		_style_button(materials, PAPER, INK, Color.TRANSPARENT, 14, 6)
 		materials.accessibility_name = tr("Malzemeler")
 		materials.name = "HomeMaterials"
 		materials.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if layout.wide:
+			materials.custom_minimum_size.x = _ui_size(64)
+			materials.size_flags_stretch_ratio = materials.get_combined_minimum_size().x
 		materials.disabled = game.save_blocked
 		materials.tooltip_text = tr("Bu sepetin doz planını gör")
 		materials.pressed.connect(_open_home_materials_plan)
@@ -1642,7 +1678,7 @@ func _render_formula() -> void:
 		if control != null: art.move_child(control, art.get_child_count() - 1)
 	# A brand-new stain opens with its recipe film, once per stained piece.
 	var first_step: bool = game.stain_progress == 0 and game.selected_product.is_empty()
-	if fresh and auto_demo and first_step:
+	if fresh and auto_demo and first_step and game.pending_order_goal().is_empty():
 		var key := "%d:%d:%d" % [game.order_seed, game.completed_orders, game.stain_index]
 		if key != demo_auto_key:
 			demo_auto_key = key
@@ -1782,7 +1818,7 @@ func _make_tappable(art: Control, action: Callable) -> void:
 	art.add_child(target)
 
 # These two starter cues only change their own dismissal flags.
-func _first_care_tip(art: Control, key: String, copy: String) -> void:
+func _first_care_tip(art: Control, key: String, copy: String, detail: Label = null) -> void:
 	if not _is_guided():
 		return
 	current_help += "\n\n" + copy
@@ -1792,20 +1828,34 @@ func _first_care_tip(art: Control, key: String, copy: String) -> void:
 	panel.name = "FirstCareTip"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_theme_stylebox_override("panel", _panel_style(PAPER, 12, TILE_EDGE, 1, 8, 4))
-	art.add_child(panel)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	var inset := 56 if game.phase == GameState.PHASE_FORMULA else 6
-	panel.offset_left = inset
-	panel.offset_right = -inset
-	panel.offset_bottom = -4
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	if page_layout.short_wide:
+		content.add_child(panel)
+	else:
+		art.add_child(panel)
+		panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		var inset := 56 if game.phase == GameState.PHASE_FORMULA else 6
+		panel.offset_left = inset
+		panel.offset_right = -inset
+		panel.offset_bottom = -4
+		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(row)
+	var lines := VBoxContainer.new()
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.add_theme_constant_override("separation", 0)
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(lines)
 	var label := _wrapping_label(copy, 12, INK)
 	label.name = "FirstCareTipCopy"
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
+	lines.add_child(label)
+	if page_layout.short_wide and detail != null:
+		detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		detail.add_theme_font_size_override("font_size", _ui_size(12))
+		detail.add_theme_color_override("font_color", MUTED)
+		detail.reparent(lines, false)
 	var skip := _button(tr("Atla"), CARD)
 	skip.name = "FirstCareTipSkip"
 	skip.accessibility_name = tr("İpucunu atla")
@@ -1866,14 +1916,15 @@ func _product_tray(needed_product: String, show_answer: bool) -> void:
 		var shelf := ScrollContainer.new()
 		shelf.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		shelf.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		shelf.custom_minimum_size.y = 116
+		shelf.custom_minimum_size.y = _ui_size(116)
 		task_actions.add_child(shelf)
 		shelf.add_child(row)
 		if products.size() > 3:
 			current_help += "\n\n" + tr("Diğer ürünler için rafı yana kaydır.")
 	for product_id in products:
 		var tile := _product_tile(product_id, game.selected_product == product_id, show_answer and product_id == needed_product)
-		tile.custom_minimum_size = Vector2(Design.TOUCH_MIN, 76 if page_layout.tight_landscape else 88) if compact else Vector2(76 if products.size() <= 3 else 86, 102)
+		var compact_height := 76 if page_layout.tight_landscape else (96 if page_layout.wide else 88)
+		tile.custom_minimum_size = Vector2(Design.TOUCH_MIN, _ui_size(compact_height)) if compact else Vector2(76 if products.size() <= 3 else 86, _ui_size(102))
 		if portrait_product_tray:
 			var extent := get_viewport_rect().size
 			tile.custom_minimum_size.y = roundf(extent.y * 0.181)
@@ -1895,7 +1946,12 @@ func _product_tray(needed_product: String, show_answer: bool) -> void:
 		actions.add_child(_product_page_button(-1, pages))
 		apply.reparent(actions)
 		apply.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		apply.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if page_layout.tight_landscape:
+			apply.add_theme_font_size_override("font_size", _ui_size(14))
+			for state in ["normal", "hover", "pressed", "disabled"]:
+				var style := apply.get_theme_stylebox(state)
+				style.content_margin_left = 6
+				style.content_margin_right = 6
 		actions.add_child(_product_page_button(1, pages))
 
 func _add_dose_gesture(apply: Button) -> void:
@@ -1913,29 +1969,59 @@ func _add_dose_gesture(apply: Button) -> void:
 
 func _illustrate_product_tile(tile: Button, product_id: String, stock: int) -> void:
 	var icon := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	icon.name = "ProductPackageArt"
 	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	icon.offset_top = 2
-	icon.offset_bottom = -2
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.offset_bottom = -18 if stock <= 1 else -2
 	if stock <= 0:
-		icon.modulate.a = 0.4
+		icon.self_modulate.a = 0.4
 	tile.add_child(icon)
-	var caption := _small_label(tile.accessibility_name, clampi(roundi(get_viewport_rect().size.x * 0.04), 11, 22), INK, true)
+
+	var soap := product_id == "liquid_soap"
+	var paper: Panel
+	if soap:
+		paper = Panel.new()
+		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		paper.add_theme_stylebox_override("panel", _panel_style(Color(PAPER, 0.93), 5, TILE_EDGE, 1, 0, 0))
+		icon.add_child(paper)
+	var caption := _paper_heading(tile.accessibility_name, 12, HORIZONTAL_ALIGNMENT_CENTER)
 	caption.name = "ProductTileCaption"
-	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption.add_theme_font_override("font", display_font)
-	caption.visible = product_id == "glycerin" or game.selected_product == product_id
-	tile.add_child(caption)
-	var position_caption := func() -> void:
-		var label_height := float(caption.get_theme_font_size("font_size")) + 4.0
-		caption.offset_top = tile.size.y * (0.59 if product_id == "glycerin" else 0.70) - label_height * 0.5
-		caption.offset_bottom = caption.offset_top + label_height - tile.size.y
-	tile.resized.connect(position_caption)
-	position_caption.call_deferred()
+	caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+	caption.clip_text = true
+	caption.add_theme_constant_override("line_spacing", 0)
+	icon.add_child(caption)
+	var product_name := tile.accessibility_name
+	var place := func() -> void:
+		var bottle := FoldCloth.fit_rect(icon.texture.get_size(), Rect2(Vector2.ZERO, icon.size))
+		if bottle.size.y <= 0.0:
+			return
+		# These boxes are measured on the transparent bottle illustrations.
+		var field := Rect2(0.215, 0.61, 0.57, 0.26) if soap else Rect2(0.205, 0.514, 0.59, 0.15)
+		var label_area := Rect2(bottle.position + bottle.size * field.position, bottle.size * field.size)
+		if soap:
+			paper.position = label_area.position
+			paper.size = label_area.size
+		var text_area := label_area.grow(-1.5)
+		var font_size := clampi(roundi(bottle.size.y * 0.125), 9, 18)
+		var text := product_name
+		var split := text.rfind(" ")
+		if soap and split > 0 and display_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x > text_area.size.x:
+			text = text.substr(0, split) + "\n" + text.substr(split + 1)
+		while font_size > 8 and not Rect2(Vector2.ZERO, text_area.size).encloses(
+			Rect2(Vector2.ZERO, display_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size))
+		):
+			font_size -= 1
+		caption.text = text
+		caption.add_theme_font_size_override("font_size", font_size)
+		caption.position = text_area.position
+		caption.size = text_area.size
+	icon.resized.connect(place)
+	place.call_deferred()
 	if stock <= 1:
 		var dose := _small_label(tile.accessibility_description, 11, RED if stock <= 0 else INK, true)
+		dose.name = "ProductTileStock"
 		dose.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		dose.offset_top = -18
 		dose.offset_bottom = -2
@@ -1943,13 +2029,15 @@ func _illustrate_product_tile(tile: Button, product_id: String, stock: int) -> v
 		tile.add_child(dose)
 
 func _product_page_button(direction: int, pages: int) -> Button:
-	var button := _button("‹" if direction < 0 else "›", CARD)
+	var button := _button("", CARD)
 	button.name = "ProductPagePrevious" if direction < 0 else "ProductPageNext"
-	button.custom_minimum_size = Vector2.ONE * Design.TOUCH_MIN
+	button.custom_minimum_size = Vector2.ONE * _ui_size(48)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.accessibility_name = tr("Önceki ürünler") if direction < 0 else tr("Sonraki ürünler")
 	button.tooltip_text = button.accessibility_name + " · %d/%d" % [product_page + 1, pages]
 	var target := product_page + direction
 	button.disabled = target < 0 or target >= pages
+	_center_child(button, UiIcon.new("left" if direction < 0 else "right", MUTED if button.disabled else INK, _ui_size(17)))
 	button.pressed.connect(_perform_work_action.bind(_set_product_page.bind(target), WorkFlowUi.action_context(self)))
 	return button
 
@@ -1960,11 +2048,13 @@ func _set_product_page(page: int) -> void:
 func _product_tile(product_id: String, selected: bool, recommended: bool, apply_directly := Callable()) -> Button:
 	var product: Dictionary = GameState.PRODUCTS[product_id]
 	var stock: int = game.stock[product_id]
+	var product_name := tr(product.name)
+	var remaining := tr("1 doz") if stock == 1 else tr("%d doz") % stock
 	var tile := Button.new()
 	tile.name = "ProductTile_" + product_id
 	tile.custom_minimum_size = Vector2(0, 102)
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tile.tooltip_text = "%s · %s\n%s" % [tr(product.name), tr("%d doz") % stock, tr(CareHints.PRODUCT_NOTES.get(product_id, ""))]
+	tile.tooltip_text = "%s · %s\n%s" % [product_name, remaining, tr(CareHints.PRODUCT_NOTES.get(product_id, ""))]
 	var border := TILE_EDGE
 	var border_width := 1
 	if selected:
@@ -1991,29 +2081,28 @@ func _product_tile(product_id: String, selected: bool, recommended: bool, apply_
 		_center_child(mark, UiIcon.new("check", PAPER, 20))
 		_ignore_mouse(mark)
 		tile.add_child(mark)
-	var product_name := tr(product.name)
 	tile.accessibility_name = product_name
-	tile.accessibility_description = tr("BİTTİ") if stock <= 0 else tr("%d doz") % stock
+	tile.accessibility_description = tr("BİTTİ") if stock <= 0 else remaining
 	if not apply_directly.is_valid() and portrait_product_tray and product_id in ["glycerin", "liquid_soap"]:
 		_illustrate_product_tile(tile, product_id, stock)
 	else:
 		var body := BoxContainer.new()
 		body.vertical = not page_layout.tight_landscape
 		body.alignment = BoxContainer.ALIGNMENT_CENTER
-		body.add_theme_constant_override("separation", 1 if body.vertical else 6)
+		body.add_theme_constant_override("separation", 1 if body.vertical else 4)
 		body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		body.offset_left = 5
 		body.offset_right = -5
-		body.offset_top = 5
+		body.offset_top = 5 if body.vertical else 12
 		body.offset_bottom = -5
 		tile.add_child(body)
 		var icon := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		var copy: BoxContainer = body
 		if body.vertical:
-			icon.custom_minimum_size.y = 24 if page_layout.compact_work or apply_directly.is_valid() else 52
+			icon.custom_minimum_size.y = 24 if page_layout.compact_work or apply_directly.is_valid() else 36
 			icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		else:
-			icon.custom_minimum_size = Vector2(40, 44)
+			icon.custom_minimum_size = Vector2(29, 44)
 			copy = VBoxContainer.new()
 			copy.alignment = BoxContainer.ALIGNMENT_CENTER
 			copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2023,20 +2112,16 @@ func _product_tile(product_id: String, selected: bool, recommended: bool, apply_
 		body.add_child(icon)
 		if copy != body:
 			body.add_child(copy)
-		var name_label := _small_label(product_name, 12, INK, true)
+		var name_size := 13 if page_layout.compact_work or apply_directly.is_valid() else 14
+		var name_label := _paper_heading(product_name, name_size, HORIZONTAL_ALIGNMENT_CENTER)
 		name_label.name = "ProductTileCaption"
-		if page_layout.compact_work or apply_directly.is_valid():
-			name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		else:
-			name_label.clip_text = true
-			name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		if not body.vertical:
+			name_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 		copy.add_child(name_label)
-		var dose_color := GREEN
-		if stock <= 0:
-			dose_color = RED
-		elif stock == 1:
-			dose_color = Color("#c77d2e")
-		copy.add_child(_small_label(tile.accessibility_description, 11, dose_color, false))
+		var dose_color := RED if stock <= 0 else (INK if stock == 1 else Design.GREEN_DARK)
+		var dose := _small_label(tile.accessibility_description, 11, dose_color, false)
+		dose.name = "ProductTileStock"
+		copy.add_child(dose)
 		_ignore_mouse(body)
 	if apply_directly.is_valid():
 		tile.pressed.connect(apply_directly)
@@ -2103,7 +2188,8 @@ func _action_button(action_id: String) -> Button:
 	button.accessibility_name = tr(CareHints.ACTION_NAMES[action_id])
 	button.accessibility_description = tr(CareHints.ACTION_NOTES.get(action_id, ""))
 	button.tooltip_text = button.accessibility_name
-	button.custom_minimum_size = Vector2(0, 54)
+	var height := _ui_size(48 if page_layout.short_wide else 54)
+	button.custom_minimum_size = Vector2(Design.TOUCH_MIN, height)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_button(button, TILE, INK, TILE_EDGE, Design.RADIUS_CONTROL, 6)
 	var row := HBoxContainer.new()
@@ -2113,16 +2199,17 @@ func _action_button(action_id: String) -> Button:
 	row.add_theme_constant_override("separation", 6)
 	button.add_child(row)
 	var badge := Panel.new()
-	badge.custom_minimum_size = Vector2(28, 30)
+	badge.custom_minimum_size = Vector2(_ui_size(28), _ui_size(30))
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	badge.add_theme_stylebox_override("panel", _panel_style(SAGE_LIGHT, 9, Color.TRANSPARENT, 0, 0, 0))
-	_center_child(badge, UiIcon.new(CareHints.ACTION_ICONS.get(action_id, "timer"), Design.GREEN_DARK, 18))
+	_center_child(badge, UiIcon.new(CareHints.ACTION_ICONS.get(action_id, "timer"), Design.GREEN_DARK, _ui_size(18)))
 	row.add_child(badge)
 	var label := _small_label(button.accessibility_name, 13, INK, true)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
+	_fit_button_height(button, row, height, _ui_size(10))
 	_ignore_mouse(row)
 	return button
 
@@ -2151,7 +2238,7 @@ func _complete_prep_step(step_id: String) -> void:
 	var steps := CareHints.prep_steps_for(game.current_stain().garment)
 	if step_id != steps[mini(prep_done.size(), steps.size() - 1)]: return
 	if step_id == "flip":
-		feedback_fx.play(true, "complete", feedback_panel, self)
+		_play_feedback(true, "complete", feedback_panel)
 		game.flip_garment()
 		return
 	if not prep_done.has(step_id):
@@ -2160,7 +2247,7 @@ func _complete_prep_step(step_id: String) -> void:
 	game.feedback = tr("%s: tamam.") % tr(CareHints.PREP_STEPS[step_id].title)
 	feedback_tone = "good"
 	toned_feedback = game.feedback
-	feedback_fx.play(true, "light", feedback_panel, self)
+	_play_feedback(true, "light", feedback_panel)
 	game.changed.emit()
 
 func _render_sort() -> void:
@@ -2198,10 +2285,10 @@ func _render_sort() -> void:
 		basket.expand_icon = true
 		basket.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		basket.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		basket.custom_minimum_size = Vector2(0, 70 if page_layout.compact_work else 112)
+		basket.custom_minimum_size = Vector2(Design.TOUCH_MIN, _ui_size(64 if page_layout.short_wide else (70 if page_layout.compact_work else 104)))
 		basket.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_style_button(basket, CARD, INK, APPLY_GREEN if guided and group == garment.group else Color.TRANSPARENT, 14, 6 if page_layout.compact_work else 14)
-		basket.add_theme_font_size_override("font_size", 13)
+		basket.add_theme_font_size_override("font_size", _ui_size(13))
 		basket.garment_dropped.connect(_animate_sort.bind(weakref(basket), WorkFlowUi.action_context(self)))
 		basket.pressed.connect(_animate_sort.bind(group, weakref(basket), WorkFlowUi.action_context(self)))
 		baskets.add_child(basket)
@@ -2253,7 +2340,7 @@ func _render_wash() -> void:
 				button.expand_icon = true
 				button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-				button.custom_minimum_size.y = 64 if page_layout.compact_work else 96
+				button.custom_minimum_size.y = _ui_size(64 if page_layout.compact_work else 90)
 				button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				button.pressed.connect(_wash_choice.bind(weakref(loads), game.select_wash_group.bind(group), WorkFlowUi.action_context(self)))
@@ -2693,7 +2780,11 @@ func _recipe_chapter(key: String) -> int:
 
 func _recipe_status(key: String) -> String:
 	if not _recipe_access(key): return tr("Kilitli")
-	if game.recipe_success_count(key) >= 3: return tr("Ustalaşıldı · 3 başarılı temizlik")
+	if key == GameState.MASTERY_RECIPE:
+		if game.recipe_delivery_count(key) == GameState.MASTERY_DELIVERIES:
+			return tr("Teslim ustalığı")
+	elif game.recipe_success_count(key) >= 3:
+		return tr("Ustalaşıldı · 3 başarılı temizlik")
 	if game.cleaned_variants.has(key): return tr("Temizlendi")
 	if game.seen_stains.has(key): return tr("Görüldü · Öğreniliyor")
 	return tr("Yeni · Henüz karşılaşılmadı")
@@ -2803,8 +2894,17 @@ func _book_page(stain_id: String, only_variant: String, brief := false) -> Panel
 		var stain := StainCatalog.variant(stain_id, option.id)
 		var tag := _wrapping_label("%s · %s · %s" % [tr(stain.variant_label), tr(stain.garment), tr(StainCatalog.FABRICS[stain.fabric].name)], 12, INK)
 		stack.add_child(tag)
-		stack.add_child(_wrapping_label(_recipe_status(key), 12, GREEN))
-		stack.add_child(_wrapping_label(tr("Ustalık: aynı varyantta 3 başarılı temizlik · %d/3") % mini(3, game.recipe_success_count(key)), 12, MUTED))
+		if key == GameState.MASTERY_RECIPE:
+			var progress: int = game.recipe_delivery_count(key)
+			var earned := progress == GameState.MASTERY_DELIVERIES
+			if not earned:
+				stack.add_child(_wrapping_label(_recipe_status(key), 12, GREEN))
+			var mastery := _wrapping_label(tr("Teslim ustalığı · %d/%d") % [progress, GameState.MASTERY_DELIVERIES], 13, GREEN if earned else INK)
+			mastery.name = "RecipeDeliveryMastery"
+			stack.add_child(mastery)
+		else:
+			stack.add_child(_wrapping_label(_recipe_status(key), 12, GREEN))
+			stack.add_child(_wrapping_label(tr("Ustalık: aynı varyantta 3 başarılı temizlik · %d/3") % mini(3, game.recipe_success_count(key)), 12, MUTED))
 		if not brief:
 			stack.add_child(_wrapping_label(CareHints.principle_for(stain), 13, INK))
 		stack.add_child(_recipe_rows(stain))
@@ -3052,12 +3152,15 @@ func _practice_apply(session: RefCounted, generation: int, cursor: int, source: 
 
 func _finish_practice_step(session: RefCounted, generation: int, cursor: int, paid: bool = false) -> void:
 	if not _practice_live(session,generation,paid) or session.cursor != cursor: return
+	var move: Dictionary = session.current()
+	var cue := "apply" if move.kind == "product" else "light"
 	if paid:
-		game.advance_paid_care(str(session.get_meta("job_id")),cursor)
+		if game.advance_paid_care(str(session.get_meta("job_id")), cursor):
+			_play_feedback(true, "complete" if game.paid_care_job().status == "completed" else cue)
 		_open_paid_care()
-	else:
-		var move: Dictionary = session.current()
-		if session.attempt(move.kind,move.id,cursor): _render_notebook_practice()
+	elif session.attempt(move.kind, move.id, cursor):
+		_play_feedback(true, "complete" if session.cursor == session.moves.size() else cue)
+		_render_notebook_practice()
 
 func _open_paid_care() -> void:
 	game.begin_paid_care()
@@ -3384,13 +3487,11 @@ func _render_closet() -> void:
 		var icon := _texture_rect(_product_icon(product_id), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		icon.custom_minimum_size = Vector2(0, 64)
 		stack.add_child(icon)
-		var name_label := _wrapping_label(tr(product.name), 14, INK)
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_label.add_theme_font_override("font", bold_font)
+		var name_label := _paper_heading(tr(product.name), 15, HORIZONTAL_ALIGNMENT_CENTER)
 		stack.add_child(name_label)
 		var max_doses: int = game.shelf_capacity(product_id)
 		var stock: int = game.stock[product_id]
-		stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 12, RED if stock <= 0 else GREEN, false))
+		stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 12, RED if stock <= 0 else Design.GREEN_DARK, false))
 		var inspect := _button(tr("İncele"), CARD)
 		inspect.accessibility_name = tr(product.name) + " · " + tr("İncele")
 		inspect.name = "ClosetInspect_" + product_id
@@ -3426,7 +3527,7 @@ func _render_product_detail(product_id: String) -> void:
 	stack.add_theme_constant_override("separation", 8)
 	card.add_child(stack)
 	var heading := HBoxContainer.new()
-	var title := _wrapping_label(tr(product.name),20,INK)
+	var title := _paper_heading(tr(product.name), 20)
 	title.name = "ProductTitle_" + product_id
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
@@ -3437,7 +3538,7 @@ func _render_product_detail(product_id: String) -> void:
 	info.pressed.connect(_open_product_information.bind(product_id, weakref(info)))
 	heading.add_child(info)
 	stack.add_child(heading)
-	stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 13, RED if stock <= 0 else GREEN, true))
+	stack.add_child(_small_label(tr("BİTTİ") if stock <= 0 else tr("%d / %d doz") % [stock, max_doses], 13, RED if stock <= 0 else Design.GREEN_DARK, true))
 	if product_id in StainCatalog.HARSH_PRODUCTS:
 		var warning := _wrapping_label(tr("İpekte ve yünde kullanma!"), 13, RED)
 		warning.name = "ProductWarning_" + product_id
@@ -3446,9 +3547,9 @@ func _render_product_detail(product_id: String) -> void:
 	buy.accessibility_name = tr("%d doz al · %d altın") % [product.doses, product.price]
 	var price := HBoxContainer.new()
 	price.add_theme_constant_override("separation",8)
-	price.add_child(UiIcon.new("bottle",Color.WHITE,20))
-	price.add_child(_small_label(tr("%d doz") % product.doses,16,Color.WHITE,true))
-	price.add_child(UiIcon.new("coin",GOLD,20))
+	price.add_child(UiIcon.new("bottle", Color.WHITE, 17))
+	price.add_child(_small_label(tr("%d doz") % product.doses, 14, Color.WHITE, true))
+	price.add_child(UiIcon.new("coin", GOLD, 17))
 	price.add_child(_small_label(str(product.price),16,Color.WHITE,true))
 	_ignore_mouse(price)
 	_center_child(buy,price)
@@ -3594,13 +3695,20 @@ func _render_feel() -> void:
 	var heading := tr(stain.garment_kind) + " · " + tr("%d test hakkı") % game.fabric_tests_left()
 	if game.order_stains.size() > 1:
 		heading = tr("Leke %d / %d") % [game.stain_index + 1, game.order_stains.size()] + " · " + heading
-	content.add_child(_small_label(heading, 14, INK, false))
+	var status := _small_label(heading, 14, INK, false)
+	content.add_child(status)
 	var guided := _is_guided()
 	var tested: bool = not game.fabric_tests.is_empty()
 	var tests_left: int = game.fabric_tests_left()
-	var tests := GridContainer.new()
-	tests.columns = 4
-	tests.add_theme_constant_override("h_separation", 6)
+	var tests: Container
+	if page_layout.wide:
+		tests = HBoxContainer.new()
+		tests.add_theme_constant_override("separation", _ui_size(6))
+	else:
+		var grid := GridContainer.new()
+		grid.columns = 4
+		grid.add_theme_constant_override("h_separation", 6)
+		tests = grid
 	content.add_child(tests)
 	if page_layout.compact_work:
 		content.move_child(tests, stage.get_parent().get_index())
@@ -3630,7 +3738,7 @@ func _render_feel() -> void:
 	if not feel_test.is_empty(): explanation += "\n\n" + tr(FEEL_TEST_GESTURES[feel_test])
 	_task(tr("Kumaşı hisset"), instruction, explanation)
 	if not tested and feel_test.is_empty():
-		_first_care_tip(art, "first_fabric_tip_seen_v1", tr("Test seç, giyside dene."))
+		_first_care_tip(art, "first_fabric_tip_seen_v1", tr("Test seç, giyside dene."), status)
 	if not feel_test.is_empty():
 		# A tap consumes exactly the same test as the gesture, never guesses fabric.
 		var apply := _primary(tr("Testi uygula"), _on_fabric_tested.bind(feel_test, WorkFlowUi.action_context(self)))
@@ -3668,20 +3776,33 @@ func _feel_test_button(test_id: String, nudge: bool) -> Button:
 	elif nudge:
 		border = APPLY_GREEN
 	_style_button(button, SAGE_LIGHT if done else CARD, INK, border)
-	button.custom_minimum_size.y = Design.TOUCH_MIN if get_viewport_rect().size.y < 700 else 58
+	var height := _ui_size(48 if page_layout.compact_height else 52)
+	button.custom_minimum_size.y = height
 	var stack := VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.add_theme_constant_override("separation", 0)
 	stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	button.add_child(stack)
 	var title := _small_label(tr(StainCatalog.FABRIC_TEST_NAMES[test_id]), 11 if page_layout.tight_landscape else 12, INK, true)
+	title.name = "FabricTestCaption"
 	button.accessibility_name = title.text
-	if page_layout.compact_work:
+	if page_layout.wide:
+		stack.offset_left = 4
+		stack.offset_right = -4
+		var font := title.get_theme_font("font")
+		var text_width := font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x
+		button.size_flags_stretch_ratio = maxf(Design.TOUCH_MIN, text_width + 12)
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD
+	elif page_layout.compact_work:
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	else:
 		title.clip_text = true
 	stack.add_child(title)
-	stack.add_child(_small_label(tr(game.fabric_trait(test_id)) if done else "?", 13, GREEN if done else MUTED, done))
+	var answer := _small_label(tr(game.fabric_trait(test_id)) if done else "?", 13, GREEN if done else MUTED, done)
+	if page_layout.wide:
+		answer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(answer)
+	_fit_button_height(button, stack, height, 8)
 	_ignore_mouse(stack)
 	button.pressed.connect(_select_feel_test.bind(test_id, WorkFlowUi.action_context(self)))
 	return button
@@ -3703,9 +3824,8 @@ func _on_fabric_tested(test_id: String, context: Dictionary = {}) -> void:
 # A tall choice with the icon above its label, so three fit side by side on phones.
 func _icon_choice(title_text: String, icon_kind: String, color: Color) -> Button:
 	var button := Button.new()
-	var extent := get_viewport_rect().size
-	var short_wide := extent.x > extent.y and extent.y < 520.0
-	var height := 72.0 if short_wide else 84.0
+	var short_wide: bool = page_layout.short_wide
+	var height := _ui_size(62 if short_wide else 80)
 	button.custom_minimum_size = Vector2(Design.TOUCH_MIN, height)
 	button.accessibility_name = title_text
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -3720,14 +3840,13 @@ func _icon_choice(title_text: String, icon_kind: String, color: Color) -> Button
 	stack.offset_bottom = -4
 	button.add_child(stack)
 	var icon := CenterContainer.new()
-	icon.add_child(UiIcon.new(icon_kind, TITLE_BG, 21 if short_wide else 30))
+	icon.add_child(UiIcon.new(icon_kind, TITLE_BG, _ui_size(21 if short_wide else 28)))
 	stack.add_child(icon)
 	var label := _small_label(title_text, 13, INK, true)
 	label.name = "ChoiceCaption"
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(label)
-	stack.minimum_size_changed.connect(func() -> void:
-		button.custom_minimum_size.y = maxf(height, stack.get_combined_minimum_size().y + 8.0))
+	_fit_button_height(button, stack, height, 8)
 	_ignore_mouse(stack)
 	return button
 
@@ -3936,6 +4055,12 @@ func _render_store() -> void:
 		info.add_child(_wrapping_label(tr("Test mağazası: gerçek ödeme alınmaz."), 13, MUTED))
 	elif not monetization.store_available:
 		info.add_child(_wrapping_label(tr("Mağaza şu an kullanılamıyor."), 13, MUTED))
+	if monetization.rewarded_ads_available:
+		var ad := _paper_segment(tr("Reklam izle · +%d altın") % EconomyRules.REWARDED_AD_GOLD, false)
+		ad.name = "GoldAdOffer"
+		ad.disabled = not game.can_claim_rewarded_ad("gold_reward")
+		ad.pressed.connect(_request_gold_ad.bind(weakref(ad)))
+		info.add_child(ad)
 	var offers := HBoxContainer.new()
 	offers.add_theme_constant_override("separation", 8)
 	content.add_child(offers)
@@ -4333,14 +4458,15 @@ func _open_modal(caption: String, reserve_scrollbar := false, work_sheet := fals
 # the screen scrolls, so its buttons are never cut off.
 func _fit_modal_to_screen() -> void:
 	var card := modal_scroll.get_parent() as PanelContainer
-	card.custom_minimum_size.x = minf(get_viewport_rect().size.x - 48.0, 580.0)
+	card.custom_minimum_size.x = minf(get_viewport_rect().size.x - 48.0, _ui_size(580))
 	modal_scroll.custom_minimum_size.y = _modal_max_height()
 	modal_overlay.modulate.a = 0.0
 	_fit_modal.call_deferred()
 
 func _modal_max_height() -> float:
-	# Screen margins and card padding.
-	return maxf(120.0, get_viewport_rect().size.y - 88.0)
+	var card := modal_scroll.get_parent() as PanelContainer
+	var padding := card.get_theme_stylebox("panel").get_minimum_size().y
+	return maxf(120.0, get_viewport_rect().size.y - 48.0 - padding)
 
 func _fit_modal() -> void:
 	await get_tree().process_frame
@@ -4503,36 +4629,47 @@ func _on_purchase_requested(store_id: String) -> void:
 	offer.add_child(_paper_heading(monetization.price_text(store_id), 18, HORIZONTAL_ALIGNMENT_CENTER))
 	modal_stack.add_child(_wrapping_label(tr("Test modu: gerçek ödeme alınmaz."), 13, MUTED))
 	var confirm := _paper_action(tr("Satın al"))
-	confirm.pressed.connect(_finish_mock_purchase.bind(true))
+	confirm.pressed.connect(_finish_mock_purchase.bind(true, modal_generation))
 	modal_stack.add_child(confirm)
 	var cancel := _button(tr("Vazgeç"), CARD)
-	cancel.pressed.connect(_finish_mock_purchase.bind(false))
+	cancel.pressed.connect(_finish_mock_purchase.bind(false, modal_generation))
 	modal_stack.add_child(cancel)
 
-func _finish_mock_purchase(confirmed: bool) -> void:
+func _finish_mock_purchase(confirmed: bool, generation := -1) -> void:
+	if generation >= 0 and not _modal_action_live(generation):
+		return
 	var store_id := pending_purchase
 	pending_purchase = ""
 	modal_overlay.hide()
 	if confirmed and not store_id.is_empty() and monetization.complete_mock_purchase(game, store_id):
-		feedback_fx.play(true, "complete", feedback_panel, self)
+		_play_feedback(true, "complete", feedback_panel)
 		_show_notice("good")
 
+func _request_gold_ad(source: WeakRef) -> void:
+	if active_view == "store" and not modal_overlay.visible and _live_purchase_source(source) and game.can_claim_rewarded_ad("gold_reward"):
+		monetization.request_rewarded_ad("gold_reward")
+
 func _on_rewarded_ad_requested(placement_id: String) -> void:
+	if not monetization.mock_mode or not game.can_claim_rewarded_ad(placement_id):
+		return
 	pending_ad_placement = placement_id
+	pending_ad_id = "mock-" + Crypto.new().generate_random_bytes(16).hex_encode()
 	if dev_tools_enabled and settings.dev_skip_ads:
 		mock_ad_ready_at = 0
 		_finish_mock_ad(true)
 		return
 	mock_ad_ready_at = Time.get_ticks_msec() + MOCK_AD_SECONDS * 1000
 	_open_modal(tr("TEST REKLAMI"))
-	modal_stack.add_child(_art_layer(WASHER_TEXTURE, clampf(get_viewport_rect().size.y * 0.2, 64.0, 150.0)))
+	modal_stack.add_child(_paper_heading(tr("+%d altın") % EconomyRules.REWARDED_AD_GOLD, 24, HORIZONTAL_ALIGNMENT_CENTER))
 	mock_ad_label = _small_label("", 22, TITLE_BG, true)
 	modal_stack.add_child(mock_ad_label)
 	mock_ad_claim = _button(tr("Ödülü al"), APPLY_GREEN, Color.WHITE)
-	mock_ad_claim.pressed.connect(_finish_mock_ad.bind(true))
+	mock_ad_claim.name = "GoldAdClaim"
+	mock_ad_claim.pressed.connect(_finish_mock_ad.bind(true, modal_generation))
 	modal_stack.add_child(mock_ad_claim)
 	var close := _button(tr("Kapat · ödülsüz"), CARD)
-	close.pressed.connect(_finish_mock_ad.bind(false))
+	close.name = "GoldAdClose"
+	close.pressed.connect(_finish_mock_ad.bind(false, modal_generation))
 	modal_stack.add_child(close)
 	_update_mock_ad()
 	get_tree().create_timer(MOCK_AD_SECONDS).timeout.connect(_update_mock_ad)
@@ -4544,15 +4681,19 @@ func _update_mock_ad() -> void:
 	mock_ad_label.text = tr("Reklam bitiyor: %d sn") % remaining if remaining > 0 else tr("Reklam tamamlandı")
 	mock_ad_claim.disabled = remaining > 0
 
-func _finish_mock_ad(rewarded: bool) -> void:
+func _finish_mock_ad(rewarded: bool, generation := -1) -> void:
+	if generation >= 0 and not _modal_action_live(generation):
+		return
 	var placement := pending_ad_placement
+	var completion_id := pending_ad_id
 	pending_ad_placement = ""
+	pending_ad_id = ""
 	modal_overlay.hide()
 	if placement.is_empty():
 		return
 	# Like a real ad callback, closing early never grants the reward.
 	if rewarded and Time.get_ticks_msec() >= mock_ad_ready_at:
-		if monetization.complete_mock_ad(game, placement, int(Time.get_unix_time_from_system())):
+		if monetization.complete_mock_ad(game, placement, int(Time.get_unix_time_from_system()), completion_id):
 			_show_notice("good")
 		return
 	game.feedback = tr("Reklam yarıda kapandı; ödül verilmedi.")
@@ -4587,6 +4728,9 @@ func _on_app_backgrounded() -> void:
 	paid_sheet_open = false
 	paid_demo_return = false
 	practice_demo_return = false
+	pending_ad_placement = ""
+	pending_ad_id = ""
+	pending_purchase = ""
 	background_was_visible = visible
 	action_generation += 1
 	modal_generation += 1
@@ -4735,14 +4879,16 @@ func _progress_bar(value: float, fill: Color) -> ProgressBar:
 
 func _choice_card(title_text: String, note_text: String, color: Color, recommended: bool, icon: Control = null) -> Button:
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(0, 76)
+	var height := _ui_size(54 if page_layout.get("short_wide", false) and icon == null else 76)
+	card.custom_minimum_size = Vector2(Design.TOUCH_MIN, height)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.accessibility_name = title_text
 	_style_button(card, color, INK, APPLY_GREEN if recommended else Color.TRANSPARENT)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 14
-	row.offset_right = -12
+	row.offset_left = _ui_size(10 if page_layout.get("short_wide", false) else 14)
+	row.offset_right = -row.offset_left
 	row.offset_top = 6
 	row.offset_bottom = -6
 	card.add_child(row)
@@ -4756,6 +4902,7 @@ func _choice_card(title_text: String, note_text: String, color: Color, recommend
 	row.add_child(stack)
 	var title := _small_label(title_text, 15, INK, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(title)
 	if not note_text.is_empty():
 		var note := _wrapping_label(note_text, 12, MUTED)
@@ -4764,6 +4911,8 @@ func _choice_card(title_text: String, note_text: String, color: Color, recommend
 		var pill := _pill(tr("ÖNERİLEN"), APPLY_GREEN, Color.WHITE, 11)
 		pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(pill)
+	if icon == null:
+		_fit_button_height(card, row, height, 12)
 	_ignore_mouse(row)
 	return card
 
@@ -4808,7 +4957,7 @@ func _small_label(text: String, font_size: int, color: Color, bold: bool) -> Lab
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_font_size_override("font_size", _ui_size(font_size))
 	label.add_theme_color_override("font_color", color)
 	if bold:
 		label.add_theme_font_override("font", bold_font)
@@ -4819,7 +4968,7 @@ func _wrapping_label(text: String, font_size: int, color: Color) -> Label:
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_font_size_override("font_size", _ui_size(font_size))
 	label.add_theme_color_override("font_color", color)
 	return label
 
@@ -4852,10 +5001,10 @@ func _basket_icon(group: String) -> Texture2D:
 
 func _art_height() -> float:
 	var usable_height: float = page_layout.content_height
-	if page_layout.short_wide:
-		if active_view == "game" and game.phase == GameState.PHASE_FEEL:
-			return clampf(usable_height * 0.30, 88.0, 136.0)
-		return clampf(usable_height * 0.40, 96.0, 156.0)
+	if page_layout.wide:
+		var available_width: float = page_layout.content_width - page_layout.task_dock_width - page_layout.work_gap
+		var fraction := 0.31 if page_layout.short_wide and game.phase == GameState.PHASE_FEEL else 0.53
+		return clampf(minf(usable_height * fraction, available_width * 0.68), 88.0, 400.0)
 	var extra_height := usable_height - 544.0
 	if active_view == "game" and not page_layout.wide and game.phase in [GameState.PHASE_FEEL, GameState.PHASE_PREPARE, GameState.PHASE_SORT, GameState.PHASE_DRY]:
 		return clampf(160.0 + extra_height * 0.58, 98.0, 390.0)
@@ -4902,20 +5051,31 @@ func _button(label: String, color: Color, text_color := INK) -> Button:
 	_style_button(button, color, text_color)
 	return button
 
+func _ui_size(base: float) -> int:
+	return roundi(base * float(page_layout.get("ui_scale", 1.0)))
+
+func _fit_button_height(button: Button, body: Control, minimum_height: float, padding: float) -> void:
+	var fit := func() -> void:
+		button.custom_minimum_size.y = maxf(minimum_height, body.get_combined_minimum_size().y + padding)
+	body.minimum_size_changed.connect(fit)
+	fit.call_deferred()
+
 func _style_button(button: Button, color: Color, text_color := INK, border := Color.TRANSPARENT, radius := 18, margin_x := 14) -> void:
-	if button.custom_minimum_size.y < 50.0:
-		button.custom_minimum_size.y = 50.0
+	button.custom_minimum_size = button.custom_minimum_size.max(Vector2.ONE * _ui_size(Design.TOUCH_MIN))
 	button.add_theme_font_override("font", bold_font)
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", _ui_size(14))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(state, text_color)
 	button.add_theme_color_override("font_disabled_color", MUTED)
 	var border_width := 3 if border.a > 0.0 else 2
 	var edge := border if border.a > 0.0 else Design.INK
-	button.add_theme_stylebox_override("normal", _panel_style(color, radius, edge, border_width, margin_x))
-	button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.08), radius, edge.darkened(0.08), maxi(border_width, 2), margin_x))
-	button.add_theme_stylebox_override("pressed", _panel_style(color.darkened(0.08), radius, edge.darkened(0.15), maxi(border_width, 2), margin_x))
-	button.add_theme_stylebox_override("disabled", _panel_style(Color("#e3dbcd"), radius, Color("#cfc5b5"), 1, margin_x))
+	var short_wide: bool = page_layout.get("short_wide", false)
+	var horizontal := _ui_size(mini(margin_x, 10) if short_wide else margin_x)
+	var vertical := _ui_size(8 if short_wide else 12)
+	button.add_theme_stylebox_override("normal", _panel_style(color, radius, edge, border_width, horizontal, vertical))
+	button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.08), radius, edge.darkened(0.08), maxi(border_width, 2), horizontal, vertical))
+	button.add_theme_stylebox_override("pressed", _panel_style(color.darkened(0.08), radius, edge.darkened(0.15), maxi(border_width, 2), horizontal, vertical))
+	button.add_theme_stylebox_override("disabled", _panel_style(Color("#e3dbcd"), radius, Color("#cfc5b5"), 1, horizontal, vertical))
 	button.add_theme_stylebox_override("focus", _focus_ring(radius))
 
 func _focus_ring(radius: int) -> StyleBoxFlat:
@@ -4954,10 +5114,10 @@ func _paper_panel_style(margin_x := 18, margin_y := 12) -> StyleBoxTexture:
 	style.texture = STORYBOOK_PAPER_CARD
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		style.set_texture_margin(side, 23)
-	style.content_margin_left = margin_x
-	style.content_margin_right = margin_x
-	style.content_margin_top = margin_y
-	style.content_margin_bottom = margin_y
+	style.content_margin_left = _ui_size(margin_x)
+	style.content_margin_right = _ui_size(margin_x)
+	style.content_margin_top = _ui_size(margin_y)
+	style.content_margin_bottom = _ui_size(margin_y)
 	return style
 
 func _paper_title_style(margin_x := 18, margin_y := 12) -> StyleBoxTexture:
@@ -5034,7 +5194,11 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		summary.add_child(customer)
 	var reward := _side_job_reward(amount, compact)
 	summary.add_child(reward)
-	if not recovery_was_available:
+	if compact and kind == "buttons" and (active or completed):
+		summary.add_child(_job_progress(int(task.step), game.SmallJob.total(kind)))
+	if completed and kind == "buttons":
+		_render_sewing_finish(task, offer, compact)
+	elif not recovery_was_available:
 		var stopped := tr("Makine bitti. İşin sonraki yıkama için saklandı.") if active else tr("Teklif sonraki yıkama için saklandı.")
 		if completed: stopped = tr("İş tamamlandı. Altının eklendi.")
 		elif declined: stopped = tr("Teklif reddedildi.")
@@ -5056,7 +5220,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		var context := _job_drag_context(task, "socks")
 		var sample := RecoverySock.new(sock_id)
 		sample.name = "SockTargetArt"
-		sample.custom_minimum_size = Vector2(54, 62) if compact else Vector2(68, 78)
+		sample.custom_minimum_size = Vector2(_ui_size(54 if compact else 68), _ui_size(62 if compact else 78))
 		var pair := _job_surface(SAGE_LIGHT, SideJobSurfaceArt.Finish.CLOTH)
 		target.add_child(pair)
 		var pair_row := HBoxContainer.new()
@@ -5104,7 +5268,7 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 			choice.name = "RecoveryChoice_" + str(option_id)
 			choice.tooltip_text = sock_name
 			choice.accessibility_name = sock_name
-			choice.custom_minimum_size = Vector2(0, 88)
+			choice.custom_minimum_size = Vector2(Design.TOUCH_MIN, _ui_size(80 if compact else 88))
 			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var body := VBoxContainer.new()
 			body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -5143,10 +5307,12 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 				var reject := _button(tr("Reddet"),CARD)
 				reject.name = "CustomerOfferDecline"
 				reject.pressed.connect(_customer_offer_action.bind(str(offer.id),"decline",generation))
-				reject.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				reject.size_flags_horizontal = Control.SIZE_FILL if page_layout.wide else Control.SIZE_EXPAND_FILL
 				decision_row.add_child(reject)
 	var back := _button(tr("İşe dön"), CARD)
 	back.name = "RecoveryBack"
+	if page_layout.wide:
+		back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(func() -> void:
 		recovery_sheet_open = false
 		modal_overlay.hide())
@@ -5249,20 +5415,39 @@ func _job_progress(completed: int, total: int) -> HBoxContainer:
 
 func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 	var compact: bool = get_viewport_rect().size.y < 450
+	var sewing: bool = task.kind == "buttons"
 	var instruction := tr("Ütüyü kırışığın üzerinde kaydır.") if task.kind=="ironing" else _customer_job_instruction(str(task.kind))
 	if task.kind == "packing":
 		instruction = tr("Giysiyi paketine taşı.")
-	if task.kind == "buttons": instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else (tr("İpi çekip düğümü sık.") if int(task.step)==3 else tr("İpi işaretli deliklerden geçir."))
-	var tip := _wrapping_label(instruction,16,INK)
+	if sewing:
+		instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else (tr("İpi çekip düğümü sık.") if int(task.step) == 3 else tr("İpi işaretli deliklerden geçir."))
+	var tip := _wrapping_label(instruction, 14 if sewing and compact else 16, INK)
 	tip.name = "SmallJobInstruction"
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	modal_stack.add_child(tip)
-	if task.kind=="ironing" or (task.kind=="buttons" and int(task.step)>0):
-		_render_direct_small_work(task,mismatch,compact)
+	if not sewing or not compact:
+		modal_stack.add_child(tip)
+	if sewing and int(task.step) > 0:
+		if compact:
+			var deck := HBoxContainer.new()
+			deck.add_theme_constant_override("separation", 8)
+			modal_stack.add_child(deck)
+			_render_direct_small_work(task, false, true, deck)
+			var notes := VBoxContainer.new()
+			notes.custom_minimum_size.x = 100
+			notes.alignment = BoxContainer.ALIGNMENT_CENTER
+			deck.add_child(notes)
+			notes.add_child(tip)
+			if mismatch:
+				notes.add_child(_wrapping_label(tr("Sırayla ilerle."), 12, RED))
+		else:
+			_render_direct_small_work(task, mismatch, false, modal_stack)
+		return
+	if task.kind == "ironing":
+		_render_direct_small_work(task, mismatch, compact, modal_stack)
 		return
 	var image := CustomerSmallJobArt.new(task)
 	image.name = "SmallJobArt"
-	image.custom_minimum_size = Vector2(120 if compact else 100, 108 if compact else 138)
+	image.custom_minimum_size = Vector2(_ui_size(120 if compact else 100), _ui_size(108 if compact else 138))
 	var piece: Control = image
 	var context := _job_drag_context(task, str(task.kind))
 	if task.kind == "packing":
@@ -5291,6 +5476,9 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 		choices_parent = VBoxContainer.new()
 		choices_parent.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		deck.add_child(choices_parent)
+		if sewing:
+			choices_parent.alignment = BoxContainer.ALIGNMENT_CENTER
+			choices_parent.add_child(tip)
 	else:
 		modal_stack.add_child(piece)
 	if task.kind == "packing":
@@ -5304,7 +5492,7 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 		var label := _customer_choice_name(str(option))
 		var button := _job_control()
 		button.name = "SmallJobChoice_"+str(option)
-		button.custom_minimum_size = Vector2(0, 76 if compact else 92)
+		button.custom_minimum_size = Vector2(Design.TOUCH_MIN, _ui_size(76 if compact else 92))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.accessibility_name = label
 		var body := VBoxContainer.new()
@@ -5322,6 +5510,7 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.add_child(caption)
 		button.add_child(body)
+		_fit_button_height(button, body, button.custom_minimum_size.y, 8)
 		_ignore_mouse(body)
 		var commit := _customer_small_job_action.bind(str(task.id), int(task.step), str(option), modal_generation)
 		button.pressed.connect(commit)
@@ -5330,6 +5519,8 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 			button.dropped.connect(func(_choice: String) -> void:
 				_customer_small_job_action(str(task.id), int(task.step), str(option), int(context.generation), true))
 		row.add_child(button)
+	if sewing and not compact:
+		modal_stack.add_child(_job_progress(0, game.SmallJob.total("buttons")))
 	if mismatch: modal_stack.add_child(_wrapping_label(tr("Giysiyi karşılaştır, yeniden dene.") if task.kind == "packing" else tr("İşareti karşılaştır, yeniden dene."),13,RED))
 
 func _customer_small_job_action(job_id: String, step: int, choice: String, generation: int, placed := false) -> void:
@@ -5342,11 +5533,14 @@ func _customer_small_job_action(job_id: String, step: int, choice: String, gener
 		else:_animate_small_work(before,generation)
 	else:_open_recovery_job(true)
 
-func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) -> void:
+func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool, parent: Container) -> void:
 	var surface:=Control.new()
 	surface.name="SmallJobSurface"
-	surface.custom_minimum_size=Vector2(0,(128 if task.kind=="buttons" else 120) if compact else 210)
-	modal_stack.add_child(surface)
+	var sewing: bool = task.kind == "buttons"
+	var height := 120 if get_viewport_rect().size.y <= 340.0 or not sewing else 128
+	surface.custom_minimum_size = Vector2(0, _ui_size(height if compact else (232 if sewing else 210)))
+	surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(surface)
 	var art:=CustomerSmallJobArt.new(task)
 	art.name="SmallJobArt"
 	surface.add_child(art)
@@ -5357,8 +5551,9 @@ func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) 
 		var current: bool = option == game.SmallJob.target(task)
 		var target := _job_control()
 		target.name = "SmallJobChoice_" + option
-		target.custom_minimum_size = Vector2(48, 48)
-		target.size = Vector2(48, 48)
+		var touch_size := Vector2.ONE * _ui_size(48)
+		target.custom_minimum_size = touch_size
+		target.size = touch_size
 		target.accessibility_name = _customer_choice_name(option)
 		var commit := _customer_small_job_action.bind(str(task.id), int(task.step), option, modal_generation)
 		if current:
@@ -5376,7 +5571,7 @@ func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) 
 		surface.add_child(target)
 		var place := func() -> void:
 			if is_instance_valid(target):
-				target.position = art.work_point(index) - Vector2(24, 24)
+				target.position = art.work_point(index) - touch_size * 0.5
 				if task.kind == "ironing":
 					target.position -= Vector2(12, 6)
 		art.resized.connect(place)
@@ -5386,10 +5581,37 @@ func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool) 
 			var live_target := target_ref.get_ref() as SideJobControl
 			if live_target != null and not live_target.suppress_tap:
 				commit.call())
-	var completed_steps := maxi(0, int(task.step) - 1) if task.kind == "buttons" else int(task.step)
-	modal_stack.add_child(_job_progress(completed_steps, 3))
+	if not sewing:
+		modal_stack.add_child(_job_progress(int(task.step), 3))
+	elif not compact:
+		modal_stack.add_child(_job_progress(int(task.step), game.SmallJob.total("buttons")))
 	if mismatch:
 		modal_stack.add_child(_wrapping_label(tr("Sırayla ilerle."), 13, RED))
+
+func _render_sewing_finish(task: Dictionary, offer: Dictionary, compact: bool) -> void:
+	var work := BoxContainer.new()
+	work.vertical = not compact
+	work.add_theme_constant_override("separation", 8)
+	modal_stack.add_child(work)
+	var art := CustomerSmallJobArt.new(task)
+	art.name = "SmallJobArt"
+	art.custom_minimum_size = Vector2(0, _ui_size(106 if compact else 188))
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	work.add_child(art)
+	var notes := VBoxContainer.new()
+	notes.custom_minimum_size.x = 118 if compact else 0
+	notes.alignment = BoxContainer.ALIGNMENT_CENTER
+	work.add_child(notes)
+	var caption := _paper_heading(tr("Düğme sağlam."), 16, HORIZONTAL_ALIGNMENT_CENTER)
+	notes.add_child(caption)
+	if not compact:
+		notes.add_child(_job_progress(int(task.step), game.SmallJob.total("buttons")))
+	if recovery_was_available:
+		var next := _paper_action(tr("Yeni teklif"))
+		next.name = "RecoveryNext"
+		next.disabled = game.save_blocked or game.paid_care_job().get("status") == "accepted"
+		next.pressed.connect(_customer_offer_action.bind(str(offer.id), "next", modal_generation))
+		notes.add_child(next)
 
 func _lock_small_job_choices(task: Dictionary) -> void:
 	for option in game.SmallJob.options(task):
@@ -5404,6 +5626,7 @@ func _animate_small_work(task: Dictionary, generation: int) -> void:
 	_lock_small_job_choices(task)
 	var layer:=Node2D.new()
 	layer.name="SmallJobMotion"
+	layer.z_index = 10
 	layer.set_meta("kind",str(task.kind))
 	layer.set_meta("reduced_motion",settings.reduced_motion)
 	modal_stack.add_child(layer)
@@ -5411,13 +5634,41 @@ func _animate_small_work(task: Dictionary, generation: int) -> void:
 	if settings.reduced_motion:
 		art.work_progress=1.0
 		tween.tween_interval(0.12)
+	elif task.kind == "buttons" and int(task.step) == 0:
+		_move_button_to_fabric(task, art, layer, tween)
 	else:
-		var duration := 0.82 if task.kind == "buttons" else 0.98
-		tween.tween_property(art, "work_progress", 1.0, duration * (1.0 - art.work_progress)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		var sewing: bool = task.kind == "buttons"
+		var duration := (0.82 if int(task.step) == 3 else 0.76) if sewing else 0.98
+		var curve := Tween.TRANS_LINEAR if sewing else Tween.TRANS_SINE
+		tween.tween_property(art, "work_progress", 1.0, duration * (1.0 - art.work_progress)).set_trans(curve).set_ease(Tween.EASE_IN_OUT)
 		tween.tween_interval(0.12)
 	tween.tween_callback(func() -> void:
 		if _modal_action_live(generation) and small_job_motion_generation==generation:_open_recovery_job()
 		if is_instance_valid(layer):layer.queue_free())
+
+func _move_button_to_fabric(task: Dictionary, fabric: Control, layer: Node2D, tween: Tween) -> void:
+	var choice := modal_stack.find_child("SmallJobChoice_four_holes", true, false)
+	var source := choice.find_child("SmallJobParcelArt", true, false) as Control if choice != null else null
+	if source == null:
+		fabric.work_progress = 1.0
+		tween.tween_interval(0.12)
+		return
+	var start: Rect2 = source.sewing_button_global_rect()
+	var button := CustomerSmallJobArt.new(task, "four_holes")
+	button.button_only = true
+	var carrier := SideJobFlight.new(button, Vector2.ONE * 72.0)
+	carrier.name = "SewingButtonFlight"
+	layer.add_child(carrier)
+	source.piece_visible = false
+	var fly := func(progress: float) -> void:
+		carrier.place(start, fabric.sewing_button_global_rect(), progress, 17.0, 0.20)
+	fly.call(0.0)
+	tween.tween_method(fly, 0.0, 1.0, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(func() -> void:
+		fly.call(1.0)
+		carrier.hide()
+		fabric.work_progress = 1.0)
+	tween.tween_interval(0.10)
 
 func _animate_packing_selection(task: Dictionary, choice: String, generation: int, placed := false) -> void:
 	var source = modal_stack.find_child("SmallJobArt",true,false)
@@ -5537,7 +5788,7 @@ func _supply_sort_entry() -> Button:
 	entry.pressed.connect(_open_supply_sort)
 	return entry
 
-func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> void:
+func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "", missed_shelf := "") -> void:
 	if app_input_suspended: return
 	if game.paid_care_job().get("id") != return_paid_id or game.paid_care_job().get("status") not in ["offered","accepted"]: return_paid_id = ""
 	_open_modal(tr("RAF DÜZENLE"), false, true)
@@ -5546,29 +5797,37 @@ func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> v
 	var job: Dictionary = game.supply_sort_job()
 	var active: bool = job.get("status") == "active"
 	var completed: bool = job.get("status") == "completed"
+	var footer: Container = modal_stack
 	var reward_row := HBoxContainer.new()
 	reward_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	reward_row.add_child(_side_job_reward(_small_reward_amount("supply_sort"), compact))
+	reward_row.add_theme_constant_override("separation", 12)
+	var amount: int = job.reward if completed else _small_reward_amount("supply_sort")
+	reward_row.add_child(_side_job_reward(amount, compact))
+	if active or completed:
+		reward_row.add_child(_job_progress(int(job.step), 3))
+	if completed and compact:
+		reward_row.add_child(_small_label(tr("Üç parça da yerinde."), 13, INK, true))
 	modal_stack.add_child(reward_row)
 	if active and game.supply_sort_available():
 		var item: String = game.supply_sort_item()
 		var context := _job_drag_context(job, "shelf")
-		var tip := _wrapping_label(tr("Parçayı doğru rafa taşı."), 15, INK)
+		var tip := _wrapping_label(tr("Şekle bak, yeniden dene.") if mismatch else tr("Parçayı sürükle veya rafa dokun."), 14, RED if mismatch else INK)
 		tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		modal_stack.add_child(tip)
 		var work := BoxContainer.new()
-		work.vertical = not compact
-		work.add_theme_constant_override("separation", 8)
+		work.vertical = not page_layout.wide
+		work.add_theme_constant_override("separation", 10)
 		modal_stack.add_child(work)
 		var source := _job_control()
 		source.name = "ShelfDrag"
 		source.focus_mode = Control.FOCUS_NONE
-		source.custom_minimum_size = Vector2(94, 76 if compact else 94)
+		source.custom_minimum_size = Vector2(_ui_size(116 if compact else 142), _ui_size(84 if compact else 114))
 		source.drag_context = context
 		source.drag_art = func() -> Control: return SupplySortArt.new(item)
 		source.accessibility_name = _customer_choice_name(item)
 		source.mouse_default_cursor_shape = Control.CURSOR_DRAG
-		source.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if compact else Control.SIZE_EXPAND_FILL
+		source.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		source.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var image := SupplySortArt.new(item)
 		image.name = "ShelfSourceArt"
 		var worktop := SideJobSurfaceArt.new()
@@ -5577,47 +5836,19 @@ func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> v
 		source.add_child(image)
 		image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		work.add_child(source)
-		var deck := _job_surface(SAGE_LIGHT, SideJobSurfaceArt.Finish.WOOD)
-		deck.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		work.add_child(deck)
-		var shelves := HBoxContainer.new()
-		shelves.add_theme_constant_override("separation", 5)
-		deck.add_child(shelves)
-		for kind in ["shirt", "towel", "trousers"]:
-			var label: String = {"shirt":"Üstler", "towel":"Havlular", "trousers":"Pantolonlar"}[kind]
-			var choice := _job_control()
-			choice.name = "SupplySortChoice_" + kind
-			choice.accessibility_name = tr(label)
-			choice.custom_minimum_size = Vector2(0, 82 if compact else 90)
-			choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			choice.drop_context = context
-			var body := VBoxContainer.new()
-			body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			body.offset_left = 3
-			body.offset_right = -3
-			body.offset_top = 3
-			body.offset_bottom = -3
-			var art := SupplySortArt.new(kind)
-			art.name = "ShelfTargetArt"
-			art.on_shelf = true
-			art.custom_minimum_size = Vector2(0, 34)
-			art.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			body.add_child(art)
-			var caption := _wrapping_label(tr(label), 11, INK)
-			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			body.add_child(caption)
-			choice.add_child(body)
-			_ignore_mouse(body)
-			var commit := _shelve_supply.bind(str(job.id), int(job.step), kind, modal_generation, return_paid_id)
-			choice.pressed.connect(commit)
-			choice.dropped.connect(func(_choice: String) -> void:
-				_shelve_supply(str(job.id), int(job.step), kind, int(context.generation), return_paid_id, true))
-			shelves.add_child(choice)
-		modal_stack.add_child(_job_progress(int(job.step), 3))
-		if mismatch:
-			modal_stack.add_child(_wrapping_label(tr("Şekle bak, yeniden dene."), 13, RED))
+		_render_supply_rack(work, job, context, return_paid_id, missed_shelf)
 	else:
-		modal_stack.add_child(_wrapping_label(tr("İş tamamlandı. Altının eklendi.") if completed else tr("3 temiz parçayı ayır. Malzeme ve can harcanmaz."),15,INK))
+		if completed:
+			_render_supply_rack(modal_stack, job, {}, return_paid_id)
+		if not completed or not compact:
+			var note := _wrapping_label(tr("Üç parça da yerinde.") if completed else tr("3 temiz parçayı ayır. Malzeme ve can harcanmaz."), 15, INK)
+			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			modal_stack.add_child(note)
+		if completed and compact:
+			var actions := HBoxContainer.new()
+			actions.add_theme_constant_override("separation", 8)
+			modal_stack.add_child(actions)
+			footer = actions
 		if game.supply_sort_available():
 			var start := _button(tr("Yeni küçük iş") if completed else tr("Başla"),APPLY_GREEN,Color.WHITE)
 			start.name = "SupplySortStart"
@@ -5626,17 +5857,72 @@ func _open_supply_sort(mismatch: bool = false, return_paid_id: String = "") -> v
 				if not _modal_action_live(generation): return
 				game.start_supply_sort()
 				_open_supply_sort(false,return_paid_id))
-			modal_stack.add_child(start)
+			start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			footer.add_child(start)
 	var back := _button(tr("Bakım işine dön") if not return_paid_id.is_empty() else tr("Malzemelere dön"), CARD)
 	back.name = "SupplySortBack"
+	if page_layout.wide:
+		back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(_return_from_supply_sort.bind(return_paid_id,modal_generation))
-	modal_stack.add_child(back)
+	footer.add_child(back)
 
-func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, return_paid_id: String = "", placed := false) -> void:
+func _render_supply_rack(parent: Container, job: Dictionary, context: Dictionary, return_paid_id: String, missed_shelf := "") -> void:
+	var placed: Array[String] = game.supply_sort_placed_items()
+	var compact := get_viewport_rect().size.y < 450
+	var deck := _job_surface(Color("#c89e79"), SideJobSurfaceArt.Finish.WOOD)
+	deck.name = "SupplyRack"
+	deck.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(deck)
+	var shelves := HBoxContainer.new()
+	shelves.add_theme_constant_override("separation", 3)
+	deck.add_child(shelves)
+	var names := {"shirt": "Üstler", "towel": "Havlular", "trousers": "Pantolonlar"}
+	for kind: String in names:
+		var filled := placed.has(kind)
+		var choice := _job_control()
+		choice.name = "SupplySortChoice_" + kind
+		choice.accessibility_name = tr(names[kind])
+		if filled:
+			choice.accessibility_description = tr("Yerleşti")
+		choice.custom_minimum_size = Vector2(Design.TOUCH_MIN, _ui_size(84 if compact else 103))
+		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var surface := SAGE_LIGHT if filled else (ERROR_LIGHT if kind == missed_shelf else PAPER)
+		_style_button(choice, surface, INK, Design.BORDER, 10, 4)
+		choice.add_theme_stylebox_override("disabled", choice.get_theme_stylebox("normal"))
+		var body := VBoxContainer.new()
+		body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		body.offset_left = 3
+		body.offset_right = -3
+		body.offset_top = 3
+		body.offset_bottom = -3
+		body.add_theme_constant_override("separation", 3)
+		var art := SupplySortArt.new(kind)
+		art.name = "ShelfTargetArt"
+		art.on_shelf = true
+		art.occupied = filled
+		art.custom_minimum_size = Vector2(0, 38)
+		art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		body.add_child(art)
+		var caption := _wrapping_label(tr(names[kind]), 11, INK)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.add_theme_font_override("font", bold_font)
+		body.add_child(caption)
+		choice.add_child(body)
+		_ignore_mouse(body)
+		_fit_button_height(choice, body, choice.custom_minimum_size.y, 6)
+		choice.disabled = filled or context.is_empty()
+		if not choice.disabled:
+			choice.drop_context = context
+			choice.pressed.connect(_shelve_supply.bind(str(job.id), int(job.step), kind, modal_generation, return_paid_id))
+			choice.dropped.connect(func(_choice: String) -> void:
+				_shelve_supply(str(job.id), int(job.step), kind, int(context.generation), return_paid_id, choice.drop_global_position))
+		shelves.add_child(choice)
+
+func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, return_paid_id: String = "", release_at: Variant = null) -> void:
 	if not _modal_action_live(generation) or small_job_motion_generation == generation:
 		return
 	if not game.shelve_supply_item(job_id, step, shelf):
-		_open_supply_sort(true, return_paid_id)
+		_open_supply_sort(true, return_paid_id, shelf)
 		return
 	var source := modal_stack.find_child("ShelfSourceArt", true, false) as SupplySortArt
 	var choice := modal_stack.find_child("SupplySortChoice_" + shelf, true, false) as Button
@@ -5648,33 +5934,43 @@ func _shelve_supply(job_id: String, step: int, shelf: String, generation: int, r
 	for button in modal_stack.find_children("SupplySortChoice_*", "Button", true, false):
 		button.disabled = true
 	(source.get_parent() as Button).disabled = true
+	choice.accessibility_description = tr("Yerleşti")
 	var layer := Node2D.new()
 	layer.name = "SmallJobMotion"
-	layer.z_index = 3
+	layer.z_index = 10
 	modal_stack.add_child(layer)
-	var finish: Rect2 = target.garment_global_rect()
-	var stamp := _job_stamp(layer, finish.position + Vector2(finish.size.x, 5), tr("Yerleşti"))
-	var start: Rect2 = source.garment_global_rect()
 	source.piece_visible = false
 	var tween := layer.create_tween()
-	if placed or settings.reduced_motion:
+	if settings.reduced_motion:
 		target.occupied = true
+		tween.tween_interval(0.12)
 	else:
-		var garment := _texture_rect(SupplySortArt.texture_for(shelf), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-		var carrier := SideJobFlight.new(garment, Vector2(70, 72))
+		var released := release_at is Vector2
+		var start := SupplySortArt.drag_piece_rect(shelf, release_at) if released else source.garment_global_rect()
+		var texture := SupplySortArt.texture_for(shelf)
+		var garment := _texture_rect(texture, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		var carrier := SideJobFlight.new(garment, texture.get_size())
+		carrier.name = "ShelfFlight"
 		layer.add_child(carrier)
 		var transfer := func(weight: float) -> void:
-			carrier.place(start, finish, weight, 12.0, 0.10)
+			carrier.place(start, target.garment_global_rect(), weight, 4.0 if released else 17.0, 0.05 if released else 0.11)
 		transfer.call(0.0)
-		tween.tween_method(transfer, 0.0, 1.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_method(transfer, 0.0, 1.0, 0.18 if released else 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT if released else Tween.EASE_IN_OUT)
 		tween.tween_callback(func() -> void:
+			transfer.call(1.0)
 			carrier.hide()
+			target.settle = 0.0
 			target.occupied = true)
-	_show_job_stamp(tween, stamp, settings.reduced_motion)
+		tween.tween_property(target, "settle", 1.0, 0.20).set_trans(Tween.TRANS_SINE)
+		tween.tween_interval(0.10)
 
 	tween.tween_callback(func() -> void:
 		if _modal_action_live(generation) and small_job_motion_generation == generation:
 			_open_supply_sort(false, return_paid_id)
+			var next := modal_stack.find_child("ShelfSourceArt", true, false) as Control
+			if next != null and not settings.reduced_motion:
+				next.modulate.a = 0.45
+				next.create_tween().tween_property(next, "modulate:a", 1.0, 0.18)
 		if is_instance_valid(layer):
 			layer.queue_free())
 
@@ -5682,6 +5978,8 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 	if active_view != "game" or game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return
 	var result: Dictionary = game.order_reward_result()
 	var quote: Dictionary = game.order_reward_quote()
+	var goal: Dictionary = game.order_goal_result()
+	var bonus := int(goal.get("paid_bonus", 0))
 	_open_modal(tr("Fiş"),true)
 	var total := _paper_section(modal_stack)
 	total.add_child(_wrapping_label(tr("%s · %d parça") % [game.order_customer,game.receipt().size()], 14, MUTED))
@@ -5690,11 +5988,14 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 	paid.add_theme_constant_override("separation", 8)
 	total.add_child(paid)
 	paid.add_child(UiIcon.new("coin", GOLD, 24))
-	var amount := _small_label(tr("%d altın") % game.last_payment, 28, INK, true)
+	var amount := _small_label(tr("%d altın") % (game.last_payment + bonus), 28, INK, true)
 	amount.name = "ReceiptPaidAmount"
 	amount.add_theme_font_override("font", display_font)
 	amount.accessibility_name = tr("Ödenen") + " · " + amount.text
 	paid.add_child(amount)
+	if not goal.is_empty():
+		total.add_child(_receipt_row(tr("Temel ödeme"), tr("%d altın") % game.last_payment, INK))
+		OrderGoalUi.add_result(self, total, goal)
 	var pieces := _paper_section(modal_stack)
 	for piece in game.receipt():
 		var status: String = tr(piece.stain) if piece.stained else tr("Temiz geldi")
@@ -5745,14 +6046,15 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 	var receipt: Dictionary = result if not result.is_empty() else game.order_economy_receipt()
 	if not receipt.is_empty() and receipt.get("known",false):
 		var cost: String = "%.2f" % float(receipt.cost)
-		var net: String = "%.2f" % float(receipt.net)
+		var net_gold := float(receipt.net) + bonus
+		var net: String = "%.2f" % net_gold
 		if settings.language == "tr":
 			cost = cost.replace(".",",")
 			net = net.replace(".",",")
 		var cost_row := _receipt_row(tr("Malzeme değeri"),tr("%s altın") % cost,MUTED)
 		cost_row.name = "ReceiptMaterialCost"
 		modal_stack.add_child(cost_row)
-		var net_row := _receipt_row(tr("Net kazanç"),tr("%s altın") % net,MUTED if float(receipt.net) >= 0 else RED)
+		var net_row := _receipt_row(tr("Net kazanç"),tr("%s altın") % net,MUTED if net_gold >= 0 else RED)
 		net_row.name = "ReceiptNet"
 		modal_stack.add_child(net_row)
 		modal_stack.add_child(_wrapping_label(tr("Bilgi amaçlı; tekrar kesilmez."),12,MUTED))

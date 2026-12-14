@@ -29,6 +29,7 @@ const PENALTY_WRONG_FOLD := 5
 # Two orders in a row below this quietly ease the next order.
 const ASSIST_BELOW_PERCENT := 60
 const REWARDED_AD_COOLDOWN_SECONDS := 10 * 60
+const REWARDED_AD_GOLD := 8
 # A product that runs out can be refilled with one dose per rewarded ad, this
 # many times per local calendar day; after that the player is sent to the store.
 const PRODUCT_AD_DAILY_LIMIT := 3
@@ -48,6 +49,11 @@ const EQUIPMENT := {
 	"stain_drawer": {"price": 250},
 	"magnifier_lamp": {"price": 220},
 	"cat_cushion": {"price": 70},
+}
+const WORKSHOP_DECOR := {
+	"lavender_vase": {"name": "Lavanta vazosu", "price": 18},
+	"gingham_linen": {"name": "Kareli örtü", "price": 28},
+	"notions_basket": {"name": "Dikiş sepeti", "price": 42},
 }
 const SHELF_PACKS := 2
 const SHELF_PACKS_WITH_DRAWER := 3
@@ -90,6 +96,8 @@ const STORE_PRODUCTS := {
 	"shelf_glycerin": {"kind": "product_shelf", "product_id": "glycerin"},
 	"shelf_oxygen_bleach": {"kind": "product_shelf", "product_id": "oxygen_bleach"},
 }
+
+const NEW_STORE_PRODUCTS: Array[String] = ["gold_250", "gold_700"]
 
 static func shelf_store_id(product_id: String) -> String:
 	return "shelf_" + product_id

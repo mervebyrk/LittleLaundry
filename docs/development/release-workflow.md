@@ -70,6 +70,12 @@ hazır diye hedef UI veya tüm issue otomatik tamamlanmış sayılmaz.
   Godot UI'da `Input.parse_input_event` gibi gerçek kullanıcı girdileriyle oynanır.
   Sonuç "otomatik UI oynanış testi" diye kaydedilir; manuel test yapılmadıysa öyle yazılır.
   Anlamlı ara/son ekran görüntüleri `/tmp` gibi commit dışı bir konuma alınabilir.
+- Model regresyonlarını `tools/run_game.sh --headless --script tools/run_tests.gd`
+  ile penceresiz çalıştır. Görsel testler gerçek çizim sürücüsünü kullanır.
+  Godot macOS'ta pencereyi açarken bir kez öne gelebilir. Açılıştan sonra
+  başka uygulamaya geçebilirsin. Test girdileri ve ekran kayıtları arka
+  planda devam eder. Paylaşılan oynanış testlerinde her girdide Godot'u
+  öne getirmek için `-- --foreground-ui` ekle.
 - UI akışı çalıştırılamazsa gerçek hata/ortam engeli PR'a yazılır; model testi UI başarısı
   yerine geçmez. Yeni backend henüz `GameState`, kayıt veya UI'ya bağlı değilse buna ait
   oyun testi geçmiş sayılmaz.

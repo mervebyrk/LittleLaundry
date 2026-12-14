@@ -2,6 +2,7 @@ class_name LaundryGameState
 extends RefCounted
 
 const RewardRules = preload("res://scripts/reward_rules.gd")
+const OrderGoalRules = preload("res://scripts/order_goal_rules.gd")
 const PaidCare = preload("res://scripts/paid_care_rules.gd")
 const PracticeLesson = preload("res://scripts/notebook_practice.gd")
 const EconomyRules = preload("res://scripts/economy_rules.gd")
@@ -13,6 +14,9 @@ const CustomerOffers = preload("res://scripts/customer_job_offers.gd")
 const SockCatalog = preload("res://scripts/recovery_sock.gd")
 const ChapterProgression = preload("res://scripts/chapter_progression.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
+
+const MASTERY_RECIPE := "coffee:dried"
+const MASTERY_DELIVERIES := 3
 
 signal changed
 signal save_requested
@@ -232,7 +236,7 @@ func apply_formula() -> bool:
 		feedback = tr("%s lekede. Son bir hareket kaldı!") % tr(PRODUCTS[expected].name)
 	selected_product = ""
 	changed.emit()
-	feedback_event.emit(true, "light")
+	feedback_event.emit(true, "apply")
 	return true
 
 func perform_stain_action(action_id: String) -> bool:
@@ -409,6 +413,46 @@ func buy_equipment(equipment_id: String) -> bool:
 	feedback_event.emit(true, "complete")
 	return true
 
+func workshop_decor() -> Dictionary:
+	var raw: Variant = save_extensions.get("workshop_decor_v1", {})
+	var state: Dictionary = raw.duplicate(true) if raw is Dictionary else {}
+	var owned: Array[String] = []
+	var raw_owned: Variant = state.get("owned", [])
+	if raw_owned is Array:
+		for id in raw_owned:
+			if id is String and not id.is_empty() and not owned.has(id):
+				owned.append(id)
+	var placed: Variant = state.get("placed", "")
+	state["owned"] = owned
+	state["placed"] = placed if placed is String and owned.has(placed) else ""
+	return state
+
+func buy_workshop_decor(id: String) -> bool:
+	if save_blocked or not EconomyRules.WORKSHOP_DECOR.has(id):
+		return false
+	var state := workshop_decor()
+	var price := int(EconomyRules.WORKSHOP_DECOR[id].price)
+	if coins < price or state.owned.has(id):
+		return false
+	coins -= price
+	state.owned.append(id)
+	save_extensions["workshop_decor_v1"] = state
+	changed.emit()
+	save_requested.emit()
+	return true
+
+func place_workshop_decor(id: String) -> bool:
+	var state := workshop_decor()
+	if save_blocked or id == state.placed:
+		return false
+	if not id.is_empty() and (not EconomyRules.WORKSHOP_DECOR.has(id) or not state.owned.has(id)):
+		return false
+	state["placed"] = id
+	save_extensions["workshop_decor_v1"] = state
+	changed.emit()
+	save_requested.emit()
+	return true
+
 func active_garments() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for index in range(order_garments.size()):
@@ -421,6 +465,7 @@ func active_garments() -> Array[Dictionary]:
 # Replaces the order with the given basket (tests, dev tools, old saves).
 func set_order(garment_ids: Array, stains: Array) -> void:
 	order_job_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	save_extensions.erase(OrderGoalRules.SAVE_KEY)
 	save_extensions["order_economy_v1"] = {"version":1,"job_id":order_job_id,"known":true,"cost":0.0,"consumed":{},"receipt":{}}
 	order_care = {"programs": {}, "drying": {}, "cleaned": []}
 	last_chapter_change = {}
@@ -858,7 +903,7 @@ func apply_side_product(product_id: String, now: int = -1) -> bool:
 	side_task_step = STAIN_ACTION_ONE if side_task_step == STAIN_PRODUCT_ONE else STAIN_ACTION_TWO
 	feedback = tr("%s doğru! Şimdi hareketi seç.") % tr(PRODUCTS[product_id].name)
 	changed.emit()
-	feedback_event.emit(true, "light")
+	feedback_event.emit(true, "apply")
 	return true
 
 func perform_side_action(action_id: String, now: int = -1) -> bool:
@@ -971,9 +1016,10 @@ func fold_current(direction: String) -> bool:
 		last_payment = calculate_payment()
 		_freeze_order_economy()
 		last_delivery_accepted = true
-		coins += last_payment
+		coins += last_payment + _settle_order_goal()
 		delivered_order_ids.append(order_job_id)
 		_record_chapter_delivery()
+		_record_recipe_delivery()
 		completed_orders += 1
 		recent_order_percents.append(order_percent())
 		if recent_order_percents.size() > 2:
@@ -1023,6 +1069,41 @@ func order_reward_quote() -> Dictionary:
 
 func ensure_order_reward_quote() -> void:
 	save_extensions["reward_quote_v1"] = order_reward_quote()
+
+func order_goal() -> Dictionary:
+	return OrderGoalRules.read(save_extensions.get(OrderGoalRules.SAVE_KEY),
+		order_job_id, order_chapter_id, order_objective_id, delivered_order_ids.has(order_job_id))
+
+func pending_order_goal() -> Dictionary:
+	if phase not in [PHASE_FEEL, PHASE_FORMULA] or stain_index != 0 or stain_progress != 0 or save_blocked:
+		return {}
+	var goal := order_goal()
+	return goal if goal.get("status") == "offered" else {}
+
+func choose_order_goal(expected_job_id: String, accept: bool) -> bool:
+	var goal := pending_order_goal()
+	if goal.is_empty() or goal.job_id != expected_job_id:
+		return false
+	goal.status = "active" if accept else "declined"
+	save_extensions[OrderGoalRules.SAVE_KEY] = goal
+	changed.emit()
+	save_requested.emit()
+	return true
+
+func order_goal_result() -> Dictionary:
+	var goal := order_goal()
+	return goal if phase == PHASE_DELIVERY and goal.get("status") in ["met", "missed"] else {}
+
+func _settle_order_goal() -> int:
+	var goal := order_goal()
+	if goal.get("status") == "active":
+		goal = OrderGoalRules.settle(goal, order_percent())
+		save_extensions[OrderGoalRules.SAVE_KEY] = goal
+		return int(goal.paid_bonus)
+	if goal.get("status") == "offered":
+		goal.status = "declined"
+		save_extensions[OrderGoalRules.SAVE_KEY] = goal
+	return 0
 
 func order_reward_result() -> Dictionary:
 	if phase != PHASE_DELIVERY: return {}
@@ -1095,8 +1176,7 @@ func buy_product(product_id: String, expected_job_id: String = "") -> bool:
 	feedback_event.emit(true, "complete")
 	return true
 
-# Fallback when no rewarded-ad provider is available; it shares the daily
-# product-help limit with rewarded ads so the store nudge stays consistent.
+# Free help retains the existing daily allowance stored in older saves.
 func claim_emergency_dose(product_id: String, now: int = -1) -> bool:
 	var current_time := _resolve_time(now)
 	if not PRODUCTS.has(product_id) or stock[product_id] > 0 or product_ads_left(current_time) <= 0:
@@ -1240,7 +1320,7 @@ func rent_machine(slot: int = -1, now: int = -1) -> bool:
 	return true
 
 func grant_verified_purchase(product_id: String, transaction_id: String) -> bool:
-	if transaction_id.is_empty() or processed_transactions.has(transaction_id):
+	if save_blocked or transaction_id.is_empty() or processed_transactions.has(transaction_id):
 		return false
 	if not EconomyRules.STORE_PRODUCTS.has(product_id):
 		return false
@@ -1277,50 +1357,28 @@ func shelf_capacity(product_id: String) -> int:
 func shelf_packs() -> int:
 	return EconomyRules.SHELF_PACKS_WITH_DRAWER if has_equipment("stain_drawer") else EconomyRules.SHELF_PACKS
 
-# Real-money items that would have no effect are not sold.
 func store_purchasable(store_id: String) -> bool:
-	if not EconomyRules.STORE_PRODUCTS.has(store_id):
-		return false
-	var product: Dictionary = EconomyRules.STORE_PRODUCTS[store_id]
-	match product.kind:
-		"lives":
-			return hearts < EconomyRules.MAX_LIVES
-		"product_shelf":
-			var product_id := str(product.product_id)
-			return PRODUCTS.has(product_id) and stock[product_id] < shelf_capacity(product_id)
-	return true
+	return not save_blocked and store_id in EconomyRules.NEW_STORE_PRODUCTS
 
-func grant_rewarded_ad(placement_id: String, now: int) -> bool:
-	if not can_claim_rewarded_ad(placement_id, now):
+func grant_rewarded_ad(placement_id: String, now: int, completion_id: String) -> bool:
+	if completion_id.is_empty() or not can_claim_rewarded_ad(placement_id, now):
 		return false
-	if placement_id == "life_refill":
-		hearts += 1
-		if hearts >= EconomyRules.MAX_LIVES:
-			next_life_at = 0
-		support_reward_claimed = true
-		last_rewarded_ad_at = now
-		feedback = tr("Reklam ödülü: +1 can. Can desteği bu siparişte bir kez kullanılabilir.")
-	elif placement_id.begins_with("product_refill:"):
-		var product_id := placement_id.trim_prefix("product_refill:")
-		stock[product_id] = mini(shelf_capacity(product_id), int(stock[product_id]) + 1)
-		_use_product_ad(now)
-		feedback = tr("Reklam ödülü: +1 doz %s.") % tr(PRODUCTS[product_id].name)
-	else:
+	var completed: Variant = save_extensions.get("rewarded_gold_claims_v1", [])
+	if not completed is Array or completed.has(completion_id):
 		return false
+	completed.append(completion_id)
+	save_extensions["rewarded_gold_claims_v1"] = completed
+	last_rewarded_ad_at = _resolve_time(now)
+	coins += EconomyRules.REWARDED_AD_GOLD
+	feedback = tr("Reklam ödülü · +%d altın") % EconomyRules.REWARDED_AD_GOLD
 	changed.emit()
 	save_requested.emit()
 	return true
 
 func can_claim_rewarded_ad(placement_id: String, now: int = -1) -> bool:
 	var current_time := _resolve_time(now)
-	if placement_id == "life_refill":
-		if support_reward_claimed or current_time - last_rewarded_ad_at < EconomyRules.REWARDED_AD_COOLDOWN_SECONDS:
-			return false
-		return hearts < EconomyRules.MAX_LIVES
-	if placement_id.begins_with("product_refill:"):
-		var product_id := placement_id.trim_prefix("product_refill:")
-		return PRODUCTS.has(product_id) and stock[product_id] <= 0 and product_ads_left(current_time) > 0
-	return false
+	return not save_blocked and placement_id == "gold_reward" and (
+		last_rewarded_ad_at == 0 or current_time - last_rewarded_ad_at >= EconomyRules.REWARDED_AD_COOLDOWN_SECONDS)
 
 func current_garment() -> Dictionary:
 	var garments := active_garments()
@@ -1374,6 +1432,9 @@ func _start_order(seed: int) -> void:
 	set_order(order.garments, order.stains)
 	order_objective_id = order.objective_id
 	order_chapter_id = order.chapter_id
+	var goal := OrderGoalRules.offer(order_job_id, order_chapter_id, order_objective_id)
+	if not goal.is_empty():
+		save_extensions[OrderGoalRules.SAVE_KEY] = goal
 	order_customer = StainCatalog.CUSTOMERS[absi(seed) % StainCatalog.CUSTOMERS.size()]
 
 # A garment type whose piece was delivered spotless opens its care card.
@@ -1420,6 +1481,41 @@ func recipe_success_count(key: String) -> int:
 	var value: Variant = counts.get(key, 0) if counts is Dictionary else 0
 	var count := int(value) if (value is int or value is float) and is_finite(float(value)) and value >= 0 and value <= 1000000 else 0
 	return maxi(1 if cleaned_variants.has(key) else 0, count)
+
+func recipe_delivery_count(key: String) -> int:
+	return _mastery_delivery_ids().size() if key == MASTERY_RECIPE else 0
+
+func delivery_credit_for_mastery() -> bool:
+	return phase == PHASE_DELIVERY and _mastery_delivery_ids().has(order_job_id)
+
+func _mastery_delivery_ids() -> Array[String]:
+	var ids: Array[String] = []
+	var raw: Variant = save_extensions.get("recipe_mastery_deliveries_v1", {})
+	if not raw is Dictionary or not raw.get(MASTERY_RECIPE) is Array:
+		return ids
+	for id in raw[MASTERY_RECIPE]:
+		if id is String and delivered_order_ids.has(id) and not ids.has(id):
+			ids.append(id)
+		if ids.size() == MASTERY_DELIVERIES:
+			break
+	return ids
+
+func _record_recipe_delivery() -> void:
+	var credited := _mastery_delivery_ids()
+	if credited.size() >= MASTERY_DELIVERIES or credited.has(order_job_id):
+		return
+	for index in order_care.cleaned:
+		var entry: Dictionary = order_stains[index]
+		if StainCatalog.variant_key(entry.id, entry.variant) != MASTERY_RECIPE:
+			continue
+		var garment: Dictionary = StainCatalog.garment(order_garments[int(entry.piece)])
+		if order_care.programs.get(garment.group) != load_program(garment.group):
+			continue
+		if order_care.drying.get(str(entry.piece)) != garment.dry_method:
+			continue
+		credited.append(order_job_id)
+		save_extensions["recipe_mastery_deliveries_v1"] = {MASTERY_RECIPE: credited}
+		return
 
 # A stain variant the player has never cleaned: the care screen shows its
 # recipe and plays it once instead of sending the player to the book.
@@ -1978,7 +2074,17 @@ func start_supply_sort(now: int = -1) -> bool:
 func supply_sort_item() -> String:
 	var job := supply_sort_job()
 	if job.get("status") != "active": return ""
-	return ["shirt", "towel", "trousers"][(str(job.id).hash() + int(job.step)) % 3]
+	return _supply_sort_item_at(job.id, job.step)
+
+func supply_sort_placed_items() -> Array[String]:
+	var job := supply_sort_job()
+	var items: Array[String] = []
+	for step in range(int(job.get("step", 0))):
+		items.append(_supply_sort_item_at(job.id, step))
+	return items
+
+func _supply_sort_item_at(job_id: String, step: int) -> String:
+	return ["shirt", "towel", "trousers"][(job_id.hash() + step) % 3]
 
 func shelve_supply_item(job_id: String, expected_step: int, shelf: String, now: int = -1) -> bool:
 	var job := supply_sort_job()

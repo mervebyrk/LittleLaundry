@@ -67,9 +67,8 @@ func _run() -> void:
 			var initial_position:=flight.global_position
 			await wait_ui(0.1)
 			require(flight.global_position.distance_to(initial_position)>5.0,"Garment actually moves toward the selected parcel")
-			await RenderingServer.frame_post_draw
-			var picture:=root.get_texture().get_image()
-			require(picture.save_png(output+"/packing-motion-frame.png")==OK,"Actual animated frame captured")
+			var picture := rendered_frame()
+			require(picture != null and not picture.is_empty() and picture.save_png(output.path_join("packing-motion-frame.png")) == OK, "Actual animated frame captured")
 		if mode=="back":
 			await fast_tap("RecoveryBack")
 			await wait_ui(0.8)
