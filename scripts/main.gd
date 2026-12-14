@@ -36,6 +36,7 @@ const SideJobSurfaceArt = preload("res://scripts/side_job_surface_art.gd")
 const SideJobFlight = preload("res://scripts/side_job_flight.gd")
 const RoomBackdrop = preload("res://scripts/room_backdrop.gd")
 const RewardQuoteUi = preload("res://scripts/reward_quote_ui.gd")
+const OrderGoalUi = preload("res://scripts/order_goal_ui.gd")
 const HomeRoom = preload("res://scripts/home_room.gd")
 const StationArea = preload("res://scripts/station_area.gd")
 const CareMotion = preload("res://scripts/care_motion.gd")
@@ -989,6 +990,7 @@ func _render() -> void:
 	_style_scene_text(content)
 	_style_scene_text(journey_row)
 	_schedule_compact_scene_fit()
+	OrderGoalUi.show_offer(self)
 
 func _clear(container: Node) -> void:
 	for child in container.get_children():
@@ -1327,6 +1329,7 @@ func _render_home() -> void:
 	var status := _wrapping_label(note, 10 if layout.tight_landscape else (11 if layout.short_wide else 12), MUTED)
 	status.name = "HomeResumeStatus"
 	summary_parent.add_child(status)
+	OrderGoalUi.add_summary(self, summary_parent)
 	var start_label := tr("Can bekleniyor") if waiting else (tr("Oynamaya başla") if first else (tr("Kaldığın yerden devam et") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et")))
 	var start := _primary(start_label, _resume_from_home.bind(game.order_job_id,action_generation))
 	start.disabled = waiting or game.save_blocked
@@ -1668,7 +1671,7 @@ func _render_formula() -> void:
 		if control != null: art.move_child(control, art.get_child_count() - 1)
 	# A brand-new stain opens with its recipe film, once per stained piece.
 	var first_step: bool = game.stain_progress == 0 and game.selected_product.is_empty()
-	if fresh and auto_demo and first_step:
+	if fresh and auto_demo and first_step and game.pending_order_goal().is_empty():
 		var key := "%d:%d:%d" % [game.order_seed, game.completed_orders, game.stain_index]
 		if key != demo_auto_key:
 			demo_auto_key = key
@@ -5931,6 +5934,8 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 	if active_view != "game" or game.phase != GameState.PHASE_DELIVERY or (not expected_job_id.is_empty() and expected_job_id != game.order_job_id): return
 	var result: Dictionary = game.order_reward_result()
 	var quote: Dictionary = game.order_reward_quote()
+	var goal: Dictionary = game.order_goal_result()
+	var bonus := int(goal.get("paid_bonus", 0))
 	_open_modal(tr("Fiş"),true)
 	var total := _paper_section(modal_stack)
 	total.add_child(_wrapping_label(tr("%s · %d parça") % [game.order_customer,game.receipt().size()], 14, MUTED))
@@ -5939,11 +5944,14 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 	paid.add_theme_constant_override("separation", 8)
 	total.add_child(paid)
 	paid.add_child(UiIcon.new("coin", GOLD, 24))
-	var amount := _small_label(tr("%d altın") % game.last_payment, 28, INK, true)
+	var amount := _small_label(tr("%d altın") % (game.last_payment + bonus), 28, INK, true)
 	amount.name = "ReceiptPaidAmount"
 	amount.add_theme_font_override("font", display_font)
 	amount.accessibility_name = tr("Ödenen") + " · " + amount.text
 	paid.add_child(amount)
+	if not goal.is_empty():
+		total.add_child(_receipt_row(tr("Temel ödeme"), tr("%d altın") % game.last_payment, INK))
+		OrderGoalUi.add_result(self, total, goal)
 	var pieces := _paper_section(modal_stack)
 	for piece in game.receipt():
 		var status: String = tr(piece.stain) if piece.stained else tr("Temiz geldi")
@@ -5994,14 +6002,15 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 	var receipt: Dictionary = result if not result.is_empty() else game.order_economy_receipt()
 	if not receipt.is_empty() and receipt.get("known",false):
 		var cost: String = "%.2f" % float(receipt.cost)
-		var net: String = "%.2f" % float(receipt.net)
+		var net_gold := float(receipt.net) + bonus
+		var net: String = "%.2f" % net_gold
 		if settings.language == "tr":
 			cost = cost.replace(".",",")
 			net = net.replace(".",",")
 		var cost_row := _receipt_row(tr("Malzeme değeri"),tr("%s altın") % cost,MUTED)
 		cost_row.name = "ReceiptMaterialCost"
 		modal_stack.add_child(cost_row)
-		var net_row := _receipt_row(tr("Net kazanç"),tr("%s altın") % net,MUTED if float(receipt.net) >= 0 else RED)
+		var net_row := _receipt_row(tr("Net kazanç"),tr("%s altın") % net,MUTED if net_gold >= 0 else RED)
 		net_row.name = "ReceiptNet"
 		modal_stack.add_child(net_row)
 		modal_stack.add_child(_wrapping_label(tr("Bilgi amaçlı; tekrar kesilmez."),12,MUTED))

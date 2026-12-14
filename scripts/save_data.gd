@@ -153,9 +153,9 @@ static func apply_dictionary(game, data: Dictionary) -> bool:
 	var saved_job: String = str(data.get("order_job_id", ""))
 	if not saved_job.is_empty():
 		game.order_job_id = saved_job
-	# set_order initializes a fresh ledger; loading must restore saved evidence,
-	# or remove it for legacy saves rather than inventing zero consumption.
-	for key in ["order_economy_v1","reward_quote_v1"]:
+	# set_order initializes fresh order terms. Restore the saved quote, goal
+	# and ledger, keeping any absent legacy evidence absent.
+	for key in ["order_economy_v1","reward_quote_v1",game.OrderGoalRules.SAVE_KEY]:
 		if data.get("extensions", {}).has(key):
 			game.save_extensions[key] = data.extensions[key].duplicate(true) if data.extensions[key] is Dictionary else {}
 		else: game.save_extensions.erase(key)
