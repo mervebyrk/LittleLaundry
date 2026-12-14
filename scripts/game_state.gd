@@ -51,6 +51,7 @@ const STAIN_ATLAS: Array[Dictionary] = StainCatalog.STAINS
 # Hisset allows this many of the four fabric tests per stained piece.
 const FABRIC_TEST_LIMIT := 2
 
+const FIRST_CARE_ORDER_KEY := "first_care_order_v1"
 const STAIN_PRODUCT_ONE := 0
 const STAIN_ACTION_ONE := 1
 const STAIN_PRODUCT_TWO := 2
@@ -182,6 +183,27 @@ func _init() -> void:
 	_start_order(randi())
 	feedback = tr("Önce kumaşı hisset: kıyafette bir test yap.")
 
+# Fresh installs begin with a known starter shirt on the care table. Showing
+# its fabric leaves the player's learned-fabric list and every cost untouched.
+func begin_first_care_opening() -> bool:
+	if save_blocked or completed_orders != 0 or phase != PHASE_FEEL:
+		return false
+	var stain := current_stain()
+	if stain.get("id") != "coffee" or stain.get("variant") != "dried" or order_garments != ["white_shirt"]:
+		return false
+	var product: String = stain.product_one
+	if stock.get(product, 0) <= 0:
+		return false
+	_note_fabric(stain.fabric)
+	selected_product = product
+	save_extensions[FIRST_CARE_ORDER_KEY] = order_job_id
+	feedback = ""
+	return true
+
+func first_care_opening_active() -> bool:
+	return phase == PHASE_FORMULA and stain_index == 0 and stain_step == STAIN_PRODUCT_ONE \
+		and save_extensions.get(FIRST_CARE_ORDER_KEY) == order_job_id
+
 func toggle_product(product_id: String) -> void:
 	if phase != PHASE_FORMULA or not PRODUCTS.has(product_id):
 		return
@@ -227,6 +249,7 @@ func apply_formula() -> bool:
 		return false
 
 	if stain_step == STAIN_PRODUCT_ONE:
+		save_extensions.erase(FIRST_CARE_ORDER_KEY)
 		stain_step = STAIN_ACTION_ONE
 		stain_progress = 25
 		feedback = tr("Güzel, %s lekede. Şimdi doğru hareketi seç.") % tr(PRODUCTS[expected].name)

@@ -172,6 +172,7 @@ var feedback_until := 0
 var side_care_open := false
 var countdowns: Array[Dictionary] = []
 @export var preview_mode := false
+@export var preview_first_care_opening := false
 var active_view := "home"
 var feedback_fx
 var care_motion: Node
@@ -272,8 +273,12 @@ func _ready() -> void:
 	Localization.set_language(settings.language)
 	dev_tools_enabled = dev_tools_enabled and OS.is_debug_build()
 	game = GameState.new()
+	var loaded := false
 	if not preview_mode:
-		SaveData.load_from_disk(game)
+		loaded = SaveData.load_from_disk(game)
+	var direct_start: bool = not loaded and (not preview_mode or preview_first_care_opening) and game.begin_first_care_opening()
+	if direct_start:
+		active_view = "game"
 	_apply_dev_boosts()
 	game.changed.connect(_on_work_state_changed)
 	game.changed.connect(_save_progress)
@@ -306,6 +311,8 @@ func _ready() -> void:
 	_build_shell()
 	_apply_responsive_layout()
 	get_viewport().size_changed.connect(_apply_responsive_layout)
+	if direct_start:
+		_save_progress()
 	_render()
 	_on_app_foregrounded()
 
@@ -1592,6 +1599,7 @@ func _render_formula() -> void:
 	# has never cleaned plays its free recipe demo once. The full recipe stays
 	# available from the book without crowding the active garment and tools.
 	var fresh: bool = game.is_new_stain()
+	var direct_care: bool = game.first_care_opening_active()
 	var level := _hint_level(_is_guided())
 	var show_answer := level >= CareHints.LEVEL_REVEAL
 	var named := show_answer or fresh
@@ -1653,9 +1661,15 @@ func _render_formula() -> void:
 		if not stock_line.is_empty():
 			line = stock_line
 			help += "\n\n" + stock_help
-		_task(task_title, line, help + "\n\n" + why + "\n\n" + tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar."))
-		_product_tray(needed, show_answer)
-		if game.stain_step == GameState.STAIN_PRODUCT_ONE:
+		var instructions := tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar.")
+		if direct_care:
+			instructions = tr("Lekeye veya Uygula’ya dokun. Her uygulama 1 doz harcar.")
+		_task(task_title, line, help + "\n\n" + why + "\n\n" + instructions)
+		_product_tray(needed, show_answer, not direct_care)
+		if direct_care:
+			if game.selected_product == needed:
+				_add_first_stain_target(art)
+		elif game.stain_step == GameState.STAIN_PRODUCT_ONE:
 			_first_care_tip(art, "first_product_tip_seen_v1", tr("Ürün rafta, tarif Kitap’ta."))
 		_maybe_rule_notice.call_deferred()
 	else:
@@ -1678,7 +1692,7 @@ func _render_formula() -> void:
 		if control != null: art.move_child(control, art.get_child_count() - 1)
 	# A brand-new stain opens with its recipe film, once per stained piece.
 	var first_step: bool = game.stain_progress == 0 and game.selected_product.is_empty()
-	if fresh and auto_demo and first_step and game.pending_order_goal().is_empty():
+	if fresh and auto_demo and not direct_care and first_step and game.pending_order_goal().is_empty():
 		var key := "%d:%d:%d" % [game.order_seed, game.completed_orders, game.stain_index]
 		if key != demo_auto_key:
 			demo_auto_key = key
@@ -1889,7 +1903,37 @@ func _formula_answer_name(stain: Dictionary, step: int) -> String:
 			return tr(CareHints.ACTION_NAMES[stain.action_two])
 	return ""
 
-func _product_tray(needed_product: String, show_answer: bool) -> void:
+func _add_first_stain_target(art: Control) -> void:
+	var stain := art.get_node_or_null("StainOverlay") as TextureRect
+	if stain == null:
+		return
+	var target := Button.new()
+	target.name = "FirstStainTarget"
+	target.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	target.accessibility_name = tr("Lekeye dokun")
+	target.accessibility_description = tr("Uygula · 1 doz")
+	for state in ["normal", "hover", "pressed"]:
+		target.add_theme_stylebox_override(state, _panel_style(Color.TRANSPARENT, 48, APPLY_GREEN, 2, 0, 0))
+	target.add_theme_stylebox_override("focus", _focus_ring(48))
+	target.pressed.connect(_animate_product.bind(WorkFlowUi.action_context(self)))
+	art.add_child(target)
+
+	var caption := _pill(tr("Lekeye dokun"), PAPER, INK, 12)
+	_ignore_mouse(caption)
+	art.add_child(caption)
+	var place := func() -> void:
+		var diameter := maxf(Design.TOUCH_MIN, maxf(stain.size.x, stain.size.y) + 8.0)
+		target.size = Vector2.ONE * diameter
+		target.position = stain.get_rect().get_center() - target.size * 0.5
+		caption.size = caption.get_combined_minimum_size()
+		caption.position = Vector2(
+			clampf(target.get_rect().get_center().x - caption.size.x * 0.5, 0, maxf(0, art.size.x - caption.size.x)),
+			target.get_rect().end.y + 5.0
+		)
+	stain.item_rect_changed.connect(place)
+	place.call_deferred()
+
+func _product_tray(needed_product: String, show_answer: bool, show_dose_gesture: bool) -> void:
 	var products: Array[String] = game.formula_product_options()
 	var compact: bool = page_layout.compact_work
 	var row := HBoxContainer.new()
@@ -1937,7 +1981,7 @@ func _product_tray(needed_product: String, show_answer: bool) -> void:
 		var extent := get_viewport_rect().size
 		apply.custom_minimum_size.y = maxf(48.0, roundf(extent.y * 0.086))
 		apply.add_theme_font_size_override("font_size", clampi(roundi(extent.x * 0.064), 17, 34))
-		if show_answer and game.stain_index == 0 and game.stain_step == GameState.STAIN_PRODUCT_ONE and game.selected_product == needed_product and not settings.reduced_motion:
+		if show_dose_gesture and show_answer and game.stain_index == 0 and game.stain_step == GameState.STAIN_PRODUCT_ONE and game.selected_product == needed_product and not settings.reduced_motion:
 			_add_dose_gesture(apply)
 	if pages > 1:
 		var actions := HBoxContainer.new()
@@ -2631,7 +2675,8 @@ func _maybe_rule_notice() -> void:
 		return
 	var rule := ""
 	if game.phase == GameState.PHASE_FORMULA and game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]:
-		rule = "product"
+		if not game.first_care_opening_active():
+			rule = "product"
 	elif game.phase == GameState.PHASE_DRY:
 		rule = "drying"
 	if rule.is_empty() or game.announced_rules.has(rule):
