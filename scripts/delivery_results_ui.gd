@@ -56,6 +56,12 @@ static func render(ui) -> void:
 	chapter.name = "DeliveryResultChapter"
 	chapter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(chapter)
+	if ui.game.delivery_credit_for_mastery():
+		var count: int = ui.game.recipe_delivery_count(ui.GameState.MASTERY_RECIPE)
+		var target: int = ui.GameState.MASTERY_DELIVERIES
+		var row: HBoxContainer = ui._receipt_row(ui.tr("Kahve tarifi"), ui.tr("Teslim ustalığı") if count == target else ui.tr("%d/%d teslim") % [count, target], ui.GREEN)
+		row.name = "DeliveryRecipeMastery"
+		stack.add_child(row)
 	if not notice.is_empty() and not notice.finished:
 		if ui.game.legacy_free_play:
 			_preview(ui, stack, int(notice.index), compact, ui.tr("Bu bölümde açılanlar"))

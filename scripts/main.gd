@@ -2773,7 +2773,11 @@ func _recipe_chapter(key: String) -> int:
 
 func _recipe_status(key: String) -> String:
 	if not _recipe_access(key): return tr("Kilitli")
-	if game.recipe_success_count(key) >= 3: return tr("Ustalaşıldı · 3 başarılı temizlik")
+	if key == GameState.MASTERY_RECIPE:
+		if game.recipe_delivery_count(key) == GameState.MASTERY_DELIVERIES:
+			return tr("Teslim ustalığı")
+	elif game.recipe_success_count(key) >= 3:
+		return tr("Ustalaşıldı · 3 başarılı temizlik")
 	if game.cleaned_variants.has(key): return tr("Temizlendi")
 	if game.seen_stains.has(key): return tr("Görüldü · Öğreniliyor")
 	return tr("Yeni · Henüz karşılaşılmadı")
@@ -2883,8 +2887,17 @@ func _book_page(stain_id: String, only_variant: String, brief := false) -> Panel
 		var stain := StainCatalog.variant(stain_id, option.id)
 		var tag := _wrapping_label("%s · %s · %s" % [tr(stain.variant_label), tr(stain.garment), tr(StainCatalog.FABRICS[stain.fabric].name)], 12, INK)
 		stack.add_child(tag)
-		stack.add_child(_wrapping_label(_recipe_status(key), 12, GREEN))
-		stack.add_child(_wrapping_label(tr("Ustalık: aynı varyantta 3 başarılı temizlik · %d/3") % mini(3, game.recipe_success_count(key)), 12, MUTED))
+		if key == GameState.MASTERY_RECIPE:
+			var progress: int = game.recipe_delivery_count(key)
+			var earned := progress == GameState.MASTERY_DELIVERIES
+			if not earned:
+				stack.add_child(_wrapping_label(_recipe_status(key), 12, GREEN))
+			var mastery := _wrapping_label(tr("Teslim ustalığı · %d/%d") % [progress, GameState.MASTERY_DELIVERIES], 13, GREEN if earned else INK)
+			mastery.name = "RecipeDeliveryMastery"
+			stack.add_child(mastery)
+		else:
+			stack.add_child(_wrapping_label(_recipe_status(key), 12, GREEN))
+			stack.add_child(_wrapping_label(tr("Ustalık: aynı varyantta 3 başarılı temizlik · %d/3") % mini(3, game.recipe_success_count(key)), 12, MUTED))
 		if not brief:
 			stack.add_child(_wrapping_label(CareHints.principle_for(stain), 13, INK))
 		stack.add_child(_recipe_rows(stain))

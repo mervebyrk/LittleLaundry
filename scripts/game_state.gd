@@ -15,6 +15,9 @@ const SockCatalog = preload("res://scripts/recovery_sock.gd")
 const ChapterProgression = preload("res://scripts/chapter_progression.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
 
+const MASTERY_RECIPE := "coffee:dried"
+const MASTERY_DELIVERIES := 3
+
 signal changed
 signal save_requested
 signal feedback_event(success: bool, intensity: String)
@@ -1016,6 +1019,7 @@ func fold_current(direction: String) -> bool:
 		coins += last_payment + _settle_order_goal()
 		delivered_order_ids.append(order_job_id)
 		_record_chapter_delivery()
+		_record_recipe_delivery()
 		completed_orders += 1
 		recent_order_percents.append(order_percent())
 		if recent_order_percents.size() > 2:
@@ -1500,6 +1504,41 @@ func recipe_success_count(key: String) -> int:
 	var value: Variant = counts.get(key, 0) if counts is Dictionary else 0
 	var count := int(value) if (value is int or value is float) and is_finite(float(value)) and value >= 0 and value <= 1000000 else 0
 	return maxi(1 if cleaned_variants.has(key) else 0, count)
+
+func recipe_delivery_count(key: String) -> int:
+	return _mastery_delivery_ids().size() if key == MASTERY_RECIPE else 0
+
+func delivery_credit_for_mastery() -> bool:
+	return phase == PHASE_DELIVERY and _mastery_delivery_ids().has(order_job_id)
+
+func _mastery_delivery_ids() -> Array[String]:
+	var ids: Array[String] = []
+	var raw: Variant = save_extensions.get("recipe_mastery_deliveries_v1", {})
+	if not raw is Dictionary or not raw.get(MASTERY_RECIPE) is Array:
+		return ids
+	for id in raw[MASTERY_RECIPE]:
+		if id is String and delivered_order_ids.has(id) and not ids.has(id):
+			ids.append(id)
+		if ids.size() == MASTERY_DELIVERIES:
+			break
+	return ids
+
+func _record_recipe_delivery() -> void:
+	var credited := _mastery_delivery_ids()
+	if credited.size() >= MASTERY_DELIVERIES or credited.has(order_job_id):
+		return
+	for index in order_care.cleaned:
+		var entry: Dictionary = order_stains[index]
+		if StainCatalog.variant_key(entry.id, entry.variant) != MASTERY_RECIPE:
+			continue
+		var garment: Dictionary = StainCatalog.garment(order_garments[int(entry.piece)])
+		if order_care.programs.get(garment.group) != load_program(garment.group):
+			continue
+		if order_care.drying.get(str(entry.piece)) != garment.dry_method:
+			continue
+		credited.append(order_job_id)
+		save_extensions["recipe_mastery_deliveries_v1"] = {MASTERY_RECIPE: credited}
+		return
 
 # A stain variant the player has never cleaned: the care screen shows its
 # recipe and plays it once instead of sending the player to the book.

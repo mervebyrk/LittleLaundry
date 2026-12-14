@@ -162,11 +162,11 @@ func _run() -> void:
 	require(main.game.recipe_success_count(key) == 1, "First success is one, no invented mastery")
 	main.game._record_clean("coffee", "dried")
 	main.game._record_clean("coffee", "dried")
-	require(main._recipe_status(key).begins_with("Mastered"), "Three variant successes give informational mastery")
+	require(main._recipe_status(key) == "Cleaned" and main.game.recipe_delivery_count(key) == 0, "Cleaning attempts do not replace distinct deliveries")
 	var disk := output + "/notebook.json"
 	require(Save.save_to_disk(main.game, disk), "Notebook state saved")
 	var fresh = main.GameState.new()
-	require(Save.load_from_disk(fresh, disk) and fresh.recipe_success_count(key) == 3, "Mastery persists on disk")
+	require(Save.load_from_disk(fresh, disk) and fresh.recipe_success_count(key) == 3, "Variant cleaning history persists on disk")
 	require(fresh.recipe_success_count("coffee:fresh") == 0, "Variant successes remain separate")
 	require(fresh.coins == before.coins and fresh.chapter_summary().index == 0, "Mastery adds no gold or chapter completion")
 	fresh.save_extensions["recipe_successes_v1"] = {key: "corrupt"}
