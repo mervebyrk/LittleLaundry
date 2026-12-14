@@ -399,7 +399,7 @@ const MESSAGES := {
 	"HIZLI İŞİ BIRAK": "DROP THE QUICK JOB",
 	"Nasıl kurutalım?": "How should we dry it?",
 	"Kumaşa uygun yere dokun.": "Tap the spot that suits the fabric.",
-	"Kat %d / %d": "Fold %d / %d",
+	"Kaydır · %d/%d": "Swipe · %d/%d",
 	"Kıyafetin üzerinde ok yönünde kaydır.": "Swipe across the garment in the arrow's direction.",
 	"Kaydırmak yerine alttaki düğmeye de dokunabilirsin.": "Instead of swiping, you can also tap the button below.",
 	"%d altın": "%d gold",

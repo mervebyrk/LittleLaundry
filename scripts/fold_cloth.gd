@@ -1,6 +1,8 @@
 class_name LaundryFoldCloth
 extends Control
 
+const Design = preload("res://scripts/design_tokens.gd")
+
 # Retain UV patches after each fold so a sleeve stays folded on the next step.
 var texture: Texture2D
 var cloth_pixels: Image
@@ -204,13 +206,40 @@ func _draw_crease(area: Rect2, split: Dictionary) -> void:
 	draw_dashed_line(area.position + first * area.size, area.position + last * area.size, Color("#795947"), 2.0, 6.0, true, true)
 	var axis := Vector2.RIGHT if split.horizontal else Vector2.DOWN
 	var direction := -axis if sequence[completed_folds] in ["left", "up"] else axis
-	var center := area.position + (first + last) * 0.5 * area.size
-	var tip := center + direction * 6.0
-	var side := direction.orthogonal() * 4.0
-	var ink := Color("#795947")
-	draw_line(center - direction * 14.0, tip, ink, 2.5, true)
-	draw_polyline(PackedVector2Array([tip - direction * 6.0 + side, tip, tip - direction * 6.0 - side]), ink, 2.5, true)
+	var grip := _swipe_origin(split, direction)
+	if grip == Vector2.INF:
+		return
+	var origin := area.position + grip * area.size
+	var crease := area.position + (first + last) * 0.5 * area.size
+	var tip := origin + direction * clampf(absf((crease - origin).dot(direction)) + 14.0, 36.0, 70.0)
+	var side := direction.orthogonal() * 7.0
+	var arrow := PackedVector2Array([tip - direction * 11.0 + side, tip, tip - direction * 11.0 - side])
+	draw_line(origin, tip, Design.PAPER, 7.0, true)
+	draw_polyline(arrow, Design.PAPER, 7.0, true)
+	draw_line(origin, tip, Design.GREEN_DARK, 3.5, true)
+	draw_polyline(arrow, Design.GREEN_DARK, 3.5, true)
+	draw_circle(origin, 11.0, Design.PAPER, true, -1.0, true)
+	draw_circle(origin, 8.0, Design.GREEN_DARK, true, -1.0, true)
+	draw_circle(origin, 3.0, Design.PAPER, true, -1.0, true)
 
+# Transparent margins and previous folds change the usable edge. Sample the
+# moving cloth only so the grip never sits on a clear texel or a stationary flap.
+func _swipe_origin(split: Dictionary, direction: Vector2) -> Vector2:
+	var moving: Array = split.moving
+	if moving.is_empty() or cloth_pixels == null or cloth_pixels.is_empty():
+		return Vector2.INF
+	var edge: Rect2 = moving[0].rect
+	for piece in moving:
+		edge = edge.merge(piece.rect)
+	var from_end := direction.x < 0.0 or direction.y < 0.0
+	for across in [0.5, 0.36, 0.64, 0.22, 0.78]:
+		for inward in [0.26, 0.42, 0.56, 0.72, 0.87]:
+			var distance: float = 1.0 - inward if from_end else inward
+			var fraction := Vector2(distance, across) if split.horizontal else Vector2(across, distance)
+			var sample := edge.position + edge.size * fraction
+			if _cloth_covers(moving, sample):
+				return sample
+	return Vector2.INF
 
 func _draw_lifted_patch(piece: Dictionary, area: Rect2, split: Dictionary) -> void:
 	var rect: Rect2 = piece.rect

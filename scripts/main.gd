@@ -2694,12 +2694,15 @@ func _render_fold() -> void:
 	compact_scene = _station_surface(art, "fold")
 	pad.add_child(compact_scene)
 	_ignore_mouse(art)
-	var fold_count := tr("Kat %d / %d") % [game.fold_step + 1, sequence.size()]
+	var fold_count := tr("Kaydır · %d/%d") % [game.fold_step + 1, sequence.size()]
 	var direction_name: String = tr({"left": "Sola katla", "right": "Sağa katla", "up": "Yukarı katla", "down": "Aşağı katla"}[direction])
 	var fold_help := CareHints.fold_tip(garment.name) + "\n\n" + tr("Kaydırmak yerine alttaki düğmeye de dokunabilirsin.")
 	var instruction := tr("Kıyafetin üzerinde ok yönünde kaydır.")
 	_task(fold_count, "", instruction + "\n\n" + fold_help)
-	_primary(direction_name, _animate_fold.bind(direction, WorkFlowUi.action_context(self)))
+	var alternative := _primary(direction_name, _animate_fold.bind(direction, WorkFlowUi.action_context(self)))
+	_style_button(alternative, PAPER, INK, TILE_EDGE, 16, 20)
+	alternative.autowrap_mode = TextServer.AUTOWRAP_OFF
+	alternative.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 func _render_delivery() -> void:
 	DeliveryResultsUi.render(self)
