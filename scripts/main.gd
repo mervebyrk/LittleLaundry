@@ -2662,6 +2662,7 @@ func _render_dry() -> void:
 	var fabric := tr("Kumaş: %s") % tr(StainCatalog.FABRICS[garment.fabric].name)
 	var guidance := _wrapping_label("%s · %s" % [fabric, answer] if _is_guided() else fabric, 13, INK)
 	guidance.name = "DryFabric"
+	guidance.accessibility_description = tr("Kumaşa uygun yere dokun.")
 	task_actions.add_child(guidance)
 	var notice := _wrapping_label(risk, 12, MUTED)
 	notice.name = "DryRisk"
