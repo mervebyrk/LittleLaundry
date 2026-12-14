@@ -822,23 +822,28 @@ func _test_life_rules() -> void:
 func _test_monetization_grants() -> void:
 	var game := GameState.new()
 	var service := MonetizationService.new()
+	_expect(not service.mock_mode and not service.store_available and not service.rewarded_ads_available, "Unconfigured adapters expose no mock commerce")
 	_expect(service.fulfill_verified_purchase(game, "gold_250", "tx-1"), "Verified coin purchase should be granted")
 	_expect(game.coins == 262, "Coin purchase should add its declared amount")
 	_expect(not service.fulfill_verified_purchase(game, "gold_250", "tx-1"), "Duplicate transaction must not grant twice")
 	game.hearts = 3
-	game.next_life_at = 5000
-	_expect(service.fulfill_rewarded_ad(game, "life_refill", 1000), "Completed rewarded ad should grant one life")
-	_expect(game.hearts == 4, "Rewarded life should respect the five-life cap")
-	_expect(not service.fulfill_rewarded_ad(game, "life_refill", 2000), "Life support should be available only once per order")
-	var product_game := GameState.new()
-	product_game.stock.glycerin = 0
-	_expect(service.fulfill_rewarded_ad(product_game, "product_refill:glycerin", 1000), "Completed rewarded ad should grant one missing product dose")
-	_expect(product_game.stock.glycerin == 1 and not product_game.support_reward_claimed, "Product ads should add exactly one dose without using the order's life support")
-	product_game.hearts = 3
-	_expect(service.fulfill_rewarded_ad(product_game, "life_refill", 2000), "Product ads and life support should have separate limits")
-	_expect(service.complete_mock_purchase(product_game, "gold_250"), "Mock store purchases should go through the verified grant path")
-	service.mock_mode = false
-	_expect(not service.complete_mock_purchase(product_game, "gold_250"), "Mock purchases must never grant outside mock mode")
+	game.stock.glycerin = 0
+	var stock := game.stock.duplicate()
+	var chapter := game.chapters.to_dictionary()
+	_expect(not service.fulfill_rewarded_ad(game, "life_refill", 1000, "old-life"), "An ad cannot grant a life")
+	_expect(not service.fulfill_rewarded_ad(game, "product_refill:glycerin", 1000, "old-dose"), "An ad cannot grant a dose")
+	_expect(not service.fulfill_rewarded_ad(game, "gold_reward", 1000, ""), "A callback needs a completion identity")
+	_expect(service.fulfill_rewarded_ad(game, "gold_reward", 1000, "ad-1"), "Completed ad grants its announced gold")
+	_expect(game.coins == 270 and game.hearts == 3 and game.stock == stock and game.chapters.to_dictionary() == chapter, "An ad only adds gold")
+	_expect(not service.fulfill_rewarded_ad(game, "gold_reward", 1001, "ad-2"), "A distinct rapid completion still respects cooldown")
+	var resumed := GameState.new()
+	_expect(SaveData.apply_dictionary(resumed, JSON.parse_string(JSON.stringify(SaveData.to_dictionary(game)))), "Commerce history reloads")
+	_expect(not service.fulfill_rewarded_ad(resumed, "gold_reward", 1600, "ad-1"), "Completed ID is rejected after reload and cooldown")
+	_expect(service.fulfill_rewarded_ad(resumed, "gold_reward", 1600, "ad-2") and resumed.coins == 278, "Another actual completion grants once after cooldown")
+	_expect(not service.complete_mock_purchase(resumed, "gold_250") and not service.complete_mock_ad(resumed, "gold_reward", 2200, "mock"), "Mock grants are disabled by default")
+	service.enable_debug_mock()
+	_expect(not service.request_purchase("shelf_glycerin") and not service.complete_mock_purchase(resumed, "shelf_glycerin"), "A mock cannot order or grant a retired SKU")
+	_expect(service.complete_mock_purchase(resumed, "gold_250") and resumed.coins == 528, "A debug gold purchase goes through the wallet")
 	service.free()
 
 func _test_side_care_during_wash() -> void:
@@ -911,32 +916,29 @@ func _test_learning_wash_boost() -> void:
 
 func _test_daily_product_ads_and_store() -> void:
 	var game := _stocked_fixture()
+	game.coins = 0
 	var now := 1_000_000
 	for attempt in range(EconomyRules.PRODUCT_AD_DAILY_LIMIT):
 		game.stock.alcohol = 0
-		_expect(game.grant_rewarded_ad("product_refill:alcohol", now + attempt), "Each of the daily product ads should grant one dose")
-		_expect(game.stock.alcohol == 1, "A product ad should add exactly one dose")
+		_expect(game.claim_emergency_dose("alcohol", now + attempt), "Free help can add a missing dose")
+		_expect(game.stock.alcohol == 1, "Free help adds a single dose")
 	game.stock.alcohol = 0
-	_expect(game.product_ads_left(now) == 0 and not game.can_claim_rewarded_ad("product_refill:alcohol", now), "A fourth product ad on the same day must be refused")
-	_expect(not game.claim_emergency_dose("alcohol", now), "Free help must share the daily product-ad limit")
-	_expect(game.product_ads_left(now + 86400) == EconomyRules.PRODUCT_AD_DAILY_LIMIT, "Product ad refills should reset the next day")
-	_expect(game.grant_rewarded_ad("product_refill:alcohol", now + 86400), "A new day should allow product ads again")
-	_expect(not game.can_claim_rewarded_ad("product_refill:salt", now + 86400), "Product ads should only refill a product that ran out")
-	game.coins = 0
-	game.stock.talc = 0
-	_expect(game.claim_emergency_dose("talc", now + 86400) and game.product_ads_left(now + 86400) == EconomyRules.PRODUCT_AD_DAILY_LIMIT - 2, "Free help should use one of the daily refills")
+	_expect(game.product_ads_left(now) == 0 and not game.claim_emergency_dose("alcohol", now), "The legacy daily allowance is preserved")
+	_expect(game.product_ads_left(now + 86400) == EconomyRules.PRODUCT_AD_DAILY_LIMIT, "Free help resets on the next local day")
+	_expect(game.claim_emergency_dose("alcohol", now + 86400), "Free help remains available without ads")
 	game.stock.glycerin = 1
-	_expect(game.store_purchasable("shelf_glycerin"), "A shelf that is not full should be sold")
-	_expect(game.grant_verified_purchase("shelf_glycerin", "tx-shelf") and game.stock.glycerin == game.shelf_capacity("glycerin"), "A product shelf purchase should fill that shelf")
-	_expect(not game.store_purchasable("shelf_glycerin"), "A full shelf must not be sold for real money")
-	_expect(not game.store_purchasable("lives_full"), "Life refills must not be sold while lives are full")
-	for store_id in EconomyRules.STORE_PRODUCTS:
-		_expect(not MonetizationService.MOCK_PRICES.get(store_id, {}).is_empty(), "%s needs a placeholder price" % store_id)
+	_expect(not game.store_purchasable("shelf_glycerin") and not game.store_purchasable("lives_full"), "New shelf and life sales are retired")
+	_expect(game.grant_verified_purchase("shelf_glycerin", "tx-shelf") and game.stock.glycerin == game.shelf_capacity("glycerin"), "An already verified legacy transaction retains its grant")
+	var resumed := GameState.new()
+	_expect(SaveData.apply_dictionary(resumed, SaveData.to_dictionary(game)), "Legacy grant reloads")
+	_expect(resumed.stock.glycerin == game.stock.glycerin and not resumed.grant_verified_purchase("shelf_glycerin", "tx-shelf"), "Legacy grant is retained without replay")
+	for store_id in EconomyRules.NEW_STORE_PRODUCTS:
+		_expect(not MonetizationService.MOCK_PRICES.get(store_id, {}).is_empty(), "%s needs a test price" % store_id)
 	for product_id in GameState.PRODUCTS:
-		_expect(EconomyRules.STORE_PRODUCTS.has(EconomyRules.shelf_store_id(product_id)), "%s needs its own store item" % product_id)
+		_expect(EconomyRules.STORE_PRODUCTS.has(EconomyRules.shelf_store_id(product_id)), "%s keeps its old verified SKU" % product_id)
 	_expect(not game.store_revealed and not ProgressionRules.feature_unlocked("store", 0), "The store should stay hidden early on")
 	game.reveal_store()
-	_expect(game.store_revealed, "Running out of daily ads should be able to reveal the store")
+	_expect(game.store_revealed, "The existing store link can reveal it")
 
 func _test_localization_and_settings() -> void:
 	Localization.set_language("tr")
@@ -1107,9 +1109,10 @@ func _test_store_ads_and_settings_ui() -> void:
 		await _settle_ui()
 		_expect(main.game.coins == 250 and main.game.stock.glycerin == 0,"Mock gold purchase grants only gold")
 	main.game.stock.salt = 0
-	main._on_rewarded_ad_requested("product_refill:salt")
+	var before_ad: int = main.game.coins
+	main._on_rewarded_ad_requested("gold_reward")
 	main._finish_mock_ad(true)
-	_expect(main.game.stock.salt == 0, "Closing the mock ad early must not grant a reward")
+	_expect(main.game.coins == before_ad and main.game.stock.salt == 0, "Closing the mock ad early must not grant a reward")
 	main._set_active_view("settings")
 	await _settle_view_swap()
 	_expect(main.active_view == "settings", "Settings should always be reachable")
@@ -1144,8 +1147,8 @@ func _test_store_ads_and_settings_ui() -> void:
 	main._set_setting("dev_skip_ads", true)
 	DevTools.reset_product_ads(main.game)
 	main.game.stock.salt = 0
-	main._on_rewarded_ad_requested("product_refill:salt")
-	_expect(main.game.stock.salt == 1 and not main.modal_overlay.visible, "Skip-ads boost should grant the reward without the test ad")
+	main._on_rewarded_ad_requested("gold_reward")
+	_expect(main.game.coins == before_ad + EconomyRules.REWARDED_AD_GOLD and main.game.stock.salt == 0 and not main.modal_overlay.visible, "Debug skip grants the gold reward without the test ad")
 	main._set_setting("dev_skip_ads", false)
 	main.dev_tools_enabled = false
 	main._set_active_view("home")
@@ -1178,11 +1181,11 @@ func _test_english_screens() -> void:
 		main._render()
 		await _settle_ui()
 		_expect_english(main, turkish, phase)
-	main._on_purchase_requested("shelf_salt")
+	main._on_purchase_requested("gold_250")
 	await _settle_ui()
 	_expect_english(main, turkish, "purchase sheet")
 	main._finish_mock_purchase(false)
-	main._on_rewarded_ad_requested("life_refill")
+	main._on_rewarded_ad_requested("gold_reward")
 	await _settle_ui()
 	_expect_english(main, turkish, "mock ad")
 	main._finish_mock_ad(false)
@@ -1359,7 +1362,7 @@ func _test_sheets_fit_small_screens() -> void:
 		_expect(screen.encloses(main.help_card.get_global_rect()) and close != null and screen.encloses(close.get_global_rect()), "Hisset help must fit %s with its close button on screen (card %s)" % [dimensions, main.help_card.get_global_rect()])
 		main.help_overlay.hide()
 		main.game.hearts = 3
-		main._on_rewarded_ad_requested("life_refill")
+		main._on_rewarded_ad_requested("gold_reward")
 		for _frame in range(6):
 			await process_frame
 		var card: Control = main.modal_scroll.get_parent()
