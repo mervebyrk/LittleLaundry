@@ -366,6 +366,8 @@ const MESSAGES := {
 	"Canların zamanla ücretsiz yenilenir.": "Lives refill for free over time.",
 	"%s bitti": "%s is out",
 	"Lekeye uygula": "Apply to the stain",
+	"Lekeye dokun": "Tap the stain",
+	"Lekeye veya Uygula’ya dokun. Her uygulama 1 doz harcar.": "Tap the stain or Apply. Each application uses 1 dose.",
 	"Kıyafete dokun": "Tap the garment",
 	"Diğer ürünler için rafı yana kaydır.": "Scroll the shelf sideways for more products.",
 	"Bir ürün seç": "Pick a product",
