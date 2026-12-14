@@ -45,6 +45,19 @@ func buy_required() -> void:
 		await press(buy)
 	require(main.game.order_material_quote().gold == 0,"Paid package plan covers order")
 	await tap("MaterialPlanPlay")
+
+func select_recipe_product(product: String) -> void:
+	var target := "ProductTile_" + product
+	while named(target) == null:
+		var next := named("ProductPageNext") as Button
+		if next == null or next.disabled:
+			break
+		var page: int = main.product_page
+		await press(next)
+		if main.product_page == page:
+			break
+	await tap(target)
+
 func play_one_step() -> void:
 	await clear_teaching()
 	var game = main.game
@@ -63,7 +76,7 @@ func play_one_step() -> void:
 				game.STAIN_PRODUCT_ONE,game.STAIN_PRODUCT_TWO:
 					var product: String = stain.product_one if game.stain_step == game.STAIN_PRODUCT_ONE else stain.product_two
 					require(game.stock[product] > 0,"Main recipe stock remains available")
-					await tap("ProductTile_" + product)
+					await select_recipe_product(product)
 					await click("Uygula · 1 doz")
 				game.STAIN_ACTION_ONE,game.STAIN_ACTION_TWO:
 					var action: String = stain.action_one if game.stain_step == game.STAIN_ACTION_ONE else stain.action_two
