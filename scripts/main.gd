@@ -2683,6 +2683,8 @@ func _maybe_rule_notice() -> void:
 	var rule := ""
 	if game.phase == GameState.PHASE_FORMULA and game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]:
 		rule = "product"
+	elif game.phase == GameState.PHASE_DRY:
+		return
 	if rule.is_empty() or game.announced_rules.has(rule):
 		return
 	_open_modal(tr("ÜRÜN SEÇİMİ"))
