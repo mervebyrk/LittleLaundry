@@ -210,6 +210,7 @@ var demo_origin := ""
 var demo_auto_key := ""
 @export var auto_demo := true
 var pending_ad_placement := ""
+var pending_ad_id := ""
 var mock_ad_ready_at := 0
 var mock_ad_label: Label
 var mock_ad_claim: Button
@@ -287,6 +288,8 @@ func _ready() -> void:
 	care_motion.finished.connect(_queue_render)
 	add_child(care_motion)
 	monetization = MonetizationService.new()
+	if dev_tools_enabled or preview_mode:
+		monetization.enable_debug_mock()
 	monetization.service_unavailable.connect(_on_monetization_unavailable)
 	monetization.purchase_requested.connect(_on_purchase_requested)
 	monetization.rewarded_ad_requested.connect(_on_rewarded_ad_requested)
@@ -1251,6 +1254,10 @@ func _on_runtime_tick() -> void:
 			entry.label.text = entry.prefix + _format_duration(maxi(0, entry.ends_at - now))
 	if Time.get_ticks_msec() >= feedback_until:
 		feedback_panel.hide()
+	if active_view == "store":
+		var ad := content.find_child("GoldAdOffer", true, false) as Button
+		if ad != null:
+			ad.disabled = not game.can_claim_rewarded_ad("gold_reward")
 	_update_mock_ad()
 
 func _on_monetization_unavailable(message: String) -> void:
@@ -4048,6 +4055,12 @@ func _render_store() -> void:
 		info.add_child(_wrapping_label(tr("Test mağazası: gerçek ödeme alınmaz."), 13, MUTED))
 	elif not monetization.store_available:
 		info.add_child(_wrapping_label(tr("Mağaza şu an kullanılamıyor."), 13, MUTED))
+	if monetization.rewarded_ads_available:
+		var ad := _paper_segment(tr("Reklam izle · +%d altın") % EconomyRules.REWARDED_AD_GOLD, false)
+		ad.name = "GoldAdOffer"
+		ad.disabled = not game.can_claim_rewarded_ad("gold_reward")
+		ad.pressed.connect(_request_gold_ad.bind(weakref(ad)))
+		info.add_child(ad)
 	var offers := HBoxContainer.new()
 	offers.add_theme_constant_override("separation", 8)
 	content.add_child(offers)
@@ -4616,13 +4629,15 @@ func _on_purchase_requested(store_id: String) -> void:
 	offer.add_child(_paper_heading(monetization.price_text(store_id), 18, HORIZONTAL_ALIGNMENT_CENTER))
 	modal_stack.add_child(_wrapping_label(tr("Test modu: gerçek ödeme alınmaz."), 13, MUTED))
 	var confirm := _paper_action(tr("Satın al"))
-	confirm.pressed.connect(_finish_mock_purchase.bind(true))
+	confirm.pressed.connect(_finish_mock_purchase.bind(true, modal_generation))
 	modal_stack.add_child(confirm)
 	var cancel := _button(tr("Vazgeç"), CARD)
-	cancel.pressed.connect(_finish_mock_purchase.bind(false))
+	cancel.pressed.connect(_finish_mock_purchase.bind(false, modal_generation))
 	modal_stack.add_child(cancel)
 
-func _finish_mock_purchase(confirmed: bool) -> void:
+func _finish_mock_purchase(confirmed: bool, generation := -1) -> void:
+	if generation >= 0 and not _modal_action_live(generation):
+		return
 	var store_id := pending_purchase
 	pending_purchase = ""
 	modal_overlay.hide()
@@ -4630,22 +4645,31 @@ func _finish_mock_purchase(confirmed: bool) -> void:
 		_play_feedback(true, "complete", feedback_panel)
 		_show_notice("good")
 
+func _request_gold_ad(source: WeakRef) -> void:
+	if active_view == "store" and not modal_overlay.visible and _live_purchase_source(source) and game.can_claim_rewarded_ad("gold_reward"):
+		monetization.request_rewarded_ad("gold_reward")
+
 func _on_rewarded_ad_requested(placement_id: String) -> void:
+	if not monetization.mock_mode or not game.can_claim_rewarded_ad(placement_id):
+		return
 	pending_ad_placement = placement_id
+	pending_ad_id = "mock-" + Crypto.new().generate_random_bytes(16).hex_encode()
 	if dev_tools_enabled and settings.dev_skip_ads:
 		mock_ad_ready_at = 0
 		_finish_mock_ad(true)
 		return
 	mock_ad_ready_at = Time.get_ticks_msec() + MOCK_AD_SECONDS * 1000
 	_open_modal(tr("TEST REKLAMI"))
-	modal_stack.add_child(_art_layer(WASHER_TEXTURE, clampf(get_viewport_rect().size.y * 0.2, 64.0, 150.0)))
+	modal_stack.add_child(_paper_heading(tr("+%d altın") % EconomyRules.REWARDED_AD_GOLD, 24, HORIZONTAL_ALIGNMENT_CENTER))
 	mock_ad_label = _small_label("", 22, TITLE_BG, true)
 	modal_stack.add_child(mock_ad_label)
 	mock_ad_claim = _button(tr("Ödülü al"), APPLY_GREEN, Color.WHITE)
-	mock_ad_claim.pressed.connect(_finish_mock_ad.bind(true))
+	mock_ad_claim.name = "GoldAdClaim"
+	mock_ad_claim.pressed.connect(_finish_mock_ad.bind(true, modal_generation))
 	modal_stack.add_child(mock_ad_claim)
 	var close := _button(tr("Kapat · ödülsüz"), CARD)
-	close.pressed.connect(_finish_mock_ad.bind(false))
+	close.name = "GoldAdClose"
+	close.pressed.connect(_finish_mock_ad.bind(false, modal_generation))
 	modal_stack.add_child(close)
 	_update_mock_ad()
 	get_tree().create_timer(MOCK_AD_SECONDS).timeout.connect(_update_mock_ad)
@@ -4657,15 +4681,19 @@ func _update_mock_ad() -> void:
 	mock_ad_label.text = tr("Reklam bitiyor: %d sn") % remaining if remaining > 0 else tr("Reklam tamamlandı")
 	mock_ad_claim.disabled = remaining > 0
 
-func _finish_mock_ad(rewarded: bool) -> void:
+func _finish_mock_ad(rewarded: bool, generation := -1) -> void:
+	if generation >= 0 and not _modal_action_live(generation):
+		return
 	var placement := pending_ad_placement
+	var completion_id := pending_ad_id
 	pending_ad_placement = ""
+	pending_ad_id = ""
 	modal_overlay.hide()
 	if placement.is_empty():
 		return
 	# Like a real ad callback, closing early never grants the reward.
 	if rewarded and Time.get_ticks_msec() >= mock_ad_ready_at:
-		if monetization.complete_mock_ad(game, placement, int(Time.get_unix_time_from_system())):
+		if monetization.complete_mock_ad(game, placement, int(Time.get_unix_time_from_system()), completion_id):
 			_show_notice("good")
 		return
 	game.feedback = tr("Reklam yarıda kapandı; ödül verilmedi.")
@@ -4700,6 +4728,9 @@ func _on_app_backgrounded() -> void:
 	paid_sheet_open = false
 	paid_demo_return = false
 	practice_demo_return = false
+	pending_ad_placement = ""
+	pending_ad_id = ""
+	pending_purchase = ""
 	background_was_visible = visible
 	action_generation += 1
 	modal_generation += 1

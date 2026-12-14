@@ -1176,8 +1176,7 @@ func buy_product(product_id: String, expected_job_id: String = "") -> bool:
 	feedback_event.emit(true, "complete")
 	return true
 
-# Fallback when no rewarded-ad provider is available; it shares the daily
-# product-help limit with rewarded ads so the store nudge stays consistent.
+# Free help retains the existing daily allowance stored in older saves.
 func claim_emergency_dose(product_id: String, now: int = -1) -> bool:
 	var current_time := _resolve_time(now)
 	if not PRODUCTS.has(product_id) or stock[product_id] > 0 or product_ads_left(current_time) <= 0:
@@ -1321,7 +1320,7 @@ func rent_machine(slot: int = -1, now: int = -1) -> bool:
 	return true
 
 func grant_verified_purchase(product_id: String, transaction_id: String) -> bool:
-	if transaction_id.is_empty() or processed_transactions.has(transaction_id):
+	if save_blocked or transaction_id.is_empty() or processed_transactions.has(transaction_id):
 		return false
 	if not EconomyRules.STORE_PRODUCTS.has(product_id):
 		return false
@@ -1358,50 +1357,28 @@ func shelf_capacity(product_id: String) -> int:
 func shelf_packs() -> int:
 	return EconomyRules.SHELF_PACKS_WITH_DRAWER if has_equipment("stain_drawer") else EconomyRules.SHELF_PACKS
 
-# Real-money items that would have no effect are not sold.
 func store_purchasable(store_id: String) -> bool:
-	if not EconomyRules.STORE_PRODUCTS.has(store_id):
-		return false
-	var product: Dictionary = EconomyRules.STORE_PRODUCTS[store_id]
-	match product.kind:
-		"lives":
-			return hearts < EconomyRules.MAX_LIVES
-		"product_shelf":
-			var product_id := str(product.product_id)
-			return PRODUCTS.has(product_id) and stock[product_id] < shelf_capacity(product_id)
-	return true
+	return not save_blocked and store_id in EconomyRules.NEW_STORE_PRODUCTS
 
-func grant_rewarded_ad(placement_id: String, now: int) -> bool:
-	if not can_claim_rewarded_ad(placement_id, now):
+func grant_rewarded_ad(placement_id: String, now: int, completion_id: String) -> bool:
+	if completion_id.is_empty() or not can_claim_rewarded_ad(placement_id, now):
 		return false
-	if placement_id == "life_refill":
-		hearts += 1
-		if hearts >= EconomyRules.MAX_LIVES:
-			next_life_at = 0
-		support_reward_claimed = true
-		last_rewarded_ad_at = now
-		feedback = tr("Reklam ödülü: +1 can. Can desteği bu siparişte bir kez kullanılabilir.")
-	elif placement_id.begins_with("product_refill:"):
-		var product_id := placement_id.trim_prefix("product_refill:")
-		stock[product_id] = mini(shelf_capacity(product_id), int(stock[product_id]) + 1)
-		_use_product_ad(now)
-		feedback = tr("Reklam ödülü: +1 doz %s.") % tr(PRODUCTS[product_id].name)
-	else:
+	var completed: Variant = save_extensions.get("rewarded_gold_claims_v1", [])
+	if not completed is Array or completed.has(completion_id):
 		return false
+	completed.append(completion_id)
+	save_extensions["rewarded_gold_claims_v1"] = completed
+	last_rewarded_ad_at = _resolve_time(now)
+	coins += EconomyRules.REWARDED_AD_GOLD
+	feedback = tr("Reklam ödülü · +%d altın") % EconomyRules.REWARDED_AD_GOLD
 	changed.emit()
 	save_requested.emit()
 	return true
 
 func can_claim_rewarded_ad(placement_id: String, now: int = -1) -> bool:
 	var current_time := _resolve_time(now)
-	if placement_id == "life_refill":
-		if support_reward_claimed or current_time - last_rewarded_ad_at < EconomyRules.REWARDED_AD_COOLDOWN_SECONDS:
-			return false
-		return hearts < EconomyRules.MAX_LIVES
-	if placement_id.begins_with("product_refill:"):
-		var product_id := placement_id.trim_prefix("product_refill:")
-		return PRODUCTS.has(product_id) and stock[product_id] <= 0 and product_ads_left(current_time) > 0
-	return false
+	return not save_blocked and placement_id == "gold_reward" and (
+		last_rewarded_ad_at == 0 or current_time - last_rewarded_ad_at >= EconomyRules.REWARDED_AD_COOLDOWN_SECONDS)
 
 func current_garment() -> Dictionary:
 	var garments := active_garments()
