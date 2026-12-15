@@ -562,7 +562,7 @@ func _fit_help() -> void:
 		help_scroll.custom_minimum_size.y = minf(_help_max_height(), help_text.get_combined_minimum_size().y)
 	help_overlay.modulate.a = 1.0
 
-func _task(title: String, instruction: String, explanation := "") -> void:
+func _task(title: String, instruction: String, explanation := "", host: Container = null) -> void:
 	if game.phase == GameState.PHASE_FORMULA and title == tr("Lekeye uygula") and not game.selected_product.is_empty():
 		title = tr(GameState.PRODUCTS[game.selected_product].name)
 		if instruction == tr("Uygula'ya dokun · 1 doz."):
@@ -571,9 +571,10 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 	if portrait_product_tray:
 		help_button = product_help_button
 		return
+	var actions := task_actions if host == null else host
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	task_actions.add_child(row)
+	actions.add_child(row)
 	var heading_size := 15 if page_layout.short_wide else (18 if get_viewport_rect().size.y < 700 else 20)
 	var heading := _wrapping_label(title, heading_size, INK)
 	heading.add_theme_font_override("font", display_font)
@@ -592,7 +593,7 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 	if not instruction.is_empty() and show_instruction:
 		var line := _wrapping_label(instruction, 12 if get_viewport_rect().size.y < 700 else 14, MUTED)
 		line.name = "WorkInstruction"
-		task_actions.add_child(line)
+		actions.add_child(line)
 
 func _paper_heading(caption: String, font_size: int, alignment := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var heading := _wrapping_label(caption, font_size, INK)
@@ -1028,7 +1029,7 @@ func _render_journey() -> void:
 		return
 	var current := WorkFlowUi.stage(game.phase)
 	var titles := [tr("Bakım"), tr("Makine"), tr("Teslim")]
-	var label := _small_label(titles[current], 12, INK, true)
+	var label := _small_label(tr("Kurutma") if game.phase == GameState.PHASE_DRY else titles[current], 12, INK, true)
 	label.name = "WorkStage_%d" % current
 	journey_row.add_child(label)
 
@@ -1777,7 +1778,7 @@ func _animate_sort(group: String, source, context: Dictionary = {}) -> void:
 
 func _animate_dry(method: String, context: Dictionary = {}) -> void:
 	if not _accept_work_action(context): return
-	if game.phase != GameState.PHASE_DRY or not is_instance_valid(current_art):
+	if game.phase != GameState.PHASE_DRY or not is_instance_valid(current_art) or method not in StainCatalog.DRY_METHODS:
 		return
 	var garment: Dictionary = game.current_drying_garment()
 	if garment.is_empty():
@@ -1790,7 +1791,11 @@ func _animate_dry(method: String, context: Dictionary = {}) -> void:
 		target = active_station.slot_rect(mini(active_station.completed.size(), active_station.capacity - 1))
 		target.position += active_station.global_position
 	var motion := "flat" if method == "flat" else "hang"
-	_run_motion(motion if method == garment.dry_method else "reject", game.dry_current.bind(method), target)
+	# Teach the rule in the same operation as the first real choice.
+	var place := func() -> void:
+		game.announce_rule("drying")
+		game.dry_current(method)
+	_run_motion(motion if method == garment.dry_method else "reject", place, target)
 
 func _animate_fold(direction: String, context: Dictionary = {}) -> void:
 	if not _accept_work_action(context): return
@@ -2319,73 +2324,96 @@ func _render_wash() -> void:
 		washer.pressed.connect(_perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
 		controls.add_child(washer)
 		return
-	_render_machine_area(jobs, now)
+	var choosing: bool = game.wash_index < wash_order.size() and available > 0
+	if choosing:
+		var station := BoxContainer.new()
+		station.name = "WashStation"
+		station.vertical = not page_layout.wide or game.wash_queue.visible_machines(now).size() > 1
+		station.add_theme_constant_override("separation", 10)
+		content.add_child(station)
+		_render_machine_area(jobs, now, station)
+		_render_wash_choices(station, wash_order)
+		task_dock.hide()
+	else:
+		_render_machine_area(jobs, now, content)
 	if game.paid_care_running(now) and (game.paid_care_job().get("status") == "accepted" or (ProgressionRules.feature_unlocked("side_care",game.completed_orders) and not game.cleaned_variants.is_empty())):
 		var paid := _button(tr("Bakım işi"),CARD)
 		paid.name = "PaidCareEntry"
 		paid.pressed.connect(_open_paid_care)
 		content.add_child(paid)
 	_wash_timer(jobs, now)
-	if game.wash_index < wash_order.size() and available > 0:
-		var next_group: String = wash_order[game.wash_index]
-		if game.selected_wash_group.is_empty():
-			_task(tr("Sıradaki sepeti seç"), tr("Açıktan koyuya: beyazlar, renkliler, koyular."), CareHints.wash_hint(next_group, CareHints.LEVEL_REVEAL, tr("%s ile devam et") % tr(GROUP_NAMES[next_group])))
-			var loads := HBoxContainer.new()
-			loads.add_theme_constant_override("separation", 6)
-			task_actions.add_child(loads)
-			for index in range(game.wash_index, wash_order.size()):
-				var group: String = wash_order[index]
-				var button := _button(tr(GROUP_NAMES[group]), CARD, INK)
-				button.icon = _basket_icon(group)
-				button.expand_icon = true
-				button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-				button.custom_minimum_size.y = _ui_size(64 if page_layout.compact_work else 90)
-				button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				button.pressed.connect(_wash_choice.bind(weakref(loads), game.select_wash_group.bind(group), WorkFlowUi.action_context(self)))
-				loads.add_child(button)
-		else:
-			var program: String = game.load_program(game.selected_wash_group)
-			var duration := ProgressionRules.duration_label(ProgressionRules.wash_duration_seconds(game.completed_orders))
-			var group_name: String = tr(GROUP_NAMES[game.selected_wash_group])
-			var instruction: String = tr("%s · Her yük %s yıkanır.") % [group_name, duration]
-			if ProgressionRules.wash_boosted(game.completed_orders):
-				instruction = tr("%s · İlk siparişlere özel: yük %s içinde biter.") % [group_name, duration]
-			if _is_guided():
-				instruction = tr("Pamuklu yük için Normal seç. Yük %s içinde biter.") % duration
-			_task(tr("Yıkama programını seç"), instruction, CareHints.program_hint(game.delicate_names_in(game.selected_wash_group), CareHints.LEVEL_REVEAL, tr("Hassas") if program == "delicate" else tr("Normal")))
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 8)
-			task_actions.add_child(row)
-			for program_id in ["normal", "delicate"]:
-				var button := _choice_card(tr("Normal") if program_id == "normal" else tr("Hassas"), tr("Pamuk, kot") if program_id == "normal" else tr("İpek, yün"), CARD, false)
-				button.pressed.connect(_wash_choice.bind(weakref(row), game.run_wash_program.bind(program_id), WorkFlowUi.action_context(self)))
-				row.add_child(button)
+	if choosing:
+		return
+	# All loads are clean but a side job is still open: say so instead of "washing".
+	if _wash_ready_for_drying(now) and not game.current_side_stain().is_empty():
+		_task(tr("Yük hazır"), tr("Yan işe kaldığın adımdan dönebilirsin."))
+		_primary(tr("Yan işi bırak ve kurutmaya geç"), _perform_work_action.bind(_continue_to_drying, WorkFlowUi.action_context(self)))
+		var resume := _button(tr("Yan işe dön"), CARD)
+		resume.name = "LegacySideCareResume"
+		resume.pressed.connect(_perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
+		task_actions.add_child(resume)
+		return
+	if ProgressionRules.wash_boosted(game.completed_orders):
+		var boosted := ProgressionRules.duration_label(ProgressionRules.wash_duration_seconds(game.completed_orders))
+		_task(tr("Yıkanıyor…"), tr("Mola verebilirsin; oyun kapalıyken de yıkanır."), tr("İlk siparişlerde makine hızlı çalışır; bu yük %s sürer. Sonra her yük %s sürer ve oyun kapalıyken de yıkanır. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % [boosted, _full_wash_label()])
 	else:
-		# All loads are clean but a side job is still open: say so instead of "washing".
-		if _wash_ready_for_drying(now) and not game.current_side_stain().is_empty():
-			_task(tr("Yük hazır"), tr("Yan işe kaldığın adımdan dönebilirsin."))
-			_primary(tr("Yan işi bırak ve kurutmaya geç"), _perform_work_action.bind(_continue_to_drying, WorkFlowUi.action_context(self)))
-			var resume := _button(tr("Yan işe dön"), CARD)
-			resume.name = "LegacySideCareResume"
-			resume.pressed.connect(_perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
-			task_actions.add_child(resume)
-			return
-		if ProgressionRules.wash_boosted(game.completed_orders):
-			var boosted := ProgressionRules.duration_label(ProgressionRules.wash_duration_seconds(game.completed_orders))
-			_task(tr("Yıkanıyor…"), tr("Mola verebilirsin; oyun kapalıyken de yıkanır."), tr("İlk siparişlerde makine hızlı çalışır; bu yük %s sürer. Sonra her yük %s sürer ve oyun kapalıyken de yıkanır. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % [boosted, _full_wash_label()])
-		else:
-			_task(tr("Yıkanıyor…"), tr("Mola verebilirsin; oyun kapalıyken de yıkanır."), tr("Her yük %s sürer. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % _full_wash_label())
-		if game.recovery_available(now):
-			task_actions.add_child(_recovery_entry())
-		if not game.current_side_stain().is_empty():
-			var resume := _primary(tr("Kayıtlı leke işine dön"), _perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
-			resume.name = "LegacySideCareResume"
-		else:
-			_primary(tr("Çamaşırhaneye dön"), _perform_work_action.bind(_set_active_view.bind("home"), WorkFlowUi.action_context(self)))
-		if game.wash_index < wash_order.size():
-			_machine_rental_offer(now)
+		_task(tr("Yıkanıyor…"), tr("Mola verebilirsin; oyun kapalıyken de yıkanır."), tr("Her yük %s sürer. Yıkama bitince sıradaki sepeti seç; hepsi bitince kurutmaya geçersin.") % _full_wash_label())
+	if game.recovery_available(now):
+		task_actions.add_child(_recovery_entry())
+	if not game.current_side_stain().is_empty():
+		var resume := _primary(tr("Kayıtlı leke işine dön"), _perform_work_action.bind(_toggle_side_care, WorkFlowUi.action_context(self)))
+		resume.name = "LegacySideCareResume"
+	else:
+		_primary(tr("Çamaşırhaneye dön"), _perform_work_action.bind(_set_active_view.bind("home"), WorkFlowUi.action_context(self)))
+	if game.wash_index < wash_order.size():
+		_machine_rental_offer(now)
+
+func _render_wash_choices(station: Container, order: Array[String]) -> void:
+	var surface := _paper_section(station)
+	var panel := surface.get_parent() as PanelContainer
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	surface.name = "WashStationChoices"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	var context := WorkFlowUi.action_context(self)
+	if game.selected_wash_group.is_empty():
+		var next_group: String = order[game.wash_index]
+		var guidance := CareHints.wash_hint(next_group, CareHints.LEVEL_REVEAL, tr("%s ile devam et") % tr(GROUP_NAMES[next_group]))
+		_task(tr("Sıradaki sepeti seç"), "", guidance, surface)
+		surface.add_child(row)
+		for group in order.slice(game.wash_index):
+			var recommended: bool = _is_guided() and group == next_group
+			var button := _button(tr(GROUP_NAMES[group]), SAGE_LIGHT if recommended else CARD)
+			button.name = "WashBasket_" + group
+			button.icon = _basket_icon(group)
+			button.expand_icon = true
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			button.custom_minimum_size.y = _ui_size(72 if page_layout.short_wide else 90)
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button.pressed.connect(_wash_choice.bind(weakref(row), game.select_wash_group.bind(group), context))
+			row.add_child(button)
+		return
+
+	var selected: String = game.selected_wash_group
+	var program: String = game.load_program(selected)
+	var duration := ProgressionRules.duration_label(game.wash_duration_seconds())
+	var instruction := tr("%s · Her yük %s yıkanır.") % [tr(GROUP_NAMES[selected]), duration]
+	var guidance := CareHints.program_hint(game.delicate_names_in(selected), CareHints.LEVEL_REVEAL, tr("Hassas") if program == "delicate" else tr("Normal"))
+	_task(tr("Yıkama programını seç"), "", instruction + "\n\n" + guidance, surface)
+	var timing := _wrapping_label("%s · %s" % [tr(GROUP_NAMES[selected]), duration], 13, INK)
+	timing.name = "WashProgramDuration"
+	surface.add_child(timing)
+	surface.add_child(row)
+	for program_id in ["normal", "delicate"]:
+		var caption := tr("Normal") if program_id == "normal" else tr("Hassas")
+		var fabrics := tr("Pamuk, kot") if program_id == "normal" else tr("İpek, yün")
+		var color := SAGE_LIGHT if _is_guided() and program_id == program else CARD
+		var button := _choice_card(caption, fabrics, color, false)
+		button.name = "WashProgram_" + program_id
+		button.pressed.connect(_wash_choice.bind(weakref(row), game.run_wash_program.bind(program_id), context))
+		row.add_child(button)
 
 func _wash_ready_for_drying(now: int) -> bool:
 	var loads: int = game.active_wash_order().size()
@@ -2432,17 +2460,20 @@ func _toggle_side_care() -> void:
 	side_care_open = not side_care_open
 	_queue_render()
 
-func _render_machine_area(jobs: Array[Dictionary], now: int) -> void:
+func _render_machine_area(jobs: Array[Dictionary], now: int, parent: Container) -> void:
 	var machines := HBoxContainer.new()
 	machines.name = "MachineArea"
 	machines.add_theme_constant_override("separation", 8)
-	content.add_child(machines)
+	machines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(machines)
 	var visible: Array[int] = game.wash_queue.visible_machines(now)
 	var assignments: Array[Dictionary] = StationArea.machine_assignments(jobs, WashQueue.MACHINES)
 	var extent := get_viewport_rect().size
 	var wide := extent.x > extent.y
-	var inline_details: bool = (wide or page_layout.compact_work) and visible.size() == 1
-	var station_height := clampf(extent.y * 0.33, 100, 138) if wide or inline_details else _art_height() - 58
+	var inline_details: bool = wide and visible.size() == 1 and parent == content
+	var station_height := clampf(extent.y * 0.34, 100, 150) if wide else clampf(extent.y * 0.35, 120, 290)
+	if visible.size() > 1:
+		station_height = minf(station_height, maxf(78.0, _art_height() - 40.0))
 	for index in visible:
 		var job: Dictionary = assignments[index]
 		var busy: bool = not job.is_empty() and job.status == "running" and int(job.finishes_at) > now
@@ -2461,17 +2492,25 @@ func _render_machine_area(jobs: Array[Dictionary], now: int) -> void:
 		if visible.size() == 1:
 			compact_scene = art
 
-		var details := VBoxContainer.new()
+		var details := _paper_section(station_row)
+		var panel := details.get_parent() as PanelContainer
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if inline_details else Control.SIZE_SHRINK_CENTER
+		panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var inset := 6 if visible.size() > 1 else 12
+		panel.add_theme_stylebox_override("panel", _panel_style(PAPER, 12, TILE_EDGE, 1, inset, 5))
 		details.name = "MachineDetails"
 		details.alignment = BoxContainer.ALIGNMENT_CENTER
-		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		station_row.add_child(details)
-		details.add_child(_small_label(tr("Makine %d") % (index + 1), 12, INK, true))
+		details.add_theme_constant_override("separation", 2)
+		var machine_name := tr("Makine %d") % (index + 1)
 		var state := tr("Boş") if job.is_empty() else tr(GROUP_NAMES.get(job.group, ""))
-		details.add_child(_small_label(state, 12, MUTED, false))
-		if not page_layout.compact_work or not job.is_empty():
-			var status := _small_label(_format_duration(int(job.finishes_at) - now) if busy else (tr("Hazır") if not job.is_empty() else "—"), 13, GREEN, true)
+		if visible.size() == 1:
+			details.add_child(_small_label("%s · %s" % [machine_name, state], 12, INK, true))
+		else:
+			details.add_child(_small_label(machine_name, 12, INK, true))
+			details.add_child(_small_label(state, 12, MUTED, false))
+		if not job.is_empty():
+			var status := _small_label(_format_duration(int(job.finishes_at) - now) if busy else tr("Yük hazır"), 14, GREEN, true)
+			status.name = "MachineLoadStatus_%d" % index
 			details.add_child(status)
 			if busy:
 				countdowns.append({"label": status, "ends_at": int(job.finishes_at), "prefix": ""})
@@ -2609,23 +2648,45 @@ func _render_dry() -> void:
 	current_texture = _garment_texture(garment.name)
 	current_art = _art_layer(current_texture, _art_height())
 	_stage([], current_art)
-	content.add_child(_small_label("%s · %d / %d" % [tr(garment.name), game.dry_index + 1, game.active_garments().size()], 14, INK, false))
+	var garment_name := tr(garment.name)
+	if game.active_garments().size() > 1:
+		garment_name += " · %d/%d" % [game.dry_index + 1, game.active_garments().size()]
+	var inline_scene_notes: bool = page_layout.tight_landscape
+	if not inline_scene_notes:
+		content.add_child(_small_label(garment_name, 14, INK, false))
 	var answer := tr(StainCatalog.DRY_NAMES[garment.dry_method])
-	_task(tr("Nasıl kurutalım?"), tr("Beyaz pamuk gömleği güneşte as.") if _is_guided() else tr("Kumaşa uygun yere dokun."), CareHints.garment_hint(garment.name, "dry", CareHints.LEVEL_REVEAL, answer))
+	var risk := tr("Yanlış seçim 1 can götürür.") if game.rule_armed("drying") else tr("Bu siparişte can eksilmez.")
+	var help := CareHints.garment_hint(garment.name, "dry", CareHints.LEVEL_REVEAL, answer)
+	help += "\n\n" + tr("Yanlış seçim kaliteyi düşürür. Renkliler güneşte solar, yün asılınca uzar ve beyaz gömlek güneş görmezse sararır.") + "\n\n" + risk
+	if not game.rule_armed("drying"):
+		help += " " + tr("Sonraki siparişlerde yanlış kurutma 1 can götürür.")
+	_task(tr("Yük hazır") if game.dry_index == 0 else tr("Nasıl kurutalım?"), "", help)
+	var fabric := tr("Kumaş: %s") % tr(StainCatalog.FABRICS[garment.fabric].name)
+	var guidance_text := fabric
+	if inline_scene_notes:
+		guidance_text = "%s · %s" % [garment_name, fabric]
+	elif _is_guided():
+		guidance_text = "%s · %s" % [fabric, answer]
+	var notes := content if inline_scene_notes else task_actions
+	var guidance := _wrapping_label(guidance_text, 13, INK)
+	guidance.name = "DryFabric"
+	guidance.accessibility_description = tr("Kumaşa uygun yere dokun.")
+	notes.add_child(guidance)
+	var notice := _wrapping_label(risk, 12, MUTED)
+	notice.name = "DryRisk"
+	notes.add_child(notice)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	task_actions.add_child(row)
 	var colors := {"sun": Color("#fbecc4"), "shade": Color("#e2eef3"), "flat": CARD}
 	for method in StainCatalog.DRY_METHODS:
-		var card := _icon_choice(tr(StainCatalog.DRY_NAMES[method]), method, colors[method])
+		var suggested: bool = _is_guided() and method == garment.dry_method
+		var card := _icon_choice(tr(StainCatalog.DRY_NAMES[method]), method, SAGE_LIGHT if suggested else colors[method])
 		card.name = "WorkDry_" + method
 		card.pressed.connect(_animate_dry.bind(method, WorkFlowUi.action_context(self)))
 		row.add_child(card)
-	_maybe_rule_notice.call_deferred()
 
-# Product teaching explains dose/quality and fabric damage. The existing
-# drying life rule is still announced before it can take effect.
-# Showing the card changes nothing, so it returns until it is acknowledged.
+# Product teaching still explains its dose and fabric-damage rules.
 func _maybe_rule_notice() -> void:
 	if active_view != "game" or care_motion.busy or view_transitioning or demo_overlay.visible or modal_overlay.visible:
 		return
@@ -2633,28 +2694,22 @@ func _maybe_rule_notice() -> void:
 	if game.phase == GameState.PHASE_FORMULA and game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]:
 		rule = "product"
 	elif game.phase == GameState.PHASE_DRY:
-		rule = "drying"
+		return
 	if rule.is_empty() or game.announced_rules.has(rule):
 		return
-	_open_modal(tr("ÜRÜN SEÇİMİ") if rule == "product" else tr("CANINI KORU"))
+	_open_modal(tr("ÜRÜN SEÇİMİ"))
 	var icon := CenterContainer.new()
 	icon.add_child(UiIcon.new("heart", RED, 40))
 	modal_stack.add_child(icon)
-	var title_text := tr("Yanlış ürün doz ve kalite kaybettirir") if rule == "product" else tr("Yanlış kurutma can götürür")
-	var body_text := tr("Lekeye uygun olmayan ürün 1 doz harcar ve kaliteyi düşürür; can eksiltmez. İpek veya yüne zarar veren sert ürünler ise can kaybettirebilir.")
-	var tip_text := tr("Emin değilsen önce Leke Kitabı'na bak; bakmak ücretsiz.")
-	if rule == "drying":
-		body_text = tr("Yanlış yerde kuruyan kıyafet bozulur: renkliler güneşte solar, yün asılınca uzar, beyaz gömlek güneş görmezse sararır. Bu siparişte yanlış seçersen sadece uyarırız; sonraki siparişlerde her yanlış kurutma 1 can götürür.")
-		tip_text = tr("Kararsız kalırsan ? düğmesine dokun.")
-	var title := _wrapping_label(title_text, 21, INK)
+	var title := _wrapping_label(tr("Yanlış ürün doz ve kalite kaybettirir"), 21, INK)
 	title.name = "RuleNoticeTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_override("font", title_font)
 	modal_stack.add_child(title)
-	var body := _wrapping_label(body_text, 15, INK)
+	var body := _wrapping_label(tr("Lekeye uygun olmayan ürün 1 doz harcar ve kaliteyi düşürür; can eksiltmez. İpek veya yüne zarar veren sert ürünler ise can kaybettirebilir."), 15, INK)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_stack.add_child(body)
-	var tip := _wrapping_label(tip_text, 13, MUTED)
+	var tip := _wrapping_label(tr("Emin değilsen önce Leke Kitabı'na bak; bakmak ücretsiz."), 13, MUTED)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	modal_stack.add_child(tip)
 	var close := _button(tr("Anladım"), APPLY_GREEN, Color.WHITE)
