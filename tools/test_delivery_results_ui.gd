@@ -46,6 +46,13 @@ func _run() -> void:
 				require(in_rect(named("DeliveryResultTitle"),body),"Result title visible without scrolling")
 				require(in_rect(named("DeliveryResultGold"),body),"Actual payment visible without scrolling")
 				require(in_rect(next,viewport),"Primary action visible in the safe dock")
+				var receipt: Control = named("ReceiptEconomy")
+				var actions: Control = named("DeliveryActions")
+				require(receipt != null and next != null and actions != null and receipt.get_parent() == actions and next.get_parent() == actions and actions.get_parent() == main.task_actions, "Receipt and continue share the fixed action row")
+				require(in_rect(receipt, main.task_dock.get_global_rect()) and receipt.size.x >= main.Design.TOUCH_MIN and receipt.size.y >= main.Design.TOUCH_MIN, "Receipt stays fully visible and touch sized")
+				if receipt != null and next != null:
+					require(next.get_global_rect().end.x < receipt.get_global_rect().position.x and is_equal_approx(next.get_global_rect().position.y, receipt.get_global_rect().position.y), "Receipt sits beside the wider primary action without overlap")
+					require(next.size.x > receipt.size.x and next.find_next_valid_focus() == receipt, "Continue retains emphasis and comes before receipt in keyboard focus")
 				require(not body.intersects(main.task_dock.get_global_rect()),"Scroll body does not overlap fixed actions")
 				require(viewport.grow(1).encloses(main.root_layout.get_global_rect()),"Entire result layout fits viewport")
 				require(not main.journey_row.visible and not main.feedback_panel.visible,"Duplicate journey and payment banners are removed")

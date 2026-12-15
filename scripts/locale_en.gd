@@ -346,6 +346,7 @@ const MESSAGES := {
 	"Reklam izle · +%d altın": "Watch ad · +%d gold",
 	"Yeni sipariş için bir can yenilenmesini bekle veya isteğe bağlı ödül kullan.": "Wait for a life to refill or use an optional reward to start a new order.",
 	"Bu adım nasıl yapılır?": "How do I do this step?",
+	"Ana ekrana dön": "Return home",
 	"Çamaşırhaneye dön": "Back to the laundry",
 	"Çamaşırhane hazır. Aktif siparişine istediğin zaman dönebilirsin.": "The laundry is ready. Return to your active order any time.",
 	"Ayarlar bu cihazda saklanır.": "Settings are saved on this device.",

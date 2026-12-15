@@ -24,18 +24,7 @@ static func render(ui) -> void:
 	title.name = "DeliveryResultTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_override("font",ui.display_font)
-	var heading_row := HBoxContainer.new()
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading_row.add_child(title)
-	var details: Button = ui._button(ui.tr("Fiş"),ui.CARD)
-	details.name = "ReceiptEconomy"
-	details.custom_minimum_size = Vector2(52,ui.Design.TOUCH_MIN)
-	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	details.accessibility_name = ui.tr("Fiş ayrıntıları")
-	details.pressed.connect(ui._open_order_economy.bind(str(ui.game.order_job_id)))
-	if ui.page_layout.wide:
-		heading_row.add_child(details)
-	stack.add_child(heading_row)
+	stack.add_child(title)
 
 	var result_row := BoxContainer.new()
 	result_row.vertical = not ui.page_layout.wide
@@ -58,14 +47,7 @@ static func render(ui) -> void:
 	gold.size_flags_horizontal = Control.SIZE_FILL
 	gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reward.add_child(gold)
-	if ui.page_layout.wide:
-		details_column.add_child(reward)
-	else:
-		var payment_row := HBoxContainer.new()
-		reward.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		payment_row.add_child(reward)
-		payment_row.add_child(details)
-		details_column.add_child(payment_row)
+	details_column.add_child(reward)
 	var progress: Dictionary = ui.game.chapter_summary(ui.settings.language)
 	var chapter_text: String = ui.tr("Bölüm %d · %s") % [progress.index+1,progress.title]
 	if not notice.is_empty() and notice.finished:
@@ -104,11 +86,24 @@ static func render(ui) -> void:
 		waiting.name = "DeliveryLifeWait"
 		ui.task_actions.add_child(waiting)
 	var label: String = ui.tr("Devam et") if not notice.is_empty() else ui.tr("Yeni sipariş")
-	if ui.game.hearts <= 0: label = ui.tr("Çamaşırhaneye dön")
+	if ui.game.hearts <= 0: label = ui.tr("Ana ekrana dön")
+	var actions := HBoxContainer.new()
+	actions.name = "DeliveryActions"
+	actions.add_theme_constant_override("separation", ui._ui_size(8))
+	ui.task_actions.add_child(actions)
 	var next: Button = ui._primary(label,ui._continue_delivery.bind(str(ui.game.order_job_id),ui.WorkFlowUi.action_context(ui)))
 	next.disabled = ui.game.save_blocked
-	next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	next.name = "ChapterUnlockContinue" if not notice.is_empty() else "DeliveryContinue"
+	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	next.reparent(actions, false)
+
+	var details := Button.new()
+	details.name = "ReceiptEconomy"
+	details.text = ui.tr("Fiş")
+	details.accessibility_name = ui.tr("Fiş ayrıntıları")
+	ui._style_button(details, ui.PAPER, ui.INK, Color.TRANSPARENT, ui.Design.RADIUS_CONTROL, 10)
+	details.pressed.connect(ui._open_order_economy.bind(str(ui.game.order_job_id)))
+	actions.add_child(details)
 
 # Use the last pose of the actual pieces. The display never changes quality or
 # reward and does not recreate a fold action.
