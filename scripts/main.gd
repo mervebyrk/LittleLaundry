@@ -1420,34 +1420,38 @@ func _add_home_basket(room: HomeRoom) -> void:
 	basket.add_theme_stylebox_override("pressed", _panel_style(Color(PAPER, 0.46), 16))
 	basket.add_theme_stylebox_override("focus", _focus_ring(16))
 	basket.pressed.connect(_resume_from_home.bind(game.order_job_id, action_generation))
-	room.add_child(basket)
-	var width := _ui_size(124 if page_layout.compact_height else 148)
-	var height := _ui_size(88 if page_layout.compact_height else 108)
-	basket.custom_minimum_size = Vector2(width, height)
-	basket.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	basket.offset_left = -width * 0.5
-	basket.offset_right = width * 0.5
-	basket.offset_top = -height - 6
-	basket.offset_bottom = -6
+	var width := _ui_size(132 if page_layout.compact_height else 156)
+	var height := _ui_size(84 if page_layout.compact_height else 102)
+	basket.size = Vector2(width, height)
+	basket.custom_minimum_size = basket.size
+	room.place_order_basket(basket)
 
-	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 0)
-	basket.add_child(body)
-	body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var illustration := TextureRect.new()
 	illustration.texture = PaperArt.BASKET
 	illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	illustration.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(illustration)
+	illustration.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	basket.add_child(illustration)
+	illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var ticket := PanelContainer.new()
-	ticket.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	ticket.add_theme_stylebox_override("panel", _panel_style(PAPER, 12, Design.BORDER, 1, 9, 4))
-	body.add_child(ticket)
-	var caption := _small_label(status, 14, INK, true)
+	ticket.name = "HomeBasketTicket"
+	ticket.add_theme_stylebox_override("panel", _panel_style(APPLY_GREEN, 9, Design.SAGE_EDGE, 2, 8, 4))
+	basket.add_child(ticket)
+	var contents := HBoxContainer.new()
+	contents.add_theme_constant_override("separation", _ui_size(5))
+	ticket.add_child(contents)
+	var caption := _small_label(status, 13, PAPER, true)
 	caption.name = "HomeBasketStatus"
-	ticket.add_child(caption)
-	_ignore_mouse(body)
+	contents.add_child(caption)
+	contents.add_child(UiIcon.new("right", PAPER, _ui_size(13)))
+	_ignore_mouse(ticket)
+	var align_ticket := func() -> void:
+		if not is_instance_valid(ticket) or not ticket.is_inside_tree():
+			return
+		ticket.size = ticket.get_combined_minimum_size()
+		ticket.position = Vector2((basket.size.x - ticket.size.x) * 0.5, basket.size.y * 0.57)
+	ticket.minimum_size_changed.connect(align_ticket)
+	align_ticket.call_deferred()
 
 func _resume_from_home(job_id: String, generation: int) -> void:
 	if app_input_suspended or game.save_blocked or active_view != "home" or view_transitioning or care_motion.busy or modal_overlay.visible or help_overlay.visible or demo_overlay.visible: return

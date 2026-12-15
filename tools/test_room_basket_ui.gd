@@ -36,9 +36,14 @@ func exercise_basket(language: String, extent: Vector2i, baseline: bool) -> void
 	await inspect_room(extent, baseline)
 	await capture(prefix + "-ready")
 	var action: Callable = named("HomeStart").pressed.get_connections()[0].callable
-	await tap("HomeStart")
+	await tap("HomeStart" if baseline else "HomeBasketTicket")
+	for attempt in range(8):
+		if not main.view_transitioning:
+			break
+		await wait_ui(0.1)
+	require(main.active_view == "game" and main.game.order_job_id == job and main.game.phase == phase, "Real basket tap opens the correct station (%s, %s / %s)" % [main.active_view, main.game.phase, phase])
 	action.call()
-	require(main.active_view == "game" and main.game.order_job_id == job and main.game.phase == phase and main.game.coins == wallet, "Ready basket opens its existing job once")
+	require(main.active_view == "game" and main.game.order_job_id == job and main.game.phase == phase and main.game.coins == wallet and not main.view_transitioning, "A stale room action cannot reopen the basket")
 	await tap("NavigationBack")
 	await start_wash_fixture(language)
 	await tap("NavigationBack")
@@ -60,6 +65,14 @@ func exercise_basket(language: String, extent: Vector2i, baseline: bool) -> void
 	await capture(prefix + "-reload")
 	await tap("HomeStart")
 	require(main.active_view == "game" and main.game.phase == "wash" and main.game.order_job_id == job and main.game.coins == wallet, "Reloaded basket opens the same running washer")
+	if not baseline and extent.x == 320 and language == "tr":
+		main.game.coins = 60
+		require(main.game.buy_workshop_decor("lavender_vase") and main.game.place_workshop_decor("lavender_vase"), "Place a table decoration for the foreground placement")
+		await tap("NavigationBack")
+		await inspect_room(extent, baseline)
+		await capture(prefix + "-decor")
+		await tap("HomeStart")
+		require(main.game.order_job_id == job and main.game.phase == "wash", "Foreground basket still opens the same washer")
 	main.queue_free()
 	await process_frame
 
@@ -74,5 +87,14 @@ func inspect_room(extent: Vector2i, baseline: bool) -> void:
 	require(not basket.accessibility_name.is_empty() and basket.focus_mode == Control.FOCUS_ALL, "Basket remains keyboard accessible")
 	require(not basket.get_global_rect().intersects(named("HomeTitleCard").get_global_rect()), "Basket clears the brand")
 	require(named("HomeResumeHeading") == null and named("HomeBasketStatus") != null, "Basket owns its short status without a duplicated heading")
+	var ticket := named("HomeBasketTicket")
+	require(ticket != null and basket.get_global_rect().grow(1).encloses(ticket.get_global_rect()), "The status ticket stays attached to the basket")
+	var props: Dictionary = room.prop_layout()
+	var table: Rect2 = props.table
+	var contact_y := basket.position.y + basket.size.y * 0.94
+	if room.decor_id.is_empty():
+		require(is_equal_approx(contact_y, table.position.y + table.size.y * 0.23), "Basket sits at the tabletop contact point")
+	else:
+		require(contact_y >= table.end.y, "Basket clears the placed table decoration")
 	for key in ["home", "workshop", "atlas"]:
 		require(area.encloses(main.nav_buttons[key].get_global_rect()), "Room navigation remains visible: " + key)

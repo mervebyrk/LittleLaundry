@@ -10,6 +10,7 @@ const WASHER_FEET := Vector2(0.50, 0.92)
 const TABLE_FEET := Vector2(0.50, 0.945)
 const POT_FEET := Vector2(0.48, 0.96)
 const CUSHION_FEET := Vector2(0.50, 0.91)
+const BASKET_FEET := Vector2(0.50, 0.94)
 
 # The approved concept is rebuilt as production layers. The room stays fixed,
 # while the plant and washer effects can move without warping the UI or text.
@@ -72,6 +73,26 @@ func prop_layout() -> Dictionary:
 		line.size = Vector2.ZERO
 	return {"washer": washer, "table": table, "plant": plant, "cushion": cushion, "line": line, "floor_y": floor_y}
 
+func place_order_basket(basket: Control) -> void:
+	add_child(basket)
+	var place := func() -> void:
+		if not is_inside_tree() or not is_instance_valid(basket):
+			return
+		var props := prop_layout()
+		var table: Rect2 = props.table
+		var washer: Rect2 = props.washer
+		var feet := table.position + table.size * Vector2(0.53, 0.23)
+		if not decor_id.is_empty():
+			feet = Vector2(table.end.x, maxf(table.end.y, washer.end.y) + 4.0)
+		var available := (size - basket.size).max(Vector2.ZERO)
+		basket.position = (feet - basket.size * BASKET_FEET).clamp(Vector2.ZERO, available)
+		queue_redraw()
+	resized.connect(place)
+	var title := get_node_or_null("HomeTitleCard") as Control
+	if title != null:
+		title.resized.connect(place)
+	place.call_deferred()
+
 func _draw_rotated_sprite(texture: Texture2D, rect: Rect2, pivot: Vector2, angle: float) -> void:
 	var origin := rect.position + rect.size * pivot
 	draw_set_transform(origin, angle)
@@ -116,6 +137,10 @@ func _draw() -> void:
 			cushion.position = feet - cushion.size * CUSHION_FEET
 		_draw_contact_shadow(cushion, CUSHION_FEET, 0.42)
 		draw_texture_rect(CAT_CUSHION_TEXTURE, cushion, false)
+
+	var basket := get_node_or_null("HomeStart") as Control
+	if basket != null:
+		_draw_contact_shadow(Rect2(basket.position, basket.size), BASKET_FEET, 0.31)
 
 func _draw_laundry_line(bounds: Rect2, phase: float) -> void:
 	var start := bounds.position + Vector2(0, bounds.size.y * 0.11)
