@@ -1,17 +1,24 @@
 extends RefCounted
 
-static func add_summary(ui, parent: Node) -> void:
+static func add_summary(ui, parent: Node, compact := false) -> void:
 	var goal: Dictionary = ui.game.order_goal()
 	if goal.get("status") not in ["offered", "active"]:
 		return
-	var summary: Label = ui._wrapping_label(ui.tr("Bonus · %s · +%d altın") % [_condition(ui, goal), goal.bonus_gold], 12, ui.INK)
+	var full_text: String = ui.tr("Bonus · %s · +%d altın") % [_condition(ui, goal), goal.bonus_gold]
+	var caption := full_text
+	if compact:
+		caption = ui.tr("Bonus · %s+ temizlik · +%d altın") % [_percent(ui, goal), goal.bonus_gold]
+	var summary: Label = ui._wrapping_label(caption, 12, ui.INK)
 	summary.name = "OrderGoalSummary"
+	summary.accessibility_name = full_text
 	parent.add_child(summary)
 
 static func _condition(ui, goal: Dictionary) -> String:
+	return ui.tr("En az %s temizlik") % _percent(ui, goal)
+
+static func _percent(ui, goal: Dictionary) -> String:
 	var threshold := int(goal.minimum_percent)
-	var percent := "%d%%" % threshold if ui.settings.language == "en" else "%%%d" % threshold
-	return ui.tr("En az %s temizlik") % percent
+	return "%d%%" % threshold if ui.settings.language == "en" else "%%%d" % threshold
 
 static func show_offer(ui) -> void:
 	if ui.modal_overlay.visible or ui.help_overlay.visible or ui.demo_overlay.visible or ui.app_input_suspended:

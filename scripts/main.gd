@@ -1338,16 +1338,30 @@ func _render_home() -> void:
 		start.disabled = waiting or game.save_blocked
 	else:
 		var basket_status := _home_basket_status(room.washing)
-		_add_home_basket(room, basket_status)
+		var open_order := _resume_from_home.bind(game.order_job_id, action_generation)
+		_add_home_basket(room, basket_status, open_order)
 		var status_label := _wrapping_label(basket_status, 14, INK)
 		status_label.name = "HomeBasketStatus"
 		status_label.add_theme_font_override("font", display_font)
-		task_actions.add_child(status_label)
+		var details: Container = task_actions
+		if layout.short_wide:
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 6)
+			task_actions.add_child(row)
+			status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			details = row
+		details.add_child(status_label)
 		if game.phase not in [GameState.PHASE_WASH, GameState.PHASE_DELIVERY]:
-			var quote := _wrapping_label(RewardQuoteUi.summary(self), 12, MUTED)
+			var quote := _wrapping_label(RewardQuoteUi.summary(self, layout.short_wide), 12, MUTED)
 			quote.name = "HomeResumeStatus"
-			task_actions.add_child(quote)
-		OrderGoalUi.add_summary(self, task_actions)
+			if layout.short_wide:
+				quote.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				quote.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				quote.tooltip_text = RewardQuoteUi.summary(self)
+				quote.accessibility_name = quote.tooltip_text
+			details.add_child(quote)
+		OrderGoalUi.add_summary(self, task_actions, layout.short_wide)
+		_add_home_basket_action(room, basket_status, open_order)
 	var shortcuts := HBoxContainer.new()
 	shortcuts.name = "HomeShortcuts"
 	shortcuts.add_theme_constant_override("separation", 8)
@@ -1413,7 +1427,7 @@ func _home_basket_status(washing: bool) -> String:
 	}
 	return tr("Yıkanıyor…") if washing else tr(statuses.get(game.phase, "Aktif sipariş"))
 
-func _add_home_basket(room: HomeRoom, status: String) -> void:
+func _add_home_basket(room: HomeRoom, status: String, open_order: Callable) -> void:
 	var basket := Button.new()
 	basket.name = "HomeStart"
 	basket.accessibility_name = tr("Sepeti aç · %s") % status
@@ -1424,7 +1438,7 @@ func _add_home_basket(room: HomeRoom, status: String) -> void:
 	for state in ["normal", "disabled", "hover", "pressed", "hover_pressed"]:
 		basket.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	basket.add_theme_stylebox_override("focus", _focus_ring(16))
-	basket.pressed.connect(_resume_from_home.bind(game.order_job_id, action_generation))
+	basket.pressed.connect(open_order)
 	var width := _ui_size(132 if page_layout.compact_height else 156)
 	var height := _ui_size(84 if page_layout.compact_height else 102)
 	basket.size = Vector2(width, height)
@@ -1440,6 +1454,31 @@ func _add_home_basket(room: HomeRoom, status: String) -> void:
 	room.place_order_basket(basket, illustration)
 	basket.button_down.connect(func() -> void: illustration.modulate = Color(0.90, 0.85, 0.77))
 	basket.button_up.connect(func() -> void: illustration.modulate = Color.WHITE)
+
+func _add_home_basket_action(room: HomeRoom, status: String, open_order: Callable) -> void:
+	var button := _paper_action(tr("Sepeti aç"))
+	button.name = "HomeBasketAction"
+	button.accessibility_description = status
+	button.disabled = game.save_blocked
+	button.pressed.connect(open_order)
+	task_actions.add_child(button)
+
+	var arrow := UiIcon.new("right", MUTED if button.disabled else PAPER, _ui_size(18))
+	arrow.name = "HomeBasketArrow"
+	button.add_child(arrow)
+	arrow.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	var resting_inset := _ui_size(37)
+	var arrow_size := arrow.custom_minimum_size
+	arrow.offset_left = -resting_inset
+	arrow.offset_right = -resting_inset + arrow_size.x
+	arrow.offset_top = -arrow_size.y * 0.5
+	arrow.offset_bottom = arrow_size.y * 0.5
+	var face := button.get_theme_stylebox("normal") as StyleBoxFlat
+	room.basket_cue_changed.connect(func(strength: float) -> void:
+		var shift := _ui_size(7) * strength
+		arrow.offset_left = -resting_inset + shift
+		arrow.offset_right = -resting_inset + arrow_size.x + shift
+		face.bg_color = APPLY_GREEN.lightened(0.055 * strength))
 
 func _resume_from_home(job_id: String, generation: int) -> void:
 	if app_input_suspended or game.save_blocked or active_view != "home" or view_transitioning or care_motion.busy or modal_overlay.visible or help_overlay.visible or demo_overlay.visible: return

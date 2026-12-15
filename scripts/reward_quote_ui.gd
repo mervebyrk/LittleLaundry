@@ -1,8 +1,10 @@
 extends RefCounted
 # Read-only presentation of the accepted backend snapshot. No local pricing.
-static func summary(ui) -> String:
+static func summary(ui, compact := false) -> String:
 	var quote: Dictionary = ui.game.order_reward_quote()
 	var pattern: String = ui.tr("En fazla %d altın · Kaliteye bağlı") if quote.source == "accepted" else ui.tr("Tahmini: %d altın · Kaliteye bağlı")
+	if compact:
+		pattern = ui.tr("En fazla %d altın") if quote.source == "accepted" else ui.tr("Tahmini %d altın")
 	return pattern % int(quote.maximum_gross)
 
 static func add_chip(ui, parent: Control) -> void:

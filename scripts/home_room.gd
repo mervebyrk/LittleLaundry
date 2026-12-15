@@ -1,5 +1,7 @@
 extends Control
 
+signal basket_cue_changed(strength: float)
+
 const Design = preload("res://scripts/design_tokens.gd")
 const Backdrop = preload("res://scripts/room_backdrop.gd")
 const WASHER_TEXTURE := preload("res://scripts/paper_laundry_art.gd").WASHER
@@ -47,13 +49,15 @@ func _update_basket_cue() -> void:
 	if _order_basket == null or _order_basket.disabled:
 		return
 	var phase := clampf((_ambient_time - BASKET_CUE_DELAY) / BASKET_CUE_DURATION, 0.0, 1.0)
-	_basket_lift = pow(sin(PI * phase), 2.0)
-	if _order_basket.button_pressed:
-		_basket_lift = 0.0
+	var lift := 0.0 if _order_basket.button_pressed else pow(sin(PI * phase), 2.0)
+	if is_equal_approx(lift, _basket_lift):
+		return
+	_basket_lift = lift
 	# Move the drawing around its base so the real hit area stays put.
 	_basket_art.pivot_offset = _basket_art.size * BASKET_FEET
 	_basket_art.position = Vector2.UP * (_basket_art.size.y * 0.105 * _basket_lift)
 	_basket_art.rotation = deg_to_rad(4.0) * sin(TAU * phase) * _basket_lift
+	basket_cue_changed.emit(_basket_lift)
 
 func _sprite_rect(texture: Texture2D, feet: Vector2, wanted_height: float, max_width: float, top: float, pivot: Vector2) -> Rect2:
 	var footprint := texture.get_size()
