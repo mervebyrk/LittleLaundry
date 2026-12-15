@@ -44,7 +44,7 @@ func _draw() -> void:
 	if garment_only:
 		_garment(preload("res://scripts/customer_small_job.gd").target(task),Rect2(Vector2.ZERO,size))
 		return
-	if choice.is_empty():
+	if choice.is_empty() and not focused_work:
 		SurfaceArt.draw_worktop(self, work_box())
 	if task.kind == "packing":
 		_packing_art(choice if not choice.is_empty() else preload("res://scripts/customer_small_job.gd").target(task))
@@ -65,15 +65,28 @@ func work_box() -> Rect2:
 	var width := minf(size.x - 8, 440.0 if task.get("kind") == "buttons" else 320.0)
 	return Rect2(Vector2((size.x-width)*0.5,4),Vector2(width,size.y-8))
 
-# Sewing is a close-up of a shirt placket, not a button covering a shirt icon.
 # Coordinates are shared with the accessible 48px touch targets.
 func sewing_center() -> Vector2:
+	if focused_work:
+		var shirt := _shirt_frame()
+		return shirt.position + shirt.size * Vector2(0.507, 0.483)
 	var box := work_box()
 	var radius := sewing_radius()
 	return box.position + Vector2(box.size.x * 0.5, clampf(box.size.y * 0.43, radius + 5, maxf(radius + 5, box.size.y - radius - 43)))
 
 func sewing_radius() -> float:
+	if focused_work:
+		return clampf(_shirt_frame().size.x * 0.14, 31.0, 42.0)
 	return clampf((work_box().size.y - 53.0) * 0.48, 22.0, 54.0)
+
+func _shirt_frame() -> Rect2:
+	return Cloth.fit_rect(PaperArt.SHIRT.get_size(), work_box().grow(-3))
+
+func _draw_whole_shirt(frame: Rect2) -> void:
+	var shadow := frame
+	shadow.position += Vector2(2, 5)
+	draw_texture_rect(PaperArt.SHIRT, shadow, false, Color(INK, 0.28))
+	draw_texture_rect(PaperArt.SHIRT, frame, false)
 
 func _button_rect() -> Rect2:
 	if choice.is_empty():
@@ -95,6 +108,11 @@ func _button_hole(center: Vector2, radius: float, column: int, row: int) -> Vect
 func work_point(index: int) -> Vector2:
 	if task.kind == "ironing":
 		var fabric := _ironing_fabric()
+		if focused_work:
+			var span := maxf(26.0, fabric.size.x * 0.135)
+			var rise := maxf(26.0, fabric.size.y * 0.13)
+			var spots: Array[Vector2] = [Vector2(-span, -rise), Vector2(span, 0), Vector2(-span * 0.35, rise * 2.0)]
+			return fabric.get_center() + spots[index]
 		var spacing := clampf(fabric.size.x * 0.24, 50.0, 86.0)
 		return fabric.position + Vector2(fabric.size.x * 0.5 + (index - 1) * spacing, fabric.size.y * 0.64)
 	var span := clampf(sewing_radius() * 0.67, 29.0, 42.0)
@@ -109,6 +127,24 @@ func _draw_work() -> void:
 
 func _draw_sewing() -> void:
 	var box := work_box()
+	var center := sewing_center()
+	var radius := sewing_radius()
+	if focused_work:
+		var shirt := _shirt_frame()
+		_draw_whole_shirt(shirt)
+		# Borrow a clean section of the same placket under the playable button.
+		var patch_size := shirt.size * Vector2(0.033, 0.033)
+		var texture_size := PaperArt.SHIRT.get_size()
+		var source := Rect2(texture_size * Vector2(0.4905, 0.427), texture_size * Vector2(0.033, 0.033))
+		draw_texture_rect_region(PaperArt.SHIRT, Rect2(center - patch_size * 0.5, patch_size), source)
+	else:
+		_draw_placket_closeup(box, center, radius)
+	var spool_size := Vector2(minf(67, box.size.x * 0.23), minf(74, box.size.y * 0.37))
+	var spool := Rect2(box.end - spool_size - Vector2(8, 9), spool_size)
+	draw_texture_rect(PaperArt.SEWING_SPOOL, Cloth.fit_rect(PaperArt.SEWING_SPOOL.get_size(), spool), false)
+	_draw_sewing_contact(center, radius)
+
+func _draw_placket_closeup(box: Rect2, center: Vector2, radius: float) -> void:
 	var fabric := box.grow(-10)
 	var edge := minf(18.0, fabric.size.x * 0.08)
 	fabric.position.x += edge
@@ -117,17 +153,14 @@ func _draw_sewing() -> void:
 	var fabric_uv_height := minf(0.56, 0.46 / fabric.size.aspect())
 	var shirt_region := Rect2(0.27, 0.52 - fabric_uv_height * 0.5, 0.46, fabric_uv_height)
 	SurfaceArt.paint(self, fabric, SurfaceArt._rounded_rect(fabric, 8), PaperArt.SHIRT, Color.WHITE, shirt_region)
-	var center := sewing_center()
-	var radius := sewing_radius()
 	var seam_width := maxf(38.0, radius * 1.28)
 	var placket := Rect2(center.x - seam_width * 0.5, fabric.position.y + 2, seam_width, fabric.size.y - 4)
 	SurfaceArt.draw_linen(self, placket, 5, Color("#f6e5ce"))
 	for x in [placket.position.x + 5, placket.end.x - 5]:
 		for y in range(int(placket.position.y) + 6, int(placket.end.y) - 4, 7):
 			draw_line(Vector2(x, y), Vector2(x, y + 3), Color("#a38872"), 1.0, true)
-	var spool_size := Vector2(minf(77, box.size.x * 0.25), minf(81, box.size.y * 0.41))
-	var spool := Rect2(box.end - spool_size - Vector2(8, 9), spool_size)
-	draw_texture_rect(PaperArt.SEWING_SPOOL, Cloth.fit_rect(PaperArt.SEWING_SPOOL.get_size(), spool), false)
+
+func _draw_sewing_contact(center: Vector2, radius: float) -> void:
 	var present := int(task.step) > 0
 	if not present and is_zero_approx(work_progress):
 		for segment in range(12):
@@ -266,9 +299,12 @@ func _needle(tip: Vector2, direction: Vector2, visibility: float) -> void:
 	draw_arc(tail+direction*4,1.5,0,TAU,12,INK,0.8,true)
 
 func _draw_ironing() -> void:
-	var texture_size := PaperArt.SHIRT.get_size()
-	var source := Rect2(texture_size * IRON_SHIRT_SAMPLE.position, texture_size * IRON_SHIRT_SAMPLE.size)
-	draw_texture_rect_region(PaperArt.SHIRT, _ironing_fabric(), source)
+	if focused_work:
+		_draw_whole_shirt(_ironing_fabric())
+	else:
+		var texture_size := PaperArt.SHIRT.get_size()
+		var source := Rect2(texture_size * IRON_SHIRT_SAMPLE.position, texture_size * IRON_SHIRT_SAMPLE.size)
+		draw_texture_rect_region(PaperArt.SHIRT, _ironing_fabric(), source)
 	var active := int(task.step)
 	var travel := _iron_travel(work_progress)
 	for index in range(active, 3):
@@ -277,6 +313,8 @@ func _draw_ironing() -> void:
 		_draw_iron(work_point(active), travel, work_progress)
 
 func _ironing_fabric() -> Rect2:
+	if focused_work:
+		return _shirt_frame()
 	return Cloth.fit_rect(PaperArt.SHIRT.get_size() * IRON_SHIRT_SAMPLE.size, work_box().grow(-4))
 
 func _iron_scale() -> float:

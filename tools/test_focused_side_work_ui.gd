@@ -34,9 +34,12 @@ func exercise_work(kind: String, language: String, extent: Vector2i, baseline: b
 	if not baseline:
 		var surface := named("SmallJobSurface")
 		var back := named("RecoveryBack")
+		var tray := named("FocusedWorkTray")
 		require(named("FocusedSideWorktop") != null, "Active work uses a full scene")
-		require(surface != null and surface.size.x >= extent.x * 0.80 and surface.size.y >= extent.y * 0.43, "Work surface uses the available screen")
+		var wide := extent.x > extent.y
+		require(surface != null and surface.size.x >= extent.x * (0.54 if wide else 0.80) and surface.size.y >= extent.y * 0.55, "Garment gets the largest part of the workspace")
 		require(Rect2(Vector2.ZERO, Vector2(extent)).encloses(back.get_global_rect()), "Return control is in the first view")
+		require(tray != null and not tray.get_global_rect().intersects(surface.get_global_rect()), "Action tray leaves the garment unobstructed")
 	await capture(prefix + "-ready")
 	var initial_choice := current_choice(kind)
 	var target := named(control_name(kind, initial_choice))
@@ -78,6 +81,8 @@ func exercise_work(kind: String, language: String, extent: Vector2i, baseline: b
 			var start := choice_node.get_global_rect().get_center()
 			var direction := Vector2.DOWN if kind == "buttons" else Vector2.RIGHT
 			await gesture(start, start + direction * 38.0)
+		elif not baseline and step == total - 1:
+			await tap("SmallJobApply")
 		else:
 			await tap(choice_node.name)
 		require(task_state(kind).step == step + 1, "Each contact advances one step")
