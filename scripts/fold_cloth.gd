@@ -6,6 +6,7 @@ var texture: Texture2D
 var cloth_pixels: Image
 var sequence: Array = []
 var completed_folds := 0
+var frame_folded := false
 const CREASES := {
 	"white_shirt": [0.68, 0.34, 0.54],
 	"silk_blouse": [0.67, 0.33, 0.54],
@@ -110,6 +111,13 @@ func _draw() -> void:
 		_draw_fold_edges(folded, area, completed_folds + 1)
 		return
 	var pieces := pieces_after(completed_folds)
+	if frame_folded and not pieces.is_empty():
+		var bounds: Rect2 = pieces[0].rect
+		for piece in pieces:
+			bounds = bounds.merge(piece.rect)
+		var folded := fit_rect(texture.get_size() * bounds.size, Rect2(Vector2.ZERO, size).grow(-5.0))
+		var unfolded_extent := folded.size / bounds.size
+		area = Rect2(folded.position - unfolded_extent * bounds.position, unfolded_extent)
 	if progress <= 0.0 or completed_folds >= sequence.size() or reduced_motion:
 		for piece in pieces:
 			_paint(piece, area)
