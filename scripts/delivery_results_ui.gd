@@ -11,10 +11,11 @@ static func render(ui) -> void:
 	var tight: bool = ui.page_layout.tight_landscape
 	var panel := PanelContainer.new()
 	panel.name = "DeliveryResultCard"
-	panel.add_theme_stylebox_override("panel",ui._paper_panel_style(16, 6 if tight else 14))
+	var inset := 6 if tight else (10 if compact else 14)
+	panel.add_theme_stylebox_override("panel", ui._paper_panel_style(16, inset))
 	ui.content.add_child(panel)
 	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation",4 if tight else 8)
+	stack.add_theme_constant_override("separation", 4 if tight else (6 if compact else 8))
 	panel.add_child(stack)
 	var heading: String = ui.tr("Eline sağlık!") if paid else ui.tr("Bu sefer kazanç yok")
 	if not notice.is_empty():
@@ -23,17 +24,19 @@ static func render(ui) -> void:
 	title.name = "DeliveryResultTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_override("font",ui.display_font)
-	var heading_row := HBoxContainer.new()
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading_row.add_child(title)
-	var details: Button = ui._button(ui.tr("Fiş"),ui.CARD)
-	details.name = "ReceiptEconomy"
-	details.custom_minimum_size = Vector2(52,ui.Design.TOUCH_MIN)
-	details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	details.accessibility_name = ui.tr("Fiş ayrıntıları")
-	details.pressed.connect(ui._open_order_economy.bind(str(ui.game.order_job_id)))
-	heading_row.add_child(details)
-	stack.add_child(heading_row)
+	stack.add_child(title)
+
+	var result_row := BoxContainer.new()
+	result_row.vertical = not ui.page_layout.wide
+	result_row.add_theme_constant_override("separation", 6 if compact else 10)
+	stack.add_child(result_row)
+	if ui.game.last_delivery_accepted:
+		_folded_delivery(ui, result_row, compact, tight)
+	var details_column := VBoxContainer.new()
+	details_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	details_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details_column.add_theme_constant_override("separation", 4)
+	result_row.add_child(details_column)
 	var reward := HBoxContainer.new()
 	reward.alignment = BoxContainer.ALIGNMENT_CENTER
 	reward.add_theme_constant_override("separation",8)
@@ -44,8 +47,7 @@ static func render(ui) -> void:
 	gold.size_flags_horizontal = Control.SIZE_FILL
 	gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reward.add_child(gold)
-	stack.add_child(reward)
-	ui.OrderGoalUi.add_result(ui, stack, goal)
+	details_column.add_child(reward)
 	var progress: Dictionary = ui.game.chapter_summary(ui.settings.language)
 	var chapter_text: String = ui.tr("Bölüm %d · %s") % [progress.index+1,progress.title]
 	if not notice.is_empty() and notice.finished:
@@ -55,7 +57,8 @@ static func render(ui) -> void:
 	var chapter: Label = ui._wrapping_label(chapter_text,14,ui.INK)
 	chapter.name = "DeliveryResultChapter"
 	chapter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stack.add_child(chapter)
+	details_column.add_child(chapter)
+	ui.OrderGoalUi.add_result(ui, stack, goal)
 	if ui.game.delivery_credit_for_mastery():
 		var count: int = ui.game.recipe_delivery_count(ui.GameState.MASTERY_RECIPE)
 		var target: int = ui.GameState.MASTERY_DELIVERIES
@@ -78,16 +81,78 @@ static func render(ui) -> void:
 		bar.add_theme_stylebox_override("fill",ui._panel_style(ui.GREEN,6,Color.TRANSPARENT,0,0,0))
 		bar.accessibility_name = chapter_text
 		stack.add_child(bar)
+	if ui.page_layout.compact_work:
+		ui.task_dock.add_theme_stylebox_override("panel", ui._paper_panel_style(12, 8))
 	if ui.game.hearts <= 0:
 		var waiting: Label = ui._wrapping_label(ui.tr("Canın yenileniyor"),13,ui.MUTED)
 		waiting.name = "DeliveryLifeWait"
 		ui.task_actions.add_child(waiting)
 	var label: String = ui.tr("Devam et") if not notice.is_empty() else ui.tr("Yeni sipariş")
-	if ui.game.hearts <= 0: label = ui.tr("Çamaşırhaneye dön")
+	if ui.game.hearts <= 0: label = ui.tr("Ana ekrana dön")
+	var actions := HBoxContainer.new()
+	actions.name = "DeliveryActions"
+	actions.add_theme_constant_override("separation", ui._ui_size(8))
+	ui.task_actions.add_child(actions)
 	var next: Button = ui._primary(label,ui._continue_delivery.bind(str(ui.game.order_job_id),ui.WorkFlowUi.action_context(ui)))
 	next.disabled = ui.game.save_blocked
-	next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	next.name = "ChapterUnlockContinue" if not notice.is_empty() else "DeliveryContinue"
+	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	next.reparent(actions, false)
+
+	var details := Button.new()
+	details.name = "ReceiptEconomy"
+	details.text = ui.tr("Fiş")
+	details.accessibility_name = ui.tr("Fiş ayrıntıları")
+	var primary_style := next.get_theme_stylebox("normal") as StyleBoxFlat
+	ui._style_button(details, ui.Design.CREAM, ui.INK, ui.Design.TRAY_WOOD, primary_style.corner_radius_top_left, 10)
+	details.custom_minimum_size.x = ui._ui_size(60)
+	details.pressed.connect(ui._open_order_economy.bind(str(ui.game.order_job_id)))
+	actions.add_child(details)
+
+	var horizontal_padding: int = ui._ui_size(10)
+	var vertical_padding: int = ui._ui_size(8)
+	for button in [next, details]:
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var style := button.get_theme_stylebox(state) as StyleBoxFlat
+			style.content_margin_left = horizontal_padding
+			style.content_margin_right = horizontal_padding
+			style.content_margin_top = vertical_padding
+			style.content_margin_bottom = vertical_padding
+			if state != "disabled":
+				style.set_border_width_all(2)
+
+# Use the last pose of the actual pieces. The display never changes quality or
+# reward and does not recreate a fold action.
+static func _folded_delivery(ui, parent: Container, compact: bool, tight: bool) -> void:
+	var garments: Array[Dictionary] = ui.game.active_garments()
+	if garments.is_empty():
+		return
+	var tray := PanelContainer.new()
+	tray.name = "DeliveryFoldedPieces"
+	var visible_count := mini(garments.size(), 3)
+	var wide: bool = ui.page_layout.wide
+	tray.size_flags_horizontal = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_SHRINK_CENTER
+	var tray_width := (96 if tight else 112) if wide else maxi(144, visible_count * 68)
+	tray.custom_minimum_size = Vector2(tray_width, 70 if tight else (88 if compact else 132))
+	tray.add_theme_stylebox_override("panel", ui._panel_style(ui.Design.TABLE_WOOD.lightened(0.14), 14, ui.Design.TRAY_WOOD, 1, 9, 4))
+	var pieces := HBoxContainer.new()
+	pieces.alignment = BoxContainer.ALIGNMENT_CENTER
+	pieces.add_theme_constant_override("separation", 3 if tight else 8)
+	tray.add_child(pieces)
+	parent.add_child(tray)
+
+	for index in range(visible_count):
+		var garment := garments[index]
+		var cloth := ui.FoldCloth.new() as Control
+		cloth.name = "DeliveryFoldedPiece_%d" % index
+		cloth.accessibility_name = ui.tr(garment.name)
+		cloth.garment_id = garment.id
+		cloth.texture = ui._garment_texture(garment.name)
+		cloth.sequence = garment.fold
+		cloth.completed_folds = garment.fold.size()
+		cloth.frame_folded = true
+		cloth.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pieces.add_child(cloth)
 
 static func _next_order_preview(ui, parent: VBoxContainer, progress: Dictionary) -> void:
 	var target: Dictionary = ui.game.ChapterProgression.next_order_objective(progress)
