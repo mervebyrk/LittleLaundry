@@ -1429,7 +1429,6 @@ func _add_home_basket(room: HomeRoom, status: String) -> void:
 	var height := _ui_size(84 if page_layout.compact_height else 102)
 	basket.size = Vector2(width, height)
 	basket.custom_minimum_size = basket.size
-	room.place_order_basket(basket)
 
 	var illustration := TextureRect.new()
 	illustration.texture = PaperArt.BASKET
@@ -1438,6 +1437,7 @@ func _add_home_basket(room: HomeRoom, status: String) -> void:
 	illustration.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	basket.add_child(illustration)
 	illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	room.place_order_basket(basket, illustration)
 	basket.button_down.connect(func() -> void: illustration.modulate = Color(0.90, 0.85, 0.77))
 	basket.button_up.connect(func() -> void: illustration.modulate = Color.WHITE)
 
