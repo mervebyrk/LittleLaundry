@@ -363,8 +363,9 @@ func _test_home_entry() -> void:
 	main.back_button.pressed.emit()
 	await create_timer(0.4).timeout
 	await _settle_ui()
-	_expect(main.current_art == null and (main.task_actions.find_child("HomeStart", true, false) as Button).text == "Devam et", "Returning mid-fold must restore the garment-free resume lobby")
-	(main.task_actions.find_child("HomeStart", true, false) as Button).pressed.emit()
+	var basket: Button = main.content.get_node("HomeRoom").get_node("HomeStart")
+	_expect(main.current_art == null and basket.accessibility_name == "Sepeti aç · Katlama", "Returning mid-fold must show the active basket in the room")
+	basket.pressed.emit()
 	await create_timer(0.4).timeout
 	await _settle_ui()
 	_expect(main.game.phase == "fold" and main.game.fold_step == 1, "Resume must preserve the exact fold step")
@@ -380,7 +381,7 @@ func _test_home_entry() -> void:
 					main.game.discovered_stains.append("coffee")
 				main._render()
 				await _settle_ui()
-				for control in [main.task_dock, main.nav_row, main.task_actions.find_child("HomeStart", true, false)]:
+				for control in [main.task_dock, main.nav_row, main.find_child("HomeStart", true, false)]:
 					var bounds: Rect2 = control.get_global_rect()
 					_expect(bounds.position.x >= 0 and bounds.position.y >= 0 and bounds.end.x <= dimensions.x + 1 and bounds.end.y <= dimensions.y + 1, "Home controls must fit %s in %s: %s" % [dimensions, language, bounds])
 				var scene_bounds: Rect2 = main.content.get_node("HomeRoom").get_global_rect()

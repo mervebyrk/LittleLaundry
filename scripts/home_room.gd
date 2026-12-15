@@ -1,5 +1,7 @@
 extends Control
 
+signal basket_cue_changed(strength: float)
+
 const Design = preload("res://scripts/design_tokens.gd")
 const Backdrop = preload("res://scripts/room_backdrop.gd")
 const WASHER_TEXTURE := preload("res://scripts/paper_laundry_art.gd").WASHER
@@ -10,6 +12,9 @@ const WASHER_FEET := Vector2(0.50, 0.92)
 const TABLE_FEET := Vector2(0.50, 0.945)
 const POT_FEET := Vector2(0.48, 0.96)
 const CUSHION_FEET := Vector2(0.50, 0.91)
+const BASKET_FEET := Vector2(0.50, 0.94)
+const BASKET_CUE_DELAY := 0.48
+const BASKET_CUE_DURATION := 0.76
 
 # The approved concept is rebuilt as production layers. The room stays fixed,
 # while the plant and washer effects can move without warping the UI or text.
@@ -18,6 +23,9 @@ var cat_cushion := false
 var decor_id := ""
 var motion_enabled := true
 var _ambient_time := 0.0
+var _order_basket: Button
+var _basket_art: TextureRect
+var _basket_lift := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -34,7 +42,22 @@ func _process(delta: float) -> void:
 			queue_redraw()
 		return
 	_ambient_time = fmod(_ambient_time + delta, Design.MOTION_AMBIENT_CYCLE)
+	_update_basket_cue()
 	queue_redraw()
+
+func _update_basket_cue() -> void:
+	if _order_basket == null or _order_basket.disabled:
+		return
+	var phase := clampf((_ambient_time - BASKET_CUE_DELAY) / BASKET_CUE_DURATION, 0.0, 1.0)
+	var lift := 0.0 if _order_basket.button_pressed else pow(sin(PI * phase), 2.0)
+	if is_equal_approx(lift, _basket_lift):
+		return
+	_basket_lift = lift
+	# Move the drawing around its base so the real hit area stays put.
+	_basket_art.pivot_offset = _basket_art.size * BASKET_FEET
+	_basket_art.position = Vector2.UP * (_basket_art.size.y * 0.105 * _basket_lift)
+	_basket_art.rotation = deg_to_rad(4.0) * sin(TAU * phase) * _basket_lift
+	basket_cue_changed.emit(_basket_lift)
 
 func _sprite_rect(texture: Texture2D, feet: Vector2, wanted_height: float, max_width: float, top: float, pivot: Vector2) -> Rect2:
 	var footprint := texture.get_size()
@@ -71,6 +94,28 @@ func prop_layout() -> Dictionary:
 	if line_height < 18.0:
 		line.size = Vector2.ZERO
 	return {"washer": washer, "table": table, "plant": plant, "cushion": cushion, "line": line, "floor_y": floor_y}
+
+func place_order_basket(basket: Button, illustration: TextureRect) -> void:
+	_order_basket = basket
+	_basket_art = illustration
+	add_child(basket)
+	var place := func() -> void:
+		if not is_inside_tree() or not is_instance_valid(basket):
+			return
+		var props := prop_layout()
+		var table: Rect2 = props.table
+		var washer: Rect2 = props.washer
+		var feet := table.position + table.size * Vector2(0.53, 0.23)
+		if not decor_id.is_empty():
+			feet = Vector2(table.end.x, maxf(table.end.y, washer.end.y) + 4.0)
+		var available := (size - basket.size).max(Vector2.ZERO)
+		basket.position = (feet - basket.size * BASKET_FEET).clamp(Vector2.ZERO, available)
+		queue_redraw()
+	resized.connect(place)
+	var title := get_node_or_null("HomeTitleCard") as Control
+	if title != null:
+		title.resized.connect(place)
+	place.call_deferred()
 
 func _draw_rotated_sprite(texture: Texture2D, rect: Rect2, pivot: Vector2, angle: float) -> void:
 	var origin := rect.position + rect.size * pivot
@@ -116,6 +161,26 @@ func _draw() -> void:
 			cushion.position = feet - cushion.size * CUSHION_FEET
 		_draw_contact_shadow(cushion, CUSHION_FEET, 0.42)
 		draw_texture_rect(CAT_CUSHION_TEXTURE, cushion, false)
+
+	if _order_basket != null:
+		var basket := Rect2(_order_basket.position, _order_basket.size)
+		var feet := basket.position + basket.size * BASKET_FEET
+		_draw_ellipse(feet + Vector2.DOWN,
+			Vector2(basket.size.x * lerpf(0.31, 0.27, _basket_lift), clampf(basket.size.y * 0.034, 2.0, 7.0)),
+			Color(Design.INK, lerpf(0.16, 0.09, _basket_lift)))
+		if not _order_basket.disabled:
+			_draw_basket_cue(basket)
+
+func _draw_basket_cue(basket: Rect2) -> void:
+	var origin := basket.position + basket.size * Vector2(0.92, 0.37)
+	var strength := lerpf(0.80, 1.0, _basket_lift)
+	var length := basket.size.y * lerpf(0.09, 0.13, _basket_lift)
+	for angle in [-1.10, -0.48, 0.14]:
+		var direction := Vector2.from_angle(angle)
+		var start := origin + direction * (basket.size.y * 0.045)
+		var end := start + direction * length
+		draw_line(start, end, Color(Design.INK, strength * 0.55), 4.2, true)
+		draw_line(start, end, Color(Design.PAPER, strength), 2.4, true)
 
 func _draw_laundry_line(bounds: Rect2, phase: float) -> void:
 	var start := bounds.position + Vector2(0, bounds.size.y * 0.11)

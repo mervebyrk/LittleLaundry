@@ -1271,14 +1271,13 @@ func _render_home() -> void:
 	var layout := page_layout
 	var first := _order_is_untouched()
 	var narrow_portrait: bool = not layout.wide and get_viewport_rect().size.x <= 360.0
-	# Every home control belongs to a container. Room art is the only free layer;
-	# actions never anchor into the independently scrolling illustration.
 	var room := HomeRoom.new()
 	room.name = "HomeRoom"
 	room.custom_minimum_size.y = layout.home_room_height
 	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	room.washing = game.phase == GameState.PHASE_WASH and not game.wash_queue.jobs_for_order(game.completed_orders).is_empty()
+	room.washing = game.phase == GameState.PHASE_WASH and game.wash_queue.jobs_for_order(game.completed_orders).any(
+		func(job: Dictionary) -> bool: return job.status == "running")
 	room.cat_cushion = game.has_equipment("cat_cushion")
 	room.decor_id = game.workshop_decor().placed
 	room.motion_enabled = not settings.reduced_motion
@@ -1312,36 +1311,57 @@ func _render_home() -> void:
 	task_dock.add_theme_stylebox_override("panel", _paper_panel_style(16, 8 if layout.short_wide or narrow_portrait else 14))
 	task_actions.add_theme_constant_override("separation", 5 if layout.short_wide else (6 if narrow_portrait else 8))
 	var waiting: bool = game.phase == GameState.PHASE_DELIVERY and game.hearts <= 0
-	var heading_size := 14 if layout.short_wide else (15 if narrow_portrait else 17)
-	var heading := _wrapping_label(tr("Canın yenileniyor") if waiting else (tr("İlk sepetin hazır") if first else _home_headline()), heading_size, TITLE_BG)
-	heading.name = "HomeResumeHeading"
-	heading.add_theme_font_override("font", display_font)
-	var summary_parent: Node = content if layout.wide else task_actions
-	if layout.short_wide:
-		content.add_theme_constant_override("separation", 4)
-		var summary_card := PanelContainer.new()
-		summary_card.add_theme_stylebox_override("panel", _paper_panel_style(6 if layout.tight_landscape else 10, 4))
-		content.add_child(summary_card)
-		content.move_child(summary_card, room.get_index())
-		var summary := VBoxContainer.new()
-		summary.add_theme_constant_override("separation", 2)
-		summary_card.add_child(summary)
-		summary_parent = summary
-	summary_parent.add_child(heading)
-	var note := _home_order_status() if game.phase == GameState.PHASE_DELIVERY else RewardQuoteUi.summary(self)
-	if game.phase == GameState.PHASE_WASH:
-		note = _home_timing_text()
-	if game.phase == GameState.PHASE_DELIVERY:
-		note = tr("Bir can geldiğinde devam edebilirsin.") if waiting else tr("Sıradaki sepet hazır.")
-	var status := _wrapping_label(note, 10 if layout.tight_landscape else (11 if layout.short_wide else 12), MUTED)
-	status.name = "HomeResumeStatus"
-	summary_parent.add_child(status)
-	OrderGoalUi.add_summary(self, summary_parent)
-	var start_label := tr("Can bekleniyor") if waiting else (tr("Oynamaya başla") if first else (tr("Kaldığın yerden devam et") if game.phase == GameState.PHASE_DELIVERY else tr("Devam et")))
-	var start := _primary(start_label, _resume_from_home.bind(game.order_job_id,action_generation))
-	start.disabled = waiting or game.save_blocked
-	start.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	start.name = "HomeStart"
+	if first or waiting:
+		var heading_size := 14 if layout.short_wide else (15 if narrow_portrait else 17)
+		var heading := _wrapping_label(tr("Canın yenileniyor") if waiting else tr("İlk sepetin hazır"), heading_size, TITLE_BG)
+		heading.name = "HomeResumeHeading"
+		heading.add_theme_font_override("font", display_font)
+		var summary_parent: Node = content if layout.wide else task_actions
+		if layout.short_wide:
+			content.add_theme_constant_override("separation", 4)
+			var summary_card := PanelContainer.new()
+			summary_card.add_theme_stylebox_override("panel", _paper_panel_style(6 if layout.tight_landscape else 10, 4))
+			content.add_child(summary_card)
+			content.move_child(summary_card, room.get_index())
+			var summary := VBoxContainer.new()
+			summary.add_theme_constant_override("separation", 2)
+			summary_card.add_child(summary)
+			summary_parent = summary
+		summary_parent.add_child(heading)
+		var note := tr("Bir can geldiğinde devam edebilirsin.") if waiting else RewardQuoteUi.summary(self)
+		var status := _wrapping_label(note, 10 if layout.tight_landscape else (11 if layout.short_wide else 12), MUTED)
+		status.name = "HomeResumeStatus"
+		summary_parent.add_child(status)
+		OrderGoalUi.add_summary(self, summary_parent)
+		var start := _primary(tr("Can bekleniyor") if waiting else tr("Oynamaya başla"), _resume_from_home.bind(game.order_job_id, action_generation))
+		start.name = "HomeStart"
+		start.disabled = waiting or game.save_blocked
+	else:
+		var basket_status := _home_basket_status(room.washing)
+		var open_order := _resume_from_home.bind(game.order_job_id, action_generation)
+		_add_home_basket(room, basket_status, open_order)
+		var status_label := _wrapping_label(basket_status, 14, INK)
+		status_label.name = "HomeBasketStatus"
+		status_label.add_theme_font_override("font", display_font)
+		var details: Container = task_actions
+		if layout.short_wide:
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 6)
+			task_actions.add_child(row)
+			status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			details = row
+		details.add_child(status_label)
+		if game.phase not in [GameState.PHASE_WASH, GameState.PHASE_DELIVERY]:
+			var quote := _wrapping_label(RewardQuoteUi.summary(self, layout.short_wide), 12, MUTED)
+			quote.name = "HomeResumeStatus"
+			if layout.short_wide:
+				quote.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				quote.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				quote.tooltip_text = RewardQuoteUi.summary(self)
+				quote.accessibility_name = quote.tooltip_text
+			details.add_child(quote)
+		OrderGoalUi.add_summary(self, task_actions, layout.short_wide)
+		_add_home_basket_action(room, basket_status, open_order)
 	var shortcuts := HBoxContainer.new()
 	shortcuts.name = "HomeShortcuts"
 	shortcuts.add_theme_constant_override("separation", 8)
@@ -1393,6 +1413,72 @@ func _render_home() -> void:
 		materials.tooltip_text = tr("Bu sepetin doz planını gör")
 		materials.pressed.connect(_open_home_materials_plan)
 		shortcuts.add_child(materials)
+
+func _home_basket_status(washing: bool) -> String:
+	var statuses := {
+		GameState.PHASE_FEEL: "Sepet hazır",
+		GameState.PHASE_FORMULA: "Leke bakımı",
+		GameState.PHASE_PREPARE: "Yıkamaya hazır",
+		GameState.PHASE_SORT: "Renklerine Ayır",
+		GameState.PHASE_WASH: "Yükü seç",
+		GameState.PHASE_DRY: "Kurutma",
+		GameState.PHASE_FOLD: "Katlama",
+		GameState.PHASE_DELIVERY: "Teslim edildi",
+	}
+	return tr("Yıkanıyor…") if washing else tr(statuses.get(game.phase, "Aktif sipariş"))
+
+func _add_home_basket(room: HomeRoom, status: String, open_order: Callable) -> void:
+	var basket := Button.new()
+	basket.name = "HomeStart"
+	basket.accessibility_name = tr("Sepeti aç · %s") % status
+	basket.accessibility_description = _home_order_status()
+	basket.tooltip_text = basket.accessibility_description
+	basket.disabled = game.save_blocked
+	basket.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state in ["normal", "disabled", "hover", "pressed", "hover_pressed"]:
+		basket.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	basket.add_theme_stylebox_override("focus", _focus_ring(16))
+	basket.pressed.connect(open_order)
+	var width := _ui_size(132 if page_layout.compact_height else 156)
+	var height := _ui_size(84 if page_layout.compact_height else 102)
+	basket.size = Vector2(width, height)
+	basket.custom_minimum_size = basket.size
+
+	var illustration := TextureRect.new()
+	illustration.texture = PaperArt.BASKET
+	illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	illustration.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	basket.add_child(illustration)
+	illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	room.place_order_basket(basket, illustration)
+	basket.button_down.connect(func() -> void: illustration.modulate = Color(0.90, 0.85, 0.77))
+	basket.button_up.connect(func() -> void: illustration.modulate = Color.WHITE)
+
+func _add_home_basket_action(room: HomeRoom, status: String, open_order: Callable) -> void:
+	var button := _paper_action(tr("Sepeti aç"))
+	button.name = "HomeBasketAction"
+	button.accessibility_description = status
+	button.disabled = game.save_blocked
+	button.pressed.connect(open_order)
+	task_actions.add_child(button)
+
+	var arrow := UiIcon.new("right", MUTED if button.disabled else PAPER, _ui_size(18))
+	arrow.name = "HomeBasketArrow"
+	button.add_child(arrow)
+	arrow.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	var resting_inset := _ui_size(37)
+	var arrow_size := arrow.custom_minimum_size
+	arrow.offset_left = -resting_inset
+	arrow.offset_right = -resting_inset + arrow_size.x
+	arrow.offset_top = -arrow_size.y * 0.5
+	arrow.offset_bottom = arrow_size.y * 0.5
+	var face := button.get_theme_stylebox("normal") as StyleBoxFlat
+	room.basket_cue_changed.connect(func(strength: float) -> void:
+		var shift := _ui_size(7) * strength
+		arrow.offset_left = -resting_inset + shift
+		arrow.offset_right = -resting_inset + arrow_size.x + shift
+		face.bg_color = APPLY_GREEN.lightened(0.055 * strength))
 
 func _resume_from_home(job_id: String, generation: int) -> void:
 	if app_input_suspended or game.save_blocked or active_view != "home" or view_transitioning or care_motion.busy or modal_overlay.visible or help_overlay.visible or demo_overlay.visible: return
@@ -1519,13 +1605,6 @@ func _buy_material_plan(product_id: String, expected_job_id: String = "", source
 			break
 	_open_home_materials_plan()
 
-func _home_headline() -> String:
-	if game.phase == GameState.PHASE_DELIVERY:
-		return tr("Sipariş tamamlandı")
-	if game.phase == GameState.PHASE_WASH:
-		return tr("Yıkamaya devam")
-	return tr("Kaldığın yerden devam")
-
 func _home_order_status() -> String:
 	var garment_total: int = game.active_garments().size()
 	match game.phase:
@@ -1548,20 +1627,6 @@ func _home_order_status() -> String:
 		GameState.PHASE_DELIVERY:
 			return tr("Teslim edildi · %d altın kazanç") % game.last_payment
 	return tr("Aktif sipariş")
-
-func _home_timing_text() -> String:
-	if game.phase == GameState.PHASE_WASH:
-		for job in game.wash_queue.jobs_for_order(game.completed_orders):
-			if job.status == "running":
-				if ProgressionRules.wash_boosted(game.completed_orders):
-					return tr("Makinen hızlı çalışıyor; yük birazdan biter.")
-				return tr("Makinen çalışıyor; mola verebilirsin.")
-		return tr("Sıradaki sepet makineyi bekliyor.")
-	if game.hearts < EconomyRules.MAX_LIVES:
-		return tr("Canların zamanla ücretsiz yenilenir.")
-	return ""
-
-# The home call to action is rendered directly in the task dock.
 
 func _order_is_untouched() -> bool:
 	return game.completed_orders == 0 and game.phase == GameState.PHASE_FEEL and game.stain_index == 0
