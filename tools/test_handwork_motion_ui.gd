@@ -65,6 +65,7 @@ func prepare_new_sewing(language: String, reduced: bool) -> void:
 	main._open_recovery_job()
 	await wait_ui()
 	await tap("RecoveryStart")
+	await tap("SmallJobZoom")
 	require(main.game.customer_small_job().get("step") == 0, "Button selection is open through the actual offer control")
 
 func _run() -> void:

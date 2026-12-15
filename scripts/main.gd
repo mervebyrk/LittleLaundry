@@ -252,6 +252,7 @@ var work_action_ready_at := 0
 var app_input_suspended := false
 var background_was_visible := true
 var modal_generation := 0
+var sewing_closeup_job_id := ""
 var feedback_tone := "info"
 var toned_feedback := ""
 
@@ -5191,6 +5192,8 @@ func _recovery_entry() -> Button:
 
 func _open_recovery_job(mismatch: bool = false) -> void:
 	if app_input_suspended: return
+	if not recovery_sheet_open or not modal_overlay.visible:
+		sewing_closeup_job_id = ""
 	game.ensure_customer_offer()
 	var offer: Dictionary = game.customer_offer()
 	var kind: String = str(offer.get("kind","socks"))
@@ -5459,10 +5462,11 @@ func _render_focused_customer_work(task: Dictionary, offer: Dictionary, amount: 
 	bench.add_theme_constant_override("separation", _ui_size(8))
 	modal_stack.add_child(bench)
 	var choosing_button := sewing and step == 0
+	var art: CustomerSmallJobArt
 	if completed or choosing_button:
-		_focused_small_job_art(task, bench)
+		art = _focused_small_job_art(task, bench)
 	else:
-		_render_direct_small_work(task, bench)
+		art = _render_direct_small_work(task, bench)
 	var tray := PanelContainer.new()
 	tray.name = "FocusedWorkTray"
 	tray.size_flags_vertical = Control.SIZE_SHRINK_CENTER if page_layout.wide else Control.SIZE_FILL
@@ -5485,16 +5489,19 @@ func _render_focused_customer_work(task: Dictionary, offer: Dictionary, amount: 
 	tip.name = "SmallJobInstruction"
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	guide.add_child(tip)
-	guide.add_child(_job_progress(step, game.SmallJob.total(str(task.kind))))
+	var actions := VBoxContainer.new()
+	actions.add_theme_constant_override("separation", _ui_size(5))
+	guide.add_child(actions)
+	actions.add_child(_job_progress(step, game.SmallJob.total(str(task.kind))))
 	if completed:
 		if recovery_was_available:
 			var next := _paper_action(tr("Yeni teklif"))
 			next.name = "RecoveryNext"
 			next.disabled = game.save_blocked or game.paid_care_job().get("status") == "accepted"
 			next.pressed.connect(_customer_offer_action.bind(str(offer.id), "next", modal_generation))
-			guide.add_child(next)
+			actions.add_child(next)
 	elif choosing_button:
-		_render_small_job_choices(task, guide, true)
+		_render_small_job_choices(task, actions, true)
 	else:
 		var caption := tr("Kırışığı düzelt")
 		if sewing:
@@ -5503,7 +5510,74 @@ func _render_focused_customer_work(task: Dictionary, offer: Dictionary, amount: 
 		apply.name = "SmallJobApply"
 		apply.disabled = game.save_blocked
 		apply.pressed.connect(_customer_small_job_action.bind(str(task.id), step, game.SmallJob.target(task), modal_generation))
-		guide.add_child(apply)
+		actions.add_child(apply)
+	if sewing and not completed and sewing_closeup_job_id != task.id:
+		_open_sewing_overview(art, guide, actions, str(task.id))
+
+func _open_sewing_overview(art: CustomerSmallJobArt, guide: VBoxContainer, actions: Control, job_id: String) -> void:
+	var surface := art.get_parent() as Control
+	var blocked := {}
+	for parent in [actions, surface]:
+		for button in parent.find_children("*", "Button", true, false):
+			blocked[button] = button.disabled
+			button.disabled = true
+	var tray := guide.get_parent() as PanelContainer
+	var tray_style := tray.get_theme_stylebox("panel")
+	# Reserve the work tray's space so the button stays under the same tap point.
+	var clear_style := StyleBoxEmpty.new()
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		clear_style.set_content_margin(side, tray_style.get_margin(side))
+	tray.add_theme_stylebox_override("panel", clear_style)
+	guide.modulate.a = 0.0
+	var cue := PanelContainer.new()
+	cue.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cue.size_flags_vertical = Control.SIZE_SHRINK_CENTER if page_layout.wide else Control.SIZE_SHRINK_BEGIN
+	cue.add_theme_stylebox_override("panel", _panel_style(PAPER, 12, Design.BORDER, 1, 12, 6))
+	cue.add_child(_small_label(tr("Düğmeye dokun."), 14, INK, true))
+	_ignore_mouse(cue)
+	tray.add_child(cue)
+	art.sewing_zoom = 0.0
+	var zoom := Button.new()
+	zoom.name = "SmallJobZoom"
+	zoom.accessibility_name = tr("Düğmeye yakından bak")
+	zoom.disabled = game.save_blocked
+	zoom.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	zoom.size = Vector2.ONE * _ui_size(Design.TOUCH_MIN)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		zoom.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	zoom.add_theme_stylebox_override("focus", _focus_ring(20))
+	surface.add_child(zoom)
+	var place := func() -> void:
+		if is_instance_valid(zoom):
+			zoom.position = art.sewing_center() - zoom.size * 0.5
+	art.resized.connect(place)
+	place.call_deferred()
+	var generation := modal_generation
+	var reveal := func() -> void:
+		if not _modal_action_live(generation):
+			return
+		sewing_closeup_job_id = job_id
+		cue.hide()
+		cue.queue_free()
+		tray.add_theme_stylebox_override("panel", tray_style)
+		guide.modulate.a = 1.0
+		for button in blocked:
+			button.disabled = blocked[button]
+		art.resized.disconnect(place)
+		zoom.hide()
+		zoom.queue_free()
+	zoom.pressed.connect(func() -> void:
+		if not _modal_action_live(generation) or zoom.disabled:
+			return
+		zoom.disabled = true
+		if settings.reduced_motion:
+			art.sewing_zoom = 1.0
+			reveal.call()
+			return
+		var motion := zoom.create_tween()
+		motion.tween_property(art, "sewing_zoom", 1.0, 0.50).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		motion.parallel().tween_property(cue, "modulate:a", 0.0, 0.18).set_delay(0.30)
+		motion.tween_callback(reveal))
 
 func _render_packing_job(task: Dictionary, mismatch: bool) -> void:
 	var compact: bool = get_viewport_rect().size.y < 450
@@ -5610,7 +5684,7 @@ func _focused_small_job_art(task: Dictionary, parent: Container) -> CustomerSmal
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return art
 
-func _render_direct_small_work(task: Dictionary, parent: Container) -> void:
+func _render_direct_small_work(task: Dictionary, parent: Container) -> CustomerSmallJobArt:
 	var art := _focused_small_job_art(task, parent)
 	var surface := art.get_parent() as Control
 	for index in range(3):
@@ -5649,6 +5723,7 @@ func _render_direct_small_work(task: Dictionary, parent: Container) -> void:
 			var live_target := target_ref.get_ref() as SideJobControl
 			if live_target != null and not live_target.suppress_tap:
 				commit.call())
+	return art
 func _lock_small_job_choices(task: Dictionary) -> void:
 	for option in game.SmallJob.options(task):
 		var control: Button=modal_stack.find_child("SmallJobChoice_"+str(option),true,false)

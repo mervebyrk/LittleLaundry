@@ -35,6 +35,8 @@ const MESSAGES := {
 	"Kırışığı düzelt": "Press the crease",
 	"Düğümü sık": "Tighten the knot",
 	"Dikiş at": "Stitch",
+	"Düğmeye dokun.": "Tap the button.",
+	"Düğmeye yakından bak": "Look closer at the button",
 	"Giysiyi paketine taşı.": "Move the garment into its parcel.",
 	"İpi çekip düğümü sık.": "Pull the thread to tighten the knot.",
 	"İpi işaretli deliklerden geçir.": "Pull the thread through the marked holes.",
