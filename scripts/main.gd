@@ -185,6 +185,8 @@ var notifications
 @export var preview_language := "tr"
 var settings_button: Button
 var modal_overlay: Control
+var modal_worktop: TextureRect
+var modal_margin: MarginContainer
 var modal_stack: VBoxContainer
 var modal_scroll: ScrollContainer
 # The recipe film (stain_demo.gd) and its captions. It opens by itself the
@@ -250,6 +252,7 @@ var work_action_ready_at := 0
 var app_input_suspended := false
 var background_was_visible := true
 var modal_generation := 0
+var sewing_closeup_job_id := ""
 var feedback_tone := "info"
 var toned_feedback := ""
 
@@ -4411,14 +4414,22 @@ func _build_modal_overlay() -> void:
 	shade.color = Design.SHEET_SHADE
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	modal_overlay.add_child(shade)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 24)
-	modal_overlay.add_child(margin)
+	modal_worktop = TextureRect.new()
+	modal_worktop.name = "FocusedSideWorktop"
+	modal_worktop.texture = PaperArt.TABLE
+	modal_worktop.self_modulate = Color(0.97, 0.93, 0.89)
+	modal_worktop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	modal_worktop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	modal_worktop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	modal_overlay.add_child(modal_worktop)
+	modal_worktop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal_worktop.hide()
+	modal_margin = MarginContainer.new()
+	modal_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal_overlay.add_child(modal_margin)
 	var center := VBoxContainer.new()
 	center.alignment = BoxContainer.ALIGNMENT_CENTER
-	margin.add_child(center)
+	modal_margin.add_child(center)
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	card.add_theme_stylebox_override("panel", _paper_panel_style(20, 20))
@@ -4432,9 +4443,11 @@ func _build_modal_overlay() -> void:
 	modal_scroll.add_child(modal_stack)
 	modal_overlay.hide()
 
-func _open_modal(caption: String, reserve_scrollbar := false, work_sheet := false) -> void:
+func _open_modal(caption: String, reserve_scrollbar := false, work_sheet := false, focused_work := false) -> void:
 	var card := modal_scroll.get_parent() as PanelContainer
-	card.add_theme_stylebox_override("panel", _paper_panel_style(20, 20))
+	card.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if focused_work else _paper_panel_style(20, 20))
+	modal_worktop.visible = focused_work
+	modal_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL if focused_work else Control.SIZE_FILL
 	life_sheet_open = false
 	modal_generation += 1
 	# Long wrapping receipts must keep the same text width when the scrollbar
@@ -4458,7 +4471,14 @@ func _open_modal(caption: String, reserve_scrollbar := false, work_sheet := fals
 # the screen scrolls, so its buttons are never cut off.
 func _fit_modal_to_screen() -> void:
 	var card := modal_scroll.get_parent() as PanelContainer
-	card.custom_minimum_size.x = minf(get_viewport_rect().size.x - 48.0, _ui_size(580))
+	var extent := get_viewport_rect().size
+	var safe := Responsive.mobile_safe_insets(extent) if modal_worktop.visible else {}
+	var gutter: float = minf(18.0, page_layout.gutter) if modal_worktop.visible else 24.0
+	for edge in ["left", "right", "top", "bottom"]:
+		modal_margin.add_theme_constant_override("margin_" + edge, roundi(gutter + safe.get(edge, 0.0)))
+	var horizontal := modal_margin.get_theme_constant("margin_left") + modal_margin.get_theme_constant("margin_right")
+	var maximum_width := _ui_size(800 if modal_worktop.visible else 580)
+	card.custom_minimum_size.x = minf(extent.x - horizontal, maximum_width)
 	modal_scroll.custom_minimum_size.y = _modal_max_height()
 	modal_overlay.modulate.a = 0.0
 	_fit_modal.call_deferred()
@@ -4466,11 +4486,12 @@ func _fit_modal_to_screen() -> void:
 func _modal_max_height() -> float:
 	var card := modal_scroll.get_parent() as PanelContainer
 	var padding := card.get_theme_stylebox("panel").get_minimum_size().y
-	return maxf(120.0, get_viewport_rect().size.y - 48.0 - padding)
+	var vertical := modal_margin.get_theme_constant("margin_top") + modal_margin.get_theme_constant("margin_bottom")
+	return maxf(120.0, get_viewport_rect().size.y - vertical - padding)
 
 func _fit_modal() -> void:
 	await get_tree().process_frame
-	if modal_overlay.visible:
+	if modal_overlay.visible and not modal_worktop.visible:
 		modal_scroll.custom_minimum_size.y = minf(_modal_max_height(), modal_stack.get_combined_minimum_size().y)
 	modal_overlay.modulate.a = 1.0
 
@@ -5171,19 +5192,25 @@ func _recovery_entry() -> Button:
 
 func _open_recovery_job(mismatch: bool = false) -> void:
 	if app_input_suspended: return
+	if not recovery_sheet_open or not modal_overlay.visible:
+		sewing_closeup_job_id = ""
 	game.ensure_customer_offer()
 	var offer: Dictionary = game.customer_offer()
 	var kind: String = str(offer.get("kind","socks"))
-	_open_modal(_customer_job_title(kind), false, true)
-	recovery_sheet_open = true
-	recovery_was_available = game.recovery_available()
-	modal_stack.add_theme_constant_override("separation", 6 if get_viewport_rect().size.y < 450 else 10)
 	var task: Dictionary = game.recovery_job() if kind == "socks" else game.customer_small_job()
 	var active: bool = task.get("status") == "active"
 	var completed: bool = offer.get("status") == "completed"
 	var declined: bool = offer.get("status") == "declined"
 	var amount: int = int(offer.get("reward", _small_reward_amount("socks")))
 	var compact: bool=get_viewport_rect().size.y<450
+	recovery_was_available = game.recovery_available()
+	var focused := kind in ["buttons", "ironing"] and (completed or (active and recovery_was_available))
+	_open_modal(_customer_job_title(kind), false, true, focused)
+	recovery_sheet_open = true
+	modal_stack.add_theme_constant_override("separation", 6 if compact else 10)
+	if focused:
+		_render_focused_customer_work(task, offer, amount, compact, completed, mismatch)
+		return
 	var summary := HBoxContainer.new()
 	summary.add_theme_constant_override("separation",6)
 	modal_stack.add_child(summary)
@@ -5194,17 +5221,13 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		summary.add_child(customer)
 	var reward := _side_job_reward(amount, compact)
 	summary.add_child(reward)
-	if compact and kind == "buttons" and (active or completed):
-		summary.add_child(_job_progress(int(task.step), game.SmallJob.total(kind)))
-	if completed and kind == "buttons":
-		_render_sewing_finish(task, offer, compact)
-	elif not recovery_was_available:
+	if not recovery_was_available:
 		var stopped := tr("Makine bitti. İşin sonraki yıkama için saklandı.") if active else tr("Teklif sonraki yıkama için saklandı.")
 		if completed: stopped = tr("İş tamamlandı. Altının eklendi.")
 		elif declined: stopped = tr("Teklif reddedildi.")
 		modal_stack.add_child(_wrapping_label(stopped, 15, INK))
-	elif active and kind != "socks":
-		_render_customer_small_job(task,mismatch)
+	elif active and kind == "packing":
+		_render_packing_job(task, mismatch)
 	elif active:
 		var work_parent: BoxContainer=HBoxContainer.new() if compact else VBoxContainer.new()
 		work_parent.add_theme_constant_override("separation",12)
@@ -5309,14 +5332,21 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 				reject.pressed.connect(_customer_offer_action.bind(str(offer.id),"decline",generation))
 				reject.size_flags_horizontal = Control.SIZE_FILL if page_layout.wide else Control.SIZE_EXPAND_FILL
 				decision_row.add_child(reject)
-	var back := _button(tr("İşe dön"), CARD)
+	_add_recovery_return()
+
+func _add_recovery_return(parent: Container = null, icon_only := false) -> void:
+	var back := _button("" if icon_only else tr("İşe dön"), PAPER if icon_only else CARD)
 	back.name = "RecoveryBack"
-	if page_layout.wide:
+	if icon_only:
+		back.accessibility_name = tr("İşe dön")
+		back.tooltip_text = back.accessibility_name
+		_center_child(back, UiIcon.new("left", INK, 22))
+	elif page_layout.wide:
 		back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(func() -> void:
 		recovery_sheet_open = false
 		modal_overlay.hide())
-	modal_stack.add_child(back)
+	(parent if parent != null else modal_stack).add_child(back)
 
 func _customer_job_title(kind: String) -> String:
 	match kind:
@@ -5413,80 +5443,190 @@ func _job_progress(completed: int, total: int) -> HBoxContainer:
 	progress.add_child(_small_label("%d/%d" % [completed, total], 12, MUTED, true))
 	return progress
 
-func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
-	var compact: bool = get_viewport_rect().size.y < 450
+func _render_focused_customer_work(task: Dictionary, offer: Dictionary, amount: int, compact: bool, completed: bool, mismatch: bool) -> void:
 	var sewing: bool = task.kind == "buttons"
-	var instruction := tr("Ütüyü kırışığın üzerinde kaydır.") if task.kind=="ironing" else _customer_job_instruction(str(task.kind))
-	if task.kind == "packing":
-		instruction = tr("Giysiyi paketine taşı.")
+	var step: int = int(task.step)
+	var heading := modal_stack.get_child(0) as Label
+	var toolbar := HBoxContainer.new()
+	modal_stack.add_child(toolbar)
+	_add_recovery_return(toolbar, true)
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toolbar.add_child(space)
+	toolbar.add_child(_side_job_reward(amount, compact))
+
+	var bench := BoxContainer.new()
+	bench.name = "FocusedWorkBench"
+	bench.vertical = not page_layout.wide
+	bench.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bench.add_theme_constant_override("separation", _ui_size(8))
+	modal_stack.add_child(bench)
+	var choosing_button := sewing and step == 0
+	var art: CustomerSmallJobArt
+	if completed or choosing_button:
+		art = _focused_small_job_art(task, bench)
+	else:
+		art = _render_direct_small_work(task, bench)
+	var tray := PanelContainer.new()
+	tray.name = "FocusedWorkTray"
+	tray.size_flags_vertical = Control.SIZE_SHRINK_CENTER if page_layout.wide else Control.SIZE_FILL
+	tray.custom_minimum_size.x = _ui_size(182) if page_layout.wide else 0
+	tray.add_theme_stylebox_override("panel", _paper_panel_style(10, 10))
+	bench.add_child(tray)
+	var guide := VBoxContainer.new()
+	guide.add_theme_constant_override("separation", _ui_size(5))
+	tray.add_child(guide)
+	heading.add_theme_font_size_override("font_size", _ui_size(17))
+	heading.reparent(guide, false)
+	var instruction := tr("Ütüyü kırışığın üzerinde kaydır.")
 	if sewing:
-		instruction = tr("4 delikli düğmeyi seç.") if int(task.step) == 0 else (tr("İpi çekip düğümü sık.") if int(task.step) == 3 else tr("İpi işaretli deliklerden geçir."))
-	var tip := _wrapping_label(instruction, 14 if sewing and compact else 16, INK)
+		instruction = tr("4 delikli düğmeyi seç.") if step == 0 else (tr("İpi çekip düğümü sık.") if step == 3 else tr("İpi işaretli deliklerden geçir."))
+	if mismatch:
+		instruction = tr("İşareti karşılaştır, yeniden dene.") if step == 0 and sewing else tr("Sırayla ilerle.")
+	if completed:
+		instruction = tr("Düğme sağlam.") if sewing else tr("İş tamamlandı. Altının eklendi.")
+	var tip := _wrapping_label(instruction, 13, RED if mismatch else INK)
 	tip.name = "SmallJobInstruction"
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if not sewing or not compact:
-		modal_stack.add_child(tip)
-	if sewing and int(task.step) > 0:
-		if compact:
-			var deck := HBoxContainer.new()
-			deck.add_theme_constant_override("separation", 8)
-			modal_stack.add_child(deck)
-			_render_direct_small_work(task, false, true, deck)
-			var notes := VBoxContainer.new()
-			notes.custom_minimum_size.x = 100
-			notes.alignment = BoxContainer.ALIGNMENT_CENTER
-			deck.add_child(notes)
-			notes.add_child(tip)
-			if mismatch:
-				notes.add_child(_wrapping_label(tr("Sırayla ilerle."), 12, RED))
-		else:
-			_render_direct_small_work(task, mismatch, false, modal_stack)
-		return
-	if task.kind == "ironing":
-		_render_direct_small_work(task, mismatch, compact, modal_stack)
-		return
+	guide.add_child(tip)
+	var actions := VBoxContainer.new()
+	actions.add_theme_constant_override("separation", _ui_size(5))
+	guide.add_child(actions)
+	actions.add_child(_job_progress(step, game.SmallJob.total(str(task.kind))))
+	if completed:
+		if recovery_was_available:
+			var next := _paper_action(tr("Yeni teklif"))
+			next.name = "RecoveryNext"
+			next.disabled = game.save_blocked or game.paid_care_job().get("status") == "accepted"
+			next.pressed.connect(_customer_offer_action.bind(str(offer.id), "next", modal_generation))
+			actions.add_child(next)
+	elif choosing_button:
+		_render_small_job_choices(task, actions, true)
+	else:
+		var caption := tr("Kırışığı düzelt")
+		if sewing:
+			caption = tr("Düğümü sık") if step == 3 else tr("Dikiş at")
+		var apply := _paper_action(caption)
+		apply.name = "SmallJobApply"
+		apply.disabled = game.save_blocked
+		apply.pressed.connect(_customer_small_job_action.bind(str(task.id), step, game.SmallJob.target(task), modal_generation))
+		actions.add_child(apply)
+	if sewing and not completed and sewing_closeup_job_id != task.id:
+		_open_sewing_overview(art, guide, actions, str(task.id))
+
+func _open_sewing_overview(art: CustomerSmallJobArt, guide: VBoxContainer, actions: Control, job_id: String) -> void:
+	var surface := art.get_parent() as Control
+	var blocked := {}
+	for parent in [actions, surface]:
+		for button in parent.find_children("*", "Button", true, false):
+			blocked[button] = button.disabled
+			button.disabled = true
+	var tray := guide.get_parent() as PanelContainer
+	var tray_style := tray.get_theme_stylebox("panel")
+	# Reserve the work tray's space so the button stays under the same tap point.
+	var clear_style := StyleBoxEmpty.new()
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		clear_style.set_content_margin(side, tray_style.get_margin(side))
+	tray.add_theme_stylebox_override("panel", clear_style)
+	guide.modulate.a = 0.0
+	var cue := PanelContainer.new()
+	cue.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cue.size_flags_vertical = Control.SIZE_SHRINK_CENTER if page_layout.wide else Control.SIZE_SHRINK_BEGIN
+	cue.add_theme_stylebox_override("panel", _panel_style(PAPER, 12, Design.BORDER, 1, 12, 6))
+	cue.add_child(_small_label(tr("Düğmeye dokun."), 14, INK, true))
+	_ignore_mouse(cue)
+	tray.add_child(cue)
+	art.sewing_zoom = 0.0
+	var zoom := Button.new()
+	zoom.name = "SmallJobZoom"
+	zoom.accessibility_name = tr("Düğmeye yakından bak")
+	zoom.disabled = game.save_blocked
+	zoom.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	zoom.size = Vector2.ONE * _ui_size(Design.TOUCH_MIN)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		zoom.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	zoom.add_theme_stylebox_override("focus", _focus_ring(20))
+	surface.add_child(zoom)
+	var place := func() -> void:
+		if is_instance_valid(zoom):
+			zoom.position = art.sewing_center() - zoom.size * 0.5
+	art.resized.connect(place)
+	place.call_deferred()
+	var generation := modal_generation
+	var reveal := func() -> void:
+		if not _modal_action_live(generation):
+			return
+		sewing_closeup_job_id = job_id
+		cue.hide()
+		cue.queue_free()
+		tray.add_theme_stylebox_override("panel", tray_style)
+		guide.modulate.a = 1.0
+		for button in blocked:
+			button.disabled = blocked[button]
+		art.resized.disconnect(place)
+		zoom.hide()
+		zoom.queue_free()
+	zoom.pressed.connect(func() -> void:
+		if not _modal_action_live(generation) or zoom.disabled:
+			return
+		zoom.disabled = true
+		if settings.reduced_motion:
+			art.sewing_zoom = 1.0
+			reveal.call()
+			return
+		var motion := zoom.create_tween()
+		motion.tween_property(art, "sewing_zoom", 1.0, 0.50).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		motion.parallel().tween_property(cue, "modulate:a", 0.0, 0.18).set_delay(0.30)
+		motion.tween_callback(reveal))
+
+func _render_packing_job(task: Dictionary, mismatch: bool) -> void:
+	var compact: bool = get_viewport_rect().size.y < 450
+	var tip := _wrapping_label(tr("Giysiyi paketine taşı."), 16, INK)
+	tip.name = "SmallJobInstruction"
+	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(tip)
 	var image := CustomerSmallJobArt.new(task)
 	image.name = "SmallJobArt"
 	image.custom_minimum_size = Vector2(_ui_size(120 if compact else 100), _ui_size(108 if compact else 138))
-	var piece: Control = image
-	var context := _job_drag_context(task, str(task.kind))
-	if task.kind == "packing":
-		var source := _job_control()
-		source.name = "PackingDrag"
-		source.focus_mode = Control.FOCUS_NONE
-		source.custom_minimum_size = image.custom_minimum_size
-		source.drag_context = context
-		source.drag_art = func() -> Control:
-			var preview := CustomerSmallJobArt.new(task)
-			preview.garment_only = true
-			return preview
-		source.accessibility_name = _customer_choice_name(game.SmallJob.target(task))
-		source.mouse_default_cursor_shape = Control.CURSOR_DRAG
-		for state in ["normal", "hover", "pressed"]:
-			source.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-		source.add_child(image)
-		image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		piece = source
+	var source := _job_control()
+	source.name = "PackingDrag"
+	source.focus_mode = Control.FOCUS_NONE
+	source.custom_minimum_size = image.custom_minimum_size
+	source.drag_context = _job_drag_context(task, "packing")
+	source.drag_art = func() -> Control:
+		var preview := CustomerSmallJobArt.new(task)
+		preview.garment_only = true
+		return preview
+	source.accessibility_name = _customer_choice_name(game.SmallJob.target(task))
+	source.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	for state in ["normal", "hover", "pressed"]:
+		source.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	source.add_child(image)
+	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var choices_parent: VBoxContainer = modal_stack
 	if compact:
 		var deck := HBoxContainer.new()
 		deck.add_theme_constant_override("separation", 12)
 		modal_stack.add_child(deck)
-		deck.add_child(piece)
+		deck.add_child(source)
 		choices_parent = VBoxContainer.new()
 		choices_parent.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		deck.add_child(choices_parent)
-		if sewing:
-			choices_parent.alignment = BoxContainer.ALIGNMENT_CENTER
-			choices_parent.add_child(tip)
 	else:
-		modal_stack.add_child(piece)
-	if task.kind == "packing":
-		choices_parent.add_child(_job_progress(int(task.step), game.SmallJob.total(str(task.kind))))
+		modal_stack.add_child(source)
+	choices_parent.add_child(_job_progress(int(task.step), game.SmallJob.total("packing")))
+	_render_small_job_choices(task, choices_parent, compact)
+	if mismatch:
+		modal_stack.add_child(_wrapping_label(tr("Giysiyi karşılaştır, yeniden dene."), 13, RED))
+
+func _render_small_job_choices(task: Dictionary, parent: Container, compact: bool) -> void:
+	var context := _job_drag_context(task, str(task.kind))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",6)
 	var tray := _job_surface(SAGE_LIGHT)
-	choices_parent.add_child(tray)
+	if task.kind == "buttons" and compact:
+		tray.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	parent.add_child(tray)
 	tray.add_child(row)
 	for option in game.SmallJob.options(task):
 		var label := _customer_choice_name(str(option))
@@ -5519,9 +5659,6 @@ func _render_customer_small_job(task: Dictionary, mismatch: bool) -> void:
 			button.dropped.connect(func(_choice: String) -> void:
 				_customer_small_job_action(str(task.id), int(task.step), str(option), int(context.generation), true))
 		row.add_child(button)
-	if sewing and not compact:
-		modal_stack.add_child(_job_progress(0, game.SmallJob.total("buttons")))
-	if mismatch: modal_stack.add_child(_wrapping_label(tr("Giysiyi karşılaştır, yeniden dene.") if task.kind == "packing" else tr("İşareti karşılaştır, yeniden dene."),13,RED))
 
 func _customer_small_job_action(job_id: String, step: int, choice: String, generation: int, placed := false) -> void:
 	if not _modal_action_live(generation) or small_job_motion_generation==generation: return
@@ -5533,18 +5670,23 @@ func _customer_small_job_action(job_id: String, step: int, choice: String, gener
 		else:_animate_small_work(before,generation)
 	else:_open_recovery_job(true)
 
-func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool, parent: Container) -> void:
-	var surface:=Control.new()
-	surface.name="SmallJobSurface"
-	var sewing: bool = task.kind == "buttons"
-	var height := 120 if get_viewport_rect().size.y <= 340.0 or not sewing else 128
-	surface.custom_minimum_size = Vector2(0, _ui_size(height if compact else (232 if sewing else 210)))
+func _focused_small_job_art(task: Dictionary, parent: Container) -> CustomerSmallJobArt:
+	var surface := Control.new()
+	surface.name = "SmallJobSurface"
+	surface.custom_minimum_size = Vector2(_ui_size(160), _ui_size(120))
 	surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	surface.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(surface)
-	var art:=CustomerSmallJobArt.new(task)
-	art.name="SmallJobArt"
+	var art := CustomerSmallJobArt.new(task)
+	art.name = "SmallJobArt"
+	art.focused_work = true
 	surface.add_child(art)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return art
+
+func _render_direct_small_work(task: Dictionary, parent: Container) -> CustomerSmallJobArt:
+	var art := _focused_small_job_art(task, parent)
+	var surface := art.get_parent() as Control
 	for index in range(3):
 		var option: String=("point_%d"%(index+1)) if task.kind=="buttons" else ("zone_%d"%index)
 		var completed: bool=index<(int(task.step)-1 if task.kind=="buttons" else int(task.step))
@@ -5581,42 +5723,14 @@ func _render_direct_small_work(task: Dictionary, mismatch: bool, compact: bool, 
 			var live_target := target_ref.get_ref() as SideJobControl
 			if live_target != null and not live_target.suppress_tap:
 				commit.call())
-	if not sewing:
-		modal_stack.add_child(_job_progress(int(task.step), 3))
-	elif not compact:
-		modal_stack.add_child(_job_progress(int(task.step), game.SmallJob.total("buttons")))
-	if mismatch:
-		modal_stack.add_child(_wrapping_label(tr("Sırayla ilerle."), 13, RED))
-
-func _render_sewing_finish(task: Dictionary, offer: Dictionary, compact: bool) -> void:
-	var work := BoxContainer.new()
-	work.vertical = not compact
-	work.add_theme_constant_override("separation", 8)
-	modal_stack.add_child(work)
-	var art := CustomerSmallJobArt.new(task)
-	art.name = "SmallJobArt"
-	art.custom_minimum_size = Vector2(0, _ui_size(106 if compact else 188))
-	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	work.add_child(art)
-	var notes := VBoxContainer.new()
-	notes.custom_minimum_size.x = 118 if compact else 0
-	notes.alignment = BoxContainer.ALIGNMENT_CENTER
-	work.add_child(notes)
-	var caption := _paper_heading(tr("Düğme sağlam."), 16, HORIZONTAL_ALIGNMENT_CENTER)
-	notes.add_child(caption)
-	if not compact:
-		notes.add_child(_job_progress(int(task.step), game.SmallJob.total("buttons")))
-	if recovery_was_available:
-		var next := _paper_action(tr("Yeni teklif"))
-		next.name = "RecoveryNext"
-		next.disabled = game.save_blocked or game.paid_care_job().get("status") == "accepted"
-		next.pressed.connect(_customer_offer_action.bind(str(offer.id), "next", modal_generation))
-		notes.add_child(next)
-
+	return art
 func _lock_small_job_choices(task: Dictionary) -> void:
 	for option in game.SmallJob.options(task):
 		var control: Button=modal_stack.find_child("SmallJobChoice_"+str(option),true,false)
 		if control!=null:control.disabled=true
+	var apply := modal_stack.find_child("SmallJobApply", true, false) as Button
+	if apply != null:
+		apply.disabled = true
 
 func _animate_small_work(task: Dictionary, generation: int) -> void:
 	var art=modal_stack.find_child("SmallJobArt",true,false)

@@ -26,6 +26,8 @@ func _run() -> void:
 				var offered: Dictionary=main.game.customer_offer()
 				require(offered.reward==5 and main.game.coins==12,"Opening/declining offers cannot pay")
 				await tap("RecoveryStart")
+				if kind == "buttons":
+					await tap("SmallJobZoom")
 				var job_id: String=main.game.customer_small_job().id
 				var total: int=main.game.SmallJob.total(kind)
 				for step in range(total):
@@ -67,6 +69,8 @@ func _run() -> void:
 					require(named("RecoveryEntry")==null,"No home task shortcut after reload")
 					await tap("HomeStart")
 					await tap("RecoveryEntry")
+					if kind == "buttons":
+						await tap("SmallJobZoom")
 					require(main.game.customer_small_job().id==job_id and main.game.customer_small_job().step==step,"Same identity and placements resume")
 					stale=named("SmallJobChoice_"+correct).pressed.get_connections()[0].callable
 					await tap("SmallJobChoice_"+correct)

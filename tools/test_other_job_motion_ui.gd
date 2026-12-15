@@ -10,7 +10,7 @@ func finish_motion() -> void:
 		if main.modal_stack.find_child("SmallJobMotion",true,false)==null and main.modal_stack.find_child("PackingMotion",true,false)==null:return
 		await wait_ui(0.05)
 	require(false,"Work motion finishes within bounded time")
-func setup_job(kind: String, reduced: bool) -> void:
+func setup_job(kind: String, reduced: bool, select_sewing_button := true) -> void:
 	await create_scene("tr")
 	main.settings.reduced_motion=reduced
 	for chapter in range(3):
@@ -23,7 +23,8 @@ func setup_job(kind: String, reduced: bool) -> void:
 		await tap("RecoveryNext")
 	require(main.game.customer_offer().kind==kind,"Eligible real offer reaches "+kind)
 	await tap("RecoveryStart")
-	if kind=="buttons":
+	if kind=="buttons" and select_sewing_button:
+		await tap("SmallJobZoom")
 		await tap("SmallJobChoice_four_holes")
 		await finish_motion()
 func _run() -> void:
@@ -100,6 +101,7 @@ func _run() -> void:
 			await wait_ui(0.8)
 			require(not main.modal_overlay.visible,"Closing work during animation cannot reopen it")
 			await tap("RecoveryEntry")
+			await tap("SmallJobZoom")
 		elif mode=="machine":
 			for job in main.game.wash_queue.jobs:job.finishes_at=int(Time.get_unix_time_from_system())
 			await wait_ui(1.2)
