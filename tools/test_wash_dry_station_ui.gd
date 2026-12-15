@@ -81,6 +81,20 @@ func check_first_load(language: String) -> void:
 	var dry_button := named("WorkDry_sun")
 	require(dry_button != null and main.get_viewport_rect().encloses(dry_button.get_global_rect()), "Correct drying choice fits the rendered viewport")
 	await capture(language + "-dry")
+	if language == "en":
+		for control in nodes(main):
+			if control is Label or control is Button:
+				var base := int(control.get_theme_font_size("font_size"))
+				control.add_theme_font_size_override("font_size", ceili(base * 1.35))
+		await ready_ui()
+		require(main.get_viewport_rect().grow(1.0).encloses(main.task_dock.get_global_rect()),
+			"The complete short landscape decision fits large text")
+		for method in ["sun", "shade", "flat"]:
+			require(main.get_viewport_rect().grow(1.0).encloses(named("WorkDry_" + method).get_global_rect()),
+				"Each short landscape drying choice remains available: " + method)
+		await capture(language + "-dry-large")
+		main._queue_render()
+		await ready_ui()
 	await press(main.help_button)
 	require(main.help_overlay.visible and main.help_text.text.contains(main.tr("Sonraki siparişlerde yanlış kurutma 1 can götürür.")),
 		"Free help contains the complete future life rule")

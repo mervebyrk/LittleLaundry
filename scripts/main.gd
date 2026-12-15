@@ -2651,7 +2651,9 @@ func _render_dry() -> void:
 	var garment_name := tr(garment.name)
 	if game.active_garments().size() > 1:
 		garment_name += " · %d/%d" % [game.dry_index + 1, game.active_garments().size()]
-	content.add_child(_small_label(garment_name, 14, INK, false))
+	var inline_scene_notes: bool = page_layout.tight_landscape
+	if not inline_scene_notes:
+		content.add_child(_small_label(garment_name, 14, INK, false))
 	var answer := tr(StainCatalog.DRY_NAMES[garment.dry_method])
 	var risk := tr("Yanlış seçim 1 can götürür.") if game.rule_armed("drying") else tr("Bu siparişte can eksilmez.")
 	var help := CareHints.garment_hint(garment.name, "dry", CareHints.LEVEL_REVEAL, answer)
@@ -2660,19 +2662,26 @@ func _render_dry() -> void:
 		help += " " + tr("Sonraki siparişlerde yanlış kurutma 1 can götürür.")
 	_task(tr("Yük hazır") if game.dry_index == 0 else tr("Nasıl kurutalım?"), "", help)
 	var fabric := tr("Kumaş: %s") % tr(StainCatalog.FABRICS[garment.fabric].name)
-	var guidance := _wrapping_label("%s · %s" % [fabric, answer] if _is_guided() else fabric, 13, INK)
+	var guidance_text := fabric
+	if inline_scene_notes:
+		guidance_text = "%s · %s" % [garment_name, fabric]
+	elif _is_guided():
+		guidance_text = "%s · %s" % [fabric, answer]
+	var notes := content if inline_scene_notes else task_actions
+	var guidance := _wrapping_label(guidance_text, 13, INK)
 	guidance.name = "DryFabric"
 	guidance.accessibility_description = tr("Kumaşa uygun yere dokun.")
-	task_actions.add_child(guidance)
+	notes.add_child(guidance)
 	var notice := _wrapping_label(risk, 12, MUTED)
 	notice.name = "DryRisk"
-	task_actions.add_child(notice)
+	notes.add_child(notice)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	task_actions.add_child(row)
 	var colors := {"sun": Color("#fbecc4"), "shade": Color("#e2eef3"), "flat": CARD}
 	for method in StainCatalog.DRY_METHODS:
-		var card := _icon_choice(tr(StainCatalog.DRY_NAMES[method]), method, colors[method])
+		var suggested: bool = _is_guided() and method == garment.dry_method
+		var card := _icon_choice(tr(StainCatalog.DRY_NAMES[method]), method, SAGE_LIGHT if suggested else colors[method])
 		card.name = "WorkDry_" + method
 		card.pressed.connect(_animate_dry.bind(method, WorkFlowUi.action_context(self)))
 		row.add_child(card)
