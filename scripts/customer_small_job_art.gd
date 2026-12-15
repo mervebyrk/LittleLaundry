@@ -5,6 +5,7 @@ var task: Dictionary = {}
 var choice := ""
 var garment_only := false
 var button_only := false
+var focused_work := false
 var piece_visible := true:
 	set(value):
 		piece_visible = value
@@ -24,6 +25,7 @@ var parcel_has_contents := false:
 const SurfaceArt = preload("res://scripts/side_job_surface_art.gd")
 const Design = preload("res://scripts/design_tokens.gd")
 const IRON: Texture2D = preload("res://assets/art/paper_laundry/iron.webp")
+const IRON_SHIRT_SAMPLE := Rect2(0.10, 0.30, 0.80, 0.52)
 const PaperArt = preload("res://scripts/paper_laundry_art.gd")
 const Cloth = preload("res://scripts/fold_cloth.gd")
 const INK := Design.INK
@@ -55,6 +57,11 @@ func _draw() -> void:
 		_draw_work()
 
 func work_box() -> Rect2:
+	if focused_work:
+		var width := minf(size.x - 8.0, 620.0)
+		var height := minf(size.y - 8.0, width * (1.20 if task.kind == "buttons" else 0.98))
+		var extent := Vector2(width, height)
+		return Rect2((size - extent) * 0.5, extent)
 	var width := minf(size.x - 8, 440.0 if task.get("kind") == "buttons" else 320.0)
 	return Rect2(Vector2((size.x-width)*0.5,4),Vector2(width,size.y-8))
 
@@ -86,8 +93,10 @@ func _button_hole(center: Vector2, radius: float, column: int, row: int) -> Vect
 	return center + Vector2(-1 if column == 0 else 1, -0.74 if row == 0 else 0.74) * radius * 0.44
 
 func work_point(index: int) -> Vector2:
-	var box := work_box()
-	if task.kind=="ironing":return box.position + Vector2(box.size.x * 0.5 + (index - 1) * clampf(box.size.x * 0.22, 50, 63), box.size.y * 0.64)
+	if task.kind == "ironing":
+		var fabric := _ironing_fabric()
+		var spacing := clampf(fabric.size.x * 0.24, 50.0, 86.0)
+		return fabric.position + Vector2(fabric.size.x * 0.5 + (index - 1) * spacing, fabric.size.y * 0.64)
 	var span := clampf(sewing_radius() * 0.67, 29.0, 42.0)
 	var knot_offset := maxf(49.0, sewing_radius() + 15.0)
 	return sewing_center() + [Vector2(-span, 0), Vector2(span, 0), Vector2(0, knot_offset)][index]
@@ -257,15 +266,21 @@ func _needle(tip: Vector2, direction: Vector2, visibility: float) -> void:
 	draw_arc(tail+direction*4,1.5,0,TAU,12,INK,0.8,true)
 
 func _draw_ironing() -> void:
-	var source := Rect2(PaperArt.SHIRT.get_size() * Vector2(0.10, 0.30), PaperArt.SHIRT.get_size() * Vector2(0.80, 0.52))
-	var fabric := Cloth.fit_rect(source.size, work_box().grow(-4))
-	draw_texture_rect_region(PaperArt.SHIRT, fabric, source)
+	var texture_size := PaperArt.SHIRT.get_size()
+	var source := Rect2(texture_size * IRON_SHIRT_SAMPLE.position, texture_size * IRON_SHIRT_SAMPLE.size)
+	draw_texture_rect_region(PaperArt.SHIRT, _ironing_fabric(), source)
 	var active := int(task.step)
 	var travel := _iron_travel(work_progress)
 	for index in range(active, 3):
 		_draw_crease(work_point(index), index, travel if index == active else 0.0, index == active)
 	if active < 3:
 		_draw_iron(work_point(active), travel, work_progress)
+
+func _ironing_fabric() -> Rect2:
+	return Cloth.fit_rect(PaperArt.SHIRT.get_size() * IRON_SHIRT_SAMPLE.size, work_box().grow(-4))
+
+func _iron_scale() -> float:
+	return clampf(_ironing_fabric().size.x / 245.0, 1.0, 1.45)
 
 func _iron_travel(progress: float) -> float:
 	return smoothstep(0.19, 0.76, progress)
@@ -278,11 +293,12 @@ func _draw_crease(center: Vector2, index: int, travel: float, active: bool) -> v
 	var ridge := PackedVector2Array()
 	var shadow := PackedVector2Array()
 	var highlight := PackedVector2Array()
+	var half_width := 26.0 * _iron_scale()
 	for point in range(19):
 		var weight := lerpf(travel, 1.0, point / 18.0)
 		var taper := sin(PI * weight) * smoothstep(0.0, 0.23, float(point) / 18.0)
 		var bend := sin(weight * PI * 2.0 + index * 0.8) * (4.0 + float(index))
-		var edge := center + Vector2(lerpf(-26.0, 26.0, weight), bend)
+		var edge := center + Vector2(lerpf(-half_width, half_width, weight), bend)
 		ridge.append(edge)
 		if point > 0 and point < 18:
 			shadow.append(edge + Vector2(0, taper * 7.0))
@@ -303,18 +319,20 @@ func _draw_iron(center: Vector2, travel: float, progress: float) -> void:
 	var lift := smoothstep(0.76, 1.0, progress)
 	var rise := 13.0 * (1.0 - approach) + 18.0 * lift
 	var alpha := 1.0 - smoothstep(0.87, 1.0, progress)
-	var toe := center + Vector2(lerpf(-26.0, 26.0, travel), 1.5)
+	var tool_scale := _iron_scale()
+	var half_width := 26.0 * tool_scale
+	var toe := center + Vector2(lerpf(-half_width, half_width, travel), 1.5)
 	var contact := 1.0 - clampf(rise / 20.0, 0.0, 1.0)
 	if progress <= 0.001:
 		var guide := center + Vector2(0, 14)
 		draw_line(guide + Vector2(-21, 0), guide + Vector2(19, 0), GREEN, 1.5, true)
 		draw_polyline(PackedVector2Array([guide + Vector2(14, -3), guide + Vector2(19, 0), guide + Vector2(14, 3)]), GREEN, 1.5, true)
 	# The sole is behind its toe. The wrinkle flattens under the leading edge.
-	var extent := IRON.get_size() * (61.0 / IRON.get_width())
-	var heel := toe - Vector2(24, 0)
+	var extent := IRON.get_size() * (61.0 * tool_scale / IRON.get_width())
+	var heel := toe - Vector2(24.0 * tool_scale, 0)
 	heel.x = maxf(heel.x, work_box().position.x + extent.x * 0.56)
 	draw_set_transform(heel + Vector2(0, 2), 0.0, Vector2(1.0, lerpf(0.39, 0.19, contact)))
-	draw_circle(Vector2.ZERO, 27, Color(Color("#76533a"), alpha * lerpf(0.14, 0.35, contact)), true, -1.0, true)
+	draw_circle(Vector2.ZERO, 27.0 * tool_scale, Color(Color("#76533a"), alpha * lerpf(0.14, 0.35, contact)), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)
 	_draw_steam(center, progress, false)
 	draw_set_transform(heel - Vector2(0, rise), lerpf(0.11, 0.0, approach) - 0.22 * lift)
@@ -323,6 +341,7 @@ func _draw_iron(center: Vector2, travel: float, progress: float) -> void:
 	_draw_steam(center, progress, true)
 
 func _draw_steam(center: Vector2, progress: float, in_front: bool) -> void:
+	var half_width := 26.0 * _iron_scale()
 	for puff in range(5):
 		if (puff % 2 == 0) != in_front:
 			continue
@@ -330,7 +349,7 @@ func _draw_steam(center: Vector2, progress: float, in_front: bool) -> void:
 		var age := (progress - emitted) / 0.32
 		if age <= 0.0 or age >= 1.0:
 			continue
-		var vent := center + Vector2(lerpf(-26.0, 26.0, _iron_travel(emitted)) - 3.0, 0)
+		var vent := center + Vector2(lerpf(-half_width, half_width, _iron_travel(emitted)) - 3.0, 0)
 		var opacity := sin(PI * age) * (0.83 if in_front else 0.62)
 		var wisp := PackedVector2Array()
 		for point in range(15):
