@@ -1337,7 +1337,12 @@ func _render_home() -> void:
 		start.name = "HomeStart"
 		start.disabled = waiting or game.save_blocked
 	else:
-		_add_home_basket(room)
+		var basket_status := _home_basket_status(room.washing)
+		_add_home_basket(room, basket_status)
+		var status_label := _wrapping_label(basket_status, 14, INK)
+		status_label.name = "HomeBasketStatus"
+		status_label.add_theme_font_override("font", display_font)
+		task_actions.add_child(status_label)
 		if game.phase not in [GameState.PHASE_WASH, GameState.PHASE_DELIVERY]:
 			var quote := _wrapping_label(RewardQuoteUi.summary(self), 12, MUTED)
 			quote.name = "HomeResumeStatus"
@@ -1395,7 +1400,7 @@ func _render_home() -> void:
 		materials.pressed.connect(_open_home_materials_plan)
 		shortcuts.add_child(materials)
 
-func _add_home_basket(room: HomeRoom) -> void:
+func _home_basket_status(washing: bool) -> String:
 	var statuses := {
 		GameState.PHASE_FEEL: "Sepet hazır",
 		GameState.PHASE_FORMULA: "Leke bakımı",
@@ -1406,7 +1411,9 @@ func _add_home_basket(room: HomeRoom) -> void:
 		GameState.PHASE_FOLD: "Katlama",
 		GameState.PHASE_DELIVERY: "Teslim edildi",
 	}
-	var status := tr("Yıkanıyor…") if room.washing else tr(statuses.get(game.phase, "Aktif sipariş"))
+	return tr("Yıkanıyor…") if washing else tr(statuses.get(game.phase, "Aktif sipariş"))
+
+func _add_home_basket(room: HomeRoom, status: String) -> void:
 	var basket := Button.new()
 	basket.name = "HomeStart"
 	basket.accessibility_name = tr("Sepeti aç · %s") % status
@@ -1414,10 +1421,8 @@ func _add_home_basket(room: HomeRoom) -> void:
 	basket.tooltip_text = basket.accessibility_description
 	basket.disabled = game.save_blocked
 	basket.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	basket.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	basket.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
-	basket.add_theme_stylebox_override("hover", _panel_style(Color(PAPER, 0.30), 16))
-	basket.add_theme_stylebox_override("pressed", _panel_style(Color(PAPER, 0.46), 16))
+	for state in ["normal", "disabled", "hover", "pressed", "hover_pressed"]:
+		basket.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	basket.add_theme_stylebox_override("focus", _focus_ring(16))
 	basket.pressed.connect(_resume_from_home.bind(game.order_job_id, action_generation))
 	var width := _ui_size(132 if page_layout.compact_height else 156)
@@ -1433,25 +1438,8 @@ func _add_home_basket(room: HomeRoom) -> void:
 	illustration.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	basket.add_child(illustration)
 	illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var ticket := PanelContainer.new()
-	ticket.name = "HomeBasketTicket"
-	ticket.add_theme_stylebox_override("panel", _panel_style(APPLY_GREEN, 9, Design.SAGE_EDGE, 2, 8, 4))
-	basket.add_child(ticket)
-	var contents := HBoxContainer.new()
-	contents.add_theme_constant_override("separation", _ui_size(5))
-	ticket.add_child(contents)
-	var caption := _small_label(status, 13, PAPER, true)
-	caption.name = "HomeBasketStatus"
-	contents.add_child(caption)
-	contents.add_child(UiIcon.new("right", PAPER, _ui_size(13)))
-	_ignore_mouse(ticket)
-	var align_ticket := func() -> void:
-		if not is_instance_valid(ticket) or not ticket.is_inside_tree():
-			return
-		ticket.size = ticket.get_combined_minimum_size()
-		ticket.position = Vector2((basket.size.x - ticket.size.x) * 0.5, basket.size.y * 0.57)
-	ticket.minimum_size_changed.connect(align_ticket)
-	align_ticket.call_deferred()
+	basket.button_down.connect(func() -> void: illustration.modulate = Color(0.90, 0.85, 0.77))
+	basket.button_up.connect(func() -> void: illustration.modulate = Color.WHITE)
 
 func _resume_from_home(job_id: String, generation: int) -> void:
 	if app_input_suspended or game.save_blocked or active_view != "home" or view_transitioning or care_motion.busy or modal_overlay.visible or help_overlay.visible or demo_overlay.visible: return

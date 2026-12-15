@@ -36,7 +36,7 @@ func exercise_basket(language: String, extent: Vector2i, baseline: bool) -> void
 	await inspect_room(extent, baseline)
 	await capture(prefix + "-ready")
 	var action: Callable = named("HomeStart").pressed.get_connections()[0].callable
-	await tap("HomeStart" if baseline else "HomeBasketTicket")
+	await tap("HomeStart")
 	for attempt in range(8):
 		if not main.view_transitioning:
 			break
@@ -86,9 +86,9 @@ func inspect_room(extent: Vector2i, baseline: bool) -> void:
 	require(basket.size.x >= 48 and basket.size.y >= 48 and area.encloses(basket.get_global_rect()), "Basket is a fully visible touch target")
 	require(not basket.accessibility_name.is_empty() and basket.focus_mode == Control.FOCUS_ALL, "Basket remains keyboard accessible")
 	require(not basket.get_global_rect().intersects(named("HomeTitleCard").get_global_rect()), "Basket clears the brand")
-	require(named("HomeResumeHeading") == null and named("HomeBasketStatus") != null, "Basket owns its short status without a duplicated heading")
-	var ticket := named("HomeBasketTicket")
-	require(ticket != null and basket.get_global_rect().grow(1).encloses(ticket.get_global_rect()), "The status ticket stays attached to the basket")
+	var status := named("HomeBasketStatus") as Label
+	require(status != null and main.task_actions.is_ancestor_of(status), "The short order status belongs to the side panel")
+	require(basket.get_child_count() == 1 and basket.get_child(0) is TextureRect, "The clickable basket shows only its illustration")
 	var props: Dictionary = room.prop_layout()
 	var table: Rect2 = props.table
 	var contact_y := basket.position.y + basket.size.y * 0.94
