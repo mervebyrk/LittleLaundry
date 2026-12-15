@@ -81,6 +81,8 @@ static func render(ui) -> void:
 		bar.add_theme_stylebox_override("fill",ui._panel_style(ui.GREEN,6,Color.TRANSPARENT,0,0,0))
 		bar.accessibility_name = chapter_text
 		stack.add_child(bar)
+	if ui.page_layout.compact_work:
+		ui.task_dock.add_theme_stylebox_override("panel", ui._paper_panel_style(12, 8))
 	if ui.game.hearts <= 0:
 		var waiting: Label = ui._wrapping_label(ui.tr("Canın yenileniyor"),13,ui.MUTED)
 		waiting.name = "DeliveryLifeWait"
@@ -101,9 +103,23 @@ static func render(ui) -> void:
 	details.name = "ReceiptEconomy"
 	details.text = ui.tr("Fiş")
 	details.accessibility_name = ui.tr("Fiş ayrıntıları")
-	ui._style_button(details, ui.PAPER, ui.INK, Color.TRANSPARENT, ui.Design.RADIUS_CONTROL, 10)
+	var primary_style := next.get_theme_stylebox("normal") as StyleBoxFlat
+	ui._style_button(details, ui.Design.CREAM, ui.INK, ui.Design.TRAY_WOOD, primary_style.corner_radius_top_left, 10)
+	details.custom_minimum_size.x = ui._ui_size(60)
 	details.pressed.connect(ui._open_order_economy.bind(str(ui.game.order_job_id)))
 	actions.add_child(details)
+
+	var horizontal_padding: int = ui._ui_size(10)
+	var vertical_padding: int = ui._ui_size(8)
+	for button in [next, details]:
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var style := button.get_theme_stylebox(state) as StyleBoxFlat
+			style.content_margin_left = horizontal_padding
+			style.content_margin_right = horizontal_padding
+			style.content_margin_top = vertical_padding
+			style.content_margin_bottom = vertical_padding
+			if state != "disabled":
+				style.set_border_width_all(2)
 
 # Use the last pose of the actual pieces. The display never changes quality or
 # reward and does not recreate a fold action.

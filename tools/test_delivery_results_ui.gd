@@ -52,6 +52,7 @@ func _run() -> void:
 				require(in_rect(receipt, main.task_dock.get_global_rect()) and receipt.size.x >= main.Design.TOUCH_MIN and receipt.size.y >= main.Design.TOUCH_MIN, "Receipt stays fully visible and touch sized")
 				if receipt != null and next != null:
 					require(next.get_global_rect().end.x < receipt.get_global_rect().position.x and is_equal_approx(next.get_global_rect().position.y, receipt.get_global_rect().position.y), "Receipt sits beside the wider primary action without overlap")
+					require(is_equal_approx(next.size.y, receipt.size.y), "Both delivery buttons have the same height")
 					require(next.size.x > receipt.size.x and next.find_next_valid_focus() == receipt, "Continue retains emphasis and comes before receipt in keyboard focus")
 				require(not body.intersects(main.task_dock.get_global_rect()),"Scroll body does not overlap fixed actions")
 				require(viewport.grow(1).encloses(main.root_layout.get_global_rect()),"Entire result layout fits viewport")
