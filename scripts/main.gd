@@ -1600,7 +1600,7 @@ func _render_formula() -> void:
 	var answer := _formula_answer_name(stain, game.stain_step)
 	# The active garment keeps its room; full instructions live in free help.
 	var art_height := _art_height()
-	var art := _art_layer(_stain_garment_texture(stain), art_height, _stain_overlay_texture(stain.id), 1.0 - game.stain_progress / 100.0)
+	var art := _art_layer(_stain_garment_texture(stain), art_height, _stain_overlay_texture(stain.id), _formula_stain_opacity(stain, game.stain_progress))
 	current_art = art
 	current_texture = _stain_garment_texture(stain)
 	var action: String = stain.action_one if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_two
@@ -1726,7 +1726,7 @@ func _animate_product(context: Dictionary = {}) -> void:
 	var expected: String = stain.product_one if game.stain_step == GameState.STAIN_PRODUCT_ONE else stain.product_two
 	var product_id: String = game.selected_product
 	_play_product_motion(product_id, expected, game.apply_formula, "ProductTile_" + product_id)
-	_animate_stain_fade(stain.id, 1.0 - game.stain_progress / 100.0)
+	_animate_stain_fade(stain.id, _formula_stain_opacity(stain, game.stain_progress))
 
 func _play_product_motion(product_id: String, expected: String, operation: Callable, origin_name: String) -> void:
 	var tile := content.find_child(origin_name, true, false) as Control
@@ -1745,7 +1745,7 @@ func _animate_care(action_id: String, context: Dictionary = {}) -> void:
 	var stain: Dictionary = game.current_stain()
 	var expected: String = stain.action_one if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_two
 	_play_care_motion(action_id, expected, game.perform_stain_action.bind(action_id))
-	_animate_stain_fade(stain.id, 1.0 - game.stain_progress / 100.0)
+	_animate_stain_fade(stain.id, _formula_stain_opacity(stain, game.stain_progress))
 
 func _play_care_motion(action_id: String, expected: String, operation: Callable) -> void:
 	var kind := "rub" if action_id in ["rub", "brush"] else ("dab" if action_id == "dab" else "care")
@@ -2170,6 +2170,7 @@ func _action_choices(expected: String, repeats: int, show_answer: bool) -> void:
 		if repeats > 1:
 			label += " · %d / %d" % [game.stain_action_count + 1, repeats]
 		_primary(label, _animate_care.bind(expected, WorkFlowUi.action_context(self)))
+		_add_partial_stain_choice(task_actions)
 		return
 	# Two columns of moves, each with its icon, so a recipe's icon can be matched.
 	var grid := GridContainer.new()
@@ -2181,6 +2182,20 @@ func _action_choices(expected: String, repeats: int, show_answer: bool) -> void:
 		var choice := _action_button(action_id)
 		choice.pressed.connect(_animate_care.bind(action_id, WorkFlowUi.action_context(self)))
 		grid.add_child(choice)
+	_add_partial_stain_choice(grid)
+
+func _add_partial_stain_choice(parent: Container) -> void:
+	if not game.can_finish_partial_stain():
+		return
+	var label := tr("%s ile bitir") % Localization.percent(game.stain_progress)
+	var button := _paper_segment(label, false)
+	button.name = "FinishPartialStain"
+	button.custom_minimum_size = Vector2(Design.TOUCH_MIN, maxf(Design.TOUCH_MIN, _ui_size(48)))
+	button.add_theme_font_size_override("font_size", _ui_size(14))
+	button.accessibility_description = tr("Kalan leke parça kalitesini sınırlar. Ek doz harcanmaz.")
+	button.tooltip_text = button.accessibility_description
+	button.pressed.connect(_perform_work_action.bind(game.finish_partial_stain, WorkFlowUi.action_context(self)))
+	parent.add_child(button)
 
 func _action_button(action_id: String) -> Button:
 	var button := Button.new()
@@ -2214,7 +2229,13 @@ func _action_button(action_id: String) -> Button:
 	return button
 
 func _render_formula_complete(stain: Dictionary) -> void:
-	_task(tr("Leke çıktı!"), tr("Şimdi kıyafeti yıkamaya hazırlayalım."), CareHints.principle_for(stain) + "\n\n" + tr("Bu tarif artık Leke Kitabı'nda."))
+	var partial: int = game.partial_stain_percent(game.stain_index)
+	if partial > 0:
+		var quality := tr("Parça kalitesi %s") % Localization.percent(game.piece_quality[game.stained_piece()])
+		_task(tr("Leke kısmen çıktı."), "", CareHints.principle_for(stain))
+		task_actions.add_child(_wrapping_label(quality, _ui_size(13), MUTED))
+	else:
+		_task(tr("Leke çıktı!"), tr("Şimdi kıyafeti yıkamaya hazırlayalım."), CareHints.principle_for(stain) + "\n\n" + tr("Bu tarif artık Leke Kitabı'nda."))
 	_primary(tr("Hazırla"), _perform_work_action.bind(game.continue_from_formula, WorkFlowUi.action_context(self)))
 
 func _render_prepare() -> void:
@@ -2223,9 +2244,11 @@ func _render_prepare() -> void:
 	var current := mini(prep_done.size(), steps.size() - 1)
 	var step_id: String = steps[current]
 	var info: Dictionary = CareHints.PREP_STEPS[step_id]
-	var art := _art_layer(_clean_stain_garment_texture(stain.garment), _art_height())
-	current_art = art
+	var partial: int = game.partial_stain_percent(game.stain_index)
 	current_texture = _clean_stain_garment_texture(stain.garment)
+	var overlay := _stain_overlay_texture(stain.id) if partial > 0 else null
+	var art := _art_layer(current_texture, _art_height(), overlay, _formula_stain_opacity(stain, partial))
+	current_art = art
 	_stage([], art)
 	_make_tappable(art, _animate_prepare.bind(step_id, WorkFlowUi.action_context(self)))
 	_add_touch_cue(art)
@@ -5011,7 +5034,7 @@ func _art_height() -> float:
 	if active_view == "game" and game.phase == GameState.PHASE_FORMULA:
 		if game.stain_step in [GameState.STAIN_PRODUCT_ONE, GameState.STAIN_PRODUCT_TWO]:
 			return clampf(164.0 + extra_height * 0.49, 122.0, 380.0)
-		if game.stain_step in [GameState.STAIN_ACTION_ONE, GameState.STAIN_ACTION_TWO]:
+		if game.stain_step in [GameState.STAIN_ACTION_ONE, GameState.STAIN_ACTION_TWO] or (game.stain_step == GameState.STAIN_COMPLETE and _is_partial_stain_recipe(game.current_stain())):
 			return clampf(182.0 + extra_height * 0.65, 124.0, 390.0)
 	return clampf(112.0 + extra_height * 0.71, 88.0, 330.0)
 
@@ -5036,6 +5059,16 @@ func _clean_stain_garment_texture(garment_name: String) -> Texture2D:
 
 func _stain_garment_texture(stain: Dictionary) -> Texture2D:
 	return _clean_stain_garment_texture(stain.garment)
+
+func _is_partial_stain_recipe(stain: Dictionary) -> bool:
+	return StainCatalog.variant_key(stain.id, stain.variant) == GameState.PARTIAL_STAIN_RECIPE
+
+func _formula_stain_opacity(stain: Dictionary, percent: int) -> float:
+	var remaining := 1.0 - percent / 100.0
+	# Keep a trace legible against the red cotton until the last rub clears it.
+	if remaining > 0.0 and _is_partial_stain_recipe(stain):
+		return lerpf(0.25, 1.0, remaining)
+	return remaining
 
 # The stain remains separate from the piece so it can fade during an action.
 func _stain_overlay_texture(stain_id: String) -> Texture2D:
@@ -6001,8 +6034,9 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 		var status: String = tr(piece.stain) if piece.stained else tr("Temiz geldi")
 		if not piece.wrong_guess.is_empty():
 			status += " · " + tr("Kumaş hatası")
+		elif piece.partial_stain: status += " · " + tr("Kısmi leke")
 		elif piece.percent < 100: status += " · " + tr("bakım hatası")
-		var amount_text: String = "%%%d" % piece.percent
+		var amount_text: String = Localization.percent(piece.percent)
 		var row := _receipt_piece_row(tr(piece.name), status, amount_text, INK)
 		pieces.add_child(row)
 		var art := _texture_rect(_garment_texture(str(piece.name)), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
@@ -6013,7 +6047,7 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 		row.move_child(art, 0)
 	var percent: int = EconomyRules.average_percent(result.percents) if not result.is_empty() else game.order_percent()
 	if game.receipt().size() > 1:
-		modal_stack.add_child(_receipt_row(tr("Sipariş temizliği"),"%%%d" % percent,INK))
+		modal_stack.add_child(_receipt_row(tr("Sipariş temizliği"),Localization.percent(percent),INK))
 	var full: int = game.full_price()
 	if quote.source == "accepted":
 		if full > game.last_payment:

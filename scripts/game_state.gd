@@ -16,6 +16,8 @@ const ChapterProgression = preload("res://scripts/chapter_progression.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
 
 const MASTERY_RECIPE := "coffee:dried"
+const PARTIAL_STAIN_RECIPE := "oil:cotton"
+const PARTIAL_STAIN_MIN := 50
 const MASTERY_DELIVERIES := 3
 
 signal changed
@@ -146,7 +148,7 @@ var order_job_id := ""
 var delivered_order_ids: Array[String] = []
 var order_objective_id := ""
 var order_chapter_id := ""
-var order_care := {"programs": {}, "drying": {}, "cleaned": []}
+var order_care := {"programs": {}, "drying": {}, "cleaned": [], "partial": {}}
 var last_chapter_change: Dictionary = {}
 # The current customer order: garment type ids in basket order, and the stained
 # pieces as {id, variant, piece}. Each piece keeps its own care percent.
@@ -279,6 +281,31 @@ func perform_stain_action(action_id: String) -> bool:
 		feedback_event.emit(true, "complete" if stain_step == STAIN_COMPLETE else "light")
 		return true
 	return false
+
+static func valid_partial_stain(stain: Dictionary, percent: int) -> bool:
+	return percent >= PARTIAL_STAIN_MIN and percent < 100 and StainCatalog.variant_key(stain.id, stain.variant) == PARTIAL_STAIN_RECIPE
+
+func can_finish_partial_stain() -> bool:
+	return (not save_blocked and phase == PHASE_FORMULA and stain_step == STAIN_ACTION_TWO
+		and stain_index >= 0 and stain_index < order_stains.size()
+		and valid_partial_stain(order_stains[stain_index], stain_progress))
+
+func finish_partial_stain() -> bool:
+	if not can_finish_partial_stain():
+		return false
+	var piece := stained_piece()
+	piece_quality[piece] = mini(piece_quality[piece], stain_progress)
+	order_quality = order_percent()
+	order_care.partial[str(stain_index)] = stain_progress
+	stain_step = STAIN_COMPLETE
+	feedback = tr("Leke kısmen çıktı.")
+	save_requested.emit()
+	changed.emit()
+	feedback_event.emit(true, "light")
+	return true
+
+func partial_stain_percent(index: int) -> int:
+	return int(order_care.partial.get(str(index), 0))
 
 func continue_from_formula() -> bool:
 	if phase != PHASE_FORMULA or stain_step != STAIN_COMPLETE:
@@ -467,7 +494,7 @@ func set_order(garment_ids: Array, stains: Array) -> void:
 	order_job_id = Crypto.new().generate_random_bytes(16).hex_encode()
 	save_extensions.erase(OrderGoalRules.SAVE_KEY)
 	save_extensions["order_economy_v1"] = {"version":1,"job_id":order_job_id,"known":true,"cost":0.0,"consumed":{},"receipt":{}}
-	order_care = {"programs": {}, "drying": {}, "cleaned": []}
+	order_care = {"programs": {}, "drying": {}, "cleaned": [], "partial": {}}
 	last_chapter_change = {}
 	order_objective_id = ""
 	order_chapter_id = ""
@@ -517,13 +544,16 @@ func receipt() -> Array[Dictionary]:
 		var amount: int = int(final.payments[garment.piece]) if not final.is_empty() else EconomyRules.piece_payment(price,percent)
 		var stain_name := ""
 		var wrong_guess := ""
-		for entry in order_stains:
+		var partial := false
+		for index in range(order_stains.size()):
+			var entry: Dictionary = order_stains[index]
 			if int(entry.piece) == garment.piece:
 				stain_name = StainCatalog.stain(entry.id).name
+				partial = partial or partial_stain_percent(index) > 0
 				var guess := str(entry.get("guess", ""))
 				if StainCatalog.FABRICS.has(guess) and guess != garment.fabric:
 					wrong_guess = StainCatalog.FABRICS[guess].name
-		rows.append({"name": garment.name, "stained": garment.stained, "stain": stain_name, "fabric": StainCatalog.FABRICS[garment.fabric].name, "wrong_guess": wrong_guess, "percent": percent, "price": price, "payment": amount})
+		rows.append({"name": garment.name, "stained": garment.stained, "stain": stain_name, "fabric": StainCatalog.FABRICS[garment.fabric].name, "wrong_guess": wrong_guess, "partial_stain": partial, "percent": percent, "price": price, "payment": amount})
 	return rows
 
 func full_price() -> int:
@@ -1767,7 +1797,7 @@ func _record_chapter_delivery() -> void:
 			return
 		pieces.append(piece)
 	for index in range(order_stains.size()):
-		if not order_care.cleaned.has(index):
+		if not order_care.cleaned.has(index) and partial_stain_percent(index) == 0:
 			return
 		var stain: Dictionary = order_stains[index]
 		var piece: Dictionary = pieces[int(stain.piece)].duplicate()
