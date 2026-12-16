@@ -1666,6 +1666,8 @@ func _render_formula() -> void:
 		_task(move_title, move_line, help + "\n\n" + why + "\n\n" + tr(CareHints.ACTION_NOTES.get(action, "")) + "\n\n" + tr("Hareketi seç. Tekrar gerekiyorsa kalan sayı düğmede yazar."))
 		_action_choices(action, 1 if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_repeats, show_answer)
 		if show_answer:
+			if not game.water_temperature_rule().is_empty():
+				task_actions.add_child(_water_temperature_entry())
 			var surface := RubSurface.new()
 			surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			surface.activated.connect(_animate_care.bind(action, WorkFlowUi.action_context(self)))
@@ -1876,6 +1878,58 @@ func _add_touch_cue(art: Control) -> void:
 	cue.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	cue.position += Vector2(34, 24)
 	art.add_child(cue)
+
+func _water_temperature_entry() -> Button:
+	var button := _care_action_tile(tr("Su sıcaklığı"), "temp_warm")
+	button.name = "WaterTemperature"
+	button.pressed.connect(_open_water_temperature.bind(WorkFlowUi.action_context(self)))
+	return button
+
+func _open_water_temperature(context: Dictionary) -> void:
+	var rule: Dictionary = game.water_temperature_rule()
+	if rule.is_empty() or not _accept_work_action(context):
+		return
+	_open_modal(tr("Su sıcaklığı"), false, true)
+	modal_stack.add_theme_constant_override("separation", 8)
+	var reason := _wrapping_label(tr(rule.why), 14, INK)
+	reason.name = "WaterTemperatureReason"
+	reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(reason)
+	var choices := HBoxContainer.new()
+	choices.add_theme_constant_override("separation", 6)
+	modal_stack.add_child(choices)
+	var labels := {"cold": tr("Soğuk"), "warm": tr("Ilık"), "hot": tr("Sıcak")}
+	for temperature in labels:
+		var button := _paper_segment("", false)
+		button.name = "WaterTemperature_" + temperature
+		button.accessibility_name = labels[temperature]
+		button.custom_minimum_size.y = maxf(64.0, _ui_size(64))
+		var body := VBoxContainer.new()
+		body.alignment = BoxContainer.ALIGNMENT_CENTER
+		body.add_theme_constant_override("separation", 3)
+		body.add_child(UiIcon.new("temp_" + temperature, INK, _ui_size(23)))
+		body.add_child(_small_label(labels[temperature], _ui_size(13), INK, true))
+		button.add_child(body)
+		body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_ignore_mouse(body)
+		choices.add_child(button)
+		button.pressed.connect(_choose_water_temperature.bind(temperature, modal_generation, game.order_job_id, game.stain_index))
+	var note := _wrapping_label(tr("Ilık su kaliteyi düşürür. Sıcak su bir can da götürebilir. Ek doz gerekmez."), 12, MUTED)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal_stack.add_child(note)
+	var close := _paper_segment(tr("Vazgeç"), false)
+	close.name = "WaterTemperatureClose"
+	close.pressed.connect(modal_overlay.hide)
+	modal_stack.add_child(close)
+
+func _choose_water_temperature(temperature: String, generation: int, job_id: String, stain_index: int) -> void:
+	if not _modal_action_live(generation) or active_view != "game" or game.order_job_id != job_id or game.stain_index != stain_index:
+		return
+	var action: String = game.water_temperature_action(temperature)
+	if action.is_empty():
+		return
+	modal_overlay.hide()
+	_animate_care(action, WorkFlowUi.action_context(self))
 
 func _formula_answer_name(stain: Dictionary, step: int) -> String:
 	match step:
@@ -2177,16 +2231,26 @@ func _action_choices(expected: String, repeats: int, show_answer: bool) -> void:
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	task_actions.add_child(grid)
-	for action_id in game.formula_action_options():
+	var options: Array[String] = game.formula_action_options()
+	if not game.water_temperature_rule().is_empty():
+		options.append("water_temperature")
+	for action_id in options:
+		if action_id == "water_temperature":
+			grid.add_child(_water_temperature_entry())
+			continue
 		var choice := _action_button(action_id)
 		choice.pressed.connect(_animate_care.bind(action_id, WorkFlowUi.action_context(self)))
 		grid.add_child(choice)
 
 func _action_button(action_id: String) -> Button:
-	var button := Button.new()
+	var button := _care_action_tile(tr(CareHints.ACTION_NAMES[action_id]), CareHints.ACTION_ICONS.get(action_id, "timer"))
 	button.name = "Move_" + action_id
-	button.accessibility_name = tr(CareHints.ACTION_NAMES[action_id])
 	button.accessibility_description = tr(CareHints.ACTION_NOTES.get(action_id, ""))
+	return button
+
+func _care_action_tile(label_text: String, icon: String) -> Button:
+	var button := Button.new()
+	button.accessibility_name = label_text
 	button.tooltip_text = button.accessibility_name
 	var height := _ui_size(48 if page_layout.short_wide else 54)
 	button.custom_minimum_size = Vector2(Design.TOUCH_MIN, height)
@@ -2202,7 +2266,7 @@ func _action_button(action_id: String) -> Button:
 	badge.custom_minimum_size = Vector2(_ui_size(28), _ui_size(30))
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	badge.add_theme_stylebox_override("panel", _panel_style(SAGE_LIGHT, 9, Color.TRANSPARENT, 0, 0, 0))
-	_center_child(badge, UiIcon.new(CareHints.ACTION_ICONS.get(action_id, "timer"), Design.GREEN_DARK, _ui_size(18)))
+	_center_child(badge, UiIcon.new(icon, Design.GREEN_DARK, _ui_size(18)))
 	row.add_child(badge)
 	var label := _small_label(button.accessibility_name, 13, INK, true)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

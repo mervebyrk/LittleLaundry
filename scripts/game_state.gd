@@ -912,7 +912,7 @@ func perform_side_action(action_id: String, now: int = -1) -> bool:
 	var stain := current_side_stain()
 	if side_task_step == STAIN_ACTION_ONE:
 		if action_id != stain.action_one:
-			feedback = tr("Bu hareket olmadı. %s") % tr(stain.warning)
+			feedback = tr("Ilık su lekeyi açmadı. Soğuk suyu dene.") if action_id == "warm_water" else tr("Bu hareket olmadı. %s") % tr(stain.warning)
 			changed.emit()
 			feedback_event.emit(false, "error")
 			return false
@@ -1138,6 +1138,24 @@ func current_stain() -> Dictionary:
 		return StainCatalog.variant("coffee", "dried")
 	var entry: Dictionary = order_stains[clampi(stain_index, 0, order_stains.size() - 1)]
 	return StainCatalog.variant(entry.id, entry.variant)
+
+func water_temperature_rule() -> Dictionary:
+	if save_blocked or phase != PHASE_FORMULA or stain_step != STAIN_ACTION_TWO:
+		return {}
+	var stain := current_stain()
+	var rule: Dictionary = stain.water_temperature
+	if rule.is_empty():
+		return {}
+	var recipe := StainCatalog.variant_key(stain.id, stain.variant)
+	return rule if legacy_free_play or chapters.eligible_content().recipes.has(recipe) else {}
+
+func water_temperature_action(temperature: String) -> String:
+	var rule := water_temperature_rule()
+	if rule.is_empty() or temperature not in ["cold", "warm", "hot"]:
+		return ""
+	if temperature == rule.preferred:
+		return current_stain().action_two
+	return "hot_water" if temperature == "hot" else "warm_water"
 
 func product_unlocked(product_id: String) -> bool:
 	# ChapterProgression is the sole source of product rights. Gold refills stock;
