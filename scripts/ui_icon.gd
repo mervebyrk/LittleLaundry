@@ -26,6 +26,10 @@ func _draw() -> void:
 		"book":
 			draw_rect(Rect2(c + Vector2(-0.4, -0.38) * s, Vector2(0.8, 0.76) * s), color, false, s * 0.08)
 			draw_line(c + Vector2(0, -0.38) * s, c + Vector2(0, 0.38) * s, color, s * 0.08, true)
+		"letter":
+			var outer := Rect2(c + Vector2(-0.43, -0.29) * s, Vector2(0.86, 0.58) * s)
+			draw_rect(outer, color, false, s * 0.08)
+			draw_polyline(PackedVector2Array([outer.position, c + Vector2(0, 0.07) * s, Vector2(outer.end.x, outer.position.y)]), color, s * 0.08, true)
 		"bottle":
 			draw_rect(Rect2(c + Vector2(-0.25, -0.2) * s, Vector2(0.5, 0.62) * s), color, false, s * 0.08)
 			draw_rect(Rect2(c + Vector2(-0.14, -0.42) * s, Vector2(0.28, 0.22) * s), color)
