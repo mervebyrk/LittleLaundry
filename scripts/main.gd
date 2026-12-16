@@ -1656,7 +1656,6 @@ func _render_formula() -> void:
 			help += "\n\n" + stock_help
 		_task(task_title, line, help + "\n\n" + why + "\n\n" + tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar."))
 		_product_tray(needed, show_answer)
-		_add_mud_bowl_button(art)
 		if game.stain_step == GameState.STAIN_PRODUCT_ONE:
 			_first_care_tip(art, "first_product_tip_seen_v1", tr("Ürün rafta, tarif Kitap’ta."))
 		_maybe_rule_notice.call_deferred()
@@ -1666,7 +1665,6 @@ func _render_formula() -> void:
 		if action in ["soften", "soak", "sprinkle"]:
 			move_line = tr("Süre temsili; beklemeden dokunabilirsin.")
 		_task(move_title, move_line, help + "\n\n" + why + "\n\n" + tr(CareHints.ACTION_NOTES.get(action, "")) + "\n\n" + tr("Hareketi seç. Tekrar gerekiyorsa kalan sayı düğmede yazar."))
-		_add_mud_bowl_button(art)
 		_action_choices(action, 1 if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_repeats, show_answer)
 		if show_answer:
 			var surface := RubSurface.new()
@@ -1686,6 +1684,7 @@ func _render_formula() -> void:
 		if key != demo_auto_key:
 			demo_auto_key = key
 			_open_demo.call_deferred(stain, true)
+	_add_mud_bowl_button(art)
 
 # Commit the model once at the start, then keep the old visual alive until its
 # movement ends. Backgrounding cannot lose a dose/order; repeat input cannot
