@@ -356,8 +356,7 @@ static func _apply_stain_memory(game, data: Dictionary) -> void:
 	game.recent_order_percents.clear()
 	for value in data.get("recent_order_percents", []):
 		game.recent_order_percents.append(clampi(int(value), 0, 100))
-	var customer := str(data.get("order_customer", ""))
-	game.order_customer = customer if customer in StainCatalog.CUSTOMERS else StainCatalog.CUSTOMERS[absi(game.order_seed) % StainCatalog.CUSTOMERS.size()]
+	game.order_customer = game.customer_name_for_order(str(data.get("order_customer", "")))
 	for field in ["care_cards", "new_care_cards"]:
 		var target: Array = game.get(field)
 		target.clear()

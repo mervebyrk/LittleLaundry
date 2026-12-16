@@ -15,6 +15,8 @@ const SockCatalog = preload("res://scripts/recovery_sock.gd")
 const ChapterProgression = preload("res://scripts/chapter_progression.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
 
+const RegularCustomer = preload("res://scripts/regular_customer_story.gd")
+
 const MASTERY_RECIPE := "coffee:dried"
 const MASTERY_DELIVERIES := 3
 
@@ -1019,6 +1021,7 @@ func fold_current(direction: String) -> bool:
 		coins += last_payment + _settle_order_goal()
 		delivered_order_ids.append(order_job_id)
 		_record_chapter_delivery()
+		_record_regular_customer_result()
 		_record_recipe_delivery()
 		completed_orders += 1
 		recent_order_percents.append(order_percent())
@@ -1435,7 +1438,52 @@ func _start_order(seed: int) -> void:
 	var goal := OrderGoalRules.offer(order_job_id, order_chapter_id, order_objective_id)
 	if not goal.is_empty():
 		save_extensions[OrderGoalRules.SAVE_KEY] = goal
-	order_customer = StainCatalog.CUSTOMERS[absi(seed) % StainCatalog.CUSTOMERS.size()]
+	_bind_regular_customer()
+	order_customer = customer_name_for_order()
+
+func _bind_regular_customer() -> void:
+	if order_chapter_id != RegularCustomer.CHAPTER:
+		return
+	var story := regular_customer_story()
+	if story.is_empty() and save_extensions.has(RegularCustomer.SAVE_KEY):
+		return
+	if order_objective_id == RegularCustomer.FIRST_OBJECTIVE and (story.is_empty() or story.first_quality < 0):
+		save_extensions[RegularCustomer.SAVE_KEY] = RegularCustomer.first_visit(order_job_id)
+	elif order_objective_id == RegularCustomer.RETURN_OBJECTIVE and not story.is_empty():
+		if story.first_quality >= 0 and story.return_job_id.is_empty() and delivered_order_ids.has(story.first_job_id):
+			story.return_job_id = order_job_id
+			save_extensions[RegularCustomer.SAVE_KEY] = story
+
+func regular_customer_story() -> Dictionary:
+	var story := RegularCustomer.read(save_extensions.get(RegularCustomer.SAVE_KEY))
+	if not story.is_empty() and story.first_quality >= 0 and not delivered_order_ids.has(story.first_job_id):
+		return {}
+	return story
+
+func customer_name_for_order(saved_name := "") -> String:
+	var story := regular_customer_story()
+	if order_chapter_id == RegularCustomer.CHAPTER and RegularCustomer.visit(story, order_objective_id, order_job_id) > 0:
+		return RegularCustomer.CUSTOMER_NAME
+	return saved_name if saved_name in StainCatalog.CUSTOMERS else StainCatalog.CUSTOMERS[absi(order_seed) % StainCatalog.CUSTOMERS.size()]
+
+func regular_customer_note() -> String:
+	if save_blocked or order_chapter_id != RegularCustomer.CHAPTER or phase not in [PHASE_FEEL, PHASE_FORMULA] or stain_index != 0 or stain_progress != 0:
+		return ""
+	var story := regular_customer_story()
+	var visit := RegularCustomer.visit(story, order_objective_id, order_job_id)
+	return RegularCustomer.note(visit, story.first_quality) if visit > 0 else ""
+
+func _record_regular_customer_result() -> void:
+	var story := regular_customer_story()
+	if order_chapter_id != RegularCustomer.CHAPTER or RegularCustomer.visit(story, order_objective_id, order_job_id) != 1 or story.first_quality >= 0:
+		return
+	if not delivery_objectives().any(func(goal: Dictionary) -> bool: return goal.id == RegularCustomer.FIRST_OBJECTIVE):
+		return
+	for stain in order_stains:
+		if StainCatalog.variant_key(stain.id, stain.variant) == "oil:cotton":
+			story.first_quality = piece_quality[int(stain.piece)]
+			save_extensions[RegularCustomer.SAVE_KEY] = story
+			return
 
 # A garment type whose piece was delivered spotless opens its care card.
 func _open_care_cards() -> void:
