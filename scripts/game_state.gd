@@ -802,7 +802,13 @@ func cancel_paid_care(id: String) -> bool:
 	state.job.status = "cancelled"
 	_save_paid(state)
 	return true
-func advance_paid_care(id: String, cursor: int, now: int = -1) -> bool:
+func paid_care_product_stock(job: Dictionary, expected: String, product_id: String) -> int:
+	var reserve := int(order_material_demand().get(product_id, 0))
+	if product_id != expected:
+		reserve += int(PaidCare.remaining(job).get(product_id, 0))
+	return maxi(0, int(stock.get(product_id, 0)) - reserve)
+
+func advance_paid_care(id: String, cursor: int, now: int = -1, product_id := "", expected_attempt := -1) -> bool:
 	var state := _paid_state()
 	if state.is_empty() or not paid_care_running(now): return false
 	var job: Dictionary = state.job
@@ -813,12 +819,30 @@ func advance_paid_care(id: String, cursor: int, now: int = -1) -> bool:
 	if move.kind == "product":
 		# Recheck at consumption, not just acceptance: main work always comes first.
 		if paid_care_materials().gold > 0: return false
-		_use_dose(move.id)
-		if not dev_infinite_stock: job.consumed[move.id] = int(job.consumed.get(move.id,0))+1
+		if product_id.is_empty():
+			product_id = move.id
+		elif expected_attempt != job.rejections.size():
+			return false
+		if product_id != move.id and not product_unlocked(product_id):
+			return false
+		if paid_care_product_stock(job, move.id, product_id) == 0:
+			return false
+		_use_dose(product_id)
+		if not dev_infinite_stock:
+			job.consumed[product_id] = int(job.consumed.get(product_id, 0)) + 1
+		var outcome := PaidCare.product_outcome(lesson.recipe, move.id, product_id)
+		if outcome != "correct":
+			job.rejections.append({"cursor": cursor, "product": product_id})
+			if outcome == "damaged":
+				job.status = "cancelled"
+			_save_paid(state)
+			return true
+	elif not product_id.is_empty():
+		return false
 	job.cursor += 1
 	if job.cursor == lesson.moves.size():
 		job.status = "completed"
-		coins += int(job.gross)
+		coins += PaidCare.adjusted_fee(job)
 		state.completed[job.order_id] = int(state.completed.get(job.order_id,0))+1
 		_record_clean(lesson.recipe.id,lesson.recipe.variant)
 	# Cursor, real dose, payment and per-origin-order quota share one snapshot.
