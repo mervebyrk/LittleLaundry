@@ -9,6 +9,7 @@ var paid_sheet_open := false
 var paid_was_running := false
 
 const WorkFlowUi = preload("res://scripts/work_flow_ui.gd")
+const MudBowlArt = preload("res://scripts/mud_bowl_art.gd")
 const GameState = preload("res://scripts/game_state.gd")
 const Responsive = preload("res://scripts/responsive_layout.gd")
 const Design = preload("res://scripts/design_tokens.gd")
@@ -1655,6 +1656,7 @@ func _render_formula() -> void:
 			help += "\n\n" + stock_help
 		_task(task_title, line, help + "\n\n" + why + "\n\n" + tr("Raftaki şişeye dokun, sonra Uygula'ya bas. Her uygulama 1 doz harcar."))
 		_product_tray(needed, show_answer)
+		_add_mud_bowl_button(art)
 		if game.stain_step == GameState.STAIN_PRODUCT_ONE:
 			_first_care_tip(art, "first_product_tip_seen_v1", tr("Ürün rafta, tarif Kitap’ta."))
 		_maybe_rule_notice.call_deferred()
@@ -1664,6 +1666,7 @@ func _render_formula() -> void:
 		if action in ["soften", "soak", "sprinkle"]:
 			move_line = tr("Süre temsili; beklemeden dokunabilirsin.")
 		_task(move_title, move_line, help + "\n\n" + why + "\n\n" + tr(CareHints.ACTION_NOTES.get(action, "")) + "\n\n" + tr("Hareketi seç. Tekrar gerekiyorsa kalan sayı düğmede yazar."))
+		_add_mud_bowl_button(art)
 		_action_choices(action, 1 if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_repeats, show_answer)
 		if show_answer:
 			var surface := RubSurface.new()
@@ -1758,6 +1761,115 @@ func _animate_stain_fade(stain_id: String, opacity: float) -> void:
 	var stain := current_art.get_node_or_null("StainOverlay") as TextureRect
 	if stain != null:
 		care_motion.fade_stain(stain, opacity)
+
+func _add_mud_bowl_button(art: Control) -> void:
+	if game.mud_bowl_state().is_empty():
+		return
+	var button := _paper_segment(tr("Kase"), false)
+	button.name = "MudBowlEntry"
+	button.tooltip_text = tr("Macun kasesi")
+	button.accessibility_name = button.tooltip_text
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.custom_minimum_size = Vector2(56, 48)
+	button.pressed.connect(_open_mud_bowl.bind(WorkFlowUi.action_context(self)))
+	if portrait_product_tray:
+		art.add_child(button)
+		button.position = Vector2(8, 8)
+	else:
+		var row := help_button.get_parent()
+		row.add_child(button)
+		row.move_child(button, help_button.get_index())
+
+func _open_mud_bowl(context: Dictionary) -> void:
+	if game.mud_bowl_state().is_empty() or not _accept_work_action(context):
+		return
+	_render_mud_bowl()
+
+func _render_mud_bowl(motion := "") -> void:
+	var bowl: Dictionary = game.mud_bowl_state()
+	if bowl.is_empty():
+		modal_overlay.hide()
+		return
+	_open_modal(tr("Macun kasesi"), false, true)
+	modal_stack.add_theme_constant_override("separation", 8)
+	var tight: bool = page_layout.short_wide
+	var body: BoxContainer = HBoxContainer.new() if tight else VBoxContainer.new()
+	body.add_theme_constant_override("separation", 8)
+	modal_stack.add_child(body)
+	var board := PanelContainer.new()
+	board.add_theme_stylebox_override("panel", _panel_style(Design.TABLE_WOOD, 14, TILE_EDGE, 1, 4, 4))
+	body.add_child(board)
+	var art := MudBowlArt.new()
+	art.name = "MudBowlArt"
+	art.custom_minimum_size = Vector2(150, 108) if tight else Vector2(0, 136)
+	board.add_child(art)
+	art.present(bowl, motion, settings.reduced_motion)
+	var details := VBoxContainer.new()
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.add_theme_constant_override("separation", 5)
+	body.add_child(details)
+	var stain: Dictionary = game.current_stain()
+	var goal: int = stain.bowl_water
+	if bowl.outcome == "mixing":
+		var guidance := _wrapping_label(tr("Önce %d ölçü su, sonra 1 doz karbonat.") % goal, 14, INK)
+		guidance.name = "MudBowlGuidance"
+		details.add_child(guidance)
+	var status := tr("Su · %d / %d ölçü") % [bowl.water, goal]
+	if bowl.outcome == "ready":
+		status = tr("Macun hazır.")
+	elif bowl.outcome == "failed":
+		status = tr("Su az geldi.") if bowl.water < goal else tr("Su fazla geldi.")
+		status += " " + tr("Bir doz gitti, parça kalitesi düştü.")
+	elif int(game.stock.get(stain.product_two, 0)) == 0:
+		status = tr("Karbonat kalmadı.")
+	var state_label := _wrapping_label(status, 13, RED if bowl.outcome == "failed" else MUTED)
+	state_label.name = "MudBowlStatus"
+	details.add_child(state_label)
+	var generation := modal_generation
+	match bowl.outcome:
+		"ready":
+			var apply := _paper_action(tr("Macunu sür"))
+			apply.name = "MudBowlUse"
+			apply.pressed.connect(_use_mud_bowl.bind(generation, bowl))
+			details.add_child(apply)
+		"failed":
+			var retry := _paper_segment(tr("Yeniden hazırla"), false)
+			retry.name = "MudBowlRetry"
+			retry.pressed.connect(_mud_bowl_input.bind("retry", generation, bowl))
+			details.add_child(retry)
+		_:
+			var controls := HBoxContainer.new()
+			controls.add_theme_constant_override("separation", 6)
+			details.add_child(controls)
+			var water := _paper_action(tr("Su ekle")) if bowl.water == 0 else _paper_segment(tr("Su ekle"), false)
+			water.name = "MudBowlWater"
+			water.disabled = bowl.water >= GameState.MudBowl.MAX_WATER
+			water.pressed.connect(_mud_bowl_input.bind("water", generation, bowl))
+			controls.add_child(water)
+			var powder := _paper_action(tr("1 doz karbonat")) if bowl.water == goal else _paper_segment(tr("1 doz karbonat"), false)
+			powder.add_theme_font_size_override("font_size", _ui_size(14))
+			powder.name = "MudBowlProduct"
+			powder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			powder.disabled = int(game.stock.get(stain.product_two, 0)) == 0
+			powder.pressed.connect(_mud_bowl_input.bind("product", generation, bowl))
+			controls.add_child(powder)
+	var close := _paper_segment(tr("Kapat"), false)
+	close.name = "MudBowlClose"
+	close.pressed.connect(func() -> void:
+		if _modal_action_live(generation):
+			modal_overlay.hide())
+	modal_stack.add_child(close)
+
+func _mud_bowl_input(action: String, generation: int, bowl: Dictionary) -> void:
+	if _modal_action_live(generation) and game.act_on_mud_bowl(action, bowl):
+		_render_mud_bowl(action)
+
+func _use_mud_bowl(generation: int, bowl: Dictionary) -> void:
+	if not _modal_action_live(generation) or bowl != game.mud_bowl_state() or bowl.outcome != "ready":
+		return
+	modal_overlay.hide()
+	_animate_care(game.current_stain().action_two, WorkFlowUi.action_context(self))
 
 func _animate_prepare(step_id: String, context: Dictionary = {}) -> void:
 	if not _accept_work_action(context): return
