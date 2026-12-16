@@ -79,7 +79,8 @@ const STAINS: Array[Dictionary] = [
 		{"id": "fresh", "label": "Taze", "garment": "white_shirt", "product_one": "", "action_one": "", "product_two": "liquid_soap", "action_two": "dab", "action_repeats": 2, "warning": "Sıcak su taze kahveyi de kalıcı yapar.", "hint": "coffee_fresh", "stage": 4},
 	]},
 	{"id": "wine", "name": "Kırmızı şarap", "variants": [
-		{"id": "fresh", "label": "Taze", "garment": "white_shirt", "product_one": "salt", "action_one": "sprinkle", "product_two": "oxygen_bleach", "action_two": "soak", "action_repeats": 1, "warning": "Ovarsan şarap halkası büyür.", "stage": 0},
+		{"id": "fresh", "label": "Taze", "garment": "white_shirt", "product_one": "salt", "action_one": "sprinkle", "product_two": "oxygen_bleach", "action_two": "soak", "action_repeats": 1, "warning": "Ovarsan şarap halkası büyür.", "stage": 0,
+			"water_temperature": {"preferred": "cold", "why": "Soğuk su, şarap halkasını sabitlemeden lekeyi açar."}},
 		{"id": "set", "label": "Sabitlenmiş", "garment": "white_shirt", "product_one": "glycerin", "action_one": "soften", "product_two": "oxygen_bleach", "action_two": "soak", "action_repeats": 1, "warning": "Tuz işe yaramaz; bu leke yalnız gliserinle yumuşar.", "hint": "wine_set", "stage": 5},
 	]},
 	{"id": "grass", "name": "Çim", "variants": [
@@ -157,6 +158,7 @@ static func variant(stain_id: String, variant_id: String) -> Dictionary:
 		"product_two": chosen.product_two,
 		"action_two": chosen.action_two,
 		"action_repeats": chosen.action_repeats,
+		"water_temperature": chosen.get("water_temperature", {}),
 		"warning": chosen.warning,
 		"hint": chosen.get("hint", base.id),
 		"stage": chosen.stage,

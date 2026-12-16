@@ -141,6 +141,14 @@ func _draw() -> void:
 			draw_line(c + Vector2(-0.4, 0.04) * s, c + Vector2(0.4, 0.04) * s, color, stroke * 0.7, true)
 			draw_line(c + Vector2(0.08, 0.1) * s, c + Vector2(0.34, -0.44) * s, color, stroke * 0.7, true)
 			draw_circle(c + Vector2(-0.14, 0.2) * s, s * 0.08, color)
+		"temp_cold", "temp_warm", "temp_hot":
+			var level: float = {"temp_cold": 0.08, "temp_warm": -0.12, "temp_hot": -0.31}[kind]
+			draw_arc(c + Vector2(0, 0.23) * s, s * 0.18, -PI * 0.25, PI * 1.25, 20, color, s * 0.07, true)
+			draw_rect(Rect2(c + Vector2(-0.10, -0.44) * s, Vector2(0.20, 0.53) * s), color, false, s * 0.07)
+			draw_circle(c + Vector2(0, 0.23) * s, s * 0.09, color, true)
+			draw_line(c + Vector2(0, 0.23) * s, c + Vector2(0, level) * s, color, s * 0.07, true)
+			for mark in [-0.31, -0.12, 0.07]:
+				draw_line(c + Vector2(0.22, mark) * s, c + Vector2(0.36, mark) * s, color, s * 0.06, true)
 		"drop":
 			draw_circle(c + Vector2(0, 0.12) * s, s * 0.28, color)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-0.24, 0.0) * s, c + Vector2(0.24, 0.0) * s, c + Vector2(0, -0.44) * s]), color)
