@@ -596,6 +596,61 @@ func _task(title: String, instruction: String, explanation := "") -> void:
 		line.name = "WorkInstruction"
 		task_actions.add_child(line)
 
+func _add_regular_customer_button(parent: Container, button_name: String) -> void:
+	if game.regular_customer_note().is_empty():
+		return
+	var icon_only: bool = page_layout.short_wide
+	var button := _button("", PAPER)
+	button.name = button_name
+	button.accessibility_name = tr("Deniz’in notu")
+	button.tooltip_text = button.accessibility_name
+	_style_button(button, PAPER, INK, TILE_EDGE, 14, 6)
+	button.custom_minimum_size = Vector2(48 if icon_only else 74, 48)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	row.add_child(UiIcon.new("letter", INK, 17))
+	if not icon_only:
+		row.add_child(_small_label(GameState.RegularCustomer.CUSTOMER_NAME, 13, INK, true))
+	_center_child(button, row)
+	_ignore_mouse(row)
+	button.pressed.connect(_open_regular_customer_note.bind(game.order_job_id, action_generation, active_view))
+	parent.add_child(button)
+
+func _open_regular_customer_note(job_id: String, generation: int, view_id: String) -> void:
+	if app_input_suspended or care_motion.busy or view_transitioning or modal_overlay.visible or demo_overlay.visible:
+		return
+	if job_id != game.order_job_id or generation != action_generation or view_id != active_view:
+		return
+	var message: String = game.regular_customer_note()
+	if message.is_empty():
+		return
+	_open_modal(tr("Deniz’in notu"), false, true)
+	modal_stack.add_theme_constant_override("separation", 10)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	modal_stack.add_child(row)
+	var specimen := PanelContainer.new()
+	specimen.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	specimen.add_theme_stylebox_override("panel", _panel_style(TILE, 14, TILE_EDGE, 1, 5, 5))
+	row.add_child(specimen)
+	var stain: Dictionary = game.current_stain()
+	var cloth := _art_layer(_stain_garment_texture(stain), 76, _stain_overlay_texture(stain.id))
+	cloth.custom_minimum_size.x = 76
+	specimen.add_child(cloth)
+	var copy := _wrapping_label(tr(message), 15, INK)
+	copy.name = "DenizNoteCopy"
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(copy)
+	var close := _paper_segment(tr("Kapat"), false)
+	close.name = "DenizNoteClose"
+	var note_generation := modal_generation
+	close.pressed.connect(func() -> void:
+		if _modal_action_live(note_generation):
+			modal_overlay.hide())
+	modal_stack.add_child(close)
+
 func _paper_heading(caption: String, font_size: int, alignment := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var heading := _wrapping_label(caption, font_size, INK)
 	heading.add_theme_font_override("font", display_font)
@@ -1396,61 +1451,6 @@ func _render_home() -> void:
 		materials.tooltip_text = tr("Bu sepetin doz planını gör")
 		materials.pressed.connect(_open_home_materials_plan)
 		shortcuts.add_child(materials)
-
-func _add_regular_customer_button(parent: Container, button_name: String) -> void:
-	if game.regular_customer_note().is_empty():
-		return
-	var icon_only: bool = page_layout.short_wide
-	var button := _button("", PAPER)
-	button.name = button_name
-	button.accessibility_name = tr("Deniz’in notu")
-	button.tooltip_text = button.accessibility_name
-	_style_button(button, PAPER, INK, TILE_EDGE, 14, 6)
-	button.custom_minimum_size = Vector2(48 if icon_only else 74, 48)
-	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 5)
-	row.add_child(UiIcon.new("letter", INK, 17))
-	if not icon_only:
-		row.add_child(_small_label(GameState.RegularCustomer.CUSTOMER_NAME, 13, INK, true))
-	_center_child(button, row)
-	_ignore_mouse(row)
-	button.pressed.connect(_open_regular_customer_note.bind(game.order_job_id, action_generation, active_view))
-	parent.add_child(button)
-
-func _open_regular_customer_note(job_id: String, generation: int, view_id: String) -> void:
-	if app_input_suspended or care_motion.busy or view_transitioning or modal_overlay.visible or demo_overlay.visible:
-		return
-	if job_id != game.order_job_id or generation != action_generation or view_id != active_view:
-		return
-	var message: String = game.regular_customer_note()
-	if message.is_empty():
-		return
-	_open_modal(tr("Deniz’in notu"), false, true)
-	modal_stack.add_theme_constant_override("separation", 10)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	modal_stack.add_child(row)
-	var specimen := PanelContainer.new()
-	specimen.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	specimen.add_theme_stylebox_override("panel", _panel_style(TILE, 14, TILE_EDGE, 1, 5, 5))
-	row.add_child(specimen)
-	var stain: Dictionary = game.current_stain()
-	var cloth := _art_layer(_stain_garment_texture(stain), 76, _stain_overlay_texture(stain.id))
-	cloth.custom_minimum_size.x = 76
-	specimen.add_child(cloth)
-	var copy := _wrapping_label(tr(message), 15, INK)
-	copy.name = "DenizNoteCopy"
-	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	copy.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(copy)
-	var close := _paper_segment(tr("Kapat"), false)
-	close.name = "DenizNoteClose"
-	var note_generation := modal_generation
-	close.pressed.connect(func() -> void:
-		if _modal_action_live(note_generation):
-			modal_overlay.hide())
-	modal_stack.add_child(close)
 
 func _resume_from_home(job_id: String, generation: int) -> void:
 	if app_input_suspended or game.save_blocked or active_view != "home" or view_transitioning or care_motion.busy or modal_overlay.visible or help_overlay.visible or demo_overlay.visible: return
