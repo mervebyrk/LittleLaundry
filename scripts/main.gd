@@ -1843,6 +1843,7 @@ func _render_mud_bowl(motion := "") -> void:
 			details.add_child(controls)
 			var water := _paper_action(tr("Su ekle")) if bowl.water == 0 else _paper_segment(tr("Su ekle"), false)
 			water.name = "MudBowlWater"
+			water.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			water.disabled = bowl.water >= GameState.MudBowl.MAX_WATER
 			water.pressed.connect(_mud_bowl_input.bind("water", generation, bowl))
 			controls.add_child(water)

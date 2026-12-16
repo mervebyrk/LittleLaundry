@@ -84,6 +84,7 @@ func _play_bowl(language: String, reduced: bool) -> void:
 	await tap("MudBowlEntry")
 	require(named("MudBowlGuidance") != null and game.stock.baking_soda == stock, "Free guidance opens without spending")
 	_require_controls(["MudBowlWater", "MudBowlProduct", "MudBowlClose"])
+	require(absf(named("MudBowlWater").size.x - named("MudBowlProduct").size.x) <= 1, "Water and powder keep equal readable space after styling")
 	await capture(language + "-empty")
 	if language == "en":
 		await tap("MudBowlWater")
