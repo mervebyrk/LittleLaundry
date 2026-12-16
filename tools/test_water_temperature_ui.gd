@@ -104,7 +104,7 @@ func _play_temperature_choices(language: String, reduced_motion: bool) -> void:
 	require(game.order_job_id == job and game.stain_progress == 50 and game.hearts == hearts - 1 and game.piece_quality[piece] == quality - warm - hot, "Reopened basket keeps current stain, life and quality")
 	require(game.stock == stock and game.coins == coins, "Reopen preserves doses and wallet")
 
-	await _choose_temperature("cold")
+	await _choose_temperature("cold", reduced_motion)
 	require(game.stain_step == game.STAIN_COMPLETE and game.stain_progress == 100 and game.stock == stock, "Cold alternative completes the original step without an extra dose")
 	require(main.current_art.get_node_or_null("StainOverlay") == null, "The rendered stain clears")
 	await capture(language + "-resumed-complete")
@@ -121,14 +121,25 @@ func _play_temperature_choices(language: String, reduced_motion: bool) -> void:
 	await capture(language + "-receipt")
 	print("Wine receipt (%s): garment %d%%, paid %d gold" % [language, game.receipt()[piece].percent, game.last_payment])
 
-func _choose_temperature(temperature: String) -> void:
+func _choose_temperature(temperature: String, use_touch := false) -> void:
 	await tap("WaterTemperature")
 	var choice := named("WaterTemperature_" + temperature) as Button
 	require(choice != null, "Visible " + temperature + " water choice")
 	var late: Callable = choice.pressed.get_connections()[0].callable
-	await press(choice)
+	if use_touch:
+		var position := choice.get_global_rect().get_center()
+		for pressed in [true, false]:
+			var event := InputEventScreenTouch.new()
+			event.position = position
+			event.pressed = pressed
+			Input.parse_input_event(event)
+			Input.flush_buffered_events()
+			await wait_ui()
+	else:
+		await press(choice)
 	await ready_ui()
-	require(not main.modal_overlay.visible, "Temperature choice returns to the work surface")
+	var input := "InputEventScreenTouch" if use_touch else "pointer"
+	require(not main.modal_overlay.visible, "Temperature choice returns to the work surface after " + input)
 	var after := Save.to_dictionary(main.game)
 	late.call()
 	await ready_ui()

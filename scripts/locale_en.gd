@@ -542,6 +542,7 @@ const MESSAGES := {
 	"Hafifçe ov": "Rub gently",
 	"Soğuk suda beklet": "Soak in cold water",
 	"Su sıcaklığı": "Water temperature",
+	"Su ısısı": "Water temp.",
 	"Soğuk": "Cold",
 	"Ilık": "Warm",
 	"Sıcak": "Hot",

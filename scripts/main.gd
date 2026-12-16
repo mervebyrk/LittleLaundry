@@ -1663,10 +1663,14 @@ func _render_formula() -> void:
 		var move_line: String = tr("Giyside hareketi yap veya düğmeye dokun.") if named else clue
 		if action in ["soften", "soak", "sprinkle"]:
 			move_line = tr("Süre temsili; beklemeden dokunabilirsin.")
+		var has_temperature: bool = not game.water_temperature_rule().is_empty()
+		if has_temperature and page_layout.short_wide:
+			help = move_line + "\n\n" + help
+			move_line = ""
 		_task(move_title, move_line, help + "\n\n" + why + "\n\n" + tr(CareHints.ACTION_NOTES.get(action, "")) + "\n\n" + tr("Hareketi seç. Tekrar gerekiyorsa kalan sayı düğmede yazar."))
 		_action_choices(action, 1 if game.stain_step == GameState.STAIN_ACTION_ONE else stain.action_repeats, show_answer)
 		if show_answer:
-			if not game.water_temperature_rule().is_empty():
+			if has_temperature:
 				task_actions.add_child(_water_temperature_entry())
 			var surface := RubSurface.new()
 			surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1880,8 +1884,11 @@ func _add_touch_cue(art: Control) -> void:
 	art.add_child(cue)
 
 func _water_temperature_entry() -> Button:
-	var button := _care_action_tile(tr("Su sıcaklığı"), "temp_warm")
+	var label := tr("Su ısısı") if page_layout.short_wide else tr("Su sıcaklığı")
+	var button := _care_action_tile(label, "temp_warm")
 	button.name = "WaterTemperature"
+	button.accessibility_name = tr("Su sıcaklığı")
+	button.tooltip_text = button.accessibility_name
 	button.pressed.connect(_open_water_temperature.bind(WorkFlowUi.action_context(self)))
 	return button
 
@@ -2252,7 +2259,7 @@ func _care_action_tile(label_text: String, icon: String) -> Button:
 	var button := Button.new()
 	button.accessibility_name = label_text
 	button.tooltip_text = button.accessibility_name
-	var height := _ui_size(48 if page_layout.short_wide else 54)
+	var height := maxf(Design.TOUCH_MIN, _ui_size(48 if page_layout.short_wide else 54))
 	button.custom_minimum_size = Vector2(Design.TOUCH_MIN, height)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_button(button, TILE, INK, TILE_EDGE, Design.RADIUS_CONTROL, 6)
