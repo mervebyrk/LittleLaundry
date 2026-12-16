@@ -1,6 +1,7 @@
 extends RefCounted
 const Catalog = preload("res://scripts/stain_catalog.gd")
 const Lesson = preload("res://scripts/notebook_practice.gd")
+const Economy = preload("res://scripts/economy_rules.gd")
 # Immutable cost catalogue for newly quoted paid care. Do not rewrite version 1.
 const COSTS := {"lemon":[8,2],"salt":[10,6],"vinegar":[15,5],"baking_soda":[15,5],"talc":[18,5],"liquid_soap":[20,6],"alcohol":[25,4],"gall_soap":[28,6],"glycerin":[30,4],"oxygen_bleach":[35,5]}
 const STATUSES := ["offered","accepted","declined","cancelled","completed"]
@@ -46,6 +47,27 @@ static func decode(raw: Variant) -> Dictionary:
 	for i in range(int(job.cursor)):
 		var move: Dictionary = lesson.moves[i]
 		if move.kind == "product": maximum[move.id] = int(maximum.get(move.id,0))+1
+	var rejections: Variant = job.get("rejections", [])
+	if not rejections is Array or (job.status in ["offered", "declined"] and not rejections.is_empty()):
+		return {}
+	var last_cursor := -1
+	for index in range(rejections.size()):
+		var rejected: Variant = rejections[index]
+		if not rejected is Dictionary or not integer(rejected.get("cursor")) or not COSTS.has(rejected.get("product")):
+			return {}
+		var cursor := int(rejected.cursor)
+		if cursor < last_cursor or cursor > int(job.cursor) or cursor >= lesson.moves.size():
+			return {}
+		var move: Dictionary = lesson.moves[cursor]
+		if move.kind != "product" or move.id == rejected.product:
+			return {}
+		var damaged := product_outcome(lesson.recipe, move.id, rejected.product) == "damaged"
+		if damaged and (job.status != "cancelled" or index != rejections.size() - 1 or cursor != int(job.cursor)):
+			return {}
+		last_cursor = cursor
+		rejected.cursor = cursor
+		maximum[rejected.product] = int(maximum.get(rejected.product, 0)) + 1
+	job.rejections = rejections
 	for product in job.consumed:
 		if not COSTS.has(product) or not integer(job.consumed[product]) or job.consumed[product] > maximum.get(product,0): return {}
 		job.consumed[product] = int(job.consumed[product])
@@ -53,6 +75,26 @@ static func decode(raw: Variant) -> Dictionary:
 	job.gross = int(job.gross)
 	job.balance_version = 1
 	return state
+static func product_outcome(recipe: Dictionary, expected: String, product: String) -> String:
+	if product == expected:
+		return "correct"
+	return "damaged" if Catalog.damages_fabric(product, recipe.fabric) else "wrong"
+
+static func damaged_product(job: Dictionary) -> String:
+	if job.rejections.is_empty():
+		return ""
+	var product: String = job.rejections.back().product
+	var recipe := Catalog.variant(job.recipe.get_slice(":", 0), job.recipe.get_slice(":", 1))
+	return product if Catalog.damages_fabric(product, recipe.fabric) else ""
+
+static func quality(job: Dictionary) -> int:
+	if not damaged_product(job).is_empty():
+		return 0
+	return maxi(0, 100 - job.rejections.size() * Economy.PENALTY_WRONG_PRODUCT)
+
+static func adjusted_fee(job: Dictionary) -> int:
+	return floori(float(job.gross) * quality(job) / 100.0)
+
 static func remaining(job: Dictionary) -> Dictionary:
 	var result := {}
 	var lesson = Lesson.begin(job.recipe,[job.recipe])
