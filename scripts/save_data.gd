@@ -169,7 +169,7 @@ static func apply_dictionary(game, data: Dictionary) -> bool:
 			delivered_seen[job_id] = true
 	var care: Variant = data.get("order_care", {})
 	if care is Dictionary and care.get("programs") is Dictionary and care.get("drying") is Dictionary and care.get("cleaned") is Array:
-		game.order_care = {"programs": {}, "drying": {}, "cleaned": []}
+		game.order_care = {"programs": {}, "drying": {}, "cleaned": [], "partial": {}}
 		for group in game.WASH_ORDER:
 			if care.programs.get(group, "") in ["normal", "delicate"]:
 				game.order_care.programs[group] = care.programs[group]
@@ -180,6 +180,12 @@ static func apply_dictionary(game, data: Dictionary) -> bool:
 		for value in care.cleaned:
 			if (value is int or value is float) and value == int(value) and int(value) >= 0 and int(value) < game.order_stains.size() and not game.order_care.cleaned.has(int(value)):
 				game.order_care.cleaned.append(int(value))
+		var partial: Dictionary = care.get("partial", {})
+		for index in range(game.order_stains.size()):
+			var key := str(index)
+			var percent: Variant = partial.get(key)
+			if _integer(percent) and not game.order_care.cleaned.has(index) and game.valid_partial_stain(game.order_stains[index], int(percent)):
+				game.order_care.partial[key] = int(percent)
 	game.last_chapter_change = {}
 	var change: Variant = data.get("last_chapter_change", {})
 	if change is Dictionary and change.get("before") is Dictionary:
@@ -587,6 +593,7 @@ static func _valid_nested(data: Dictionary) -> bool:
 		if not _integer(value): return false
 	var care: Dictionary = data.get("order_care", {})
 	if not care.get("cleaned", []) is Array or not care.get("programs", {}) is Dictionary or not care.get("drying", {}) is Dictionary: return false
+	if not care.get("partial", {}) is Dictionary: return false
 	for index in care.get("cleaned", []):
 		if not _integer(index): return false
 	var chapters: Dictionary = data.get("chapters", {})

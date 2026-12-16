@@ -28,3 +28,6 @@ static func language() -> String:
 
 static func text(message: String) -> String:
 	return String(TranslationServer.translate(message))
+
+static func percent(value: int) -> String:
+	return "%d%%" % value if language() == "en" else "%%%d" % value
