@@ -92,6 +92,7 @@ func _play_bowl(language: String, reduced: bool) -> void:
 		require(named("MudBowlWater").disabled and game.mud_bowl_state().water == 2, "Too much water remains visible at its limit")
 	var stale: Callable = named("MudBowlProduct").pressed.get_connections()[0].callable
 	await tap("MudBowlProduct")
+	await _settle_bowl_visual()
 	await ready_ui()
 	var failed: Dictionary = game.mud_bowl_state()
 	require(failed.outcome == "failed" and game.stain_step == game.STAIN_PRODUCT_TWO, "Wrong order or measure leaves the recipe retryable")
@@ -102,6 +103,7 @@ func _play_bowl(language: String, reduced: bool) -> void:
 	await capture(language + "-failed")
 	await tap("MudBowlRetry")
 	await tap("MudBowlWater")
+	await _settle_bowl_visual()
 	require(game.mud_bowl_state().water == 1 and game.stock.baking_soda == stock - 1, "Correct measure adds water without a dose")
 	await capture(language + "-measured")
 	await tap("MudBowlClose")
@@ -112,6 +114,7 @@ func _play_bowl(language: String, reduced: bool) -> void:
 	require(game.order_job_id == job and game.mud_bowl_state().water == 1 and game.stock.baking_soda == stock - 1, "Load keeps the measure and prior correction")
 	await tap("MudBowlEntry")
 	await tap("MudBowlProduct")
+	await _settle_bowl_visual()
 	await ready_ui()
 	require(game.mud_bowl_state().outcome == "ready" and game.stain_step == game.STAIN_ACTION_TWO and game.stock.baking_soda == stock - 2, "Good paste uses one normal soda dose")
 	_require_controls(["MudBowlUse", "MudBowlClose"])
@@ -141,3 +144,11 @@ func _require_controls(names: Array) -> void:
 	for id in names:
 		var button := named(id)
 		require(button != null and button.size.x >= 48 and button.size.y >= 48 and main.modal_scroll.get_global_rect().grow(1).encloses(button.get_global_rect()), "Bowl control is visible with a full touch target: " + id)
+
+func _settle_bowl_visual() -> void:
+	var art := named("MudBowlArt")
+	for tick in range(20):
+		if not art.is_playing():
+			return
+		await wait_ui()
+	require(false, "The bowl animation settles before the next input")

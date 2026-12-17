@@ -1785,33 +1785,48 @@ func _open_mud_bowl(context: Dictionary) -> void:
 		return
 	_render_mud_bowl()
 
-func _render_mud_bowl(motion := "") -> void:
+func _render_mud_bowl() -> void:
 	var bowl: Dictionary = game.mud_bowl_state()
 	if bowl.is_empty():
-		modal_overlay.hide()
 		return
 	_open_modal(tr("Macun kasesi"), false, true)
 	modal_stack.add_theme_constant_override("separation", 8)
 	var tight: bool = page_layout.short_wide
 	var body: BoxContainer = HBoxContainer.new() if tight else VBoxContainer.new()
-	body.add_theme_constant_override("separation", 8)
+	body.add_theme_constant_override("separation", 10)
 	modal_stack.add_child(body)
 	var board := PanelContainer.new()
-	board.add_theme_stylebox_override("panel", _panel_style(Design.TABLE_WOOD, 14, TILE_EDGE, 1, 4, 4))
+	board.add_theme_stylebox_override("panel", _panel_style(TILE_EDGE, 14, Design.BORDER, 1, 3, 3))
 	body.add_child(board)
 	var art := MudBowlArt.new()
 	art.name = "MudBowlArt"
-	art.custom_minimum_size = Vector2(150, 108) if tight else Vector2(0, 136)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.clip_contents = true
+	art.custom_minimum_size = Vector2(190, 132) if tight else Vector2(0, 148)
 	board.add_child(art)
-	art.present(bowl, motion, settings.reduced_motion)
+	art.present(bowl)
 	var details := VBoxContainer.new()
+	details.name = "MudBowlDetails"
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	details.add_theme_constant_override("separation", 5)
+	details.custom_minimum_size.y = 0 if tight else 120
+	details.alignment = BoxContainer.ALIGNMENT_CENTER
+	details.add_theme_constant_override("separation", 6)
 	body.add_child(details)
+	var generation := modal_generation
+	_render_mud_bowl_controls(details, bowl, generation)
+	var close := _paper_segment(tr("Kapat"), false)
+	close.name = "MudBowlClose"
+	close.pressed.connect(func() -> void:
+		if _modal_action_live(generation):
+			modal_overlay.hide())
+	modal_stack.add_child(close)
+
+func _render_mud_bowl_controls(details: VBoxContainer, bowl: Dictionary, generation: int) -> void:
+	_clear(details)
 	var stain: Dictionary = game.current_stain()
 	var goal: int = stain.bowl_water
 	if bowl.outcome == "mixing":
-		var guidance := _wrapping_label(tr("Önce %d ölçü su, sonra 1 doz karbonat.") % goal, 14, INK)
+		var guidance := _wrapping_label(tr("%d ölçü su → 1 doz karbonat") % goal, 14, INK)
 		guidance.name = "MudBowlGuidance"
 		details.add_child(guidance)
 	var status := tr("Su · %d / %d ölçü") % [bowl.water, goal]
@@ -1825,7 +1840,6 @@ func _render_mud_bowl(motion := "") -> void:
 	var state_label := _wrapping_label(status, 13, RED if bowl.outcome == "failed" else MUTED)
 	state_label.name = "MudBowlStatus"
 	details.add_child(state_label)
-	var generation := modal_generation
 	match bowl.outcome:
 		"ready":
 			var apply := _paper_action(tr("Macunu sür"))
@@ -1843,6 +1857,8 @@ func _render_mud_bowl(motion := "") -> void:
 			details.add_child(controls)
 			var water := _paper_action(tr("Su ekle")) if bowl.water == 0 else _paper_segment(tr("Su ekle"), false)
 			water.name = "MudBowlWater"
+			water.custom_minimum_size.y = 58
+			water.add_theme_font_size_override("font_size", _ui_size(14))
 			water.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			water.disabled = bowl.water >= GameState.MudBowl.MAX_WATER
 			water.pressed.connect(_mud_bowl_input.bind("water", generation, bowl))
@@ -1850,20 +1866,39 @@ func _render_mud_bowl(motion := "") -> void:
 			var powder := _paper_action(tr("1 doz karbonat")) if bowl.water == goal else _paper_segment(tr("1 doz karbonat"), false)
 			powder.add_theme_font_size_override("font_size", _ui_size(14))
 			powder.name = "MudBowlProduct"
+			powder.custom_minimum_size.y = 58
 			powder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			powder.disabled = int(game.stock.get(stain.product_two, 0)) == 0
 			powder.pressed.connect(_mud_bowl_input.bind("product", generation, bowl))
 			controls.add_child(powder)
-	var close := _paper_segment(tr("Kapat"), false)
-	close.name = "MudBowlClose"
-	close.pressed.connect(func() -> void:
-		if _modal_action_live(generation):
-			modal_overlay.hide())
-	modal_stack.add_child(close)
 
 func _mud_bowl_input(action: String, generation: int, bowl: Dictionary) -> void:
-	if _modal_action_live(generation) and game.act_on_mud_bowl(action, bowl):
-		_render_mud_bowl(action)
+	if not _modal_action_live(generation):
+		return
+	var art := modal_stack.find_child("MudBowlArt", true, false) as MudBowlArt
+	if art == null or art.is_playing() or not game.act_on_mud_bowl(action, bowl):
+		return
+	var result: Dictionary = game.mud_bowl_state()
+	art.present(result, action, settings.reduced_motion)
+	if not art.is_playing():
+		_finish_mud_bowl_motion(generation, result)
+		return
+	var details := modal_stack.find_child("MudBowlDetails", true, false) as VBoxContainer
+	for button in details.find_children("*", "Button", true, false):
+		button.disabled = true
+	var status := details.find_child("MudBowlStatus", true, false) as Label
+	if action == "water":
+		status.text = tr("Su dökülüyor…")
+	else:
+		status.text = tr("Karıştırılıyor…") if int(result.water) > 0 else tr("Karbonat ekleniyor…")
+	art.finished.connect(_finish_mud_bowl_motion.bind(generation, result), CONNECT_ONE_SHOT)
+
+func _finish_mud_bowl_motion(generation: int, bowl: Dictionary) -> void:
+	if not _modal_action_live(generation) or bowl != game.mud_bowl_state():
+		return
+	var details := modal_stack.find_child("MudBowlDetails", true, false) as VBoxContainer
+	_render_mud_bowl_controls(details, bowl, generation)
+	_fit_modal.call_deferred()
 
 func _use_mud_bowl(generation: int, bowl: Dictionary) -> void:
 	if not _modal_action_live(generation) or bowl != game.mud_bowl_state() or bowl.outcome != "ready":
