@@ -5,9 +5,11 @@ const Chapters = preload("res://scripts/chapter_progression.gd")
 const Economy = preload("res://scripts/economy_rules.gd")
 const LegacyProgression = preload("res://scripts/progression_rules.gd")
 const StainCatalog = preload("res://scripts/stain_catalog.gd")
+const MainOrderContextData = preload("res://scripts/main_order_context_data.gd")
 
 const SAVE_PATH := "user://little_laundry_save.json"
-const SAVE_VERSION := 9
+const SINGLE_ORDER_SAVE_VERSION := 9
+const SAVE_VERSION := 10
 const BACKUP_SUFFIX := ".bak"
 const TEMP_SUFFIX := ".tmp"
 const REQUIRED_FIELDS := [
@@ -58,7 +60,7 @@ const STRING_ARRAY_FIELDS := [
 
 static func to_dictionary(game) -> Dictionary:
 	return {
-		"version": SAVE_VERSION,
+		"version": SAVE_VERSION if game.save_extensions.has(MainOrderContextData.SAVE_KEY) else SINGLE_ORDER_SAVE_VERSION,
 		"migration_info": game.migration_info.duplicate(true),
 		"legacy_free_play": game.legacy_free_play,
 		"extensions": game.save_extensions.duplicate(true),
@@ -128,7 +130,7 @@ static func to_dictionary(game) -> Dictionary:
 		"store_revealed": game.store_revealed,
 	}
 
-static func apply_dictionary(game, data: Dictionary) -> bool:
+static func apply_dictionary(game, data: Dictionary, refresh_clock := true) -> bool:
 	var normalized := _migrate_and_validate(data)
 	if normalized.is_empty(): return false
 	data = normalized
@@ -282,7 +284,8 @@ static func apply_dictionary(game, data: Dictionary) -> bool:
 		if _is_known_stain(game, str(stain_id)) and not game.discovered_stains.has(str(stain_id)):
 			game.discovered_stains.append(str(stain_id))
 	_apply_stain_memory(game, data)
-	game.refresh_time()
+	if refresh_clock:
+		game.refresh_time()
 	return true
 
 # Restores the basket. Saves from before per-piece orders are rebuilt from
@@ -307,7 +310,7 @@ static func _apply_order(game, data: Dictionary) -> void:
 		var legacy_piece := maxi(0, garments.find(StainCatalog.variant(legacy_id, legacy_variant).garment_type))
 		stains = [{"id": legacy_id, "variant": legacy_variant, "piece": legacy_piece}]
 	game.order_seed = int(data.get("order_seed", game.order_seed))
-	game.set_order(garments, stains)
+	game.set_order(garments, stains, str(data.get("order_job_id", "")))
 	game.stain_index = clampi(int(data.get("stain_index", 0)), 0, stains.size() - 1)
 	var legacy_quality := clampi(int(data.get("order_quality", 100)), 0, 100)
 	var saved_quality: Array = data.get("piece_quality", [])
@@ -425,14 +428,20 @@ static func _read_json(path: String) -> Variant:
 		if payload.parse(data.payload_json) != OK: return null
 		return payload.data
 	# v1-v8 were plain JSON. Plain future saves are still detected and protected.
-	if data is Dictionary and data.get("version") == SAVE_VERSION: return null
+	if data is Dictionary and _integer(data.get("version")) and int(data.version) in [SINGLE_ORDER_SAVE_VERSION, SAVE_VERSION]: return null
 	return data
 
 static func _unsupported(data: Variant) -> bool:
 	if not data is Dictionary: return false
 	if _integer(data.get("version")) and int(data.version) > SAVE_VERSION: return true
 	var chapter: Variant = data.get("chapters")
-	return chapter is Dictionary and _integer(chapter.get("version")) and int(chapter.version) > Chapters.CATALOG_VERSION
+	if chapter is Dictionary and _integer(chapter.get("version")) and int(chapter.version) > Chapters.CATALOG_VERSION:
+		return true
+	var extensions: Variant = data.get("extensions")
+	if extensions is Dictionary:
+		var context: Variant = extensions.get(MainOrderContextData.SAVE_KEY)
+		return context is Dictionary and _integer(context.get("version")) and int(context.version) > MainOrderContextData.VERSION
+	return false
 
 static func load_from_disk(game, path: String = SAVE_PATH) -> bool:
 	var existed := false
@@ -462,20 +471,13 @@ static func _migrate_and_validate(source: Variant) -> Dictionary:
 	if version < 1 or version > SAVE_VERSION or _unsupported(source): return {}
 	var data: Dictionary = source.duplicate(true)
 	# Validate every provided container before any mutation of the live model.
-	for field in ARRAY_FIELDS:
-		if data.has(field) and not data[field] is Array: return {}
-	for field in DICT_FIELDS:
-		if data.has(field) and not data[field] is Dictionary: return {}
-	for field in NUMBER_FIELDS:
-		if data.has(field) and not _integer(data[field]): return {}
-	for field in STRING_FIELDS:
-		if data.has(field) and not data[field] is String: return {}
-	for field in BOOL_FIELDS:
-		if data.has(field) and not data[field] is bool: return {}
-	if version == SAVE_VERSION:
+	if not _valid_field_types(data): return {}
+	if version >= SINGLE_ORDER_SAVE_VERSION:
 		for field in REQUIRED_FIELDS:
 			if not data.has(field): return {}
-	if version < SAVE_VERSION:
+	if data.get("extensions", {}).has(MainOrderContextData.SAVE_KEY) != (version == SAVE_VERSION):
+		return {}
+	if version < SINGLE_ORDER_SAVE_VERSION:
 		# Saves predating machine slots implicitly used the first machine.
 		var queue: Dictionary = data.get("wash_queue", {})
 		if queue.get("jobs", []) is Array:
@@ -483,7 +485,7 @@ static func _migrate_and_validate(source: Variant) -> Dictionary:
 				if job is Dictionary and not job.has("machine"):
 					job["machine"] = 0
 	if not _valid_nested(data): return {}
-	if version < SAVE_VERSION:
+	if version < SINGLE_ORDER_SAVE_VERSION:
 		var legacy_access := version <= 7 or str(data.get("order_chapter_id", "")).is_empty()
 		data["permanent_unlocks"] = _legacy_unlocks(data) if legacy_access else _sanitize_unlocks(data.get("permanent_unlocks", {}))
 		data["migration_info"] = {"from_version": version, "legacy_access": legacy_access}
@@ -536,11 +538,60 @@ static func _migrate_and_validate(source: Variant) -> Dictionary:
 				if not retired_access[field].has(value): retired_access[field].append(value)
 	if not retired_access.is_empty(): extensions["retired_access"] = retired_access
 	data["extensions"] = extensions
-	data["version"] = SAVE_VERSION
+	data["version"] = maxi(SINGLE_ORDER_SAVE_VERSION, version)
+	if not _valid_main_order_contexts(data): return {}
 	return data
 
+static func valid_snapshot(data: Dictionary) -> bool:
+	return not _migrate_and_validate(data).is_empty()
+
+static func _valid_field_types(data: Dictionary) -> bool:
+	for field in ARRAY_FIELDS:
+		if data.has(field) and not data[field] is Array: return false
+	for field in DICT_FIELDS:
+		if data.has(field) and not data[field] is Dictionary: return false
+	for field in NUMBER_FIELDS:
+		if data.has(field) and not _integer(data[field]): return false
+	for field in STRING_FIELDS:
+		if data.has(field) and not data[field] is String: return false
+	for field in BOOL_FIELDS:
+		if data.has(field) and not data[field] is bool: return false
+	return true
+
+static func _valid_main_order_contexts(data: Dictionary) -> bool:
+	if not data.extensions.has(MainOrderContextData.SAVE_KEY):
+		return true
+	var state: Variant = data.extensions[MainOrderContextData.SAVE_KEY]
+	if not MainOrderContextData.valid_shape(state, data.order_job_id):
+		return false
+	var second := data.duplicate()
+	second.merge(state.standby.order, true)
+	return _valid_field_types(second) and _valid_nested(second) \
+		and _valid_context_order(data, int(state.active_wash_key)) and _valid_context_order(second, int(state.standby.wash_key))
+
+static func _valid_context_order(data: Dictionary, wash_key: int) -> bool:
+	if data.piece_quality.size() != data.order_garments.size():
+		return false
+	if (data.phase == "delivery") != data.delivered_order_ids.has(data.order_job_id):
+		return false
+	if data.phase == "wash":
+		var groups: Array[String] = []
+		for load in data.wash_queue.jobs:
+			if int(load.order_id) == wash_key:
+				if groups.has(load.group):
+					return false
+				groups.append(load.group)
+		return data.wash_index == groups.size()
+	if data.phase == "fold":
+		var index := int(data.fold_index)
+		if index < 0 or index >= data.order_garments.size():
+			return false
+		var sequence: Array = StainCatalog.garment(data.order_garments[index]).fold
+		return data.fold_step >= 0 and data.fold_step < sequence.size()
+	return true
+
 static func _valid_nested(data: Dictionary) -> bool:
-	if int(data.version) == SAVE_VERSION:
+	if int(data.version) >= SINGLE_ORDER_SAVE_VERSION:
 		if data.chapters.is_empty(): return false
 		for field in ["version", "matched_jobs", "processed_jobs"]:
 			if not data.chapters.has(field): return false
@@ -611,7 +662,7 @@ static func _valid_nested(data: Dictionary) -> bool:
 	if not side.is_empty():
 		if not StainCatalog.has_variant(side.get_slice(":", 0), side.get_slice(":", 1)): return false
 		if side.get_slice_count(":") != 2: return false
-	if int(data.version) == SAVE_VERSION:
+	if int(data.version) >= SINGLE_ORDER_SAVE_VERSION:
 		if not _valid_job_id(data.order_job_id) or data.order_garments.is_empty() or data.order_stains.is_empty(): return false
 		for value in data.delivered_order_ids:
 			if not _valid_job_id(value): return false

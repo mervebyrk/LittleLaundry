@@ -1278,7 +1278,7 @@ func _render_home() -> void:
 	room.custom_minimum_size.y = layout.home_room_height
 	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	room.washing = game.phase == GameState.PHASE_WASH and not game.wash_queue.jobs_for_order(game.completed_orders).is_empty()
+	room.washing = game.phase == GameState.PHASE_WASH and not game.wash_queue.jobs_for_order(game.wash_order_key()).is_empty()
 	room.cat_cushion = game.has_equipment("cat_cushion")
 	room.decor_id = game.workshop_decor().placed
 	room.motion_enabled = not settings.reduced_motion
@@ -1551,7 +1551,7 @@ func _home_order_status() -> String:
 
 func _home_timing_text() -> String:
 	if game.phase == GameState.PHASE_WASH:
-		for job in game.wash_queue.jobs_for_order(game.completed_orders):
+		for job in game.wash_queue.jobs_for_order(game.wash_order_key()):
 			if job.status == "running":
 				if ProgressionRules.wash_boosted(game.completed_orders):
 					return tr("Makinen hızlı çalışıyor; yük birazdan biter.")
@@ -2297,7 +2297,7 @@ func _render_wash() -> void:
 	if game.current_side_stain().is_empty(): side_care_open = false
 	var now := int(Time.get_unix_time_from_system())
 	var available: int = game.wash_queue.available_slots(now)
-	var jobs: Array[Dictionary] = game.wash_queue.jobs_for_order(game.completed_orders)
+	var jobs: Array[Dictionary] = game.wash_queue.jobs_for_order(game.wash_order_key())
 	var wash_order: Array[String] = game.active_wash_order()
 	if side_care_open and not game.current_side_stain().is_empty():
 		var ready := _wash_ready_for_drying(now)
@@ -2389,7 +2389,7 @@ func _render_wash() -> void:
 
 func _wash_ready_for_drying(now: int) -> bool:
 	var loads: int = game.active_wash_order().size()
-	return game.phase == GameState.PHASE_WASH and game.wash_index == loads and game.wash_queue.order_is_ready(game.completed_orders, loads, now)
+	return game.phase == GameState.PHASE_WASH and game.wash_index == loads and game.wash_queue.order_is_ready(game.wash_order_key(), loads, now)
 
 func _continue_to_drying() -> void:
 	var now := int(Time.get_unix_time_from_system())
@@ -2513,7 +2513,7 @@ func _wash_timer(order_jobs: Array[Dictionary], now: int) -> void:
 
 func _open_wash_loads() -> void:
 	_open_modal(tr("Yükler"))
-	_wash_queue_row(modal_stack, game.wash_queue.jobs_for_order(game.completed_orders))
+	_wash_queue_row(modal_stack, game.wash_queue.jobs_for_order(game.wash_order_key()))
 	var close := _button(tr("Kapat"), APPLY_GREEN, Color.WHITE)
 	close.pressed.connect(modal_overlay.hide)
 	modal_stack.add_child(close)
