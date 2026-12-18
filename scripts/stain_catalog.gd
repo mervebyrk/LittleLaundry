@@ -94,7 +94,7 @@ const STAINS: Array[Dictionary] = [
 		{"id": "silk", "label": "İpek", "garment": "silk_blouse", "product_one": "glycerin", "action_one": "dab", "product_two": "liquid_soap", "action_two": "rinse", "action_repeats": 1, "warning": "İpekte alkol ve limon rengi soldurur.", "hint": "ink_silk", "stage": 4},
 	]},
 	{"id": "mud", "name": "Çamur", "variants": [
-		{"id": "denim", "label": "Kot", "garment": "jeans", "product_one": "gall_soap", "action_one": "brush", "product_two": "baking_soda", "action_two": "paste", "action_repeats": 2, "warning": "Çamuru ıslakken ovma.", "stage": 0},
+		{"id": "denim", "label": "Kot", "garment": "jeans", "product_one": "gall_soap", "action_one": "brush", "product_two": "baking_soda", "action_two": "paste", "action_repeats": 2, "bowl_water": 1, "warning": "Çamuru ıslakken ovma.", "stage": 0},
 	]},
 	{"id": "sweat", "name": "Ter sarısı", "variants": [
 		{"id": "cotton", "label": "Pamuk", "garment": "white_shirt", "product_one": "baking_soda", "action_one": "paste", "product_two": "vinegar", "action_two": "rinse", "action_repeats": 1, "warning": "Sıcak ütü sarılığı kalıcı yapar.", "stage": 0},
@@ -155,6 +155,7 @@ static func variant(stain_id: String, variant_id: String) -> Dictionary:
 		"product_one": chosen.product_one,
 		"action_one": chosen.action_one,
 		"product_two": chosen.product_two,
+		"bowl_water": chosen.get("bowl_water", 0),
 		"action_two": chosen.action_two,
 		"action_repeats": chosen.action_repeats,
 		"warning": chosen.warning,

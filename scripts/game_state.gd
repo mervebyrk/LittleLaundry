@@ -5,6 +5,7 @@ const RewardRules = preload("res://scripts/reward_rules.gd")
 const OrderGoalRules = preload("res://scripts/order_goal_rules.gd")
 const PaidCare = preload("res://scripts/paid_care_rules.gd")
 const PracticeLesson = preload("res://scripts/notebook_practice.gd")
+const MudBowl = preload("res://scripts/mud_bowl_rules.gd")
 const EconomyRules = preload("res://scripts/economy_rules.gd")
 const WashQueue = preload("res://scripts/wash_queue.gd")
 const ProgressionRules = preload("res://scripts/progression_rules.gd")
@@ -190,6 +191,58 @@ func toggle_product(product_id: String) -> void:
 	selected_product = "" if selected_product == product_id else product_id
 	feedback = tr("Seçtin: %s") % (tr(PRODUCTS[selected_product].name) if not selected_product.is_empty() else "—")
 	changed.emit()
+
+func mud_bowl_state() -> Dictionary:
+	if save_blocked or phase != PHASE_FORMULA or stain_step not in [STAIN_PRODUCT_TWO, STAIN_ACTION_TWO]:
+		return {}
+	var stain := current_stain()
+	if int(stain.bowl_water) == 0 or not product_unlocked(stain.product_two):
+		return {}
+	var bowl := MudBowl.read(save_extensions.get(MudBowl.SAVE_KEY), order_job_id, stain_index, int(stain.bowl_water))
+	if stain_step == STAIN_ACTION_TWO:
+		return bowl if bowl.outcome == "ready" and stain_action_count == 0 else {}
+	return MudBowl.initial(order_job_id, stain_index) if bowl.outcome == "ready" else bowl
+
+func act_on_mud_bowl(action: String, expected: Dictionary) -> bool:
+	var bowl := mud_bowl_state()
+	if bowl.is_empty() or bowl != expected or stain_step != STAIN_PRODUCT_TWO or bowl.revision >= MudBowl.MAX_REVISION:
+		return false
+	var stain := current_stain()
+	var product: String = stain.product_two
+	match action:
+		"water":
+			if bowl.outcome != "mixing" or bowl.water >= MudBowl.MAX_WATER:
+				return false
+			bowl.water += 1
+		"retry":
+			if bowl.outcome != "failed":
+				return false
+			bowl.outcome = "mixing"
+			bowl.water = 0
+		"product":
+			if bowl.outcome != "mixing" or stock.get(product, 0) <= 0:
+				return false
+			bowl.outcome = "ready" if bowl.water == stain.bowl_water else "failed"
+		_:
+			return false
+	bowl.revision += 1
+	save_extensions[MudBowl.SAVE_KEY] = bowl
+	if action == "product":
+		if bowl.outcome == "ready":
+			selected_product = product
+			var applied := apply_formula()
+			if applied:
+				save_requested.emit()
+			return applied
+		_record_order_dose(product)
+		_use_dose(product)
+		_penalize_piece(stained_piece(), EconomyRules.PENALTY_WRONG_PRODUCT)
+		selected_product = ""
+		feedback = tr("Karışım tutmadı. Bir doz kullanıldı.")
+		feedback_event.emit(false, "error")
+	changed.emit()
+	save_requested.emit()
+	return true
 
 func apply_formula() -> bool:
 	if phase != PHASE_FORMULA or (stain_step != STAIN_PRODUCT_ONE and stain_step != STAIN_PRODUCT_TWO):
