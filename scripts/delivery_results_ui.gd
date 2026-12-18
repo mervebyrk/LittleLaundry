@@ -109,7 +109,7 @@ static func _preview(ui, parent: VBoxContainer, index: int, compact: bool, capti
 		label.name = "DeliveryUnlockCaption"
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		parent.add_child(label)
-	var chapter: Dictionary = ui.game.ChapterProgression.CHAPTERS[index]
+	var chapter: Dictionary = ui.game.chapters.catalog[index]
 	var items: Array[Dictionary] = []
 	for id in chapter.garments:
 		var garment: Dictionary = ui.StainCatalog.garment(id)

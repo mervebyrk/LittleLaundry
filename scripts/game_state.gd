@@ -1626,7 +1626,7 @@ static func material_demand_for_objectives(objectives: Array) -> Dictionary:
 # leftover doses from any whole packs it needs; do not charge those packs again.
 # null means actual remaining main demand; an explicit {} means no reserve.
 func chapter_material_quote(index: int, reserve: Variant = null) -> Dictionary:
-	if index < 0 or index >= ChapterProgression.CHAPTERS.size(): return {}
+	if index < 0 or index >= chapters.catalog.size(): return {}
 	if reserve != null and not reserve is Dictionary: return {}
 	var current_reserve: Dictionary = order_material_demand() if reserve == null else reserve.duplicate()
 	var current_quote := material_quote_for_demand(current_reserve, stock)
@@ -1636,7 +1636,7 @@ func chapter_material_quote(index: int, reserve: Variant = null) -> Dictionary:
 	var future_available := {}
 	for product_id in PRODUCTS:
 		future_available[product_id] = maxi(0, int(stock.get(product_id, 0)) + int(replenishment.get(product_id, 0)) - maxi(0, int(current_reserve.get(product_id, 0))))
-	var chapter: Dictionary = ChapterProgression.CHAPTERS[index]
+	var chapter: Dictionary = chapters.catalog[index]
 	var demand := material_demand_for_objectives(chapter.objectives)
 	var quote := material_quote_for_demand(demand, future_available)
 	quote["index"] = index
@@ -1656,10 +1656,10 @@ func upcoming_chapter_material_quote(language: String = "tr") -> Dictionary:
 	var index: int = chapters.current_index() + 1
 	# After a chapter-unlocking receipt, the next playable work is in the newly
 	# opened chapter. Do not accidentally preview the chapter after that one.
-	if phase == PHASE_DELIVERY and order_chapter_id != str(ChapterProgression.CHAPTERS[chapters.current_index()].id):
+	if phase == PHASE_DELIVERY and order_chapter_id != str(chapters.catalog[chapters.current_index()].id):
 		index = chapters.current_index()
 	var quote := chapter_material_quote(index)
-	if not quote.is_empty(): quote["title"] = ChapterProgression.CHAPTERS[index].get(language, ChapterProgression.CHAPTERS[index].tr)
+	if not quote.is_empty(): quote["title"] = chapters.catalog[index].get(language, chapters.catalog[index].tr)
 	return quote
 
 func _use_dose(product_id: String) -> void:
@@ -1775,7 +1775,7 @@ func _record_chapter_delivery() -> void:
 		pieces.append(piece)
 	var before := chapters.summary()
 	var changed_progress: bool = chapters.record_delivery({"job_id": order_job_id,
-		"kind": "main", "status": "delivered", "pieces": pieces})
+		"kind": "main", "status": "delivered", "pieces": pieces, "chapter_id": order_chapter_id})
 	if changed_progress:
 		last_chapter_change = {"before": before, "after": chapters.summary()}
 
@@ -1897,13 +1897,11 @@ func next_customer_offer(offer_id: String, now: int = -1) -> bool:
 # Each new chapter introduces one material-free task. No equipment purchase is
 # required; these jobs use the workshop tools already present on their card.
 func eligible_customer_job_kinds() -> Array:
-	var result: Array = ["socks"]
-	for index in range(mini(chapters.current_index(),3)):
-		result.append(SmallJob.KINDS[index])
-	return result
+	return CustomerOffers.eligible_kinds(chapters.current_index())
 
 func _next_customer_offer_state(state: Dictionary) -> Dictionary:
-	var result := CustomerOffers.next(state,eligible_customer_job_kinds(),order_customer,RewardRules.flat_reward("socks"),RewardRules.CURRENT_BALANCE_VERSION)
+	var result := CustomerOffers.next(state, eligible_customer_job_kinds(), order_customer,
+		RewardRules.flat_reward("socks"), RewardRules.CURRENT_BALANCE_VERSION, chapters.pending_side_goal_kind())
 	if not result.is_empty() and result.current.kind in SmallJob.KINDS:
 		result.current.balance_version = RewardRules.SMALL_JOBS_BALANCE_VERSION
 		result.current.reward = RewardRules.flat_reward(str(result.current.kind),RewardRules.SMALL_JOBS_BALANCE_VERSION)
@@ -1929,8 +1927,11 @@ func perform_customer_small_job(job_id: String, step: int, choice: String, now: 
 	if task.step == SmallJob.total(str(task.kind)):
 		task.status = "completed"
 		coins += int(RewardRules.settle(RewardRules.quote(task.id,task.kind,[],task.balance_version)).gross)
+		var before := chapters.summary()
+		if chapters.record_side_delivery(task.id, task.kind):
+			last_chapter_change = {"before": before, "after": chapters.summary()}
 	save_extensions["customer_small_job_v1"] = task
-	# Completion status and gold are committed together by the existing atomic save.
+	# Completion, objective and gold are committed together by the atomic save.
 	changed.emit()
 	save_requested.emit()
 	feedback_event.emit(true,"complete" if task.status == "completed" else "light")

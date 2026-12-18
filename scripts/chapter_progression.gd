@@ -2,11 +2,11 @@ class_name LaundryChapterProgression
 extends RefCounted
 
 # Content completion is separate from gold and the legacy order-count ladder.
-# Only trusted, final delivery receipts enter this reducer. Integration with the
-# chapter-aware generator and legacy disk migration belong to #3 and #6.
-# GameState builds receipts from actual care actions and saves current progress.
+# GameState records final deliveries and saves current progress.
 const Catalog = preload("res://scripts/stain_catalog.gd")
+const CustomerOffers = preload("res://scripts/customer_job_offers.gd")
 const CATALOG_VERSION := 1
+const SIDE_GOAL_KIND := "packing"
 const CHAPTERS := [
 	{"id": "first_customer", "order": 0, "previous": "", "theme": "first_customer", "required_equipment": [], "job_types": ["main"], "tr": "İlk müşteri", "en": "First customer", "objectives": [
 		{"id": "coffee_delivery", "event": "delivered", "step": "delivery", "job_type": "main", "count": 1, "count_policy": "distinct_jobs_per_objective", "tr": "Kahve lekeli gömleği teslim et", "en": "Deliver the coffee-stained shirt", "recipe": "coffee:dried", "garment": "white_shirt"}],
@@ -36,28 +36,32 @@ const CHAPTERS := [
 		"products": ["vinegar", "lemon"], "garments": [], "recipes": ["sweat:cotton", "rust:cotton", "wine:set"]},
 ]
 
+var catalog: Array
 var _matched_jobs: Dictionary = {}
 var _processed_jobs: Dictionary = {}
 # Grandfathered legacy access is deliberately separate from objective receipts.
 var _permanent_unlocks := {"products": [], "garments": [], "recipes": [], "features": []}
 
+func _init(definitions: Array = CHAPTERS) -> void:
+	catalog = definitions.duplicate(true)
+
 func current_index() -> int:
-	for index in range(CHAPTERS.size()):
+	for index in range(catalog.size()):
 		if not chapter_complete(index):
 			return index
-	return CHAPTERS.size() - 1
+	return catalog.size() - 1
 
 func chapter_complete(index: int) -> bool:
-	if index < 0 or index >= CHAPTERS.size():
+	if index < 0 or index >= catalog.size():
 		return false
-	for objective in CHAPTERS[index].objectives:
+	for objective in catalog[index].objectives:
 		if _matched_jobs.get(objective.id, []).size() < int(objective.get("count", 1)):
 			return false
 	return true
 
 func is_unlocked(chapter_id: String) -> bool:
 	for index in range(current_index() + 1):
-		if CHAPTERS[index].id == chapter_id:
+		if catalog[index].id == chapter_id:
 			return true
 	return false
 
@@ -66,8 +70,8 @@ func summary(language: String = "tr") -> Dictionary:
 
 # Read every chapter from the same receipts; the map never maintains its own counter.
 func chapter_summary(index: int, language: String = "tr") -> Dictionary:
-	if index < 0 or index >= CHAPTERS.size(): return {}
-	var chapter: Dictionary = CHAPTERS[index]
+	if index < 0 or index >= catalog.size(): return {}
+	var chapter: Dictionary = catalog[index]
 	var objectives: Array[Dictionary] = []
 	var completed := 0
 	for definition in chapter.objectives:
@@ -75,22 +79,29 @@ func chapter_summary(index: int, language: String = "tr") -> Dictionary:
 		var actual := mini(_matched_jobs.get(definition.id, []).size(), count)
 		if actual >= count:
 			completed += 1
-		objectives.append({"id": definition.id, "text": definition.get(language, definition.tr), "completed": actual, "required": count})
-	return {"chapter_id": chapter.id, "index": index, "title": chapter.get(language, chapter.tr), "completed": completed, "total": objectives.size(), "objectives": objectives, "finished": chapter_complete(CHAPTERS.size() - 1), "state": "completed" if chapter_complete(index) else ("current" if index == current_index() else "locked")}
+		objectives.append({"id": definition.id, "text": definition.get(language, definition.tr),
+			"completed": actual, "required": count, "job_type": definition.job_type})
+	return {"chapter_id": chapter.id, "index": index, "title": chapter.get(language, chapter.tr), "completed": completed, "total": objectives.size(), "objectives": objectives, "finished": chapter_complete(catalog.size() - 1), "state": "completed" if chapter_complete(index) else ("current" if index == current_index() else "locked")}
 
 # The order generator and the unlock receipt use the same remaining target.
 static func next_order_objective(progress: Dictionary) -> Dictionary:
 	for objective in progress.objectives:
-		if objective.completed < objective.required:
+		if objective.get("job_type", "main") == "main" and objective.completed < objective.required:
 			return objective
 	return {}
+
+func pending_side_goal_kind() -> String:
+	for objective in catalog[current_index()].objectives:
+		if objective.job_type == SIDE_GOAL_KIND and _matched_jobs.get(objective.id, []).size() < int(objective.count):
+			return SIDE_GOAL_KIND
+	return ""
 
 # Read only the objectives this exact delivered job actually advanced. Looking
 # at the new current chapter would show the next target after an unlock.
 func delivery_objectives(job_id: String, language: String = "tr") -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if job_id.is_empty() or not _processed_jobs.has(job_id): return result
-	for chapter in CHAPTERS:
+	for chapter in catalog:
 		for objective in chapter.objectives:
 			var jobs: Array = _matched_jobs.get(objective.id, [])
 			if not jobs.has(job_id): continue
@@ -103,7 +114,7 @@ func available(field: String) -> Array[String]:
 	if field not in ["products", "garments", "recipes"]:
 		return result
 	for index in range(current_index() + 1):
-		for value in CHAPTERS[index][field]:
+		for value in catalog[index][field]:
 			if not result.has(value): result.append(value)
 	for value in _permanent_unlocks.get(field, []):
 		if not result.has(value): result.append(value)
@@ -147,7 +158,6 @@ static func _valid_unlock(field: String, id: String) -> bool:
 	return false
 
 func record_delivery(receipt: Dictionary) -> bool:
-	# Money, accepted offers, cancelled work and side jobs never count as main deliveries.
 	var job_id: String = str(receipt.get("job_id", ""))
 	if job_id.is_empty() or receipt.get("status", "") != "delivered" or receipt.get("kind", "") != "main" or receipt.get("step", "delivery") != "delivery":
 		return false
@@ -161,20 +171,41 @@ func record_delivery(receipt: Dictionary) -> bool:
 			return false
 	_processed_jobs[job_id] = true
 	# Take one chapter snapshot: a delivery cannot cascade into the chapter it just opened.
-	var chapter: Dictionary = CHAPTERS[current_index()]
+	var chapter: Dictionary = catalog[current_index()]
+	if not str(receipt.get("chapter_id", "")).is_empty() and receipt.chapter_id != chapter.id:
+		return false
 	var changed := false
 	for objective in chapter.objectives:
-		if not matches_objective(objective, pieces):
-			continue
-		var matched: Array = _matched_jobs.get(objective.id, [])
-		if matched.size() < int(objective.get("count", 1)):
-			matched.append(job_id)
-			_matched_jobs[objective.id] = matched
+		if matches_objective(objective, pieces) and _match_job(objective, job_id):
 			changed = true
 	return changed
 
+func record_side_delivery(job_id: String, kind: String) -> bool:
+	if kind != SIDE_GOAL_KIND or job_id.length() != 32 or not job_id.is_valid_hex_number(false) or _processed_jobs.has(job_id):
+		return false
+	var index := current_index()
+	# Record eligible completions in catalogs using this feature, including early
+	# or surplus deliveries, so the same receipt cannot earn a future objective.
+	for chapter in catalog:
+		if kind in chapter.job_types:
+			_processed_jobs[job_id] = true
+			break
+	if not _processed_jobs.has(job_id):
+		return false
+	for objective in catalog[index].objectives:
+		if objective.job_type == kind:
+			return _match_job(objective, job_id)
+	return false
+
+func _match_job(objective: Dictionary, job_id: String) -> bool:
+	var matched: Array = _matched_jobs.get(objective.id, [])
+	if matched.size() >= int(objective.get("count", 1)):
+		return false
+	matched.append(job_id)
+	_matched_jobs[objective.id] = matched
+	return true
+
 static func matches_objective(objective: Dictionary, pieces: Array) -> bool:
-	# First-release goals are completed main deliveries, never offer/side events.
 	if objective.get("event", "delivered") != "delivered" or objective.get("step", "delivery") != "delivery" or objective.get("job_type", "main") != "main":
 		return false
 	var fabrics: Array[String] = []
@@ -210,7 +241,7 @@ func apply_dictionary(data: Dictionary) -> bool:
 		if job is String and not job.is_empty():
 			restored_processed[job] = true
 	var restored: Dictionary = {}
-	for chapter in CHAPTERS:
+	for chapter in catalog:
 		for objective in chapter.objectives:
 			var values: Variant = matched.get(objective.id, [])
 			if not values is Array:
@@ -222,7 +253,7 @@ func apply_dictionary(data: Dictionary) -> bool:
 			restored[objective.id] = valid
 	# Discard future chapter progress after the first incomplete chapter.
 	var previous_complete := true
-	for chapter in CHAPTERS:
+	for chapter in catalog:
 		if not previous_complete:
 			for objective in chapter.objectives:
 				restored.erase(objective.id)
@@ -257,8 +288,11 @@ static func validation_errors(definitions: Array = CHAPTERS) -> Array[String]:
 		for field in ["tr", "en", "theme"]:
 			if not chapter.get(field) is String or str(chapter.get(field, "")).strip_edges().is_empty():
 				errors.append("Missing chapter text/theme: " + id + ":" + field)
-		if chapter.get("job_types") != ["main"] or chapter.get("required_equipment") != []:
-			errors.append("Unsupported required job/equipment in first release: " + id)
+		var job_types: Variant = chapter.get("job_types")
+		if job_types != ["main"] and job_types != ["main", SIDE_GOAL_KIND]:
+			errors.append("Unsupported required job type: " + id)
+		if chapter.get("required_equipment") != []:
+			errors.append("Required equipment could block access: " + id)
 		var valid_lists := true
 		for field in unlocked:
 			if not chapter.get(field) is Array:
@@ -289,6 +323,7 @@ static func validation_errors(definitions: Array = CHAPTERS) -> Array[String]:
 		for garment_id in unlocked.garments:
 			var fabric: String = Catalog.garment(garment_id).fabric
 			if not fabrics.has(fabric): fabrics.append(fabric)
+		var side_goals := 0
 		for objective in chapter.objectives:
 			if not objective is Dictionary:
 				errors.append("Invalid objective definition: " + id)
@@ -304,8 +339,20 @@ static func validation_errors(definitions: Array = CHAPTERS) -> Array[String]:
 			for field in objective:
 				if field not in ["id", "tr", "en", "event", "step", "job_type", "count", "count_policy", "recipe", "garment", "group", "program", "dry_method", "min_fabrics"]:
 					errors.append("Unsupported objective filter: " + goal + ":" + str(field))
-			if objective.get("event") != "delivered" or objective.get("step") != "delivery" or objective.get("job_type") != "main" or objective.get("count_policy") != "distinct_jobs_per_objective":
+			var kind: Variant = objective.get("job_type")
+			if objective.get("event") != "delivered" or objective.get("step") != "delivery" or objective.get("count_policy") != "distinct_jobs_per_objective":
 				errors.append("Unsupported completion contract: " + goal)
+			if kind == SIDE_GOAL_KIND:
+				side_goals += 1
+				if not job_types is Array or not job_types.has(SIDE_GOAL_KIND) or not CustomerOffers.eligible_kinds(index).has(SIDE_GOAL_KIND):
+					errors.append("Side goal needs an unlocked customer job: " + goal)
+				for filter in ["recipe", "garment", "group", "program", "dry_method", "min_fabrics"]:
+					if objective.has(filter):
+						errors.append("Main order filter on side goal: " + goal + ":" + filter)
+				continue
+			if kind != "main":
+				errors.append("Unsupported objective job type: " + goal)
+				continue
 			var needed: Variant = objective.get("min_fabrics", 0)
 			if not needed is int or int(needed) < 0 or int(needed) > fabrics.size():
 				errors.append("Unreachable fabric count: " + goal)
@@ -315,13 +362,17 @@ static func validation_errors(definitions: Array = CHAPTERS) -> Array[String]:
 			for piece in witnesses:
 				if matches_objective(filters, [piece]): possible = true
 			if not possible: errors.append("No eligible main order for objective: " + goal)
+		if side_goals > 1 or (job_types == ["main", SIDE_GOAL_KIND] and side_goals != 1):
+			errors.append("Expected one declared side goal: " + id)
+		if side_goals > 0 and witnesses.is_empty():
+			errors.append("No main basket available for the customer's wash-time offer: " + id)
 	return errors
 
 # Explicit developer operation; production events still require real deliveries.
 func debug_complete_objective(objective_id: String) -> bool:
 	if not OS.is_debug_build():
 		return false
-	for objective in CHAPTERS[current_index()].objectives:
+	for objective in catalog[current_index()].objectives:
 		if objective.id == objective_id:
 			var jobs: Array = _matched_jobs.get(objective_id, [])
 			if jobs.size() >= int(objective.get("count", 1)):

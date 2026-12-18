@@ -68,11 +68,11 @@ static func discover_all_stains(game) -> void:
 static func jump_to_stage(game, stage: int) -> void:
 	if not OS.is_debug_build():
 		return
-	var target := clampi(stage, 0, game.ChapterProgression.CHAPTERS.size() - 1)
+	var target := clampi(stage, 0, game.chapters.catalog.size() - 1)
 	game.chapters = game.ChapterProgression.new()
 	game.chapters.apply_permanent_unlocks(game.permanent_unlocks)
 	for index in range(target):
-		for objective in game.ChapterProgression.CHAPTERS[index].objectives:
+		for objective in game.chapters.catalog[index].objectives:
 			while not game.chapters.chapter_complete(index):
 				if not game.chapters.debug_complete_objective(objective.id):
 					break

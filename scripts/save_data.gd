@@ -129,7 +129,7 @@ static func to_dictionary(game) -> Dictionary:
 	}
 
 static func apply_dictionary(game, data: Dictionary) -> bool:
-	var normalized := _migrate_and_validate(data)
+	var normalized := _migrate_and_validate(data, game.chapters.catalog)
 	if normalized.is_empty(): return false
 	data = normalized
 	game.save_blocked = false
@@ -143,7 +143,7 @@ static func apply_dictionary(game, data: Dictionary) -> bool:
 	_apply_order(game, data)
 	# Additive v8 fields. Legacy chapter rights migration is handled in #6;
 	# missing chapter evidence never invents a completed objective.
-	game.chapters = game.ChapterProgression.new()
+	game.chapters = game.ChapterProgression.new(game.chapters.catalog)
 	if data.get("chapters") is Dictionary:
 		game.chapters.apply_dictionary(data.chapters)
 	game.permanent_unlocks = _sanitize_unlocks(data.get("permanent_unlocks", {}))
@@ -185,7 +185,7 @@ static func apply_dictionary(game, data: Dictionary) -> bool:
 	if change is Dictionary and change.get("before") is Dictionary:
 		var previous := int(change.before.get("index", -1))
 		if previous >= 0 and previous <= game.chapters.current_index():
-			var chapter: Dictionary = game.ChapterProgression.CHAPTERS[previous]
+			var chapter: Dictionary = game.chapters.catalog[previous]
 			if change.before.get("chapter_id", "") == chapter.id:
 				game.last_chapter_change = {"before": {"index": previous, "chapter_id": chapter.id}, "after": game.chapter_summary()}
 	var valid_phases := [game.PHASE_FEEL, game.PHASE_FORMULA, game.PHASE_PREPARE, game.PHASE_SORT, game.PHASE_WASH, game.PHASE_DRY, game.PHASE_FOLD, game.PHASE_DELIVERY]
@@ -373,7 +373,7 @@ static func save_to_disk(game, path: String = SAVE_PATH) -> bool:
 		game.save_warning = "Bu kayıt daha yeni bir sürümden. Oyunu güncelle; dosya korunuyor."
 		return false
 	var snapshot := to_dictionary(game)
-	if _migrate_and_validate(snapshot).is_empty():
+	if _migrate_and_validate(snapshot, game.chapters.catalog).is_empty():
 		game.save_warning = "İlerleme kaydedilemedi. Mevcut kayıt dosyaları korundu."
 		return false
 	var temporary := path + TEMP_SUFFIX
@@ -381,7 +381,7 @@ static func save_to_disk(game, path: String = SAVE_PATH) -> bool:
 		game.save_warning = "İlerleme kaydedilemedi. Mevcut kayıt dosyaları korundu."
 		return false
 	# Corrupt primaries must never overwrite a good backup after recovery.
-	if game.save_replace_requested or (previous is Dictionary and not _migrate_and_validate(previous).is_empty()):
+	if game.save_replace_requested or (previous is Dictionary and not _migrate_and_validate(previous, game.chapters.catalog).is_empty()):
 		var backup_temp := path + BACKUP_SUFFIX + TEMP_SUFFIX
 		# An explicit full reset must not resurrect old rights from its backup.
 		var backup_data: Dictionary = snapshot if game.save_replace_requested else previous
@@ -456,7 +456,7 @@ static func load_from_disk(game, path: String = SAVE_PATH) -> bool:
 static func _integer(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and float(value) == floor(float(value)) and abs(float(value)) < 9007199254740992.0
 
-static func _migrate_and_validate(source: Variant) -> Dictionary:
+static func _migrate_and_validate(source: Variant, catalog: Array) -> Dictionary:
 	if not source is Dictionary or not _integer(source.get("version")): return {}
 	var version := int(source.version)
 	if version < 1 or version > SAVE_VERSION or _unsupported(source): return {}
@@ -498,7 +498,7 @@ static func _migrate_and_validate(source: Variant) -> Dictionary:
 		# A persisted delivery screen is evidence of delivery; recipe discovery
 		# alone is not. Never infer special program/drying/sorting achievements.
 		if data.get("chapters", {}).is_empty() and data.get("phase", "") == "delivery" and int(data.get("completed_orders", 0)) > 0:
-			data["chapters"] = _legacy_delivery_progress(data, job)
+			data["chapters"] = _legacy_delivery_progress(data, job, catalog)
 		var side := int(data.get("side_task_stain_index", -1))
 		if side >= 0 and side < StainCatalog.STAINS.size():
 			var id: String = StainCatalog.STAINS[side].id
@@ -520,7 +520,7 @@ static func _migrate_and_validate(source: Variant) -> Dictionary:
 		if not Economy.EQUIPMENT.has(key) and not retired.has(key): retired.append(key)
 	if not retired.is_empty(): extensions["retired_equipment"] = retired
 	var known_objectives: Dictionary = {}
-	for chapter in Chapters.CHAPTERS:
+	for chapter in catalog:
 		for objective in chapter.objectives:
 			known_objectives[objective.id] = true
 	var archived: Dictionary = extensions.get("retired_objectives", {}) if extensions.get("retired_objectives", {}) is Dictionary else {}
@@ -617,8 +617,8 @@ static func _valid_nested(data: Dictionary) -> bool:
 			if not _valid_job_id(value): return false
 	return true
 
-static func _legacy_delivery_progress(data: Dictionary, job: String) -> Dictionary:
-	var chapters := Chapters.new()
+static func _legacy_delivery_progress(data: Dictionary, job: String, catalog: Array) -> Dictionary:
+	var chapters := Chapters.new(catalog)
 	var pieces: Array[Dictionary] = []
 	for entry in data.get("order_stains", []):
 		var garment: String = data.get("order_garments", [])[int(entry.piece)]

@@ -3,6 +3,9 @@ extends RefCounted
 const KINDS := ["socks", "packing", "buttons", "ironing"]
 const STATUSES := ["offered", "accepted", "declined"]
 
+static func eligible_kinds(chapter_index: int) -> Array:
+	return KINDS.slice(0, clampi(chapter_index + 1, 1, KINDS.size()))
+
 static func whole(value: Variant, maximum: int = 2147483647) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and float(value) == floorf(float(value)) and value >= 0 and value <= maximum
 
@@ -36,7 +39,7 @@ static func decode(raw: Variant) -> Dictionary:
 static func initial(seed: int) -> Dictionary:
 	return {"version":1,"seed":posmod(seed,2147483647),"sequence":0,"bag":[],"last_kind":"","current":{}}
 
-static func next(state: Dictionary, eligible: Array, customer: String, reward: int, balance: int) -> Dictionary:
+static func next(state: Dictionary, eligible: Array, customer: String, reward: int, balance: int, goal_kind := "") -> Dictionary:
 	if state.is_empty() or int(state.sequence) >= 1000000: return {}
 	var kinds: Array = []
 	for kind in KINDS:
@@ -59,7 +62,12 @@ static func next(state: Dictionary, eligible: Array, customer: String, reward: i
 			var boundary_first: String = bag[0]
 			bag[0] = bag[1]
 			bag[1] = boundary_first
-	var chosen_kind: String = bag.pop_front()
+	var chosen_kind: String
+	if goal_kind in kinds:
+		chosen_kind = goal_kind
+		bag.erase(chosen_kind)
+	else:
+		chosen_kind = bag.pop_front()
 	result.sequence = int(result.sequence) + 1
 	result.last_kind = chosen_kind
 	result.bag = bag
