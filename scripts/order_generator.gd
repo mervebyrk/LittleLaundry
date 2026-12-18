@@ -118,7 +118,7 @@ static func generate_for_chapter(chapters, seed: int, clean_counts: Dictionary, 
 	var target: Dictionary = {}
 	if not free_play:
 		var objective := Chapters.next_order_objective(progress)
-		for definition in chapters.CHAPTERS[progress.index].objectives:
+		for definition in chapters.catalog[progress.index].objectives:
 			if definition.id == objective.get("id", ""):
 				target = definition
 				break

@@ -2774,8 +2774,8 @@ func _recipe_access(key: String) -> bool:
 	return game.chapters.eligible_content().recipes.has(key)
 
 func _recipe_chapter(key: String) -> int:
-	for index in range(game.ChapterProgression.CHAPTERS.size()):
-		if game.ChapterProgression.CHAPTERS[index].recipes.has(key): return index
+	for index in range(game.chapters.catalog.size()):
+		if game.chapters.catalog[index].recipes.has(key): return index
 	return -1
 
 func _recipe_status(key: String) -> String:
@@ -2802,7 +2802,7 @@ func _render_stain_pages() -> void:
 			content.add_child(resume)
 		return
 	var progress: Dictionary = game.chapter_summary(settings.language)
-	var definitions: Array = game.ChapterProgression.CHAPTERS[progress.index].objectives
+	var definitions: Array = game.chapters.catalog[progress.index].objectives
 	for index in range(progress.objectives.size()):
 		var objective: Dictionary = progress.objectives[index]
 		var key: String = definitions[index].get("recipe", "")
@@ -4332,9 +4332,10 @@ func _render_dev() -> void:
 	stages.add_theme_constant_override("v_separation", 6)
 	panel.add_child(stages)
 	var current_stage: int = game.chapters.current_index()
-	for stage in range(game.ChapterProgression.CHAPTERS.size()):
+	for stage in range(game.chapters.catalog.size()):
 		var selected := stage == current_stage
-		var option := _button(game.ChapterProgression.CHAPTERS[stage].get(settings.language, game.ChapterProgression.CHAPTERS[stage].tr), APPLY_GREEN if selected else PAPER, Color.WHITE if selected else INK)
+		var chapter: Dictionary = game.chapters.catalog[stage]
+		var option := _button(chapter.get(settings.language, chapter.tr), APPLY_GREEN if selected else PAPER, Color.WHITE if selected else INK)
 		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		option.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		option.add_theme_font_size_override("font_size", 12)
@@ -5192,6 +5193,17 @@ func _open_recovery_job(mismatch: bool = false) -> void:
 		customer.name = "CustomerOfferName"
 		customer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		summary.add_child(customer)
+	var goal_text := ""
+	var goal_progress: Array = game.chapters.delivery_objectives(str(task.get("id", "")), settings.language) if completed else []
+	if not goal_progress.is_empty():
+		var goal: Dictionary = goal_progress[0]
+		goal_text = tr("Bölüm hedefi · %d/%d") % [goal.completed, goal.required]
+	elif recovery_was_available and offer.get("status") == "offered" and kind == game.chapters.pending_side_goal_kind():
+		goal_text = tr("Bölüm hedefi")
+	if not goal_text.is_empty():
+		var goal_label := _wrapping_label(goal_text, 13, GREEN if completed else MUTED)
+		goal_label.name = "CustomerOfferChapterGoal"
+		modal_stack.add_child(goal_label)
 	var reward := _side_job_reward(amount, compact)
 	summary.add_child(reward)
 	if compact and kind == "buttons" and (active or completed):
@@ -6037,7 +6049,7 @@ func _open_order_economy(expected_job_id: String = "") -> void:
 		modal_stack.add_child(_wrapping_label(tr("Hedefler"),16,INK))
 		for objective in objectives:
 			var title := str(objective.text)
-			for chapter in GameState.ChapterProgression.CHAPTERS:
+			for chapter in game.chapters.catalog:
 				for definition in chapter.objectives:
 					if definition.id == objective.id: title = ChapterMapUi._short_objective(self,definition)
 			var row := _receipt_row(title,"%d/%d" % [objective.completed,objective.required],GREEN)

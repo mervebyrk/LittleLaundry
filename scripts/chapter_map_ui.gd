@@ -5,7 +5,7 @@ static func render(ui) -> void:
 	if ui.game.save_blocked:
 		ui.content.add_child(ui._wrapping_label(ui.tr("İlerleme kaydı açılamadı. Dosya korunuyor; bölüm durumu gösterilmiyor."), 15, ui.RED))
 		return
-	var catalog: Array = ui.game.ChapterProgression.CHAPTERS
+	var catalog: Array = ui.game.chapters.catalog
 	if catalog.is_empty():
 		ui.content.add_child(ui._wrapping_label(ui.tr("Henüz bölüm yok."), 15, ui.INK))
 		return
@@ -51,7 +51,7 @@ static func _chapter_tile(ui, grid: GridContainer, progress: Dictionary) -> void
 	number.add_child(ui.UiIcon.new({"completed": "check", "current": "ring", "locked": "lock"}[progress.state], ui.GREEN if progress.state == "completed" else ui.TITLE_BG, 16))
 	number.add_child(ui._small_label(str(progress.index + 1), 16, ui.TITLE_BG, true))
 	stack.add_child(number)
-	var chapter: Dictionary = ui.game.ChapterProgression.CHAPTERS[progress.index]
+	var chapter: Dictionary = ui.game.chapters.catalog[progress.index]
 	var garment_id: String = chapter.garments[0] if not chapter.garments.is_empty() else ui.StainCatalog.variant(chapter.recipes[0].get_slice(":", 0), chapter.recipes[0].get_slice(":", 1)).garment_type
 	var garment: Dictionary = ui.StainCatalog.garment(garment_id)
 	var art: TextureRect = ui._texture_rect(ui._garment_texture(garment.name), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
@@ -111,7 +111,7 @@ static func add_preview(ui, parent: VBoxContainer, index: int, finished: bool = 
 	if finished:
 		parent.add_child(ui._wrapping_label(ui.tr("Açık içeriklerle tekrar sipariş yapabilirsin."), 14, ui.INK))
 		return
-	var chapter: Dictionary = ui.game.ChapterProgression.CHAPTERS[index]
+	var chapter: Dictionary = ui.game.chapters.catalog[index]
 	parent.add_child(ui._wrapping_label(ui.tr("Bu bölümün içerikleri"), 13, ui.MUTED))
 	for id in chapter.garments:
 		var garment: Dictionary = ui.StainCatalog.garment(id)
@@ -137,14 +137,14 @@ static func _detail(ui, index: int) -> void:
 		return
 	_heading(ui, _card(ui, ui.content, "ChapterDetailCard"), progress)
 	if progress.state == "locked":
-		var previous: Dictionary = ui.game.ChapterProgression.CHAPTERS[index - 1]
+		var previous: Dictionary = ui.game.chapters.catalog[index - 1]
 		ui.content.add_child(ui._wrapping_label(ui.tr("Önce Bölüm %d · %s") % [index, previous.get(ui.settings.language, previous.tr)], 13, ui.MUTED))
 		ui.DeliveryResultsUi._preview(ui, ui.content, index, ui.get_viewport_rect().size.y < 640)
 		return
 	if progress.total == 0:
 		ui.content.add_child(ui._wrapping_label(ui.tr("Bu bölümde zorunlu hedef yok."), 14, ui.MUTED))
 	var goals := _card(ui, ui.content, "ChapterGoalsCard")
-	var definitions: Array = ui.game.ChapterProgression.CHAPTERS[index].objectives
+	var definitions: Array = ui.game.chapters.catalog[index].objectives
 	var next_objective: Dictionary = {}
 	for offset in range(progress.objectives.size()):
 		var objective: Dictionary = progress.objectives[offset]
@@ -175,7 +175,7 @@ static func _detail(ui, index: int) -> void:
 	var strip := HBoxContainer.new()
 	strip.add_theme_constant_override("separation", 8)
 	contents.add_child(strip)
-	var chapter: Dictionary = ui.game.ChapterProgression.CHAPTERS[index]
+	var chapter: Dictionary = ui.game.chapters.catalog[index]
 	for id in chapter.garments:
 		var garment: Dictionary = ui.StainCatalog.garment(id)
 		var art: TextureRect = ui._texture_rect(ui._garment_texture(garment.name), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
@@ -197,6 +197,10 @@ static func _action(ui, stack: VBoxContainer, objective: Dictionary) -> void:
 		return
 	if ui.game.phase == ui.GameState.PHASE_DELIVERY:
 		stack.add_child(ui._wrapping_label(ui.tr("Sıradaki sipariş için fişe dön."), 13, ui.MUTED))
+	elif objective.job_type == ui.game.ChapterProgression.SIDE_GOAL_KIND:
+		var hint: Label = ui._wrapping_label(ui.tr("Paketleme teklifi makine çalışırken gelir."), 13, ui.MUTED)
+		hint.name = "ChapterSideGoalHint"
+		stack.add_child(hint)
 	elif ui.game.order_objective_id != objective.id:
 		stack.add_child(ui._wrapping_label(ui.tr("Önce açık siparişini bitir."), 13, ui.MUTED))
 	var go: Button = ui._button(ui.tr("Bu siparişe git") if ui.game.order_objective_id == objective.id else ui.tr("Siparişe dön"), ui.APPLY_GREEN, Color.WHITE)
