@@ -1890,7 +1890,11 @@ func _mud_bowl_input(action: String, generation: int, bowl: Dictionary) -> void:
 	if action == "water":
 		status.text = tr("Su dökülüyor…")
 	else:
-		status.text = tr("Karıştırılıyor…") if int(result.water) > 0 else tr("Karbonat ekleniyor…")
+		status.text = tr("Karbonat ekleniyor…")
+		if int(result.water) > 0:
+			art.stirring.connect(func() -> void:
+				if _modal_action_live(generation):
+					status.text = tr("Karıştırılıyor…"), CONNECT_ONE_SHOT)
 	art.finished.connect(_finish_mud_bowl_motion.bind(generation, result), CONNECT_ONE_SHOT)
 
 func _finish_mud_bowl_motion(generation: int, bowl: Dictionary) -> void:
