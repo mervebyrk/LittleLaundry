@@ -3908,7 +3908,7 @@ func _stains_using(product_id: String) -> Array[String]:
 	return names
 
 func _render_equipment() -> void:
-	var compact: bool = page_layout.short_wide
+	var compact: bool = page_layout.short_wide and get_viewport_rect().size.x >= 540
 	var details := {
 		"stain_drawer": ["Leke çekmecesi", "Her üründen rafta 3 paket durur.", HOME_NAV_CABINET],
 		"magnifier_lamp": ["Büyüteçli lamba", "Her siparişte bir kez kumaşı etiketten okursun.", PaperArt.MAGNIFIER],
