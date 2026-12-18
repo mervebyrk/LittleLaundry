@@ -15,6 +15,7 @@ func _init() -> void:
 	var now := int(Time.get_unix_time_from_system()) + 300
 	_legacy_single(now)
 	_two_orders(now)
+	print("Dual order fixture: ", directory.path_join("both-washing.json"))
 	print("Main order contexts: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 

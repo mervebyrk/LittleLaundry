@@ -71,6 +71,7 @@ static func activate(game: LaundryGameState, expected_active_id: String, target_
 	Data.use_extensions(candidate.extensions, standby.extensions)
 	candidate.extensions[Data.SAVE_KEY] = {"version": Data.VERSION, "active_wash_key": int(standby.wash_key), "standby": previous}
 	var restored := Game.new(false)
+	restored.chapters = game.chapters
 	if not Save.apply_dictionary(restored, candidate, false):
 		return false
 
