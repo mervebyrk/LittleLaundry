@@ -14,6 +14,7 @@ const CustomerOffers = preload("res://scripts/customer_job_offers.gd")
 const SockCatalog = preload("res://scripts/recovery_sock.gd")
 const ChapterProgression = preload("res://scripts/chapter_progression.gd")
 const OrderGenerator = preload("res://scripts/order_generator.gd")
+const MainOrderContextData = preload("res://scripts/main_order_context_data.gd")
 
 const MASTERY_RECIPE := "coffee:dried"
 const MASTERY_DELIVERIES := 3
@@ -178,8 +179,9 @@ var fold_index := 0
 var fold_step := 0
 var feedback := ""
 
-func _init() -> void:
-	_start_order(randi())
+func _init(start_order := true) -> void:
+	if start_order:
+		_start_order(randi())
 	feedback = tr("Önce kumaşı hisset: kıyafette bir test yap.")
 
 func toggle_product(product_id: String) -> void:
@@ -463,8 +465,8 @@ func active_garments() -> Array[Dictionary]:
 	return result
 
 # Replaces the order with the given basket (tests, dev tools, old saves).
-func set_order(garment_ids: Array, stains: Array) -> void:
-	order_job_id = Crypto.new().generate_random_bytes(16).hex_encode()
+func set_order(garment_ids: Array, stains: Array, restored_job_id := "") -> void:
+	order_job_id = Crypto.new().generate_random_bytes(16).hex_encode() if restored_job_id.is_empty() else restored_job_id
 	save_extensions.erase(OrderGoalRules.SAVE_KEY)
 	save_extensions["order_economy_v1"] = {"version":1,"job_id":order_job_id,"known":true,"cost":0.0,"consumed":{},"receipt":{}}
 	order_care = {"programs": {}, "drying": {}, "cleaned": []}
@@ -680,7 +682,7 @@ func run_wash_program(program: String, now: int = -1) -> bool:
 		feedback_event.emit(false, "error")
 		return false
 	var duration := dev_wash_seconds if dev_wash_seconds > 0 else ProgressionRules.wash_duration_seconds(completed_orders)
-	var job := wash_queue.start_job(completed_orders, selected_wash_group, program, current_time, duration)
+	var job := wash_queue.start_job(wash_order_key(), selected_wash_group, program, current_time, duration)
 	if job.is_empty():
 		feedback = tr("Boş makine yok. Çalışan yükün süresini odadan takip edebilirsin.")
 		changed.emit()
@@ -715,7 +717,7 @@ func paid_care_job() -> Dictionary:
 	return state.job.duplicate(true) if not state.is_empty() else {}
 func paid_care_running(now: int = -1) -> bool:
 	if save_blocked or phase != PHASE_WASH: return false
-	for job in wash_queue.jobs_for_order(completed_orders):
+	for job in wash_queue.jobs_for_order(wash_order_key()):
 		if job.status == "running" and int(job.finishes_at) > _resolve_time(now): return true
 	return false
 func _save_paid(state: Dictionary) -> void:
@@ -980,6 +982,11 @@ func dry_current(method: String) -> bool:
 	feedback_event.emit(true, "light")
 	return true
 
+func fold_for_order(job_id: String, piece: int, step: int, direction: String) -> bool:
+	if save_blocked or job_id != order_job_id or piece != fold_index or step != fold_step:
+		return false
+	return fold_current(direction)
+
 func fold_current(direction: String) -> bool:
 	var garments := active_garments()
 	if delivered_order_ids.has(order_job_id):
@@ -1212,6 +1219,10 @@ func reveal_store() -> void:
 	store_revealed = true
 	save_requested.emit()
 
+func wash_order_key() -> int:
+	var context: Variant = save_extensions.get(MainOrderContextData.SAVE_KEY)
+	return int(context.active_wash_key) if MainOrderContextData.valid_shape(context, order_job_id) else completed_orders
+
 func refresh_time(now: int = -1) -> bool:
 	var current_time := _resolve_time(now)
 	var did_change := _refresh_lives(current_time)
@@ -1223,8 +1234,8 @@ func refresh_time(now: int = -1) -> bool:
 			feedback = tr("Makine %d kirası doldu. İçindeki yük yine de biter; istersen yeniden kiralayabilirsin.") % rented_machine_number(slot)
 			did_change = true
 	var expected_loads := active_wash_order().size()
-	if phase == PHASE_WASH and side_task_stain_index < 0 and wash_index == expected_loads and wash_queue.order_is_ready(completed_orders, expected_loads, current_time):
-		wash_queue.clear_order(completed_orders)
+	if phase == PHASE_WASH and side_task_stain_index < 0 and wash_index == expected_loads and wash_queue.order_is_ready(wash_order_key(), expected_loads, current_time):
+		wash_queue.clear_order(wash_order_key())
 		phase = PHASE_DRY
 		feedback = tr("Hepsi tertemiz! Şimdi her parçayı uygun yerde kurut.")
 		did_change = true
@@ -1757,6 +1768,8 @@ func _record_chapter_delivery() -> void:
 	# This is called only by the final successful fold, before save/changed signals.
 	if phase != PHASE_DELIVERY or fold_index != order_garments.size():
 		return
+	if not order_chapter_id.is_empty() and order_chapter_id != chapters.summary().chapter_id:
+		return
 	var pieces: Array[Dictionary] = []
 	for garment in active_garments():
 		var piece := {"garment": garment.id, "fabric": garment.fabric,
@@ -1953,7 +1966,7 @@ func recovery_job() -> Dictionary:
 func recovery_available(now: int = -1) -> bool:
 	if save_blocked or phase != PHASE_WASH or paid_care_job().get("status") == "accepted": return false
 	var current_time := _resolve_time(now)
-	for job in wash_queue.jobs_for_order(completed_orders):
+	for job in wash_queue.jobs_for_order(wash_order_key()):
 		if str(job.status) == "running" and int(job.finishes_at) > current_time: return true
 	return false
 

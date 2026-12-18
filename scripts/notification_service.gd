@@ -36,7 +36,7 @@ func plan_for(game, now: int) -> Array[Dictionary]:
 	var plan: Array[Dictionary] = []
 	if game.phase == game.PHASE_WASH:
 		var finish_times: Array[int] = []
-		for job in game.wash_queue.jobs_for_order(game.completed_orders):
+		for job in game.wash_queue.jobs_for_order(game.wash_order_key()):
 			if job.status == "running":
 				finish_times.append(int(job.finishes_at))
 		if not finish_times.is_empty():
