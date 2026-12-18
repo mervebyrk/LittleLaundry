@@ -397,7 +397,7 @@ func has_equipment(equipment_id: String) -> bool:
 	return equipment.has(equipment_id)
 
 func buy_equipment(equipment_id: String) -> bool:
-	if not EconomyRules.EQUIPMENT.has(equipment_id) or has_equipment(equipment_id):
+	if save_blocked or not EconomyRules.EQUIPMENT.has(equipment_id) or has_equipment(equipment_id):
 		return false
 	var price := int(EconomyRules.EQUIPMENT[equipment_id].price)
 	if coins < price:
@@ -452,6 +452,29 @@ func place_workshop_decor(id: String) -> bool:
 	changed.emit()
 	save_requested.emit()
 	return true
+
+# Prices come from the same catalog entries as the gold checkout. A quote
+# neither reserves coins nor changes ownership.
+func workshop_item_quote(kind: String, id: String) -> Dictionary:
+	if save_blocked:
+		return {}
+	var price: int
+	match kind:
+		"product":
+			if not PRODUCTS.has(id) or not product_unlocked(id) or stock[id] + PRODUCTS[id].doses > shelf_capacity(id):
+				return {}
+			price = PRODUCTS[id].price
+		"equipment":
+			if not EconomyRules.EQUIPMENT.has(id) or has_equipment(id):
+				return {}
+			price = EconomyRules.EQUIPMENT[id].price
+		"decor":
+			if not EconomyRules.WORKSHOP_DECOR.has(id) or workshop_decor().owned.has(id):
+				return {}
+			price = EconomyRules.WORKSHOP_DECOR[id].price
+		_:
+			return {}
+	return {"price": price, "balance": coins, "missing": maxi(0, price - coins)}
 
 func active_garments() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

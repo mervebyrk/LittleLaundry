@@ -13,6 +13,7 @@ extends Node
 # and only then call fulfill_verified_purchase / fulfill_rewarded_ad.
 
 signal purchase_requested(product_id: String)
+signal purchase_resolved(request_id: String, outcome: String)
 signal rewarded_ad_requested(placement_id: String)
 signal service_unavailable(message: String)
 
@@ -29,6 +30,7 @@ var localized_prices: Dictionary = {}
 var mock_mode := false
 var store_available := false
 var rewarded_ads_available := false
+var _purchase_request: Dictionary = {}
 
 func enable_debug_mock() -> void:
 	if OS.is_debug_build():
@@ -48,8 +50,28 @@ func request_purchase(product_id: String) -> bool:
 	if not store_available:
 		service_unavailable.emit(tr("Mağaza şu an kullanılamıyor."))
 		return false
+	if not mock_mode:
+		if not _purchase_request.is_empty() or price_text(product_id).strip_edges().is_empty():
+			return false
+		_purchase_request = {"id": Crypto.new().generate_random_bytes(16).hex_encode(), "product": product_id}
 	purchase_requested.emit(product_id)
 	return true
+
+# A platform adapter reads this ticket when starting its checkout. Restored
+# transactions may be granted without a ticket and do not dismiss another sale.
+func purchase_request() -> Dictionary:
+	return _purchase_request.duplicate()
+
+func resolve_purchase_failure(request_id: String, cancelled: bool) -> bool:
+	if request_id.is_empty() or _purchase_request.get("id") != request_id:
+		return false
+	_end_purchase_request("cancelled" if cancelled else "failed")
+	return true
+
+func _end_purchase_request(outcome: String) -> void:
+	var request_id: String = _purchase_request.id
+	_purchase_request.clear()
+	purchase_resolved.emit(request_id, outcome)
 
 func request_rewarded_ad(placement_id: String) -> bool:
 	if placement_id != "gold_reward":
@@ -73,8 +95,14 @@ func complete_mock_ad(game, placement_id: String, now: int, completion_id: Strin
 
 # Platform adapters must call these only after a verified store transaction or
 # a completed rewarded-ad callback. UI code never grants rewards directly.
-func fulfill_verified_purchase(game, product_id: String, transaction_id: String) -> bool:
-	return game.grant_verified_purchase(product_id, transaction_id)
+func fulfill_verified_purchase(game, product_id: String, transaction_id: String, request_id := "") -> bool:
+	var granted: bool = game.grant_verified_purchase(product_id, transaction_id)
+	if not request_id.is_empty() and _purchase_request.get("id") == request_id and _purchase_request.get("product") == product_id:
+		if granted:
+			_end_purchase_request("completed")
+		elif not game.processed_transactions.has(transaction_id):
+			_end_purchase_request("failed")
+	return granted
 
 func fulfill_rewarded_ad(game, placement_id: String, now: int, completion_id: String) -> bool:
 	return game.grant_rewarded_ad(placement_id, now, completion_id)
