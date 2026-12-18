@@ -4,6 +4,7 @@ const Economy = preload("res://scripts/economy_rules.gd")
 const Art = preload("res://scripts/paper_laundry_art.gd")
 const Table = preload("res://scripts/workshop_table.gd")
 const Design = preload("res://scripts/design_tokens.gd")
+const CatalogGoldUi = preload("res://scripts/catalog_gold_ui.gd")
 
 static func render(ui) -> void:
 	var state: Dictionary = ui.game.workshop_decor()
@@ -34,10 +35,10 @@ static func render(ui) -> void:
 		card.custom_minimum_size.y = card_height
 		card.accessibility_name = "%s · %s" % [caption, status]
 		card.accessibility_description = ui.tr("Masada önizle")
-		card.pressed.connect(_open.bind(ui, id))
+		card.pressed.connect(open_preview.bind(ui, id))
 		grid.add_child(card)
 
-static func _open(ui, id: String) -> void:
+static func open_preview(ui, id: String, error := "") -> void:
 	var item: Dictionary = Economy.WORKSHOP_DECOR[id]
 	var state: Dictionary = ui.game.workshop_decor()
 	var owned: bool = state.owned.has(id)
@@ -59,7 +60,9 @@ static func _open(ui, id: String) -> void:
 	if owned:
 		preview.add_child(ui._small_label(ui.tr("Masada") if placed else ui.tr("Sende"), 14, ui.INK, true))
 	elif ui.game.coins < int(item.price):
-		preview.add_child(ui._small_label(ui.tr("Yetersiz altın"), 14, ui.RED, true))
+		preview.add_child(ui._small_label(ui.tr("%d altın eksik") % (int(item.price) - ui.game.coins), 14, ui.RED, true))
+	if not error.is_empty():
+		preview.add_child(ui._wrapping_label(error, 13, ui.RED))
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -80,6 +83,7 @@ static func _open(ui, id: String) -> void:
 	action.disabled = ui.game.save_blocked or (not owned and ui.game.coins < int(item.price))
 	action.pressed.connect(_apply.bind(ui, id, owned, placed, weakref(action)))
 	row.add_child(action)
+	CatalogGoldUi.add_link(ui, ui.modal_stack, "decor", id, ui.tr(item.name))
 
 static func _apply(ui, id: String, owned: bool, placed: bool, source: WeakRef) -> void:
 	if ui.active_view != "decor" or not ui._live_purchase_source(source):
@@ -90,4 +94,4 @@ static func _apply(ui, id: String, owned: bool, placed: bool, source: WeakRef) -
 		ui.game.place_workshop_decor("" if placed else id)
 	else:
 		ui.game.buy_workshop_decor(id)
-	_open(ui, id)
+	open_preview(ui, id)

@@ -29,6 +29,7 @@ const UiIcon = preload("res://scripts/ui_icon.gd")
 const SupplySortArt = preload("res://scripts/supply_sort_art.gd")
 const DeliveryResultsUi = preload("res://scripts/delivery_results_ui.gd")
 const WorkshopDecorUi = preload("res://scripts/workshop_decor_ui.gd")
+const CatalogGoldUi = preload("res://scripts/catalog_gold_ui.gd")
 const CustomerSmallJobArt = preload("res://scripts/customer_small_job_art.gd")
 const RecoverySock = preload("res://scripts/recovery_sock.gd")
 const SideJobControl = preload("res://scripts/side_job_control.gd")
@@ -215,6 +216,9 @@ var mock_ad_ready_at := 0
 var mock_ad_label: Label
 var mock_ad_claim: Button
 var pending_purchase := ""
+var catalog_gold_target := {}
+var catalog_gold_request := ""
+var catalog_gold_result := ""
 var store_focus_product := ""
 var settings_origin := "home"
 var book_origin := "home"
@@ -292,6 +296,7 @@ func _ready() -> void:
 		monetization.enable_debug_mock()
 	monetization.service_unavailable.connect(_on_monetization_unavailable)
 	monetization.purchase_requested.connect(_on_purchase_requested)
+	monetization.purchase_resolved.connect(_on_gold_purchase_resolved)
 	monetization.rewarded_ad_requested.connect(_on_rewarded_ad_requested)
 	add_child(monetization)
 	notifications = NotificationService.new()
@@ -1261,6 +1266,9 @@ func _on_runtime_tick() -> void:
 	_update_mock_ad()
 
 func _on_monetization_unavailable(message: String) -> void:
+	if not catalog_gold_target.is_empty():
+		_return_to_catalog_item(message)
+		return
 	game.feedback = message
 	feedback_until = Time.get_ticks_msec() + 4500
 	_queue_render()
@@ -3557,10 +3565,11 @@ func _render_product_detail(product_id: String) -> void:
 	buy.disabled = game.save_blocked or game.coins < product.price or stock + product.doses > max_doses or not game.product_unlocked(product_id)
 	buy.pressed.connect(_buy_product_from_ui.bind(product_id, game.order_job_id, weakref(buy)))
 	stack.add_child(buy)
-	if game.coins < product.price:
-		stack.add_child(_small_label(tr("Yetersiz altın"), 13, RED, false))
-	elif stock + product.doses > max_doses:
+	if stock + product.doses > max_doses:
 		stack.add_child(_small_label(tr("Raf dolu"), 13, MUTED, false))
+	elif game.coins < product.price:
+		stack.add_child(_small_label(tr("%d altın eksik") % (product.price - game.coins), 13, RED, false))
+	CatalogGoldUi.add_link(self, stack, "product", product_id, tr(product.name))
 
 func _open_product_information(product_id: String, source: WeakRef) -> void:
 	if not _live_purchase_source(source): return
@@ -3899,6 +3908,7 @@ func _stains_using(product_id: String) -> Array[String]:
 	return names
 
 func _render_equipment() -> void:
+	var compact: bool = page_layout.short_wide and get_viewport_rect().size.x >= 540
 	var details := {
 		"stain_drawer": ["Leke çekmecesi", "Her üründen rafta 3 paket durur.", HOME_NAV_CABINET],
 		"magnifier_lamp": ["Büyüteçli lamba", "Her siparişte bir kez kumaşı etiketten okursun.", PaperArt.MAGNIFIER],
@@ -3909,27 +3919,43 @@ func _render_equipment() -> void:
 		var owned: bool = game.has_equipment(equipment_id)
 		var price := int(EconomyRules.EQUIPMENT[equipment_id].price)
 		var card := _paper_section(content)
+		var panel := card.get_parent() as PanelContainer
+		panel.name = "EquipmentCard_" + equipment_id
+		if compact:
+			panel.add_theme_stylebox_override("panel", _paper_panel_style(10, 6))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		card.add_child(row)
 		var art := _texture_rect(info[2], TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-		art.custom_minimum_size = Vector2(56, 54)
+		art.custom_minimum_size = Vector2(40, 40) if compact else Vector2(56, 54)
 		row.add_child(art)
 		var copy := VBoxContainer.new()
 		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		copy.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_child(copy)
-		copy.add_child(_paper_heading(tr(info[0]), 17))
+		copy.add_child(_paper_heading(tr(info[0]), 16 if compact else 17))
 		copy.add_child(_wrapping_label(tr(info[1]), 12, MUTED))
 		if owned:
 			var status := _pill(tr("Odada"), SAGE_LIGHT, GREEN, 13)
 			status.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			card.add_child(status)
 		else:
+			var actions: BoxContainer = card
+			if compact:
+				actions = HBoxContainer.new()
+				actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				actions.add_theme_constant_override("separation", 6)
+				row.add_child(actions)
 			var buy := _paper_action(tr("Al · %d altın") % price)
 			buy.name = "EquipmentBuy_" + equipment_id
-			buy.disabled = game.coins < price
+			buy.disabled = game.save_blocked or game.coins < price
 			buy.pressed.connect(game.buy_equipment.bind(equipment_id))
-			card.add_child(buy)
+			if compact:
+				buy.autowrap_mode = TextServer.AUTOWRAP_OFF
+				buy.add_theme_font_size_override("font_size", 13)
+				buy.custom_minimum_size.y = 48
+			actions.add_child(buy)
+			CatalogGoldUi.add_link(self, actions, "equipment", equipment_id, tr(info[0]))
 
 func _render_care_cards() -> void:
 	if not selected_care_card.is_empty():
@@ -4026,13 +4052,6 @@ func _render_traps() -> void:
 
 # --- Store ---------------------------------------------------------------------
 
-const STORE_OFFER_COPY := {
-	"gold_250": ["250 altın", "Dolaptan ürün ve istasyon almak için."],
-	"gold_700": ["700 altın", "En avantajlı altın paketi."],
-	"lives_full": ["Canları doldur", "Beş canın hemen hazır olur."],
-	"starter_bundle": ["Başlangıç paketi", "300 altın ve dolu canlar."],
-}
-
 func _open_store_for(product_id: String) -> void:
 	store_origin = "game" if active_view == "game" else "workshop"
 	game.reveal_store()
@@ -4098,21 +4117,53 @@ func _store_product_card(product_id: String) -> PanelContainer:
 	stack.add_child(buy)
 	return card
 
-func _render_gold_offer(parent: Node, store_id: String) -> void:
+func _render_gold_offer(parent: Node, store_id: String, quote: Dictionary = {}) -> void:
+	var contextual := not quote.is_empty()
+	var generation := modal_generation if contextual else -1
 	var card := _paper_section(parent)
-	card.add_child(_gold_pack_art(store_id, 72))
-	var title := _paper_heading(_store_item_name(store_id), 21, HORIZONTAL_ALIGNMENT_CENTER)
+	if contextual:
+		card.add_theme_constant_override("separation", 4)
+	card.add_child(_gold_pack_art(store_id, (28 if page_layout.short_wide else 50) if contextual else 72))
+	var title := _paper_heading(_store_item_name(store_id), 17 if contextual else 21, HORIZONTAL_ALIGNMENT_CENTER)
 	card.add_child(title)
-	var priced: String = monetization.price_text(store_id)
-	var text := tr("Test işlemi") if monetization.mock_mode else priced
-	if text.is_empty():
-		text = tr("Fiyat bekleniyor")
+	if contextual:
+		var missing_after := maxi(0, int(quote.missing) - int(EconomyRules.STORE_PRODUCTS[store_id].amount))
+		var fit := _wrapping_label(tr("Hedefe yeter") if missing_after == 0 else tr("%d altın eksik kalır") % missing_after,
+			12, GREEN if missing_after == 0 else MUTED)
+		fit.name = "CatalogGoldFit_" + store_id
+		fit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		card.add_child(fit)
+	var priced: String = monetization.price_text(store_id).strip_edges()
+	var text := tr("Fiyat bekleniyor") if priced.is_empty() else priced
+	if monetization.mock_mode and not contextual:
+		text = tr("Test işlemi")
 	var buy := _paper_action(text)
 	buy.name = "GoldOffer_" + store_id
 	buy.accessibility_name = title.text + " · " + text
-	buy.disabled = game.save_blocked or not monetization.store_available or (not monetization.mock_mode and priced.is_empty()) or not game.store_purchasable(store_id)
-	buy.pressed.connect(monetization.request_purchase.bind(store_id))
+	if contextual:
+		_style_button(buy, APPLY_GREEN, PAPER, Design.SAGE_EDGE, 18, 6)
+		buy.add_theme_font_size_override("font_size", 14)
+		buy.custom_minimum_size.y = 48
+		if monetization.mock_mode:
+			buy.accessibility_description = tr("Test fiyatları · Gerçek ödeme alınmaz.")
+	buy.disabled = not monetization.store_available or priced.is_empty() or not game.store_purchasable(store_id) or not monetization.purchase_request().is_empty()
+	buy.pressed.connect(_request_gold_pack.bind(store_id, weakref(buy), generation))
 	card.add_child(buy)
+
+func _request_gold_pack(store_id: String, source: WeakRef, generation: int) -> void:
+	if not _live_purchase_source(source) or game.save_blocked:
+		return
+	if generation >= 0:
+		if not _modal_action_live(generation) or catalog_gold_target.is_empty():
+			return
+		var quote: Dictionary = game.workshop_item_quote(catalog_gold_target.kind, catalog_gold_target.id)
+		if quote.is_empty() or quote.missing <= 0:
+			_return_to_catalog_item()
+			return
+	elif active_view != "store" or modal_overlay.visible:
+		return
+	if monetization.request_purchase(store_id) and not monetization.mock_mode and generation < 0:
+		_queue_render()
 
 func _gold_pack_art(store_id: String, height: float) -> TextureRect:
 	var art := _texture_rect(PaperArt.GOLD_PACKS[store_id], TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
@@ -4120,9 +4171,68 @@ func _gold_pack_art(store_id: String, height: float) -> TextureRect:
 	return art
 
 func _store_item_name(store_id: String) -> String:
-	if store_id.begins_with("shelf_"):
-		return tr("%s rafı") % tr(GameState.PRODUCTS[store_id.trim_prefix("shelf_")].name)
-	return tr(STORE_OFFER_COPY[store_id][0])
+	return tr("%d altın") % EconomyRules.STORE_PRODUCTS[store_id].amount
+
+func _open_catalog_gold(kind: String, id: String, item_title: String, source: WeakRef, generation: int) -> void:
+	if view_transitioning or not catalog_gold_target.is_empty() or not _live_purchase_source(source):
+		return
+	match kind:
+		"product":
+			if active_view != "closet" or selected_closet_product != id or modal_overlay.visible: return
+		"equipment":
+			if active_view != "room" or room_tab != "equipment" or modal_overlay.visible: return
+		"decor":
+			if active_view != "decor" or not _modal_action_live(generation): return
+	var quote: Dictionary = game.workshop_item_quote(kind, id)
+	if quote.is_empty() or quote.missing <= 0:
+		return
+	catalog_gold_target = {"kind": kind, "id": id, "title": item_title}
+	feedback_until = 0
+	feedback_panel.hide()
+	CatalogGoldUi.render(self, quote)
+
+func _close_catalog_gold(generation: int) -> void:
+	if _modal_action_live(generation) and not catalog_gold_target.is_empty():
+		_return_to_catalog_item()
+
+func _return_to_catalog_item(error := "") -> void:
+	var target := catalog_gold_target
+	catalog_gold_target = {}
+	catalog_gold_request = ""
+	catalog_gold_result = ""
+	pending_purchase = ""
+	modal_overlay.hide()
+	feedback_until = 0
+	feedback_panel.hide()
+	# The catalog view remains underneath checkout. Only the decor preview
+	# needs to be rebuilt because its panel is also a modal.
+	if target.get("kind") == "decor" and active_view == "decor":
+		WorkshopDecorUi.open_preview(self, target.id, error)
+	elif not error.is_empty():
+		game.feedback = error
+		_show_notice("bad")
+	else:
+		_queue_render()
+	if target.get("kind") == "equipment":
+		_show_returned_equipment.call_deferred(str(target.id))
+
+func _show_returned_equipment(id: String) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if active_view != "room" or room_tab != "equipment" or modal_overlay.visible:
+		return
+	var scroll := content.get_parent() as ScrollContainer
+	var card := content.find_child("EquipmentCard_" + id, true, false) as Control
+	var purchase := content.find_child("EquipmentBuy_" + id, true, false) as Control
+	if is_instance_valid(card) and card.size.y <= scroll.size.y:
+		scroll.ensure_control_visible(card)
+	elif is_instance_valid(purchase):
+		scroll.ensure_control_visible(purchase)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not catalog_gold_target.is_empty() and modal_overlay.visible and event.is_action_pressed("ui_cancel"):
+		_close_catalog_gold(modal_generation)
+		get_viewport().set_input_as_handled()
 
 # --- Settings ------------------------------------------------------------------
 
@@ -4620,30 +4730,67 @@ func _fill_demo_chips(current_step: int) -> void:
 	demo_chips.add_child(chips)
 
 func _on_purchase_requested(store_id: String) -> void:
-	if store_id not in MonetizationService.NEW_PURCHASE_IDS or game.save_blocked or not monetization.mock_mode: return
+	if store_id not in MonetizationService.NEW_PURCHASE_IDS or game.save_blocked or app_input_suspended: return
+	if not monetization.mock_mode:
+		if not catalog_gold_target.is_empty():
+			catalog_gold_request = str(monetization.purchase_request().get("id", ""))
+			CatalogGoldUi.wait_for_checkout(self)
+		return
+	if not pending_purchase.is_empty() and modal_overlay.visible:
+		return
 	pending_purchase = store_id
 	_open_modal(tr("TEST SATIN ALMA"))
+	if page_layout.short_wide:
+		var card := modal_scroll.get_parent() as PanelContainer
+		card.add_theme_stylebox_override("panel", _paper_panel_style(16, 12))
+		_fit_modal_to_screen()
+	modal_stack.add_theme_constant_override("separation", 8)
 	var offer := _paper_section(modal_stack)
-	offer.add_child(_gold_pack_art(store_id, 74))
+	offer.add_child(_gold_pack_art(store_id, 40 if page_layout.short_wide else 74))
 	offer.add_child(_paper_heading(_store_item_name(store_id), 24, HORIZONTAL_ALIGNMENT_CENTER))
 	offer.add_child(_paper_heading(monetization.price_text(store_id), 18, HORIZONTAL_ALIGNMENT_CENTER))
 	modal_stack.add_child(_wrapping_label(tr("Test modu: gerçek ödeme alınmaz."), 13, MUTED))
 	var confirm := _paper_action(tr("Satın al"))
+	confirm.name = "GoldPurchaseConfirm"
+	confirm.custom_minimum_size.y = 48
 	confirm.pressed.connect(_finish_mock_purchase.bind(true, modal_generation))
-	modal_stack.add_child(confirm)
-	var cancel := _button(tr("Vazgeç"), CARD)
+	var cancel := _paper_segment(tr("Vazgeç"), false)
+	cancel.name = "GoldPurchaseCancel"
+	cancel.custom_minimum_size.y = 48
 	cancel.pressed.connect(_finish_mock_purchase.bind(false, modal_generation))
-	modal_stack.add_child(cancel)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	modal_stack.add_child(actions)
+	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(confirm)
+	actions.add_child(cancel)
 
 func _finish_mock_purchase(confirmed: bool, generation := -1) -> void:
 	if generation >= 0 and not _modal_action_live(generation):
 		return
 	var store_id := pending_purchase
 	pending_purchase = ""
-	modal_overlay.hide()
-	if confirmed and not store_id.is_empty() and monetization.complete_mock_purchase(game, store_id):
+	var contextual := not catalog_gold_target.is_empty()
+	var granted: bool = confirmed and not store_id.is_empty() and monetization.complete_mock_purchase(game, store_id)
+	if contextual:
+		_return_to_catalog_item(tr("Altın yüklenemedi.") if confirmed and not granted else "")
+	else:
+		modal_overlay.hide()
+	if granted:
 		_play_feedback(true, "complete", feedback_panel)
-		_show_notice("good")
+		if not contextual:
+			_show_notice("good")
+
+func _on_gold_purchase_resolved(request_id: String, outcome: String) -> void:
+	if not catalog_gold_target.is_empty() and catalog_gold_request == request_id:
+		if app_input_suspended:
+			catalog_gold_result = outcome
+		else:
+			_return_to_catalog_item(tr("Altın yüklenemedi.") if outcome == "failed" else "")
+	elif outcome == "failed":
+		_on_monetization_unavailable(tr("Altın yüklenemedi."))
+	else:
+		_queue_render()
 
 func _request_gold_ad(source: WeakRef) -> void:
 	if active_view == "store" and not modal_overlay.visible and _live_purchase_source(source) and game.can_claim_rewarded_ad("gold_reward"):
@@ -4756,6 +4903,13 @@ func _on_app_foregrounded() -> void:
 	modal_generation += 1
 	game.refresh_time()
 	if not preview_mode: notifications.deliver_due(int(Time.get_unix_time_from_system()))
+	if not catalog_gold_target.is_empty():
+		if not catalog_gold_result.is_empty():
+			_return_to_catalog_item(tr("Altın yüklenemedi.") if catalog_gold_result == "failed" else "")
+		elif not catalog_gold_request.is_empty():
+			CatalogGoldUi.wait_for_checkout(self)
+		else:
+			_return_to_catalog_item()
 	_queue_render()
 
 
